@@ -226,6 +226,21 @@ async function fetchSina(pages = 2) {
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
+/* 总预算：OFL_TIMEOUT（默认 300s）是整个脚本的外层 deadline，这里要先于它收手，
+   否则走到一半被 timeout 杀掉 → 退出码 124 → 整轮判红，而**已经拿到的数据也一起丢了**
+   （进程被 kill，写盘那一行永远执行不到）。2026-12-01 实测就是这种情况：
+   GDELT 对其中 3 个查询返 429，重试阶梯把 6 个查询的最坏耗时推到 547s，必然超时。
+   所以：每个查询自己重试，但**整个 GDELT 环节共享一个 deadline**，到点就停止发起新查询，
+   把已拿到的结果照常写盘——部分成功远好于整轮被杀。 */
+const GDELT_BUDGET_MS = (Number(process.env.OFL_TIMEOUT) > 0 ? Number(process.env.OFL_TIMEOUT) : 300) * 1000;
+// 给新浪兜底、去重、写盘留出的时间：GDELT 只用到预算的 55%
+const GDELT_DEADLINE = Date.now() + GDELT_BUDGET_MS * 0.55;
+// 429 重试阶梯（原来 5/10/15s 且最多 3 次，单查询最坏 90s）：限流时等再久也未必好转，
+// 不如少等、少试，把时间留给还没发起的查询
+const RETRY_WAITS_429 = [3000, 7000];
+// GDELT 官方限流阈值：请求间隔 ≥ 5 秒（429 响应体里明确写了）。留 0.5s 余量。
+const GDELT_MIN_INTERVAL_MS = 5500;
+
 async function fetchQuery(item, attempt = 0) {
   const qs = new URLSearchParams({
     query: item.q, mode: 'artlist', maxrecords: '75',
@@ -233,11 +248,16 @@ async function fetchQuery(item, attempt = 0) {
   });
   const url = API + '?' + qs.toString();
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 15000);
+  // 超时也纳入总预算：剩余时间不足时缩短，别让最后一个查询独自吃掉 15s
+  const remaining = Math.max(1000, GDELT_DEADLINE - Date.now());
+  const timer = setTimeout(() => ctl.abort(), Math.min(15000, remaining));
   try {
     const res = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'openfinlens-collector/1.0' } });
-    if (res.status === 429 && attempt < 3) {
-      await sleep(5000 * (attempt + 1));
+    if (res.status === 429 && attempt < RETRY_WAITS_429.length) {
+      const wait = RETRY_WAITS_429[attempt];
+      // 等待会越过 deadline 就放弃这次重试，把余下时间留给别的查询
+      if (Date.now() + wait >= GDELT_DEADLINE) throw new Error('HTTP 429（重试预算用尽）');
+      await sleep(wait);
       return fetchQuery(item, attempt + 1);
     }
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -257,7 +277,15 @@ async function main() {
   const raw = [];
   const fails = [];
   let gdeltCount = 0;
+  let gdeltSkipped = 0;
   for (const item of QUERIES) {
+    // 预算耗尽就不再发起新查询：宁可少一个品类，也不要整轮被 timeout 杀掉
+    if (Date.now() >= GDELT_DEADLINE) {
+      gdeltSkipped++;
+      fails.push('gdelt ' + item.type + ': 跳过（总预算用尽）');
+      console.error(`  [${item.type}] 跳过（总预算用尽）`);
+      continue;
+    }
     try {
       const arts = await fetchQuery(item);
       arts.forEach(a => raw.push({ ...a, type: item.type }));
@@ -267,8 +295,12 @@ async function main() {
       fails.push('gdelt ' + item.type + ': ' + e.message);
       console.error(`  [${item.type}] 失败 ${e.message}`);
     }
-    await sleep(1200);   // GDELT 礼貌间隔
+    /* GDELT 的限流阈值是明确的：超过「每 5 秒一次」就整站返 429，响应体里写着
+       "Please limit requests to one every 5 seconds"。原来这里只等 1.2s，
+       是 429 的直接来源（6 个查询连着打，后面几个必挂）。改到 5.5s 留余量。 */
+    if (Date.now() + GDELT_MIN_INTERVAL_MS < GDELT_DEADLINE) await sleep(GDELT_MIN_INTERVAL_MS);
   }
+  if (gdeltSkipped) console.log(`  （${gdeltSkipped}/${QUERIES.length} 个 GDELT 查询因预算用尽被跳过，已拿到的照常写盘）`);
 
   // 新浪 7x24：GDELT 不可达（国内网络/限流）时的兜底 + 常态补充源
   let sinaCount = 0;
@@ -358,4 +390,9 @@ async function main() {
   console.log(`写入 ${OUT}：${out.length} 条事件（high ${out.filter(e => e.importance === 'high').length}）`);
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+main().catch(e => {
+  // 同 collect-etf.mjs：Windows + Node 24 上带未收尾 fetch 句柄时 process.exit(1) 会 abort 掉进程，
+  // 退出码变成 0xC0000409 而真实错误被掩盖；设置 exitCode 让事件循环自然收尾
+  console.error(e);
+  process.exitCode = 1;
+});
