@@ -473,13 +473,19 @@ function hoverAsk(sym, name, opts) {
   return tip && tip._html ? tip : null;
 }
 
-test('因子 ETF 持仓行：77 只成分股的「?」都能出浮层（名字取自祖代行）', () => {
+test('因子 ETF 持仓行的每只成分股「?」都能出浮层（名字取自祖代行）', () => {
   const rows = [];
   (ETF_JSON.funds || []).forEach(f => (f.holdings || []).forEach(h => {
     if (h.sym) rows.push({ sym: h.sym, name: h.zh || h.ticker });
   }));
   const distinct = new Map(rows.map(r => [r.sym, r]));
-  assert.equal(distinct.size, 77, '成分股数量对不上（现在 ' + distinct.size + ' 只）');
+  // 成分股清单随每日持仓变动（ETF 每天调仓，2026-12 改版后交集在 20~25 只区间浮动），
+  // 所以这里钉的是**结构性约束**而不是某一版的条数：条数一硬编码，数据一刷新测试就红，
+  // 而红的原因是"数据更新了"——那是把测试当数据快照用，最后只会逼人去改测试。
+  const MAX_ROWS = 40;   // 采集层 SHOW 上限，单只基金展示行不超过它
+  assert.ok(distinct.size > 0, '成分股为空，采集产物没接上');
+  assert.ok(distinct.size <= MAX_ROWS * (ETF_JSON.funds || []).length,
+    '成分股数量 ' + distinct.size + ' 超过展示上限（' + MAX_ROWS + '×基金数），采集层截断逻辑坏了');
   const bad = [];
   for (const [sym, r] of distinct) {
     const tip = hoverAsk(sym, r.name);
@@ -488,9 +494,11 @@ test('因子 ETF 持仓行：77 只成分股的「?」都能出浮层（名字�
   assert.equal(bad.length, 0, '这些成分股的「?」没有浮层：' + bad.join(' '));
 });
 
-test('因子 ETF 持仓行：双因子交集视图的 21 只同样要能出浮层', () => {
+test('因子 ETF 持仓行：双因子交集视图的每一行同样要能出浮层', () => {
   const rows = (ETF_JSON.overlap && ETF_JSON.overlap.rows) || [];
-  assert.equal(rows.length, 21, '交集视图的行数变了（现在 ' + rows.length + ' 行）');
+  // 交集随每日调仓变化，只钉"非空且不超过成分股上限"，不钉具体条数（理由同上一条）
+  assert.ok(rows.length > 0, '交集为空——两只因子 ETF 不可能没有共同持仓，采集可能串了基金');
+  assert.ok(rows.length <= 40, '交集 ' + rows.length + ' 行，超过单只基金展示上限，采集层串行了');
   const bad = [];
   for (const r of rows) {
     if (!r.sym) continue;
@@ -500,7 +508,7 @@ test('因子 ETF 持仓行：双因子交集视图的 21 只同样要能出浮�
   assert.equal(bad.length, 0, '交集视图里这些行的「?」没有浮层：' + bad.join(' '));
 });
 
-test('因子 ETF 持仓行：用**真的**科普站数据，77 只成分股也要全部出浮层', () => {
+test('因子 ETF 持仓行：用**真的**科普站数据，每只成分股也要全部出浮层', () => {
   // 这一条不桩掉科普站：科普站那边给不给链接是它的事（不给就不给，不给死路），
   // 但「这是什么」是本站的静态知识——浮层必须出得来。
   const rows = [];
@@ -508,7 +516,7 @@ test('因子 ETF 持仓行：用**真的**科普站数据，77 只成分股也�
     if (h.sym) rows.push({ sym: h.sym, name: h.zh || h.ticker });
   }));
   const distinct = new Map(rows.map(r => [r.sym, r]));
-  assert.equal(distinct.size, 77, '成分股数量对不上（现在 ' + distinct.size + ' 只）');
+  assert.ok(distinct.size > 0, '成分股为空，采集产物没接上');
   const bad = [];
   for (const [sym, r] of distinct) {
     const { created, handlers } = bootTip();      // 真 AcademyGloss
