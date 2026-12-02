@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-02T02:25:50.041Z",
+          "generatedAt": "2026-12-02T16:34:20.833Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-02T02:25:50.041Z",
+        "asof": "2026-12-02T16:34:20.833Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-02T02:25:50.041Z",
+          "generatedAt": "2026-12-02T16:34:20.833Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-02T02:25:50.041Z",
+        "asof": "2026-12-02T16:34:20.833Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-02T02:25:50.041Z",
+        "asof": "2026-12-02T16:34:20.833Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -306,18 +306,18 @@
           "name": "中国石化",
           "market": "cn",
           "kind": "stock",
-          "price": 5.8,
+          "price": 5.81,
           "prevClose": 5.76,
           "open": 5.75,
-          "high": 5.83,
+          "high": 5.87,
           "low": 5.74,
-          "change": 0.04,
-          "changePct": 0.69,
-          "quoteAt": 1796178348000,
-          "updatedAt": 1796178351393,
+          "change": 0.05,
+          "changePct": 0.87,
+          "quoteAt": 1796199279000,
+          "updatedAt": 1796229261779,
           "source": "tencent"
         },
-        "asof": "2026-12-02T02:25:51.640Z",
+        "asof": "2026-12-02T16:34:21.906Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "越南政府 11月贸易顺差预计为42 3亿美元||1796178244000",
+          "id": "特朗普 股市一直在上涨 我们所取得的成就令人难以置信||1796228968000",
           "category": "market",
-          "title": "越南政府：11月贸易顺差预计为42.3亿美元。",
+          "title": "特朗普：股市一直在上涨，我们所取得的成就令人难以置信。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-02T02:24:04.000Z",
-          "country": "越南",
-          "lat": 21.03,
-          "lng": 105.85,
+          "publishedAt": "2026-12-02T16:29:28.000Z",
+          "country": "美国",
+          "lat": 38.895,
+          "lng": -77.036,
           "severity": 30,
           "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-02T02:24:24.696Z",
+        "asof": "2026-12-02T16:31:36.486Z",
         "stale": false,
-        "count": 85,
+        "count": 64,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -654,29 +654,29 @@
           "category": "central_bank",
           "partition": true,
           "endDate": 1796878740000,
-          "updatedAt": 1796178263339,
+          "updatedAt": 1796229024040,
           "outcomeCount": 5,
           "outcomes": [
             {
               "id": "pm:3215008",
               "label": "25 bps increase",
               "labelZh": "增加25个基点",
-              "probability": 0.931,
-              "change24h": -2.2
+              "probability": 0.946,
+              "change24h": 0.2
             },
             {
               "id": "pm:3215009",
               "label": "50+ bps increase",
               "labelZh": "增加50 +个基点",
-              "probability": 0.052,
-              "change24h": 2.8
+              "probability": 0.04,
+              "change24h": -0.1
             },
             {
               "id": "pm:3215007",
               "label": "No change",
               "labelZh": "不变",
-              "probability": 0.016,
-              "change24h": -0.7
+              "probability": 0.012,
+              "change24h": -0.3
             },
             {
               "id": "pm:3215005",
@@ -689,8 +689,8 @@
               "id": "pm:3215006",
               "label": "25 bps decrease",
               "labelZh": "下降25个基点",
-              "probability": 0.002,
-              "change24h": null
+              "probability": 0.001,
+              "change24h": -0.1
             }
           ],
           "rest": {
@@ -698,7 +698,7 @@
             "count": 0
           }
         },
-        "asof": "2026-12-02T02:25:18.593Z",
+        "asof": "2026-12-02T16:32:31.919Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -737,7 +737,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-02T02:25:48.301Z",
+          "asOf": "2026-12-02T16:34:19.455Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -748,9 +748,9 @@
             }
           ],
           "etf": {
-            "asOf": "2026-11-27",
-            "published": "2026-11-29",
-            "lagDays": 4,
+            "asOf": "2026-12-01",
+            "published": "2026-12-01",
+            "lagDays": 1,
             "funds": [
               {
                 "key": "spmo",
@@ -772,7 +772,7 @@
           "fundHoldings": {
             "reportDate": "2026-09-30",
             "reportDateName": "2026年三季报",
-            "lagDays": 63,
+            "lagDays": 64,
             "topAdd": [
               {
                 "code": "688825",
@@ -807,7 +807,7 @@
             ]
           }
         },
-        "asof": "2026-12-02T02:25:48.301Z",
+        "asof": "2026-12-02T16:34:19.455Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -891,10 +891,10 @@
           }
         },
         "asof": "2025-01-01T00:00:00.000Z",
-        "stale": false,
+        "stale": true,
         "count": 44,
         "license": "世界银行公开数据（CC BY 4.0）；仅用于信息展示。",
-        "note": "世界银行年度指标，最新非空年份为准；不同国家的发布滞后 1 年属正常。FRED 序列因前端不内置访问密钥默认未启用，只给出口径目录。"
+        "note": "本轮构建未能获取世界银行序列，沿用上一次提交的快照；请结合 meta.asof 判断时效。"
       },
       {
         "id": "health",
@@ -930,19 +930,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-02T02:25:50.041Z",
+          "generatedAt": "2026-12-02T16:34:20.833Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-02T02:25:50.041Z",
+              "lastBuilt": "2026-12-02T16:34:20.833Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-02T02:25:50.041Z",
+        "asof": "2026-12-02T16:34:20.833Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -952,8 +952,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-02T02:25:50.041Z",
-    "generatedAt": "2026-12-02T02:25:50.041Z",
+    "asof": "2026-12-02T16:34:20.833Z",
+    "generatedAt": "2026-12-02T16:34:20.833Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
