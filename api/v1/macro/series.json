@@ -3410,10 +3410,10 @@
   "meta": {
     "dataset": "macro.series",
     "asof": "2025-01-01T00:00:00.000Z",
-    "generatedAt": "2026-12-02T16:34:20.833Z",
+    "generatedAt": "2026-12-03T00:49:34.165Z",
     "source": "世界银行公开 API（api.worldbank.org），指标口径复用 js/sources/worldbank.js",
-    "stale": true,
+    "stale": false,
     "license": "世界银行公开数据（CC BY 4.0）；仅用于信息展示。",
-    "note": "本轮构建未能获取世界银行序列，沿用上一次提交的快照；请结合 meta.asof 判断时效。"
+    "note": "世界银行年度指标，最新非空年份为准；不同国家的发布滞后 1 年属正常。FRED 序列因前端不内置访问密钥默认未启用，只给出口径目录。"
   }
 }
