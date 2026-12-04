@@ -9,14 +9,14 @@
       },
       {
         "id": "election",
-        "count": 8
+        "count": 7
       },
       {
         "id": "central_bank",
-        "count": 5
+        "count": 6
       },
       {
-        "id": "energy",
+        "id": "macro",
         "count": 1
       }
     ],
@@ -28,29 +28,29 @@
         "category": "central_bank",
         "partition": true,
         "endDate": 1796878740000,
-        "updatedAt": 1796391241061,
+        "updatedAt": 1796420072397,
         "outcomeCount": 5,
         "outcomes": [
           {
             "id": "pm:3215008",
             "label": "25 bps increase",
             "labelZh": "增加25个基点",
-            "probability": 0.962,
-            "change24h": 0.9
+            "probability": 0.964,
+            "change24h": 2.5
           },
           {
             "id": "pm:3215009",
             "label": "50+ bps increase",
             "labelZh": "增加50 +个基点",
-            "probability": 0.02,
-            "change24h": -1.5
+            "probability": 0.019,
+            "change24h": -2.8
           },
           {
             "id": "pm:3215007",
             "label": "No change",
             "labelZh": "不变",
-            "probability": 0.017,
-            "change24h": 0.7
+            "probability": 0.018,
+            "change24h": 0.8
           },
           {
             "id": "pm:3215006",
@@ -64,7 +64,7 @@
             "label": "50+ bps decrease",
             "labelZh": "降低50 +个基点",
             "probability": 0.001,
-            "change24h": -0.1
+            "change24h": null
           }
         ],
         "rest": {
@@ -79,22 +79,22 @@
         "category": "election",
         "partition": true,
         "endDate": 1808107140000,
-        "updatedAt": 1796391241061,
+        "updatedAt": 1796420072397,
         "outcomeCount": 47,
         "outcomes": [
           {
             "id": "pm:679018",
             "label": "Marine Le Pen",
             "labelZh": "玛丽娜·勒庞",
-            "probability": 0.476,
-            "change24h": -0.2
+            "probability": 0.475,
+            "change24h": -0.3
           },
           {
             "id": "pm:679022",
             "label": "David Lisnard",
             "labelZh": null,
-            "probability": 0.266,
-            "change24h": 2.1
+            "probability": 0.26,
+            "change24h": -0.8
           },
           {
             "id": "pm:679030",
@@ -107,27 +107,136 @@
             "id": "pm:679028",
             "label": "François Hollande",
             "labelZh": "弗朗索瓦·奥朗德",
-            "probability": 0.042,
-            "change24h": -0.1
+            "probability": 0.049,
+            "change24h": null
           },
           {
             "id": "pm:679021",
             "label": "Édouard Philippe",
             "labelZh": "爱德华·菲利普",
-            "probability": 0.023,
+            "probability": 0.022,
             "change24h": 0.3
           },
           {
             "id": "pm:679034",
             "label": "Dominique de Villepin",
             "labelZh": "多米尼克·德维尔潘",
-            "probability": 0.018,
+            "probability": 0.017,
             "change24h": 0.1
           }
         ],
         "rest": {
-          "probability": 0.08,
+          "probability": 0.09,
           "count": 41
+        }
+      },
+      {
+        "id": "ev:770451",
+        "title": "Fed Decision in January?",
+        "titleZh": "美联储1月份的决定？",
+        "category": "central_bank",
+        "partition": true,
+        "endDate": 1801112340000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 5,
+        "outcomes": [
+          {
+            "id": "pm:3215013",
+            "label": "25 bps increase",
+            "labelZh": "增加25个基点",
+            "probability": 0.545,
+            "change24h": -5
+          },
+          {
+            "id": "pm:3215012",
+            "label": "No change",
+            "labelZh": "不变",
+            "probability": 0.415,
+            "change24h": 5
+          },
+          {
+            "id": "pm:3215014",
+            "label": "50+ bps increase",
+            "labelZh": "增加50 +个基点",
+            "probability": 0.015,
+            "change24h": null
+          },
+          {
+            "id": "pm:3215011",
+            "label": "25 bps decrease",
+            "labelZh": "下降25个基点",
+            "probability": 0.013,
+            "change24h": -0.3
+          },
+          {
+            "id": "pm:3215010",
+            "label": "50+ bps decrease",
+            "labelZh": "降低50 +个基点",
+            "probability": 0.009,
+            "change24h": null
+          }
+        ],
+        "rest": {
+          "probability": 0,
+          "count": 0
+        }
+      },
+      {
+        "id": "ev:30829",
+        "title": "Democratic Presidential Nominee 2028",
+        "titleZh": "2028年民主党总统候选人",
+        "category": "election",
+        "partition": true,
+        "endDate": 1857272340000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 58,
+        "outcomes": [
+          {
+            "id": "pm:559661",
+            "label": "Jon Ossoff",
+            "labelZh": "乔恩·奥索夫",
+            "probability": 0.209,
+            "change24h": -1.8
+          },
+          {
+            "id": "pm:559653",
+            "label": "Alexandria Ocasio-Cortez",
+            "labelZh": "亚历山大·奥卡西奥-科尔特斯",
+            "probability": 0.171,
+            "change24h": null
+          },
+          {
+            "id": "pm:559652",
+            "label": "Gavin Newsom",
+            "labelZh": "加文·纽森",
+            "probability": 0.088,
+            "change24h": -1.9
+          },
+          {
+            "id": "pm:559654",
+            "label": "Pete Buttigieg",
+            "labelZh": "皮特·布蒂吉格",
+            "probability": 0.059,
+            "change24h": null
+          },
+          {
+            "id": "pm:559655",
+            "label": "Josh Shapiro",
+            "labelZh": null,
+            "probability": 0.059,
+            "change24h": null
+          },
+          {
+            "id": "pm:559658",
+            "label": "Kamala Harris",
+            "labelZh": "卡玛拉·哈里斯",
+            "probability": 0.052,
+            "change24h": 0.7
+          }
+        ],
+        "rest": {
+          "probability": 0.301,
+          "count": 52
         }
       },
       {
@@ -137,7 +246,7 @@
         "category": "geopolitics",
         "partition": true,
         "endDate": 1793159940000,
-        "updatedAt": 1796391241061,
+        "updatedAt": 1796420072397,
         "outcomeCount": 22,
         "outcomes": [
           {
@@ -145,28 +254,28 @@
             "label": "Gadi Eizenkot",
             "labelZh": "加迪·艾森科特",
             "probability": 0.894,
-            "change24h": 1.1
+            "change24h": 3.9
           },
           {
             "id": "pm:682705",
             "label": "Benjamin Netanyahu",
             "labelZh": "本杰明·内塔尼亚胡",
             "probability": 0.097,
-            "change24h": -0.9
+            "change24h": -2.8
           },
           {
             "id": "pm:682706",
             "label": "Naftali Bennett",
             "labelZh": "纳夫塔利·贝内特",
-            "probability": 0.004,
-            "change24h": 0
+            "probability": 0.003,
+            "change24h": null
           },
           {
             "id": "pm:682710",
             "label": "Avigdor Lieberman",
             "labelZh": "阿维格多·利伯曼",
             "probability": 0.002,
-            "change24h": -0.1
+            "change24h": 0
           },
           {
             "id": "pm:682707",
@@ -189,54 +298,119 @@
         }
       },
       {
-        "id": "ev:770451",
-        "title": "Fed Decision in January?",
-        "titleZh": "美联储1月份的决定？",
-        "category": "central_bank",
+        "id": "ev:655483",
+        "title": "Next Prime Minister of Serbia?",
+        "titleZh": "塞尔维亚下任总理？",
+        "category": "election",
         "partition": true,
-        "endDate": 1801112340000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 5,
+        "endDate": 1846036740000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 28,
         "outcomes": [
           {
-            "id": "pm:3215013",
-            "label": "25 bps increase",
-            "labelZh": "增加25个基点",
-            "probability": 0.565,
-            "change24h": -2
+            "id": "pm:2757917",
+            "label": "Milica Vasiljević Blagojević",
+            "labelZh": null,
+            "probability": 0.238,
+            "change24h": 22.1
           },
           {
-            "id": "pm:3215012",
-            "label": "No change",
-            "labelZh": "不变",
-            "probability": 0.4,
-            "change24h": 2.5
+            "id": "pm:2757915",
+            "label": "Sanja Fric",
+            "labelZh": null,
+            "probability": 0.201,
+            "change24h": 10.1
           },
           {
-            "id": "pm:3215014",
-            "label": "50+ bps increase",
-            "labelZh": "增加50 +个基点",
-            "probability": 0.012,
-            "change24h": -0.4
+            "id": "pm:2757907",
+            "label": "Vesna Spasojević Brkić",
+            "labelZh": "韦斯娜·斯帕索耶维奇·布尔基奇",
+            "probability": 0.198,
+            "change24h": 15
           },
           {
-            "id": "pm:3215011",
-            "label": "25 bps decrease",
-            "labelZh": "下降25个基点",
-            "probability": 0.01,
-            "change24h": -0.6
+            "id": "pm:2757911",
+            "label": "Jugoslav Gašić",
+            "labelZh": "尤戈斯拉夫·加希奇",
+            "probability": 0.16,
+            "change24h": 1.2
           },
           {
-            "id": "pm:3215010",
-            "label": "50+ bps decrease",
-            "labelZh": "降低50 +个基点",
-            "probability": 0.008,
-            "change24h": -0.1
+            "id": "pm:2757901",
+            "label": "Dejan Šoškić",
+            "labelZh": null,
+            "probability": 0.077,
+            "change24h": -18.8
+          },
+          {
+            "id": "pm:2757900",
+            "label": "Ilija Srdanović",
+            "labelZh": null,
+            "probability": 0.024,
+            "change24h": -2.2
           }
         ],
         "rest": {
-          "probability": 0,
-          "count": 0
+          "probability": 0.063,
+          "count": 22
+        }
+      },
+      {
+        "id": "ev:31875",
+        "title": "Republican Presidential Nominee 2028",
+        "titleZh": "2028年共和党总统候选人",
+        "category": "election",
+        "partition": true,
+        "endDate": 1857272340000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 44,
+        "outcomes": [
+          {
+            "id": "pm:561997",
+            "label": "Robert F. Kennedy Jr.",
+            "labelZh": "罗伯特·F·肯尼迪二世",
+            "probability": 0.49,
+            "change24h": null
+          },
+          {
+            "id": "pm:561974",
+            "label": "J.D. Vance",
+            "labelZh": null,
+            "probability": 0.319,
+            "change24h": 0.1
+          },
+          {
+            "id": "pm:561975",
+            "label": "Marco Rubio",
+            "labelZh": "马可·鲁比奥",
+            "probability": 0.213,
+            "change24h": 0.4
+          },
+          {
+            "id": "pm:561979",
+            "label": "Ron DeSantis",
+            "labelZh": "荣·德桑提斯：",
+            "probability": 0.163,
+            "change24h": null
+          },
+          {
+            "id": "pm:561996",
+            "label": "Tucker Carlson",
+            "labelZh": "塔克·卡森：",
+            "probability": 0.038,
+            "change24h": null
+          },
+          {
+            "id": "pm:562016",
+            "label": "John McEntee",
+            "labelZh": null,
+            "probability": 0.037,
+            "change24h": 0
+          }
+        ],
+        "rest": {
+          "probability": 0.21,
+          "count": 38
         }
       },
       {
@@ -246,15 +420,15 @@
         "category": "election",
         "partition": true,
         "endDate": 1857272340000,
-        "updatedAt": 1796391241061,
+        "updatedAt": 1796420072397,
         "outcomeCount": 58,
         "outcomes": [
           {
             "id": "pm:561261",
             "label": "Jon Ossoff",
             "labelZh": "乔恩·奥索夫",
-            "probability": 0.167,
-            "change24h": -0.4
+            "probability": 0.156,
+            "change24h": -1.6
           },
           {
             "id": "pm:561231",
@@ -281,8 +455,8 @@
             "id": "pm:561230",
             "label": "Gavin Newsom",
             "labelZh": "加文·纽森",
-            "probability": 0.074,
-            "change24h": null
+            "probability": 0.073,
+            "change24h": -0.1
           },
           {
             "id": "pm:561246",
@@ -293,182 +467,112 @@
           }
         ],
         "rest": {
-          "probability": 0.335,
+          "probability": 0.347,
           "count": 52
         }
       },
       {
-        "id": "ev:30829",
-        "title": "Democratic Presidential Nominee 2028",
-        "titleZh": "2028年民主党总统候选人",
-        "category": "election",
-        "partition": true,
-        "endDate": 1857272340000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 58,
+        "id": "ev:711714",
+        "title": "Israel x Iran ceasefire continues through...?",
+        "titleZh": "以色列x伊朗停火持续到... ？",
+        "category": "geopolitics",
+        "partition": false,
+        "endDate": 1798748940000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 10,
         "outcomes": [
           {
-            "id": "pm:559661",
-            "label": "Jon Ossoff",
-            "labelZh": "乔恩·奥索夫",
-            "probability": 0.232,
-            "change24h": 0.7
+            "id": "pm:7485808",
+            "label": "December 2",
+            "labelZh": "12月2日",
+            "probability": 0.999,
+            "change24h": -0.1
           },
           {
-            "id": "pm:559653",
-            "label": "Alexandria Ocasio-Cortez",
-            "labelZh": "亚历山大·奥卡西奥-科尔特斯",
-            "probability": 0.171,
+            "id": "pm:7485806",
+            "label": "December 3",
+            "labelZh": "12月23日",
+            "probability": 0.998,
+            "change24h": -0.2
+          },
+          {
+            "id": "pm:7485807",
+            "label": "December 4",
+            "labelZh": "12月10日",
+            "probability": 0.99,
             "change24h": 0
           },
           {
-            "id": "pm:559652",
-            "label": "Gavin Newsom",
-            "labelZh": "加文·纽森",
-            "probability": 0.1,
-            "change24h": -0.7
+            "id": "pm:7503284",
+            "label": "December 5",
+            "labelZh": "12月5日",
+            "probability": 0.96,
+            "change24h": -1.9
           },
           {
-            "id": "pm:559654",
-            "label": "Pete Buttigieg",
-            "labelZh": "皮特·布蒂吉格",
-            "probability": 0.059,
-            "change24h": null
+            "id": "pm:7503285",
+            "label": "December 6",
+            "labelZh": "12月6日",
+            "probability": 0.951,
+            "change24h": -1.6
           },
           {
-            "id": "pm:559655",
-            "label": "Josh Shapiro",
-            "labelZh": null,
-            "probability": 0.059,
-            "change24h": null
-          },
-          {
-            "id": "pm:559658",
-            "label": "Kamala Harris",
-            "labelZh": "卡玛拉·哈里斯",
-            "probability": 0.045,
+            "id": "pm:7485810",
+            "label": "December 11",
+            "labelZh": "12月11日",
+            "probability": 0.935,
             "change24h": null
           }
         ],
         "rest": {
-          "probability": 0.297,
-          "count": 52
+          "probability": 4.4,
+          "count": 5
         }
       },
       {
-        "id": "ev:31875",
-        "title": "Republican Presidential Nominee 2028",
-        "titleZh": "2028年共和党总统候选人",
-        "category": "election",
-        "partition": true,
-        "endDate": 1857272340000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 44,
+        "id": "ev:1034268",
+        "title": "Another Fed rate hike in 2026?",
+        "titleZh": "2026年美联储再次加息？",
+        "category": "central_bank",
+        "partition": false,
+        "endDate": 1796878740000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 1,
         "outcomes": [
           {
-            "id": "pm:561997",
-            "label": "Robert F. Kennedy Jr.",
-            "labelZh": "罗伯特·F·肯尼迪二世",
-            "probability": 0.49,
-            "change24h": null
-          },
+            "id": "pm:4620900",
+            "label": "Yes",
+            "labelZh": "是",
+            "probability": 0.983,
+            "change24h": -0.4
+          }
+        ],
+        "rest": {
+          "probability": 0,
+          "count": 0
+        }
+      },
+      {
+        "id": "ev:73130",
+        "title": "Will the U.S. invade Iran before 2027?",
+        "titleZh": "美国会在2027年之前入侵伊朗吗？",
+        "category": "geopolitics",
+        "partition": false,
+        "endDate": 1798779540000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 1,
+        "outcomes": [
           {
-            "id": "pm:561974",
-            "label": "J.D. Vance",
-            "labelZh": null,
-            "probability": 0.306,
-            "change24h": -1.3
-          },
-          {
-            "id": "pm:561975",
-            "label": "Marco Rubio",
-            "labelZh": "马可·鲁比奥",
-            "probability": 0.212,
-            "change24h": 0.2
-          },
-          {
-            "id": "pm:561979",
-            "label": "Ron DeSantis",
-            "labelZh": "荣·德桑提斯：",
-            "probability": 0.163,
-            "change24h": null
-          },
-          {
-            "id": "pm:561996",
-            "label": "Tucker Carlson",
-            "labelZh": "塔克·卡森：",
-            "probability": 0.038,
-            "change24h": null
-          },
-          {
-            "id": "pm:562016",
-            "label": "John McEntee",
-            "labelZh": null,
-            "probability": 0.037,
+            "id": "pm:665374",
+            "label": "Yes",
+            "labelZh": "是",
+            "probability": 0.035,
             "change24h": 0.1
           }
         ],
         "rest": {
-          "probability": 0.207,
-          "count": 38
-        }
-      },
-      {
-        "id": "ev:655483",
-        "title": "Next Prime Minister of Serbia?",
-        "titleZh": "塞尔维亚下任总理？",
-        "category": "election",
-        "partition": true,
-        "endDate": 1846036740000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 28,
-        "outcomes": [
-          {
-            "id": "pm:2757917",
-            "label": "Milica Vasiljević Blagojević",
-            "labelZh": null,
-            "probability": 0.233,
-            "change24h": 19.6
-          },
-          {
-            "id": "pm:2757907",
-            "label": "Vesna Spasojević Brkić",
-            "labelZh": "韦斯娜·斯帕索耶维奇·布尔基奇",
-            "probability": 0.178,
-            "change24h": 11.8
-          },
-          {
-            "id": "pm:2757915",
-            "label": "Sanja Fric",
-            "labelZh": null,
-            "probability": 0.137,
-            "change24h": 4.9
-          },
-          {
-            "id": "pm:2757911",
-            "label": "Jugoslav Gašić",
-            "labelZh": "尤戈斯拉夫·加希奇",
-            "probability": 0.103,
-            "change24h": -7.8
-          },
-          {
-            "id": "pm:2757901",
-            "label": "Dejan Šoškić",
-            "labelZh": null,
-            "probability": 0.093,
-            "change24h": -14
-          },
-          {
-            "id": "pm:2757900",
-            "label": "Ilija Srdanović",
-            "labelZh": null,
-            "probability": 0.048,
-            "change24h": -0.1
-          }
-        ],
-        "rest": {
-          "probability": 0.108,
-          "count": 22
+          "probability": 0,
+          "count": 0
         }
       },
       {
@@ -478,15 +582,15 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1798779540000,
-        "updatedAt": 1796391241061,
+        "updatedAt": 1796420072397,
         "outcomeCount": 1,
         "outcomes": [
           {
             "id": "pm:663583",
             "label": "Yes",
             "labelZh": "是",
-            "probability": 0.018,
-            "change24h": -0.1
+            "probability": 0.019,
+            "change24h": null
           }
         ],
         "rest": {
@@ -501,36 +605,36 @@
         "category": "geopolitics",
         "partition": true,
         "endDate": 1798779540000,
-        "updatedAt": 1796391241061,
+        "updatedAt": 1796420072397,
         "outcomeCount": 16,
         "outcomes": [
           {
             "id": "pm:1105744",
             "label": "Nicolás Maduro",
             "labelZh": "尼古拉斯·马杜罗",
-            "probability": 0.93,
-            "change24h": -0.2
+            "probability": 0.935,
+            "change24h": 1
           },
           {
             "id": "pm:1105742",
             "label": "Delcy Rodríguez",
             "labelZh": "德尔西·罗德里格斯",
-            "probability": 0.065,
-            "change24h": null
+            "probability": 0.055,
+            "change24h": -1
           },
           {
             "id": "pm:1105755",
             "label": "No Head of State",
             "labelZh": "Head of State",
-            "probability": 0.008,
-            "change24h": 0.1
+            "probability": 0.007,
+            "change24h": 0
           },
           {
             "id": "pm:1105740",
             "label": "Edmundo González",
             "labelZh": "埃德蒙多·冈萨雷斯",
-            "probability": 0.003,
-            "change24h": 0.2
+            "probability": 0.002,
+            "change24h": 0.1
           },
           {
             "id": "pm:1105741",
@@ -553,139 +657,28 @@
         }
       },
       {
-        "id": "ev:1034268",
-        "title": "Another Fed rate hike in 2026?",
-        "titleZh": "2026年美联储再次加息？",
-        "category": "central_bank",
-        "partition": false,
-        "endDate": 1796878740000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 1,
-        "outcomes": [
-          {
-            "id": "pm:4620900",
-            "label": "Yes",
-            "labelZh": "是",
-            "probability": 0.985,
-            "change24h": -0.4
-          }
-        ],
-        "rest": {
-          "probability": 0,
-          "count": 0
-        }
-      },
-      {
-        "id": "ev:711714",
-        "title": "Israel x Iran ceasefire continues through...?",
-        "titleZh": "以色列x伊朗停火持续到... ？",
+        "id": "ev:1045598",
+        "title": "Russia military action against EU country by...?",
+        "titleZh": "俄罗斯对欧盟国家的军事行动是在……？",
         "category": "geopolitics",
         "partition": false,
-        "endDate": 1798748940000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 9,
+        "endDate": 1830315540000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 2,
         "outcomes": [
           {
-            "id": "pm:7485806",
-            "label": "December 3",
-            "labelZh": "12月23日",
-            "probability": 0.999,
-            "change24h": 0.3
+            "id": "pm:5203096",
+            "label": "December 31, 2027",
+            "labelZh": "2027年12月31日",
+            "probability": 0.555,
+            "change24h": 9
           },
           {
-            "id": "pm:7485807",
-            "label": "December 4",
-            "labelZh": "12月10日",
-            "probability": 0.991,
-            "change24h": 0.4
-          },
-          {
-            "id": "pm:7503284",
-            "label": "December 5",
-            "labelZh": "12月5日",
-            "probability": 0.98,
-            "change24h": 0.5
-          },
-          {
-            "id": "pm:7503285",
-            "label": "December 6",
-            "labelZh": "12月6日",
-            "probability": 0.973,
-            "change24h": 1.2
-          },
-          {
-            "id": "pm:7485810",
-            "label": "December 11",
-            "labelZh": "12月11日",
-            "probability": 0.945,
-            "change24h": 1
-          },
-          {
-            "id": "pm:6367369",
-            "label": "December 15",
-            "labelZh": "12 月 15 日",
-            "probability": 0.895,
-            "change24h": null
-          }
-        ],
-        "rest": {
-          "probability": 4.495,
-          "count": 5
-        }
-      },
-      {
-        "id": "ev:1337182",
-        "title": "US x Iran Effective Ceasefire begins by...? (2 week pause)",
-        "titleZh": "美国x伊朗有效停火始于... ？ （暂停2周）",
-        "category": "geopolitics",
-        "partition": false,
-        "endDate": 1798748940000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 3,
-        "outcomes": [
-          {
-            "id": "pm:6831497",
-            "label": "December 31",
-            "labelZh": "12月31日",
-            "probability": 0.822,
-            "change24h": 3.4
-          },
-          {
-            "id": "pm:6831496",
-            "label": "November 30",
-            "labelZh": "11月30日",
-            "probability": 0.621,
-            "change24h": 11.9
-          },
-          {
-            "id": "pm:6831495",
-            "label": "November 22",
-            "labelZh": "11月22日",
-            "probability": 0.123,
-            "change24h": -0.7
-          }
-        ],
-        "rest": {
-          "probability": 0,
-          "count": 0
-        }
-      },
-      {
-        "id": "ev:73130",
-        "title": "Will the U.S. invade Iran before 2027?",
-        "titleZh": "美国会在2027年之前入侵伊朗吗？",
-        "category": "geopolitics",
-        "partition": false,
-        "endDate": 1798779540000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 1,
-        "outcomes": [
-          {
-            "id": "pm:665374",
-            "label": "Yes",
-            "labelZh": "是",
-            "probability": 0.032,
-            "change24h": -0.1
+            "id": "pm:4713962",
+            "label": "December 31, 2026",
+            "labelZh": "2026年12月31日",
+            "probability": 0.344,
+            "change24h": 9.9
           }
         ],
         "rest": {
@@ -700,103 +693,43 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1814414340000,
-        "updatedAt": 1796391241061,
+        "updatedAt": 1796420072397,
         "outcomeCount": 5,
         "outcomes": [
           {
             "id": "pm:6299701",
             "label": "June 30, 2027",
             "labelZh": "2027年6月30日",
-            "probability": 0.944,
-            "change24h": 4.2
+            "probability": 0.947,
+            "change24h": 0.8
           },
           {
             "id": "pm:6299700",
             "label": "February 28, 2027",
-            "labelZh": "2027年2月28日",
-            "probability": 0.925,
-            "change24h": 5
+            "labelZh": "2027 年 2 月 28 日",
+            "probability": 0.915,
+            "change24h": 3.5
           },
           {
             "id": "pm:6299699",
             "label": "December 31, 2026",
             "labelZh": "2026年12月31日",
-            "probability": 0.89,
-            "change24h": 6.5
+            "probability": 0.86,
+            "change24h": 0.5
           },
           {
             "id": "pm:6935423",
             "label": "December 15, 2026",
             "labelZh": "2026年12月15日",
-            "probability": 0.65,
-            "change24h": null
+            "probability": 0.67,
+            "change24h": -5
           },
           {
             "id": "pm:7350592",
             "label": "December 6, 2026",
             "labelZh": "2026年12月6日",
-            "probability": 0.011,
-            "change24h": -6.4
-          }
-        ],
-        "rest": {
-          "probability": 0,
-          "count": 0
-        }
-      },
-      {
-        "id": "ev:330222",
-        "title": "Pete Hegseth out as Secretary of Defense by...",
-        "titleZh": "皮特·赫格塞斯被……任命为国防部长……",
-        "category": "geopolitics",
-        "partition": false,
-        "endDate": 1814414340000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 2,
-        "outcomes": [
-          {
-            "id": "pm:7560183",
-            "label": "June 30, 2027",
-            "labelZh": "2027年6月30日",
-            "probability": 0.505,
-            "change24h": null
-          },
-          {
-            "id": "pm:1811265",
-            "label": "December 31",
-            "labelZh": "12月31日",
-            "probability": 0.125,
-            "change24h": 2
-          }
-        ],
-        "rest": {
-          "probability": 0,
-          "count": 0
-        }
-      },
-      {
-        "id": "ev:634802",
-        "title": "Iran full airspace closure by...?",
-        "titleZh": "伊朗在……之前全面关闭领空？",
-        "category": "geopolitics",
-        "partition": false,
-        "endDate": 1798779540000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 2,
-        "outcomes": [
-          {
-            "id": "pm:3128768",
-            "label": "December 31, 2026",
-            "labelZh": "2026年12月31日",
-            "probability": 0.065,
-            "change24h": -1
-          },
-          {
-            "id": "pm:7393476",
-            "label": "December 15, 2026",
-            "labelZh": "2026年12月15日",
-            "probability": 0.037,
-            "change24h": -0.8
+            "probability": 0.023,
+            "change24h": 0
           }
         ],
         "rest": {
@@ -811,43 +744,43 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1806551940000,
-        "updatedAt": 1796391241061,
+        "updatedAt": 1796420072397,
         "outcomeCount": 5,
         "outcomes": [
           {
             "id": "pm:4906129",
             "label": "March 31",
             "labelZh": "3月31日",
-            "probability": 0.365,
-            "change24h": -1
+            "probability": 0.385,
+            "change24h": 1
           },
           {
             "id": "pm:7155711",
             "label": "February 28",
             "labelZh": "2月\t28",
-            "probability": 0.25,
-            "change24h": -1.5
+            "probability": 0.26,
+            "change24h": -0.5
           },
           {
             "id": "pm:7155713",
             "label": "January 31",
             "labelZh": "1月31日",
-            "probability": 0.145,
-            "change24h": -1
+            "probability": 0.155,
+            "change24h": null
           },
           {
             "id": "pm:3128886",
             "label": "December 31",
             "labelZh": "12月31日",
-            "probability": 0.066,
-            "change24h": 0
+            "probability": 0.079,
+            "change24h": 0.9
           },
           {
             "id": "pm:6907990",
             "label": "December 15",
             "labelZh": "12 月 15 日",
-            "probability": 0.024,
-            "change24h": 0
+            "probability": 0.017,
+            "change24h": -0.8
           }
         ],
         "rest": {
@@ -862,43 +795,43 @@
         "category": "central_bank",
         "partition": true,
         "endDate": 1798779540000,
-        "updatedAt": 1796391241061,
+        "updatedAt": 1796420072397,
         "outcomeCount": 13,
         "outcomes": [
           {
             "id": "pm:616902",
             "label": "0 (0 bps)",
-            "labelZh": "0 (0 个基点)",
-            "probability": 0.994,
-            "change24h": -0.1
+            "labelZh": "0（0 bps）",
+            "probability": 0.992,
+            "change24h": -0.2
           },
           {
             "id": "pm:616903",
             "label": "1 (25 bps)",
             "labelZh": "1（25个基点）",
             "probability": 0.005,
-            "change24h": 0.2
+            "change24h": 0.1
           },
           {
             "id": "pm:616904",
             "label": "2 (50 bps)",
             "labelZh": "2 （ 50个基点）",
-            "probability": 0.001,
-            "change24h": null
+            "probability": 0.002,
+            "change24h": 0.1
           },
           {
             "id": "pm:616905",
             "label": "3 (75 bps)",
             "labelZh": "3 （ 75个基点）",
-            "probability": 0.001,
-            "change24h": 0
+            "probability": 0.002,
+            "change24h": 0.1
           },
           {
             "id": "pm:616906",
             "label": "4 (100 bps)",
             "labelZh": "4 （ 100个基点）",
             "probability": 0.001,
-            "change24h": null
+            "change24h": 0.1
           },
           {
             "id": "pm:616907",
@@ -914,21 +847,329 @@
         }
       },
       {
+        "id": "ev:1337182",
+        "title": "US x Iran Effective Ceasefire begins by...? (2 week pause)",
+        "titleZh": "美国x伊朗有效停火始于... ？ （暂停2周）",
+        "category": "geopolitics",
+        "partition": false,
+        "endDate": 1798748940000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 3,
+        "outcomes": [
+          {
+            "id": "pm:6831497",
+            "label": "December 31",
+            "labelZh": "12月31日",
+            "probability": 0.812,
+            "change24h": 1.5
+          },
+          {
+            "id": "pm:6831496",
+            "label": "November 30",
+            "labelZh": "11月30日",
+            "probability": 0.62,
+            "change24h": 7.8
+          },
+          {
+            "id": "pm:6831495",
+            "label": "November 22",
+            "labelZh": "11月22日",
+            "probability": 0.147,
+            "change24h": 4.1
+          }
+        ],
+        "rest": {
+          "probability": 0,
+          "count": 0
+        }
+      },
+      {
+        "id": "ev:634802",
+        "title": "Iran full airspace closure by...?",
+        "titleZh": "伊朗在……之前全面关闭领空？",
+        "category": "geopolitics",
+        "partition": false,
+        "endDate": 1798779540000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 2,
+        "outcomes": [
+          {
+            "id": "pm:3128768",
+            "label": "December 31, 2026",
+            "labelZh": "2026年12月31日",
+            "probability": 0.065,
+            "change24h": -1
+          },
+          {
+            "id": "pm:7393476",
+            "label": "December 15, 2026",
+            "labelZh": "2026年12月15日",
+            "probability": 0.039,
+            "change24h": 1
+          }
+        ],
+        "rest": {
+          "probability": 0,
+          "count": 0
+        }
+      },
+      {
+        "id": "ev:31195",
+        "title": "Putin out as President of Russia by...?",
+        "titleZh": "普京在……之前就任俄罗斯总统？",
+        "category": "geopolitics",
+        "partition": false,
+        "endDate": 1814414340000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 3,
+        "outcomes": [
+          {
+            "id": "pm:2822017",
+            "label": "June 30, 2027",
+            "labelZh": "2027年6月30日",
+            "probability": 0.085,
+            "change24h": null
+          },
+          {
+            "id": "pm:6343893",
+            "label": "March 31, 2027",
+            "labelZh": "2027年3月31日",
+            "probability": 0.055,
+            "change24h": null
+          },
+          {
+            "id": "pm:560317",
+            "label": "December 31, 2026",
+            "labelZh": "2026年12月31日",
+            "probability": 0.013,
+            "change24h": 0.2
+          }
+        ],
+        "rest": {
+          "probability": 0,
+          "count": 0
+        }
+      },
+      {
+        "id": "ev:1267895",
+        "title": "Fed Decision in March?",
+        "titleZh": "美联储将在3月份做出决定？",
+        "category": "central_bank",
+        "partition": true,
+        "endDate": 1805342340000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 5,
+        "outcomes": [
+          {
+            "id": "pm:6322992",
+            "label": "25 bps increase",
+            "labelZh": "增加25个基点",
+            "probability": 0.555,
+            "change24h": -6
+          },
+          {
+            "id": "pm:6322991",
+            "label": "No change",
+            "labelZh": "不变",
+            "probability": 0.38,
+            "change24h": 4.5
+          },
+          {
+            "id": "pm:6322990",
+            "label": "25 bps decrease",
+            "labelZh": "下降25个基点",
+            "probability": 0.042,
+            "change24h": 0.7
+          },
+          {
+            "id": "pm:6322989",
+            "label": "50+ bps decrease",
+            "labelZh": "降低50 +个基点",
+            "probability": 0.012,
+            "change24h": 0.1
+          },
+          {
+            "id": "pm:6322993",
+            "label": "50+ bps increase",
+            "labelZh": "增加50 +个基点",
+            "probability": 0.011,
+            "change24h": null
+          }
+        ],
+        "rest": {
+          "probability": 0,
+          "count": 0
+        }
+      },
+      {
+        "id": "ev:637442",
+        "title": "Next Prime Minister of Spain?",
+        "titleZh": "西班牙首相",
+        "category": "election",
+        "partition": true,
+        "endDate": 1796014740000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 20,
+        "outcomes": [
+          {
+            "id": "pm:2695686",
+            "label": "Alberto Núñez Feijóo",
+            "labelZh": "阿尔韦托·努涅斯·费霍奥",
+            "probability": 0.973,
+            "change24h": -0.2
+          },
+          {
+            "id": "pm:2695678",
+            "label": "Pedro Sánchez",
+            "labelZh": "佩德罗·桑切斯",
+            "probability": 0.006,
+            "change24h": 0.1
+          },
+          {
+            "id": "pm:2695687",
+            "label": "Santiago Abascal",
+            "labelZh": "圣地亚哥阿瓦斯卡尔",
+            "probability": 0.002,
+            "change24h": null
+          },
+          {
+            "id": "pm:2695679",
+            "label": "María Jesús Montero",
+            "labelZh": null,
+            "probability": 0.001,
+            "change24h": null
+          },
+          {
+            "id": "pm:2695680",
+            "label": "Yolanda Díaz",
+            "labelZh": "约兰达·迪亚斯 (Yolanda Díaz)",
+            "probability": 0.001,
+            "change24h": null
+          },
+          {
+            "id": "pm:2695681",
+            "label": "Ernest Urtasun",
+            "labelZh": null,
+            "probability": 0.001,
+            "change24h": null
+          }
+        ],
+        "rest": {
+          "probability": 0.014,
+          "count": 14
+        }
+      },
+      {
+        "id": "ev:96786",
+        "title": "2026 Taiwanese Local Elections: Party Winner",
+        "titleZh": "2026 年台湾地方选举：获胜政党",
+        "category": "election",
+        "partition": true,
+        "endDate": 1795928340000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 3,
+        "outcomes": [
+          {
+            "id": "pm:814612",
+            "label": "Kuomintang (KMT)",
+            "labelZh": "中国国民党（KMT）",
+            "probability": 0.933,
+            "change24h": 0.2
+          },
+          {
+            "id": "pm:814613",
+            "label": "Democratic Progressive Party (DPP)",
+            "labelZh": "民进党",
+            "probability": 0.07,
+            "change24h": 0.3
+          },
+          {
+            "id": "pm:814614",
+            "label": "Taiwan People’s Party (TPP)",
+            "labelZh": "台湾民众党（TPP）",
+            "probability": 0.001,
+            "change24h": null
+          }
+        ],
+        "rest": {
+          "probability": 0,
+          "count": 0
+        }
+      },
+      {
+        "id": "ev:1486517",
+        "title": "US-Iran effective ceasefire continues through...?",
+        "titleZh": "美伊有效停火持续至... ？",
+        "category": "geopolitics",
+        "partition": false,
+        "endDate": 1801427340000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 7,
+        "outcomes": [
+          {
+            "id": "pm:7503884",
+            "label": "December 3, 2026",
+            "labelZh": "2026年12月3日",
+            "probability": 0.918,
+            "change24h": 1.7
+          },
+          {
+            "id": "pm:7489691",
+            "label": "December 7, 2026",
+            "labelZh": "2026年12月7日",
+            "probability": 0.665,
+            "change24h": null
+          },
+          {
+            "id": "pm:7488574",
+            "label": "December 15, 2026",
+            "labelZh": "2026年12月15日",
+            "probability": 0.46,
+            "change24h": -0.5
+          },
+          {
+            "id": "pm:7503886",
+            "label": "December 22, 2026",
+            "labelZh": "2026年12月22日",
+            "probability": 0.32,
+            "change24h": -1.5
+          },
+          {
+            "id": "pm:7488575",
+            "label": "December 31, 2026",
+            "labelZh": "2026年12月31日",
+            "probability": 0.24,
+            "change24h": -3
+          },
+          {
+            "id": "pm:7503885",
+            "label": "January 15, 2027",
+            "labelZh": "2027年1月15日",
+            "probability": 0.215,
+            "change24h": 1
+          }
+        ],
+        "rest": {
+          "probability": 0.17,
+          "count": 1
+        }
+      },
+      {
         "id": "ev:478472",
         "title": "Russia x Ukraine ceasefire agreement by...?",
         "titleZh": "俄罗斯x乌克兰停火协议由... ？",
         "category": "geopolitics",
         "partition": false,
         "endDate": 1814414340000,
-        "updatedAt": 1796391241061,
+        "updatedAt": 1796420072397,
         "outcomeCount": 13,
         "outcomes": [
           {
             "id": "pm:4338140",
             "label": "December 31, 2027",
             "labelZh": "2027年12月31日",
-            "probability": 0.685,
-            "change24h": null
+            "probability": 0.68,
+            "change24h": -0.5
           },
           {
             "id": "pm:4338142",
@@ -967,327 +1208,40 @@
           }
         ],
         "rest": {
-          "probability": 1.86,
+          "probability": 1.855,
           "count": 7
         }
       },
       {
-        "id": "ev:637442",
-        "title": "Next Prime Minister of Spain?",
-        "titleZh": "西班牙首相",
-        "category": "election",
-        "partition": true,
-        "endDate": 1796014740000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 20,
-        "outcomes": [
-          {
-            "id": "pm:2695686",
-            "label": "Alberto Núñez Feijóo",
-            "labelZh": "阿尔韦托·努涅斯·费霍奥",
-            "probability": 0.975,
-            "change24h": 0.1
-          },
-          {
-            "id": "pm:2695678",
-            "label": "Pedro Sánchez",
-            "labelZh": "佩德罗·桑切斯",
-            "probability": 0.005,
-            "change24h": 0
-          },
-          {
-            "id": "pm:2695687",
-            "label": "Santiago Abascal",
-            "labelZh": "圣地亚哥阿瓦斯卡尔",
-            "probability": 0.002,
-            "change24h": null
-          },
-          {
-            "id": "pm:2695679",
-            "label": "María Jesús Montero",
-            "labelZh": "玛丽亚·赫苏斯·蒙特罗",
-            "probability": 0.001,
-            "change24h": null
-          },
-          {
-            "id": "pm:2695680",
-            "label": "Yolanda Díaz",
-            "labelZh": "约兰达·迪亚斯 (Yolanda Díaz)",
-            "probability": 0.001,
-            "change24h": null
-          },
-          {
-            "id": "pm:2695681",
-            "label": "Ernest Urtasun",
-            "labelZh": null,
-            "probability": 0.001,
-            "change24h": null
-          }
-        ],
-        "rest": {
-          "probability": 0.014,
-          "count": 14
-        }
-      },
-      {
-        "id": "ev:31195",
-        "title": "Putin out as President of Russia by...?",
-        "titleZh": "普京在……之前就任俄罗斯总统？",
-        "category": "geopolitics",
-        "partition": false,
-        "endDate": 1814414340000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 3,
-        "outcomes": [
-          {
-            "id": "pm:2822017",
-            "label": "June 30, 2027",
-            "labelZh": "2027年6月30日",
-            "probability": 0.085,
-            "change24h": null
-          },
-          {
-            "id": "pm:6343893",
-            "label": "March 31, 2027",
-            "labelZh": "2027年3月31日",
-            "probability": 0.055,
-            "change24h": null
-          },
-          {
-            "id": "pm:560317",
-            "label": "December 31, 2026",
-            "labelZh": "2026年12月31日",
-            "probability": 0.012,
-            "change24h": 0.1
-          }
-        ],
-        "rest": {
-          "probability": 0,
-          "count": 0
-        }
-      },
-      {
-        "id": "ev:1486517",
-        "title": "US-Iran effective ceasefire continues through...?",
-        "titleZh": "美伊有效停火持续至... ？",
-        "category": "geopolitics",
-        "partition": false,
-        "endDate": 1801427340000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 7,
-        "outcomes": [
-          {
-            "id": "pm:7503884",
-            "label": "December 3, 2026",
-            "labelZh": "2026年12月3日",
-            "probability": 0.93,
-            "change24h": null
-          },
-          {
-            "id": "pm:7489691",
-            "label": "December 7, 2026",
-            "labelZh": "2026 年 12 月 7 日",
-            "probability": 0.7,
-            "change24h": 1.5
-          },
-          {
-            "id": "pm:7488574",
-            "label": "December 15, 2026",
-            "labelZh": "2026年12月15日",
-            "probability": 0.505,
-            "change24h": 2
-          },
-          {
-            "id": "pm:7503886",
-            "label": "December 22, 2026",
-            "labelZh": "2026年12月22日",
-            "probability": 0.34,
-            "change24h": null
-          },
-          {
-            "id": "pm:7488575",
-            "label": "December 31, 2026",
-            "labelZh": "2026年12月31日",
-            "probability": 0.27,
-            "change24h": 0.5
-          },
-          {
-            "id": "pm:7503885",
-            "label": "January 15, 2027",
-            "labelZh": "2027年1月15日",
-            "probability": 0.225,
-            "change24h": 1.5
-          }
-        ],
-        "rest": {
-          "probability": 0.155,
-          "count": 1
-        }
-      },
-      {
-        "id": "ev:1045598",
-        "title": "Russia military action against EU country by...?",
-        "titleZh": "俄罗斯对欧盟国家的军事行动是由……发起的？",
-        "category": "geopolitics",
+        "id": "ev:1274082",
+        "title": "Government shutdown by...?",
+        "titleZh": "政府停摆的原因是……？",
+        "category": "macro",
         "partition": false,
         "endDate": 1830315540000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 2,
-        "outcomes": [
-          {
-            "id": "pm:5203096",
-            "label": "December 31, 2027",
-            "labelZh": "2027年12月31日",
-            "probability": 0.455,
-            "change24h": null
-          },
-          {
-            "id": "pm:4713962",
-            "label": "December 31, 2026",
-            "labelZh": "2026年12月31日",
-            "probability": 0.236,
-            "change24h": 1.4
-          }
-        ],
-        "rest": {
-          "probability": 0,
-          "count": 0
-        }
-      },
-      {
-        "id": "ev:96786",
-        "title": "2026 Taiwanese Local Elections: Party Winner",
-        "titleZh": "2026 年台湾地方选举：获胜政党",
-        "category": "election",
-        "partition": true,
-        "endDate": 1795928340000,
-        "updatedAt": 1796391241061,
+        "updatedAt": 1796420072397,
         "outcomeCount": 3,
         "outcomes": [
           {
-            "id": "pm:814612",
-            "label": "Kuomintang (KMT)",
-            "labelZh": "中国国民党（KMT）",
-            "probability": 0.931,
-            "change24h": 0.8
-          },
-          {
-            "id": "pm:814613",
-            "label": "Democratic Progressive Party (DPP)",
-            "labelZh": "民进党",
-            "probability": 0.071,
-            "change24h": -1
-          },
-          {
-            "id": "pm:814614",
-            "label": "Taiwan People’s Party (TPP)",
-            "labelZh": "台湾民众党（TPP）",
-            "probability": 0.001,
-            "change24h": null
-          }
-        ],
-        "rest": {
-          "probability": 0,
-          "count": 0
-        }
-      },
-      {
-        "id": "ev:48930",
-        "title": "NATO x Russia military clash by...?",
-        "titleZh": "北约与俄罗斯发生军事冲突...... ？",
-        "category": "geopolitics",
-        "partition": false,
-        "endDate": 1798952340000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 1,
-        "outcomes": [
-          {
-            "id": "pm:1090496",
-            "label": "December 31",
-            "labelZh": "12月31日",
-            "probability": 0.115,
-            "change24h": 1
-          }
-        ],
-        "rest": {
-          "probability": 0,
-          "count": 0
-        }
-      },
-      {
-        "id": "ev:435099",
-        "title": "Crude Oil all time high by...?",
-        "titleZh": "原油价格历来高... ？",
-        "category": "energy",
-        "partition": false,
-        "endDate": 1806551940000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 7,
-        "outcomes": [
-          {
-            "id": "pm:7547642",
+            "id": "pm:7560569",
             "label": "December 31, 2027",
             "labelZh": "2027年12月31日",
-            "probability": 0.3,
-            "change24h": -1
+            "probability": 0.66,
+            "change24h": 1.5
           },
           {
-            "id": "pm:7547832",
-            "label": "September 30, 2027",
-            "labelZh": "9月30日",
-            "probability": 0.225,
-            "change24h": -4.5
-          },
-          {
-            "id": "pm:7547625",
-            "label": "June 30, 2027",
-            "labelZh": "2027年6月30日",
-            "probability": 0.19,
-            "change24h": 0.5
-          },
-          {
-            "id": "pm:5426238",
-            "label": "March 31, 2027",
-            "labelZh": "2027年3月31日",
-            "probability": 0.095,
-            "change24h": -0.5
-          },
-          {
-            "id": "pm:2126461",
+            "id": "pm:6364437",
             "label": "December 31",
             "labelZh": "12月31日",
-            "probability": 0.017,
-            "change24h": 0
+            "probability": 0.235,
+            "change24h": -3.5
           },
           {
-            "id": "pm:7547505",
-            "label": "December 18",
-            "labelZh": "12月18日组织",
-            "probability": 0.009,
-            "change24h": -0.2
-          }
-        ],
-        "rest": {
-          "probability": 0.004,
-          "count": 1
-        }
-      },
-      {
-        "id": "ev:73969",
-        "title": "Trump out as President before 2027?",
-        "titleZh": "特朗普在2027年之前就任总统？",
-        "category": "election",
-        "partition": false,
-        "endDate": 1798779540000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 1,
-        "outcomes": [
-          {
-            "id": "pm:666861",
-            "label": "Yes",
-            "labelZh": "是",
-            "probability": 0.014,
-            "change24h": -0.4
+            "id": "pm:6364436",
+            "label": "December 12",
+            "labelZh": "12月12日",
+            "probability": 0.205,
+            "change24h": 2
           }
         ],
         "rest": {
@@ -1296,61 +1250,54 @@
         }
       },
       {
-        "id": "ev:159954",
-        "title": "What will the Fed rate be at the end of 2026?",
-        "titleZh": "2026 年底美联储利率将是多少？",
+        "id": "ev:626860",
+        "title": "How many Fed rate hikes in 2026?",
+        "titleZh": "2026年美联储加息几次？",
         "category": "central_bank",
         "partition": true,
         "endDate": 1798779540000,
-        "updatedAt": 1796391241061,
-        "outcomeCount": 15,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 5,
         "outcomes": [
           {
-            "id": "pm:1168141",
-            "label": "4.25%",
-            "labelZh": null,
-            "probability": 0.948,
-            "change24h": -0.3
+            "id": "pm:2657590",
+            "label": "2 (50 bps)",
+            "labelZh": "2 （ 50个基点）",
+            "probability": 0.965,
+            "change24h": 2.7
           },
           {
-            "id": "pm:1168142",
-            "label": "≥ 4.5%",
-            "labelZh": "4, 5%",
-            "probability": 0.029,
-            "change24h": -0.2
+            "id": "pm:2657589",
+            "label": "1 (25 bps)",
+            "labelZh": "1（25个基点）",
+            "probability": 0.018,
+            "change24h": 0.9
           },
           {
-            "id": "pm:1168140",
-            "label": "4.0%",
-            "labelZh": null,
-            "probability": 0.017,
-            "change24h": 0.8
+            "id": "pm:2657591",
+            "label": "3 (75 bps)",
+            "labelZh": "3 （ 75个基点）",
+            "probability": 0.018,
+            "change24h": -3
           },
           {
-            "id": "pm:1168833",
-            "label": "1.25",
-            "labelZh": null,
-            "probability": 0.003,
-            "change24h": 0.1
+            "id": "pm:2657592",
+            "label": "4 (100 bps)",
+            "labelZh": "4 （ 100个基点）",
+            "probability": 0.001,
+            "change24h": 0
           },
           {
-            "id": "pm:1168139",
-            "label": "3.75%",
-            "labelZh": null,
-            "probability": 0.002,
-            "change24h": -0.4
-          },
-          {
-            "id": "pm:1168832",
-            "label": "≤1.0%",
-            "labelZh": null,
-            "probability": 0.002,
+            "id": "pm:2657593",
+            "label": "5+ (125+ bps)",
+            "labelZh": "5 + （ 125 +个基点）",
+            "probability": 0.001,
             "change24h": null
           }
         ],
         "rest": {
-          "probability": 0.01,
-          "count": 9
+          "probability": 0,
+          "count": 0
         }
       },
       {
@@ -1360,28 +1307,116 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1798779540000,
-        "updatedAt": 1796391241061,
+        "updatedAt": 1796420072397,
         "outcomeCount": 1,
         "outcomes": [
           {
             "id": "pm:2373865",
             "label": "December 31",
             "labelZh": "12月31日",
-            "probability": 0.994,
-            "change24h": 54.4
+            "probability": 0.999,
+            "change24h": 58.4
           }
         ],
         "rest": {
           "probability": 0,
           "count": 0
         }
+      },
+      {
+        "id": "ev:330222",
+        "title": "Pete Hegseth out as Secretary of Defense by...",
+        "titleZh": "皮特·赫格塞斯被任命为国防部长，由……",
+        "category": "geopolitics",
+        "partition": false,
+        "endDate": 1814414340000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 2,
+        "outcomes": [
+          {
+            "id": "pm:7560183",
+            "label": "June 30, 2027",
+            "labelZh": "2027年6月30日",
+            "probability": 0.51,
+            "change24h": 7.5
+          },
+          {
+            "id": "pm:1811265",
+            "label": "December 31",
+            "labelZh": "12月31日",
+            "probability": 0.125,
+            "change24h": 1.5
+          }
+        ],
+        "rest": {
+          "probability": 0,
+          "count": 0
+        }
+      },
+      {
+        "id": "ev:237598",
+        "title": "Iran leader end of 2026?",
+        "titleZh": "2026年底伊朗领导人？",
+        "category": "geopolitics",
+        "partition": true,
+        "endDate": 1798779540000,
+        "updatedAt": 1796420072397,
+        "outcomeCount": 30,
+        "outcomes": [
+          {
+            "id": "pm:1469737",
+            "label": "Mojtaba Khamenei",
+            "labelZh": null,
+            "probability": 0.967,
+            "change24h": -0.1
+          },
+          {
+            "id": "pm:1469734",
+            "label": "No Head of State",
+            "labelZh": "Head of State",
+            "probability": 0.017,
+            "change24h": 0.2
+          },
+          {
+            "id": "pm:1469758",
+            "label": "Alireza Arafi",
+            "labelZh": "阿里雷扎·阿拉菲 (Alireza Arafi)",
+            "probability": 0.008,
+            "change24h": -0.4
+          },
+          {
+            "id": "pm:1469739",
+            "label": "Reza Pahlavi",
+            "labelZh": "礼萨·巴列维",
+            "probability": 0.003,
+            "change24h": 0
+          },
+          {
+            "id": "pm:1469736",
+            "label": "Sadegh Larijani",
+            "labelZh": "萨迪格·拉里贾尼",
+            "probability": 0.002,
+            "change24h": null
+          },
+          {
+            "id": "pm:1469751",
+            "label": "Masoud Pezeshkian",
+            "labelZh": "马苏德·佩泽什基安",
+            "probability": 0.002,
+            "change24h": null
+          }
+        ],
+        "rest": {
+          "probability": 0.025,
+          "count": 24
+        }
       }
     ]
   },
   "meta": {
     "dataset": "prediction.markets",
-    "asof": "2026-12-04T13:39:11.833Z",
-    "generatedAt": "2026-12-04T13:40:58.626Z",
+    "asof": "2026-12-04T21:41:23.343Z",
+    "generatedAt": "2026-12-04T21:43:18.164Z",
     "source": "公开预测市场概率聚合（只读；不含平台标识与链接）",
     "stale": false,
     "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
