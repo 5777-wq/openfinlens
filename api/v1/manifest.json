@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-05T11:50:57.490Z",
+          "generatedAt": "2026-12-05T17:48:11.390Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-05T11:50:57.490Z",
+        "asof": "2026-12-05T17:48:11.390Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-05T11:50:57.490Z",
+          "generatedAt": "2026-12-05T17:48:11.390Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-05T11:50:57.490Z",
+        "asof": "2026-12-05T17:48:11.390Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-05T11:50:57.490Z",
+        "asof": "2026-12-05T17:48:11.390Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,10 +314,10 @@
           "change": -0.06,
           "changePct": -1.04,
           "quoteAt": 1796372078000,
-          "updatedAt": 1796471458291,
+          "updatedAt": 1796492892782,
           "source": "tencent"
         },
-        "asof": "2026-12-05T11:50:58.409Z",
+        "asof": "2026-12-05T17:48:12.783Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "乌克兰国家石油天然气公司 俄罗斯袭击了三个地区的天然气和石油设施||1796471191000",
-          "category": "conflict",
-          "title": "乌克兰国家石油天然气公司：俄罗斯袭击了三个地区的天然气和石油设施。",
+          "id": "欧盟考虑强制大型石油公司储存碳||1796492632000",
+          "category": "macro",
+          "title": "欧盟考虑强制大型石油公司储存碳。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-05T11:46:31.000Z",
-          "country": "乌克兰",
-          "lat": 50.45,
-          "lng": 30.52,
-          "severity": 55,
-          "importance": "med",
+          "publishedAt": "2026-12-05T17:43:52.000Z",
+          "country": "欧元区",
+          "lat": 50.11,
+          "lng": 8.68,
+          "severity": 30,
+          "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-05T11:48:12.205Z",
+        "asof": "2026-12-05T17:45:24.547Z",
         "stale": false,
-        "count": 82,
+        "count": 101,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -654,42 +654,42 @@
           "category": "central_bank",
           "partition": true,
           "endDate": 1796878740000,
-          "updatedAt": 1796470951216,
+          "updatedAt": 1796492431451,
           "outcomeCount": 5,
           "outcomes": [
             {
               "id": "pm:3215008",
               "label": "25 bps increase",
               "labelZh": "增加25个基点",
-              "probability": 0.966,
-              "change24h": 2.6
+              "probability": 0.965,
+              "change24h": 0.3
             },
             {
               "id": "pm:3215007",
               "label": "No change",
               "labelZh": "不变",
               "probability": 0.019,
-              "change24h": 0.4
+              "change24h": 0.2
             },
             {
               "id": "pm:3215009",
               "label": "50+ bps increase",
               "labelZh": "增加50 +个基点",
               "probability": 0.013,
-              "change24h": -3.3
-            },
-            {
-              "id": "pm:3215006",
-              "label": "25 bps decrease",
-              "labelZh": "下降25个基点",
-              "probability": 0.003,
-              "change24h": 0.1
+              "change24h": -0.5
             },
             {
               "id": "pm:3215005",
               "label": "50+ bps decrease",
               "labelZh": "降低50 +个基点",
-              "probability": 0.001,
+              "probability": 0.002,
+              "change24h": 0.1
+            },
+            {
+              "id": "pm:3215006",
+              "label": "25 bps decrease",
+              "labelZh": "下降25个基点",
+              "probability": 0.002,
               "change24h": null
             }
           ],
@@ -698,7 +698,7 @@
             "count": 0
           }
         },
-        "asof": "2026-12-05T11:49:04.219Z",
+        "asof": "2026-12-05T17:46:23.655Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -737,7 +737,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-05T11:50:56.247Z",
+          "asOf": "2026-12-05T17:48:10.177Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -772,7 +772,7 @@
           "fundHoldings": {
             "reportDate": "2026-09-30",
             "reportDateName": "2026年三季报",
-            "lagDays": 66,
+            "lagDays": 67,
             "topAdd": [
               {
                 "code": "688825",
@@ -807,7 +807,7 @@
             ]
           }
         },
-        "asof": "2026-12-05T11:50:56.247Z",
+        "asof": "2026-12-05T17:48:10.177Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -930,19 +930,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-05T11:50:57.490Z",
+          "generatedAt": "2026-12-05T17:48:11.390Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-05T11:50:57.490Z",
+              "lastBuilt": "2026-12-05T17:48:11.390Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-05T11:50:57.490Z",
+        "asof": "2026-12-05T17:48:11.390Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -952,8 +952,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-05T11:50:57.490Z",
-    "generatedAt": "2026-12-05T11:50:57.490Z",
+    "asof": "2026-12-05T17:48:11.390Z",
+    "generatedAt": "2026-12-05T17:48:11.390Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
