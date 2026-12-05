@@ -1,66 +1,54 @@
 {
   "ok": true,
   "data": {
-    "count": 101,
+    "count": 68,
     "windowHours": 6,
     "categories": [
       {
         "id": "market",
-        "count": 55
+        "count": 42
       },
       {
         "id": "conflict",
-        "count": 16
+        "count": 14
       },
       {
         "id": "geopolitics",
-        "count": 13
-      },
-      {
-        "id": "trade",
-        "count": 8
+        "count": 10
       },
       {
         "id": "macro",
-        "count": 6
-      },
-      {
-        "id": "central_bank",
-        "count": 3
+        "count": 2
       }
     ],
     "countries": [
       {
         "name": "伊朗",
-        "count": 33
-      },
-      {
-        "name": "印度",
-        "count": 13
-      },
-      {
-        "name": "美国",
-        "count": 9
+        "count": 34
       },
       {
         "name": "以色列",
         "count": 8
       },
       {
-        "name": "乌克兰",
-        "count": 4
-      },
-      {
         "name": "俄罗斯",
-        "count": 3
+        "count": 5
       },
       {
-        "name": "阿联酋",
-        "count": 3
+        "name": "美国",
+        "count": 4
       },
       {
         "name": "卡塔尔",
         "count": 2
+      },
+      {
+        "name": "意大利",
+        "count": 1
+      },
+      {
+        "name": "乌克兰",
+        "count": 1
       },
       {
         "name": "欧元区",
@@ -77,33 +65,159 @@
       {
         "name": "尼日利亚",
         "count": 1
-      },
-      {
-        "name": "匈牙利",
-        "count": 1
-      },
-      {
-        "name": "巴西",
-        "count": 1
-      },
-      {
-        "name": "墨西哥",
-        "count": 1
-      },
-      {
-        "name": "中国",
-        "count": 1
-      },
-      {
-        "name": "西班牙",
-        "count": 1
-      },
-      {
-        "name": "肯尼亚",
-        "count": 1
       }
     ],
     "events": [
+      {
+        "id": "伊朗 五艘油轮在霍尔木兹海峡以东海域发生爆炸 当地时间12月5日晚 伊朗伊斯兰革命卫队海军表示 当晚在霍尔木兹海峡以东海域 五艘油轮发生爆炸并起火 伊朗伊斯兰革命卫队海军称 这些油轮此前存在多项违规行为 包括非法运输原油 使用未经授权的航线||1796499215000",
+        "category": "conflict",
+        "title": "【伊朗：五艘油轮在霍尔木兹海峡以东海域发生爆炸】当地时间12月5日晚，伊朗伊斯兰革命卫队海军表示，当晚在霍尔木兹海峡以东海域，五艘油轮发生爆炸并起火。伊朗伊斯兰革命卫队海军称，这些油轮此前存在多项违规行为，包括非法运输原油、使用未经授权的航线，以及将货物转运至大型船舶。这些油轮通过关闭定位系统并借助夜色掩护，试图经由未经授权的南部航线秘密运输原油。在霍尔木兹海峡东部海域进行“船对船”转运作业时，发生了爆炸并起火。（央视新闻）",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-05T19:33:35.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "俄国家原子能公司 扎波罗热核电站恢复外部供电 当地时间12月5日 俄罗斯国家原子能公司首席执行官利哈乔夫表示 扎波罗热核电站外部供电已恢复 但目前仍面临柴油储备不足的难题 他指出 俄方正全力以最安全的方式组织燃料运送 央视新闻||1796499081000",
+        "category": "market",
+        "title": "【俄国家原子能公司：扎波罗热核电站恢复外部供电】当地时间12月5日，俄罗斯国家原子能公司首席执行官利哈乔夫表示，扎波罗热核电站外部供电已恢复，但目前仍面临柴油储备不足的难题。他指出，俄方正全力以最安全的方式组织燃料运送。（央视新闻）",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-05T19:31:21.000Z",
+        "country": "俄罗斯",
+        "lat": 55.76,
+        "lng": 37.62,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗革命卫队公共关系办公室通报称 发现并控制了一架美军 海盗 型水面无人机||1796498233000",
+        "category": "market",
+        "title": "伊朗革命卫队公共关系办公室通报称，发现并控制了一架美军“海盗”型水面无人机。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-05T19:17:13.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗革命卫队称 五艘油轮在霍尔木兹海峡附近 通过未经授权渠道进行非法石油转运后发生爆炸||1796496569000",
+        "category": "conflict",
+        "title": "伊朗革命卫队称，五艘油轮在霍尔木兹海峡附近“通过未经授权渠道进行非法石油转运后发生爆炸”。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-05T18:49:29.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "俄罗斯总统普京 我们当然需要吸引有才华 受过良好教育且专业技能过硬的人才来俄罗斯工作 在这里学习的专业技能过硬的人才中 只有10 留在俄罗斯 这是不可接受的 太少了 这很糟糕||1796495868000",
+        "category": "market",
+        "title": "俄罗斯总统普京：我们当然需要吸引有才华、受过良好教育且专业技能过硬的人才来俄罗斯工作。在这里学习的专业技能过硬的人才中，只有10%留在俄罗斯。这是不可接受的。太少了。这很糟糕。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-05T18:37:48.000Z",
+        "country": "俄罗斯",
+        "lat": 55.76,
+        "lng": 37.62,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "俄罗斯总统普京 那些离开的人不仅失去了俄罗斯市场 我们还将把他们挤出其他市场 这一过程正在逐步发生||1796495708000",
+        "category": "market",
+        "title": "俄罗斯总统普京：那些离开的人不仅失去了俄罗斯市场，我们还将把他们挤出其他市场。这一过程正在逐步发生。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-05T18:35:08.000Z",
+        "country": "俄罗斯",
+        "lat": 55.76,
+        "lng": 37.62,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗外长阿拉格奇 伊斯兰堡谅解协议 这件事实在蹊跷 是特朗普本人亲自签署的 这并非奥巴马时期的协议 而是特朗普自己达成的协议 可仅仅两周之内 他就背弃了自己签下的这份文件||1796494860000",
+        "category": "market",
+        "title": "伊朗外长阿拉格奇：《伊斯兰堡谅解协议》这件事实在蹊跷，是特朗普本人亲自签署的。这并非奥巴马时期的协议，而是特朗普自己达成的协议，可仅仅两周之内，他就背弃了自己签下的这份文件。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-05T18:21:00.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "意大利总理梅洛尼 意大利正准备出台新的25亿欧元能源援助法令||1796494110000",
+        "category": "market",
+        "title": "意大利总理梅洛尼：意大利正准备出台新的25亿欧元能源援助法令。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-05T18:08:30.000Z",
+        "country": "意大利",
+        "lat": 41.9,
+        "lng": 12.5,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "巴基斯坦外交部 巴 沙 埃及 土耳其外长在多哈会晤 商讨缓和地区局势||1796493368000",
+        "category": "geopolitics",
+        "title": "巴基斯坦外交部：巴、沙、埃及、土耳其外长在多哈会晤，商讨缓和地区局势。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-05T17:56:08.000Z",
+        "country": "卡塔尔",
+        "lat": 25.29,
+        "lng": 51.53,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "俄罗斯国防部 在包括莫斯科在内的多个地区摧毁了332架乌克兰无人机||1796493356000",
+        "category": "market",
+        "title": "俄罗斯国防部：在包括莫斯科在内的多个地区摧毁了332架乌克兰无人机。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-05T17:55:56.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
       {
         "id": "欧盟考虑强制大型石油公司储存碳||1796492632000",
         "category": "macro",
@@ -975,699 +1089,14 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "埃及外长 应停止外部势力干预中东地区事务 当地时间12月5日 埃及外长阿卜杜勒阿提在卡塔尔出席多哈论坛期间接受总台记者独家采访时表示 外部势力对中东地区局势产生了极其消极的影响 停止外部干预对于解决地区危机至关重要 埃及外长阿卜杜勒阿提表示 一些外部势力正在发挥极其消极的作用 必须对此加以应对 他说||1796477121000",
-        "category": "market",
-        "title": "【埃及外长：应停止外部势力干预中东地区事务】当地时间12月5日，埃及外长阿卜杜勒阿提在卡塔尔出席多哈论坛期间接受总台记者独家采访时表示，外部势力对中东地区局势产生了极其消极的影响，停止外部干预对于解决地区危机至关重要。埃及外长阿卜杜勒阿提表示，一些外部势力正在发挥极其消极的作用，必须对此加以应对。他说，必须停止一切外部干预，这样才能找到解决地区危机的办法。外部干预给中东地区带来了非常恶劣的影响。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T13:25:21.000Z",
-        "country": "卡塔尔",
-        "lat": 25.29,
-        "lng": 51.53,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "俄罗斯外长拉夫罗夫 我认为美国的问题之一在于选举过于频繁 每两年就有一次 许多全球性问题沦为国内政治的牺牲品 候选人竞相压过对方||1796477102000",
-        "category": "geopolitics",
-        "title": "俄罗斯外长拉夫罗夫：我认为美国的问题之一在于选举过于频繁，每两年就有一次。许多全球性问题沦为国内政治的牺牲品，候选人竞相压过对方。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T13:25:02.000Z",
-        "country": "俄罗斯",
-        "lat": 55.76,
-        "lng": 37.62,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "惠誉上调匈牙利主权信用评级展望至 稳定 国际信用评级机构惠誉4日将匈牙利主权信用评级展望由 负面 上调至 稳定 维持其长期发行人违约评级为 bbb 惠誉在报告中说 此次调整主要基于匈牙利新政府的改革议程|6,7|1796477043000",
-        "category": "macro",
-        "title": "【惠誉上调匈牙利主权信用评级展望至“稳定”】国际信用评级机构惠誉4日将匈牙利主权信用评级展望由“负面”上调至“稳定”，维持其长期发行人违约评级为“BBB”。惠誉在报告中说，此次调整主要基于匈牙利新政府的改革议程、经济政策可信度改善，以及匈牙利重新获得欧盟资金。惠誉预计，在欧盟资金支持、汽车产业产能扩大和私人消费回升带动下，匈牙利国内生产总值（GDP）增速将由2026年的1.7%升至2028年的2.6%。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T13:24:03.000Z",
-        "country": "匈牙利",
-        "lat": 47.5,
-        "lng": 19.04,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "俄外长拉夫罗夫在多哈论坛上表示 乌克兰永远不会加入北约 俄罗斯永远不会接受这一点||1796476957000",
-        "category": "geopolitics",
-        "title": "俄外长拉夫罗夫在多哈论坛上表示：乌克兰永远不会加入北约。俄罗斯永远不会接受这一点。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T13:22:37.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "民调 美国人对美军信心跌至新低 最新民意调查结果显示 美国民众对美军的信心跌至新低 越来越多人怀疑美军是否有能力打赢战争 美国 军事时报 网站4日报道 美国罗纳德 里根研究所11月4日至12日对逾2500人所做调查显示||1796476670000",
-        "category": "conflict",
-        "title": "【民调：美国人对美军信心跌至新低】最新民意调查结果显示，美国民众对美军的信心跌至新低，越来越多人怀疑美军是否有能力打赢战争。美国《军事时报》网站4日报道，美国罗纳德·里根研究所11月4日至12日对逾2500人所做调查显示，仅41%的人对美军“很有信心”，与2018年该调查开始时的70%相比减少近30个百分点。美国人对美军的信心从调查开始后持续减少，且最新调查显示，今年降幅尤其显著，从2025年的49%降至41%，减少8个百分点。最新调查中，仅39%的人对美军能打赢一场海外战争很有信心，比去年减少10个百分点。报道说，这一结果可能进一步证明今年2月爆发的伊朗战事影响了美国民众对美军的看法。（新华社）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T13:17:50.000Z",
-        "country": "伊朗",
-        "lat": 35.69,
-        "lng": 51.39,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度石油公司批准18亿美元绿氨及石化项目||1796476333000",
-        "category": "macro",
-        "title": "印度石油公司批准18亿美元绿氨及石化项目。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T13:12:13.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "英国海上贸易行动办公室 在阿联酋附近遭袭油轮上有3名船员被送往医院||1796476171000",
-        "category": "market",
-        "title": "英国海上贸易行动办公室：在阿联酋附近遭袭油轮上有3名船员被送往医院。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T13:09:31.000Z",
-        "country": "阿联酋",
-        "lat": 24.47,
-        "lng": 54.37,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "比特币跌破41000美元 日内跌10 06|06|1796476152000",
-        "category": "market",
-        "title": "比特币跌破41000美元，日内跌10.06%。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T13:09:12.000Z",
-        "country": "美国",
-        "lat": 38.895,
-        "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "英国海上贸易行动办公室将阿联酋富查伊拉附近10海里处发生的事件重新定性为袭击||1796476124000",
-        "category": "conflict",
-        "title": "英国海上贸易行动办公室将阿联酋富查伊拉附近10海里处发生的事件重新定性为袭击。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T13:08:44.000Z",
-        "country": "阿联酋",
-        "lat": 24.47,
-        "lng": 54.37,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "比特币最新下跌13 8 报41 399 77美元 以太坊最新下跌15 07 报1275 44美元|07,399,8|1796476074000",
-        "category": "market",
-        "title": "比特币最新下跌13.8%，报41,399.77美元；以太坊最新下跌15.07%，报1275.44美元",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T13:07:54.000Z",
-        "country": "美国",
-        "lat": 38.895,
-        "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "比亚迪巴西工厂员工规模突破1万人 累计下线新能源车16万辆 当地时间12月2日 比亚迪巴西工厂迎来两项纪录 工厂员工规模突破1万人 累计下线新能源汽车16万辆 自2025年巴西工厂正式落成以来 比亚迪持续推进产能建设与本土化运营||1796475775000",
-        "category": "market",
-        "title": "【比亚迪巴西工厂员工规模突破1万人，累计下线新能源车16万辆】当地时间12月2日，比亚迪巴西工厂迎来两项纪录：工厂员工规模突破1万人，累计下线新能源汽车16万辆。自2025年巴西工厂正式落成以来，比亚迪持续推进产能建设与本土化运营。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T13:02:55.000Z",
-        "country": "巴西",
-        "lat": -15.79,
-        "lng": -47.88,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "以太坊跌破1300美元 日内跌9 05|05|1796475312000",
-        "category": "market",
-        "title": "以太坊跌破1300美元，日内跌9.05%。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:55:12.000Z",
-        "country": "美国",
-        "lat": 38.895,
-        "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "比特币跌破42000美元 日内跌7 89|89|1796473902000",
-        "category": "market",
-        "title": "比特币跌破42000美元，日内跌7.89%。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:31:42.000Z",
-        "country": "美国",
-        "lat": 38.895,
-        "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "the u s said it deported a nicaraguan to mexico||1796473800000",
-        "category": "trade",
-        "title": "The U . S . said it deported a Nicaraguan to Mexico . He actually ended up in Africa",
-        "source": "kjzz.org",
-        "sourceUrl": "https://www.kjzz.org/npr-top-stories/2026-12-05/the-u-s-said-it-deported-a-nicaraguan-to-mexico-he-actually-ended-up-in-africa",
-        "publishedAt": "2026-12-05T12:30:00.000Z",
-        "country": "墨西哥",
-        "lat": 19.43,
-        "lng": -99.13,
-        "severity": 85,
-        "importance": "high",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "nvidia boss says i dont know more than 120 times|120|1796473800000",
-        "category": "trade",
-        "title": "Nvidia boss says  I dont know  more than 120 times during closed - door interview",
-        "source": "midweekherald.co.uk",
-        "sourceUrl": "https://www.midweekherald.co.uk/news/national/26791518.nvidia-boss-says-i-dont-know-120-times-closed-door-interview/",
-        "publishedAt": "2026-12-05T12:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 85,
-        "importance": "high",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "u s loses 6 000 jobs but unemployment falls as|000,6|1796473800000",
-        "category": "central_bank",
-        "title": "U . S . loses 6 , 000 jobs but unemployment falls as retirements , immigration crackdown reshape job marke – Butler Eagle",
-        "source": "butlereagle.com",
-        "sourceUrl": "https://www.butlereagle.com/20261205/u-s-loses-6000-jobs-but-unemployment-falls-as-retirements-immigration-crackdown-reshape-job-marke/",
-        "publishedAt": "2026-12-05T12:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "eyes turn to fed rate decision after surprise us job||1796473800000",
-        "category": "central_bank",
-        "title": "Eyes turn to Fed rate decision after surprise US job losses",
-        "source": "aa.com.tr",
-        "sourceUrl": "https://aa.com.tr/en/economy/eyes-turn-to-fed-rate-decision-after-surprise-us-job-losses/4148756",
-        "publishedAt": "2026-12-05T12:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [
-          "usINX"
-        ],
-        "relatedAssets": [
-          {
-            "sym": "usINX",
-            "rel": "RELATED"
-          },
-          {
-            "sym": "usIXIC",
-            "rel": "RELATED"
-          },
-          {
-            "sym": "usDJI",
-            "rel": "RELATED"
-          },
-          {
-            "sym": "EM:171.US10Y",
-            "rel": "RELATED"
-          },
-          {
-            "sym": "EM:101.GC00Y",
-            "rel": "RELATED"
-          },
-          {
-            "sym": "BTCUSDT",
-            "rel": "RELATED"
-          }
-        ]
-      },
-      {
-        "id": "trump china trade war why tariffs really wont bring back||1796473800000",
-        "category": "trade",
-        "title": "Trump China trade war : Why tariffs really wont bring back American manufacturing",
-        "source": "vox.com",
-        "sourceUrl": "https://www.vox.com/podcasts/512919/trump-tariffs-furniture-manufacturing-china-america",
-        "publishedAt": "2026-12-05T12:30:00.000Z",
-        "country": "中国",
-        "lat": 39.904,
-        "lng": 116.407,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [
-          "sh000001"
-        ],
-        "relatedAssets": [
-          {
-            "sym": "sh000001",
-            "rel": "RELATED"
-          },
-          {
-            "sym": "EM:133.USDCNH",
-            "rel": "RELATED"
-          }
-        ]
-      },
-      {
-        "id": "cuba global isolation deepens losses at the un diplomatic withdrawals||1796473800000",
-        "category": "trade",
-        "title": "Cuba Global Isolation Deepens : Losses at the UN , Diplomatic Withdrawals , and Fading Support in Spain",
-        "source": "cubaheadlines.com",
-        "sourceUrl": "https://www.cubaheadlines.com/articles/347354",
-        "publishedAt": "2026-12-05T12:30:00.000Z",
-        "country": "西班牙",
-        "lat": 40.42,
-        "lng": -3.7,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "paul speaks on incoming democratic majority healthcare presidential run||1796473800000",
-        "category": "trade",
-        "title": "Paul speaks on incoming Democratic majority , healthcare , presidential run",
-        "source": "bgdailynews.com",
-        "sourceUrl": "https://bgdailynews.com/2026/12/05/paul-speaks-on-incoming-democratic-majority-healthcare-presidential-run/",
-        "publishedAt": "2026-12-05T12:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "merry cemetary a colorful expression of faith||1796473800000",
-        "category": "trade",
-        "title": "Merry Cemetary : A Colorful Expression of Faith",
-        "source": "theepochtimes.com",
-        "sourceUrl": "https://www.theepochtimes.com/bright/merry-cemetary-a-colorful-expression-of-faith-6130164",
-        "publishedAt": "2026-12-05T12:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "kenya pipeline projects sh93 68 billion over 25 year crude|25,68|1796473800000",
-        "category": "trade",
-        "title": "Kenya Pipeline projects Sh93 . 68 billion over 25 ‑ year crude storage deal with Gulf Energy",
-        "source": "kenya-today.com",
-        "sourceUrl": "https://kenya-today.com/report-kenya-pipeline-projects-sh9368-billion-over-25year-crude-storage-deal-with-gulf-energy-38536/",
-        "publishedAt": "2026-12-05T12:30:00.000Z",
-        "country": "肯尼亚",
-        "lat": -1.29,
-        "lng": 36.82,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [
-          "EM:102.CL00Y"
-        ],
-        "relatedAssets": []
-      },
-      {
-        "id": "carney says some data compromised in suspected ai cyber attacks||1796473800000",
-        "category": "trade",
-        "title": "Carney says some data compromised in suspected AI cyber attacks",
-        "source": "ottawacitizen.com",
-        "sourceUrl": "https://ottawacitizen.com/public-service/suspected-ai-cyber-attacks-compromise-government-data/",
-        "publishedAt": "2026-12-05T12:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "泽连斯基 俄核科研机构弹药生产设施爆炸与乌无关 对于俄罗斯一核科研机构弹药生产设施日前发生的爆炸 乌克兰总统泽连斯基4日晚表示 乌克兰与这一事件无关 据 基辅邮报 报道 泽连斯基称 俄罗斯下诺夫哥罗德州萨罗夫市的||1796473657000",
-        "category": "conflict",
-        "title": "【泽连斯基：俄核科研机构弹药生产设施爆炸与乌无关】对于俄罗斯一核科研机构弹药生产设施日前发生的爆炸，乌克兰总统泽连斯基4日晚表示，乌克兰与这一事件无关。据《基辅邮报》报道，泽连斯基称，俄罗斯下诺夫哥罗德州萨罗夫市的“异常情况”与乌克兰无关，爆炸是俄方“自己造成”的。俄罗斯联邦核中心-全俄实验物理科学研究所说，该机构位于萨罗夫市的一处常规弹药生产设施3日晚发生发射药爆炸并引发火灾，造成员工死亡，此次事故与无人机袭击无关。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:27:37.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度财长西塔拉曼 外国组合投资 fpi 的流入周期已经开始||1796473466000",
-        "category": "market",
-        "title": "印度财长西塔拉曼：外国组合投资（FPI）的流入周期已经开始。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:24:26.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "伊朗外长阿拉格齐在卡塔尔多哈论坛期间会见了沙特外交大臣费萨尔||1796473288000",
-        "category": "geopolitics",
-        "title": "伊朗外长阿拉格齐在卡塔尔多哈论坛期间会见了沙特外交大臣费萨尔。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:21:28.000Z",
-        "country": "伊朗",
-        "lat": 35.69,
-        "lng": 51.39,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "阿曼外交大臣 与伊朗外长阿拉格齐举行了会晤 我们坦诚地讨论了若干问题 其中首要的是地区局势 以及有必要摆脱紧张与不确定性 转向务实的政治与外交接触 只有建立一个以尊重主权和正当利益为基础的稳定周边环境 我们各国才能克服当前的困难 我们的人民才能将精力投入发展与繁荣||1796473181000",
-        "category": "geopolitics",
-        "title": "阿曼外交大臣：与伊朗外长阿拉格齐举行了会晤。我们坦诚地讨论了若干问题，其中首要的是地区局势，以及有必要摆脱紧张与不确定性，转向务实的政治与外交接触。只有建立一个以尊重主权和正当利益为基础的稳定周边环境，我们各国才能克服当前的困难，我们的人民才能将精力投入发展与繁荣。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:19:41.000Z",
-        "country": "伊朗",
-        "lat": 35.69,
-        "lng": 51.39,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度财长西塔拉曼 敦促行业提高工资||1796472801000",
-        "category": "market",
-        "title": "印度财长西塔拉曼：敦促行业提高工资。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:13:21.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度财长西塔拉曼 认为加息不会影响经济增长||1796472780000",
-        "category": "central_bank",
-        "title": "印度财长西塔拉曼：认为加息不会影响经济增长。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:13:00.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度财政部长 将于12月10日再次会见英国财政大臣||1796472765000",
-        "category": "market",
-        "title": "印度财政部长：将于12月10日再次会见英国财政大臣。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:12:45.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度财政部长 希望解决英国散装苏格兰威士忌进口问题||1796472759000",
-        "category": "market",
-        "title": "印度财政部长：希望解决英国散装苏格兰威士忌进口问题。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:12:39.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度财政部长 周五与英国财政大臣讨论了英国散装苏格兰威士忌进口问题||1796472731000",
-        "category": "market",
-        "title": "印度财政部长：周五与英国财政大臣讨论了英国散装苏格兰威士忌进口问题。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:12:11.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度财政部长 将妥善处理英国散装苏格兰威士忌进口问题||1796472701000",
-        "category": "market",
-        "title": "印度财政部长：将妥善处理英国散装苏格兰威士忌进口问题。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:11:41.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "英国海上贸易行动办公室 ukmto 收到报告称 阿联酋富查伊拉以东10海里处一艘油轮 发生安全事件 油轮及船员状况不明 未报告环境影响||1796472603000",
-        "category": "market",
-        "title": "英国海上贸易行动办公室（UKMTO）收到报告称，阿联酋富查伊拉以东10海里处一艘油轮 发生安全事件。油轮及船员状况不明，未报告环境影响。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:10:03.000Z",
-        "country": "阿联酋",
-        "lat": 24.47,
-        "lng": 54.37,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度财政部长 正在研究针对外国投资者税收调整的意见||1796472581000",
-        "category": "market",
-        "title": "印度财政部长：正在研究针对外国投资者税收调整的意见。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:09:41.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度财政部长 政府正在采取供给侧措施||1796472501000",
-        "category": "market",
-        "title": "印度财政部长：政府正在采取供给侧措施。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:08:21.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度财政部长 需要解决通胀问题||1796472494000",
-        "category": "macro",
-        "title": "印度财政部长：需要解决通胀问题。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:08:14.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度财政部长 将实现2027财年预算中预计的收入目标||1796472449000",
-        "category": "market",
-        "title": "印度财政部长：将实现2027财年预算中预计的收入目标。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:07:29.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度财政部长 有信心实现2027财年财政赤字目标||1796472430000",
-        "category": "market",
-        "title": "印度财政部长：有信心实现2027财年财政赤字目标。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:07:10.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "全球陆上单体最大风电第二批首台风机并网 12月5日 国家电投乌兰察布风电基地一期600万千瓦示范项目第二批120万千瓦本地消纳工程首台风机成功并网发电 当前正值冬季用电高峰期 项目并网将为迎峰度冬能源保供注入新的绿色动力 乌兰察布风电基地总装机600万千瓦 是全球陆上单体最大风电项目 也是国内首个大规模可再生能源平价上网示范项目 本次并网的第二批120万千瓦共131台大功率风机 实现核心设备国产化||1796472182000",
-        "category": "market",
-        "title": "【全球陆上单体最大风电第二批首台风机并网】12月5日，国家电投乌兰察布风电基地一期600万千瓦示范项目第二批120万千瓦本地消纳工程首台风机成功并网发电。当前正值冬季用电高峰期，项目并网将为迎峰度冬能源保供注入新的绿色动力。乌兰察布风电基地总装机600万千瓦，是全球陆上单体最大风电项目，也是国内首个大规模可再生能源平价上网示范项目。本次并网的第二批120万千瓦共131台大功率风机，实现核心设备国产化。项目计划年底全容量并网，年供绿电约30亿千瓦时，相当于替代标准煤约90万吨，减排二氧化碳约246万吨。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:03:02.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "世界银行高管表示 下一轮融资至少为贫困国家筹集1000亿美元||1796472096000",
-        "category": "macro",
-        "title": "世界银行高管表示，下一轮融资至少为贫困国家筹集1000亿美元。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T12:01:36.000Z",
-        "country": "美国",
-        "lat": 38.895,
-        "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "12月5日 新闻联播 主要内容 今天 新闻联播 主要内容有 1 勇毅前行开新局 2026年中国经济回望 全国统一大市场建设向纵深推进|1,10,11,12,13,2,3,4,5,6,7,8,9|1796471323000",
-        "category": "market",
-        "title": "【12月5日《新闻联播》主要内容】今天《新闻联播》主要内容有：1.【勇毅前行开新局——2026年中国经济回望】全国统一大市场建设向纵深推进； 2.丁薛祥出席2026年郑州—卢森堡“空中丝绸之路”国际合作论坛并会见与会外国领导人； 3.夯实粮食丰产基础 高标准农田加紧建设； 4.【学习贯彻五中全会精神在基层】江西南昌：把民生实事办到群众心坎上 内蒙古包头：把服务新就业群体的工作做细做实； 5.天问二号探测器首次成功开展小行星采样； 6.CR450动车组完成设计定型 主要技术指标国际领先； 7.各地开展志愿服务活动 弘扬志愿精神； 8.国务院安委会对福建宁德福鼎段吉坑隧道车辆着火事故查处挂牌督办； 9.北方多地积极应对雨雪降温天气； 10.国内联播快讯： （1）成渝地区双城经济圈建设六年进出口近12万亿元； （2）2026腾冲科学家论坛开幕； （3）《2026年雄安新区人才需求目录》发布； （4）我国4500米级深海遥控潜水器“海马”号完成1000潜次作业任务； （5）第十四届全球视频媒体论坛在长沙举行； 11.俄称对乌克兰多地发动大规模打击 乌称基辅市遭袭 俄对英法领导人通话内容表达严重关切 英法发表声明否认通话真实性； 12.美媒称美军F-16战机在霍尔木兹海峡附近坠毁 伊朗称美军战机“误击”导致坠毁； 13.国际联播快讯： （1）南共市首脑会议聚焦区域一体化等议题； （2）古巴国家主席谴责飞机公然侵犯古领空； （3）粮农组织发募资倡议应对厄尔尼诺等冲击； （4）世界经济论坛称邀请拉加德出任主席。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T11:48:43.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "乌克兰国家石油天然气公司 俄罗斯袭击了三个地区的天然气和石油设施||1796471191000",
-        "category": "conflict",
-        "title": "乌克兰国家石油天然气公司：俄罗斯袭击了三个地区的天然气和石油设施。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-05T11:46:31.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
       }
     ]
   },
   "meta": {
     "dataset": "events.global",
-    "asof": "2026-12-05T17:45:24.547Z",
-    "generatedAt": "2026-12-05T17:48:11.390Z",
-    "source": "GDELT DOC 2.0 (artlist) + 新浪财经7x24",
+    "asof": "2026-12-05T19:35:11.398Z",
+    "generatedAt": "2026-12-05T19:38:10.882Z",
+    "source": "新浪财经7x24",
     "stale": false,
     "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
     "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"

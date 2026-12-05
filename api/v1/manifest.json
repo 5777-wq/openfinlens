@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-05T17:48:11.390Z",
+          "generatedAt": "2026-12-05T19:38:10.882Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-05T17:48:11.390Z",
+        "asof": "2026-12-05T19:38:10.882Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-05T17:48:11.390Z",
+          "generatedAt": "2026-12-05T19:38:10.882Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-05T17:48:11.390Z",
+        "asof": "2026-12-05T19:38:10.882Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-05T17:48:11.390Z",
+        "asof": "2026-12-05T19:38:10.882Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,10 +314,10 @@
           "change": -0.06,
           "changePct": -1.04,
           "quoteAt": 1796372078000,
-          "updatedAt": 1796492892782,
+          "updatedAt": 1796499491629,
           "source": "tencent"
         },
-        "asof": "2026-12-05T17:48:12.783Z",
+        "asof": "2026-12-05T19:38:11.936Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "欧盟考虑强制大型石油公司储存碳||1796492632000",
-          "category": "macro",
-          "title": "欧盟考虑强制大型石油公司储存碳。",
+          "id": "伊朗 五艘油轮在霍尔木兹海峡以东海域发生爆炸 当地时间12月5日晚 伊朗伊斯兰革命卫队海军表示 当晚在霍尔木兹海峡以东海域 五艘油轮发生爆炸并起火 伊朗伊斯兰革命卫队海军称 这些油轮此前存在多项违规行为 包括非法运输原油 使用未经授权的航线||1796499215000",
+          "category": "conflict",
+          "title": "【伊朗：五艘油轮在霍尔木兹海峡以东海域发生爆炸】当地时间12月5日晚，伊朗伊斯兰革命卫队海军表示，当晚在霍尔木兹海峡以东海域，五艘油轮发生爆炸并起火。伊朗伊斯兰革命卫队海军称，这些油轮此前存在多项违规行为，包括非法运输原油、使用未经授权的航线，以及将货物转运至大型船舶。这些油轮通过关闭定位系统并借助夜色掩护，试图经由未经授权的南部航线秘密运输原油。在霍尔木兹海峡东部海域进行“船对船”转运作业时，发生了爆炸并起火。（央视新闻）",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-05T17:43:52.000Z",
-          "country": "欧元区",
-          "lat": 50.11,
-          "lng": 8.68,
+          "publishedAt": "2026-12-05T19:33:35.000Z",
+          "country": "伊朗",
+          "lat": 35.69,
+          "lng": 51.39,
           "severity": 30,
           "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-05T17:45:24.547Z",
+        "asof": "2026-12-05T19:35:11.398Z",
         "stale": false,
-        "count": 101,
+        "count": 68,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -654,29 +654,36 @@
           "category": "central_bank",
           "partition": true,
           "endDate": 1796878740000,
-          "updatedAt": 1796492431451,
+          "updatedAt": 1796499271848,
           "outcomeCount": 5,
           "outcomes": [
             {
               "id": "pm:3215008",
               "label": "25 bps increase",
               "labelZh": "增加25个基点",
-              "probability": 0.965,
-              "change24h": 0.3
+              "probability": 0.966,
+              "change24h": 0.4
             },
             {
               "id": "pm:3215007",
               "label": "No change",
               "labelZh": "不变",
-              "probability": 0.019,
-              "change24h": 0.2
+              "probability": 0.018,
+              "change24h": 0.1
             },
             {
               "id": "pm:3215009",
               "label": "50+ bps increase",
               "labelZh": "增加50 +个基点",
               "probability": 0.013,
-              "change24h": -0.5
+              "change24h": -0.7
+            },
+            {
+              "id": "pm:3215006",
+              "label": "25 bps decrease",
+              "labelZh": "下降25个基点",
+              "probability": 0.006,
+              "change24h": 0.4
             },
             {
               "id": "pm:3215005",
@@ -684,13 +691,6 @@
               "labelZh": "降低50 +个基点",
               "probability": 0.002,
               "change24h": 0.1
-            },
-            {
-              "id": "pm:3215006",
-              "label": "25 bps decrease",
-              "labelZh": "下降25个基点",
-              "probability": 0.002,
-              "change24h": null
             }
           ],
           "rest": {
@@ -698,7 +698,7 @@
             "count": 0
           }
         },
-        "asof": "2026-12-05T17:46:23.655Z",
+        "asof": "2026-12-05T19:36:22.162Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -737,7 +737,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-05T17:48:10.177Z",
+          "asOf": "2026-12-05T19:38:09.499Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -807,7 +807,7 @@
             ]
           }
         },
-        "asof": "2026-12-05T17:48:10.177Z",
+        "asof": "2026-12-05T19:38:09.499Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -930,19 +930,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-05T17:48:11.390Z",
+          "generatedAt": "2026-12-05T19:38:10.882Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-05T17:48:11.390Z",
+              "lastBuilt": "2026-12-05T19:38:10.882Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-05T17:48:11.390Z",
+        "asof": "2026-12-05T19:38:10.882Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -952,8 +952,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-05T17:48:11.390Z",
-    "generatedAt": "2026-12-05T17:48:11.390Z",
+    "asof": "2026-12-05T19:38:10.882Z",
+    "generatedAt": "2026-12-05T19:38:10.882Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
