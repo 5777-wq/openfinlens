@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-06T21:29:45.789Z",
+          "generatedAt": "2026-12-06T23:40:14.002Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-06T21:29:45.789Z",
+        "asof": "2026-12-06T23:40:14.002Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-06T21:29:45.789Z",
+          "generatedAt": "2026-12-06T23:40:14.002Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-06T21:29:45.789Z",
+        "asof": "2026-12-06T23:40:14.002Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-06T21:29:45.789Z",
+        "asof": "2026-12-06T23:40:14.002Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,12 +314,12 @@
           "change": -0.06,
           "changePct": -1.04,
           "quoteAt": 1796372078000,
-          "updatedAt": 1796592586526,
+          "updatedAt": 1796600414772,
           "source": "tencent"
         },
-        "asof": "2026-12-06T21:29:46.820Z",
+        "asof": "2026-12-06T23:40:15.102Z",
         "stale": false,
-        "count": 194,
+        "count": 193,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
         "note": "实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。"
       },
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "新西兰经济研究所 新西兰联储影子委员会建议上调利率||1796590882000",
+          "id": "首批主动etf调仓动向浮现 多只产品拓展行业配置范围 自首批主动etf产品在11月9日全部成立以来 18只产品大多运作了满一个月时间 基金经理的调仓换股路径逐渐浮出水面 对比上市前持仓公告与最新申购赎回清单可以发现 多只产品在保留科技龙头的同时 拓宽了行业配置 比如 目前收益率最高的景气均衡主动etf永赢增配了黄金||1796600046000",
           "category": "market",
-          "title": "新西兰经济研究所：新西兰联储影子委员会建议上调利率。",
+          "title": "【首批主动ETF调仓动向浮现 多只产品拓展行业配置范围】自首批主动ETF产品在11月9日全部成立以来，18只产品大多运作了满一个月时间，基金经理的调仓换股路径逐渐浮出水面。对比上市前持仓公告与最新申购赎回清单可以发现，多只产品在保留科技龙头的同时，拓宽了行业配置。比如，目前收益率最高的景气均衡主动ETF永赢增配了黄金、油气和航空，规模最大的大盘成长主动ETF摩根则加仓了消费、医药。首月业绩同样拉开差距，Wind数据显示，截至12月4日，首批主动ETF中有4只成立以来取得正收益，两只均衡型产品暂居前两位，18只产品首尾相差超7个百分点。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-06T21:01:22.000Z",
-          "country": "新西兰",
-          "lat": -41.29,
-          "lng": 174.78,
+          "publishedAt": "2026-12-06T23:34:06.000Z",
+          "country": null,
+          "lat": null,
+          "lng": null,
           "severity": 30,
           "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-06T21:27:00.020Z",
+        "asof": "2026-12-06T23:37:26.471Z",
         "stale": false,
-        "count": 68,
+        "count": 59,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -654,21 +654,21 @@
           "category": "central_bank",
           "partition": true,
           "endDate": 1796878740000,
-          "updatedAt": 1796592388780,
+          "updatedAt": 1796600187924,
           "outcomeCount": 5,
           "outcomes": [
             {
               "id": "pm:3215008",
               "label": "25 bps increase",
               "labelZh": "增加25个基点",
-              "probability": 0.97,
-              "change24h": 0.4
+              "probability": 0.969,
+              "change24h": 0.3
             },
             {
               "id": "pm:3215007",
               "label": "No change",
               "labelZh": "不变",
-              "probability": 0.018,
+              "probability": 0.017,
               "change24h": 0.1
             },
             {
@@ -679,18 +679,18 @@
               "change24h": -0.1
             },
             {
-              "id": "pm:3215005",
-              "label": "50+ bps decrease",
-              "labelZh": "降低50 +个基点",
-              "probability": 0.003,
-              "change24h": 0.1
-            },
-            {
               "id": "pm:3215006",
               "label": "25 bps decrease",
               "labelZh": "下降25个基点",
+              "probability": 0.003,
+              "change24h": null
+            },
+            {
+              "id": "pm:3215005",
+              "label": "50+ bps decrease",
+              "labelZh": "降低50 +个基点",
               "probability": 0.002,
-              "change24h": -0.4
+              "change24h": 0.1
             }
           ],
           "rest": {
@@ -698,7 +698,7 @@
             "count": 0
           }
         },
-        "asof": "2026-12-06T21:28:00.157Z",
+        "asof": "2026-12-06T23:38:30.445Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -737,7 +737,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-06T21:29:44.228Z",
+          "asOf": "2026-12-06T23:40:12.932Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -807,7 +807,7 @@
             ]
           }
         },
-        "asof": "2026-12-06T21:29:44.228Z",
+        "asof": "2026-12-06T23:40:12.932Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -930,19 +930,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-06T21:29:45.789Z",
+          "generatedAt": "2026-12-06T23:40:14.002Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-06T21:29:45.789Z",
+              "lastBuilt": "2026-12-06T23:40:14.002Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-06T21:29:45.789Z",
+        "asof": "2026-12-06T23:40:14.002Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -952,8 +952,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-06T21:29:45.789Z",
-    "generatedAt": "2026-12-06T21:29:45.789Z",
+    "asof": "2026-12-06T23:40:14.002Z",
+    "generatedAt": "2026-12-06T23:40:14.002Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
