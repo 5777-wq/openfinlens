@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-07T04:38:12.335Z",
+          "generatedAt": "2026-12-07T12:16:08.985Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-07T04:38:12.335Z",
+        "asof": "2026-12-07T12:16:08.985Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-07T04:38:12.335Z",
+          "generatedAt": "2026-12-07T12:16:08.985Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-07T04:38:12.335Z",
+        "asof": "2026-12-07T12:16:08.985Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-07T04:38:12.335Z",
+        "asof": "2026-12-07T12:16:08.985Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -306,20 +306,20 @@
           "name": "中国石化",
           "market": "cn",
           "kind": "stock",
-          "price": 5.78,
+          "price": 5.86,
           "prevClose": 5.73,
           "open": 5.77,
-          "high": 5.82,
+          "high": 5.87,
           "low": 5.72,
-          "change": 0.05,
-          "changePct": 0.87,
-          "quoteAt": 1796616353000,
-          "updatedAt": 1796618293249,
+          "change": 0.13,
+          "changePct": 2.27,
+          "quoteAt": 1796631297000,
+          "updatedAt": 1796645770085,
           "source": "tencent"
         },
-        "asof": "2026-12-07T04:38:14.061Z",
+        "asof": "2026-12-07T12:16:10.086Z",
         "stale": false,
-        "count": 194,
+        "count": 165,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
         "note": "实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。"
       },
@@ -559,25 +559,25 @@
           }
         ],
         "sample": {
-          "id": "江苏扬州市江都区发生3 9级地震 震源深度20千米 据中国地震台网正式测定 11月11日6时15分 江苏扬州市江都区 北纬32 62度 东经119 60度||1794352741000",
-          "category": "market",
-          "title": "【江苏扬州市江都区发生3.9级地震 震源深度20千米】据中国地震台网正式测定，11月11日6时15分，江苏扬州市江都区（北纬32.62度，东经119.60度）发生3.9级地震，震源深度20千米。",
+          "id": "以色列央行货币政策委员会全体成员在11月23日投票决定将基准利率维持在3 25|25|1796645222000",
+          "category": "central_bank",
+          "title": "以色列央行货币政策委员会全体成员在11月23日投票决定将基准利率维持在3.25%。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-11-10T23:19:01.000Z",
-          "country": "中国",
-          "lat": 39.904,
-          "lng": 116.407,
-          "severity": 55,
-          "importance": "med",
+          "publishedAt": "2026-12-07T12:07:02.000Z",
+          "country": "以色列",
+          "lat": 32.08,
+          "lng": 34.78,
+          "severity": 30,
+          "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-11-10T23:19:19.682Z",
-        "stale": true,
-        "count": 117,
+        "asof": "2026-12-07T12:12:17.092Z",
+        "stale": false,
+        "count": 56,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
-        "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。 上游采集任务多轮未更新，数据可能滞后。"
+        "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
       {
         "id": "prediction.markets",
@@ -654,43 +654,43 @@
           "category": "central_bank",
           "partition": true,
           "endDate": 1796878740000,
-          "updatedAt": 1796618065577,
+          "updatedAt": 1796645427463,
           "outcomeCount": 5,
           "outcomes": [
             {
               "id": "pm:3215008",
               "label": "25 bps increase",
               "labelZh": "增加25个基点",
-              "probability": 0.972,
-              "change24h": 0.4
+              "probability": 0.97,
+              "change24h": 0
             },
             {
               "id": "pm:3215007",
               "label": "No change",
               "labelZh": "不变",
-              "probability": 0.014,
+              "probability": 0.016,
               "change24h": -0.1
             },
             {
               "id": "pm:3215009",
               "label": "50+ bps increase",
               "labelZh": "增加50 +个基点",
-              "probability": 0.011,
-              "change24h": -0.1
+              "probability": 0.012,
+              "change24h": null
             },
             {
               "id": "pm:3215006",
               "label": "25 bps decrease",
               "labelZh": "下降25个基点",
-              "probability": 0.003,
+              "probability": 0.004,
               "change24h": 0.1
             },
             {
               "id": "pm:3215005",
               "label": "50+ bps decrease",
               "labelZh": "降低50 +个基点",
-              "probability": 0.001,
-              "change24h": null
+              "probability": 0.002,
+              "change24h": 0.1
             }
           ],
           "rest": {
@@ -698,7 +698,7 @@
             "count": 0
           }
         },
-        "asof": "2026-12-07T04:36:26.775Z",
+        "asof": "2026-12-07T12:14:14.991Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -737,7 +737,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-07T04:38:11.374Z",
+          "asOf": "2026-12-07T12:16:07.987Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -748,9 +748,9 @@
             }
           ],
           "etf": {
-            "asOf": "2026-12-03",
-            "published": "2026-12-03",
-            "lagDays": 4,
+            "asOf": "2026-12-04",
+            "published": "2026-12-06",
+            "lagDays": 3,
             "funds": [
               {
                 "key": "spmo",
@@ -772,7 +772,7 @@
           "fundHoldings": {
             "reportDate": "2026-09-30",
             "reportDateName": "2026年三季报",
-            "lagDays": 42,
+            "lagDays": 69,
             "topAdd": [
               {
                 "code": "688825",
@@ -807,7 +807,7 @@
             ]
           }
         },
-        "asof": "2026-12-07T04:38:11.374Z",
+        "asof": "2026-12-07T12:16:07.987Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -930,19 +930,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-07T04:38:12.335Z",
+          "generatedAt": "2026-12-07T12:16:08.985Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-07T04:38:12.335Z",
+              "lastBuilt": "2026-12-07T12:16:08.985Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-07T04:38:12.335Z",
+        "asof": "2026-12-07T12:16:08.985Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -952,8 +952,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-07T04:38:12.335Z",
-    "generatedAt": "2026-12-07T04:38:12.335Z",
+    "asof": "2026-12-07T12:16:08.985Z",
+    "generatedAt": "2026-12-07T12:16:08.985Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
