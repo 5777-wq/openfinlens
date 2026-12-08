@@ -8,17 +8,10 @@
       "day": {
         "interval": "day",
         "count": 160,
-        "asof": "2026-12-07",
+        "asof": "2026-12-08",
         "stale": false,
         "source": "tencent/eastmoney/binance（经 js/sources 适配器）",
         "rows": [
-          {
-            "time": "2026-07-01",
-            "open": 58624.71,
-            "high": 61334,
-            "low": 57800.19,
-            "close": 60024
-          },
           {
             "time": "2026-07-02",
             "open": 60024,
@@ -1130,7 +1123,14 @@
             "open": 46428.48,
             "high": 48766.96,
             "low": 45867.57,
-            "close": 47909.58
+            "close": 47428.06
+          },
+          {
+            "time": "2026-12-08",
+            "open": 47427.88,
+            "high": 47578.43,
+            "low": 46755.68,
+            "close": 46872.87
           }
         ]
       },
@@ -1867,7 +1867,7 @@
             "open": 46428.48,
             "high": 48766.96,
             "low": 45867.57,
-            "close": 47909.58
+            "close": 46872.87
           }
         ]
       },
@@ -2296,7 +2296,7 @@
             "open": 59612.77,
             "high": 61500,
             "low": 40832.87,
-            "close": 47909.58
+            "close": 46872.87
           }
         ]
       }
@@ -2304,8 +2304,8 @@
   },
   "meta": {
     "dataset": "klines.symbol",
-    "asof": "2026-12-07",
-    "generatedAt": "2026-12-07T16:09:28.348Z",
+    "asof": "2026-12-08",
+    "generatedAt": "2026-12-08T01:58:40.563Z",
     "source": "腾讯 ifzq / 东方财富 push2his / 币安 klines（复用 js/sources 口径）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
