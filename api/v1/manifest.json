@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-09T02:01:33.959Z",
+          "generatedAt": "2026-12-09T08:04:13.980Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-09T02:01:33.959Z",
+        "asof": "2026-12-09T08:04:13.980Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-09T02:01:33.959Z",
+          "generatedAt": "2026-12-09T08:04:13.980Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-09T02:01:33.959Z",
+        "asof": "2026-12-09T08:04:13.980Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-09T02:01:33.959Z",
+        "asof": "2026-12-09T08:04:13.980Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -306,18 +306,18 @@
           "name": "中国石化",
           "market": "cn",
           "kind": "stock",
-          "price": 5.8,
+          "price": 5.86,
           "prevClose": 5.86,
           "open": 5.89,
           "high": 5.93,
-          "low": 5.8,
-          "change": -0.06,
-          "changePct": -1.02,
-          "quoteAt": 1796781691000,
-          "updatedAt": 1796781694661,
+          "low": 5.79,
+          "change": 0,
+          "changePct": 0,
+          "quoteAt": 1796803444000,
+          "updatedAt": 1796803454677,
           "source": "tencent"
         },
-        "asof": "2026-12-09T02:01:35.086Z",
+        "asof": "2026-12-09T08:04:15.044Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "日本广岛市一诊所发生枪击事件 2人受伤 据日本警方消息 当地时间12月9日上午9时许 警方接到报警称 广岛市安佐南区一家牙科诊所内有人遭到枪击 警方随后确认该建筑物内有两人受伤 现场发现疑似手枪的物品 目前 警方正在对事件的具体情况展开调查||1796781127000",
-          "category": "market",
-          "title": "【日本广岛市一诊所发生枪击事件 2人受伤】据日本警方消息，当地时间12月9日上午9时许，警方接到报警称，广岛市安佐南区一家牙科诊所内有人遭到枪击。警方随后确认该建筑物内有两人受伤，现场发现疑似手枪的物品。目前，警方正在对事件的具体情况展开调查。",
+          "id": "土耳其央行通过传统方式开启1周期黄金兑里拉卖出侧掉期拍卖 规模6吨||1796803226000",
+          "category": "central_bank",
+          "title": "土耳其央行通过传统方式开启1周期黄金兑里拉卖出侧掉期拍卖，规模6吨。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-09T01:52:07.000Z",
-          "country": "日本",
-          "lat": 35.68,
-          "lng": 139.69,
+          "publishedAt": "2026-12-09T08:00:26.000Z",
+          "country": "土耳其",
+          "lat": 39.93,
+          "lng": 32.86,
           "severity": 30,
           "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-09T01:58:40.776Z",
+        "asof": "2026-12-09T08:01:20.971Z",
         "stale": false,
-        "count": 67,
+        "count": 90,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -648,49 +648,49 @@
           }
         ],
         "sample": {
-          "id": "ev:699735",
-          "title": "US announces end of Iranian blockade by...?",
-          "titleZh": "美国宣布结束对伊朗的封锁…… ？",
-          "category": "geopolitics",
-          "partition": false,
-          "endDate": 1806551940000,
-          "updatedAt": 1796781523058,
+          "id": "ev:770450",
+          "title": "Fed Decision in December?",
+          "titleZh": "美联储12月份的决定？",
+          "category": "central_bank",
+          "partition": true,
+          "endDate": 1796878740000,
+          "updatedAt": 1796803244195,
           "outcomeCount": 5,
           "outcomes": [
             {
-              "id": "pm:4906129",
-              "label": "March 31",
-              "labelZh": "3月31日",
-              "probability": 0.385,
+              "id": "pm:3215008",
+              "label": "25 bps increase",
+              "labelZh": "增加25个基点",
+              "probability": 0.982,
+              "change24h": 0.3
+            },
+            {
+              "id": "pm:3215009",
+              "label": "50+ bps increase",
+              "labelZh": "增加50 +个基点",
+              "probability": 0.008,
               "change24h": null
             },
             {
-              "id": "pm:7155711",
-              "label": "February 28",
-              "labelZh": "2月\t28",
-              "probability": 0.255,
-              "change24h": -1
+              "id": "pm:3215007",
+              "label": "No change",
+              "labelZh": "不变",
+              "probability": 0.007,
+              "change24h": -0.6
             },
             {
-              "id": "pm:7155713",
-              "label": "January 31",
-              "labelZh": "1月31日",
-              "probability": 0.175,
-              "change24h": null
+              "id": "pm:3215006",
+              "label": "25 bps decrease",
+              "labelZh": "下降25个基点",
+              "probability": 0.003,
+              "change24h": 0.1
             },
             {
-              "id": "pm:3128886",
-              "label": "December 31",
-              "labelZh": "12月31日",
-              "probability": 0.069,
-              "change24h": -2.1
-            },
-            {
-              "id": "pm:6907990",
-              "label": "December 15",
-              "labelZh": "12 月 15 日",
-              "probability": 0.013,
-              "change24h": -0.2
+              "id": "pm:3215005",
+              "label": "50+ bps decrease",
+              "labelZh": "降低50 +个基点",
+              "probability": 0.002,
+              "change24h": 0.1
             }
           ],
           "rest": {
@@ -698,7 +698,7 @@
             "count": 0
           }
         },
-        "asof": "2026-12-09T01:59:48.647Z",
+        "asof": "2026-12-09T08:02:30.818Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -737,7 +737,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-09T02:01:32.438Z",
+          "asOf": "2026-12-09T08:04:12.601Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -807,7 +807,7 @@
             ]
           }
         },
-        "asof": "2026-12-09T02:01:32.438Z",
+        "asof": "2026-12-09T08:04:12.601Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -930,19 +930,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-09T02:01:33.959Z",
+          "generatedAt": "2026-12-09T08:04:13.980Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-09T02:01:33.959Z",
+              "lastBuilt": "2026-12-09T08:04:13.980Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-09T02:01:33.959Z",
+        "asof": "2026-12-09T08:04:13.980Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -952,8 +952,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-09T02:01:33.959Z",
-    "generatedAt": "2026-12-09T02:01:33.959Z",
+    "asof": "2026-12-09T08:04:13.980Z",
+    "generatedAt": "2026-12-09T08:04:13.980Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
