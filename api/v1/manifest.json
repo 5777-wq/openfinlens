@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-09T14:16:29.538Z",
+          "generatedAt": "2026-12-09T23:10:14.018Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-09T14:16:29.538Z",
+        "asof": "2026-12-09T23:10:14.018Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-09T14:16:29.538Z",
+          "generatedAt": "2026-12-09T23:10:14.018Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-09T14:16:29.538Z",
+        "asof": "2026-12-09T23:10:14.018Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-09T14:16:29.538Z",
+        "asof": "2026-12-09T23:10:14.018Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,12 +314,12 @@
           "change": 0,
           "changePct": 0,
           "quoteAt": 1796804095000,
-          "updatedAt": 1796825790316,
+          "updatedAt": 1796857814785,
           "source": "tencent"
         },
-        "asof": "2026-12-09T14:16:30.742Z",
+        "asof": "2026-12-09T23:10:14.978Z",
         "stale": false,
-        "count": 194,
+        "count": 188,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
         "note": "实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。"
       },
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "美国众议员托马斯 马西表示 我们在伊朗发动了一场不必要的战争||1796825590000",
+          "id": "澳大利亚s p asx 200指数在早盘上涨0 1 报9 093 70点|093,1|1796857526000",
           "category": "market",
-          "title": "美国众议员托马斯·马西表示，我们在伊朗发动了一场不必要的战争。",
+          "title": "澳大利亚S&P/ASX 200指数在早盘上涨0.1%，报9,093.70点。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-09T14:13:10.000Z",
-          "country": "伊朗",
-          "lat": 35.69,
-          "lng": 51.39,
+          "publishedAt": "2026-12-09T23:05:26.000Z",
+          "country": "澳大利亚",
+          "lat": -35.28,
+          "lng": 149.13,
           "severity": 30,
           "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-09T14:13:40.562Z",
+        "asof": "2026-12-09T23:07:22.696Z",
         "stale": false,
-        "count": 61,
+        "count": 102,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -648,57 +648,64 @@
           }
         ],
         "sample": {
-          "id": "ev:770450",
-          "title": "Fed Decision in December?",
-          "titleZh": "美联储12月份的决定？",
-          "category": "central_bank",
+          "id": "ev:30829",
+          "title": "Democratic Presidential Nominee 2028",
+          "titleZh": "2028年民主党总统候选人",
+          "category": "election",
           "partition": true,
-          "endDate": 1796878740000,
-          "updatedAt": 1796825443874,
-          "outcomeCount": 5,
+          "endDate": 1857272340000,
+          "updatedAt": 1796857296930,
+          "outcomeCount": 60,
           "outcomes": [
             {
-              "id": "pm:3215008",
-              "label": "25 bps increase",
-              "labelZh": "增加25个基点",
-              "probability": 0.975,
+              "id": "pm:559661",
+              "label": "Jon Ossoff",
+              "labelZh": "乔恩·奥索夫",
+              "probability": 0.217,
+              "change24h": -1.2
+            },
+            {
+              "id": "pm:559652",
+              "label": "Gavin Newsom",
+              "labelZh": "加文·纽森",
+              "probability": 0.116,
               "change24h": -0.3
             },
             {
-              "id": "pm:3215007",
-              "label": "No change",
-              "labelZh": "不变",
-              "probability": 0.017,
-              "change24h": 0.4
+              "id": "pm:559654",
+              "label": "Pete Buttigieg",
+              "labelZh": "皮特·布蒂吉格",
+              "probability": 0.089,
+              "change24h": 0.8
             },
             {
-              "id": "pm:3215009",
-              "label": "50+ bps increase",
-              "labelZh": "增加50 +个基点",
-              "probability": 0.008,
-              "change24h": null
+              "id": "pm:559658",
+              "label": "Kamala Harris",
+              "labelZh": "卡玛拉·哈里斯",
+              "probability": 0.066,
+              "change24h": -0.4
             },
             {
-              "id": "pm:3215005",
-              "label": "50+ bps decrease",
-              "labelZh": "降低50 +个基点",
-              "probability": 0.002,
-              "change24h": 0.1
+              "id": "pm:559664",
+              "label": "Raphael Warnock",
+              "labelZh": "拉斐尔·沃诺克",
+              "probability": 0.058,
+              "change24h": 2.2
             },
             {
-              "id": "pm:3215006",
-              "label": "25 bps decrease",
-              "labelZh": "下降25个基点",
-              "probability": 0.002,
-              "change24h": 0.1
+              "id": "pm:559655",
+              "label": "Josh Shapiro",
+              "labelZh": null,
+              "probability": 0.056,
+              "change24h": -0.2
             }
           ],
           "rest": {
-            "probability": 0,
-            "count": 0
+            "probability": 0.333,
+            "count": 54
           }
         },
-        "asof": "2026-12-09T14:14:38.311Z",
+        "asof": "2026-12-09T23:08:30.907Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -737,7 +744,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-09T14:16:28.266Z",
+          "asOf": "2026-12-09T23:10:12.853Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -807,7 +814,7 @@
             ]
           }
         },
-        "asof": "2026-12-09T14:16:28.266Z",
+        "asof": "2026-12-09T23:10:12.853Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -891,10 +898,10 @@
           }
         },
         "asof": "2025-01-01T00:00:00.000Z",
-        "stale": true,
+        "stale": false,
         "count": 44,
         "license": "世界银行公开数据（CC BY 4.0）；仅用于信息展示。",
-        "note": "本轮构建未能获取世界银行序列，沿用上一次提交的快照；请结合 meta.asof 判断时效。"
+        "note": "世界银行年度指标，最新非空年份为准；不同国家的发布滞后 1 年属正常。FRED 序列因前端不内置访问密钥默认未启用，只给出口径目录。"
       },
       {
         "id": "health",
@@ -930,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-09T14:16:29.538Z",
+          "generatedAt": "2026-12-09T23:10:14.018Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-09T14:16:29.538Z",
+              "lastBuilt": "2026-12-09T23:10:14.018Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-09T14:16:29.538Z",
+        "asof": "2026-12-09T23:10:14.018Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -952,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-09T14:16:29.538Z",
-    "generatedAt": "2026-12-09T14:16:29.538Z",
+    "asof": "2026-12-09T23:10:14.018Z",
+    "generatedAt": "2026-12-09T23:10:14.018Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
