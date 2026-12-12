@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-12T03:49:10.577Z",
+          "generatedAt": "2026-12-12T11:07:28.000Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-12T03:49:10.577Z",
+        "asof": "2026-12-12T11:07:28.000Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-12T03:49:10.577Z",
+          "generatedAt": "2026-12-12T11:07:28.000Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-12T03:49:10.577Z",
+        "asof": "2026-12-12T11:07:28.000Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-12T03:49:10.577Z",
+        "asof": "2026-12-12T11:07:28.000Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,10 +314,10 @@
           "change": 0,
           "changePct": 0,
           "quoteAt": 1796976884000,
-          "updatedAt": 1797047351430,
+          "updatedAt": 1797073648896,
           "source": "tencent"
         },
-        "asof": "2026-12-12T03:49:11.539Z",
+        "asof": "2026-12-12T11:07:29.930Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,25 +559,25 @@
           }
         ],
         "sample": {
-          "id": "日媒称华盛顿号航母返回日本 据日本朝日电视台报道 当地时间12月12日上午9时 美国海军 乔治 华盛顿 号核动力航空母舰抵达位于日本神奈川县的美军横须贺基地 据了解 乔治 华盛顿||1797046304000",
+          "id": "江苏扬州市江都区发生3 9级地震 震源深度20千米 据中国地震台网正式测定 11月11日6时15分 江苏扬州市江都区 北纬32 62度 东经119 60度||1794352741000",
           "category": "market",
-          "title": "【日媒称华盛顿号航母返回日本】据日本朝日电视台报道，当地时间12月12日上午9时，美国海军“乔治·华盛顿”号核动力航空母舰抵达位于日本神奈川县的美军横须贺基地。据了解，“乔治·华盛顿”号于今年5月下旬驶离横须贺基地，随后在中东地区执行任务，此次是该航母时隔约7个月返回横须贺基地。（CCTV国际时讯）",
+          "title": "【江苏扬州市江都区发生3.9级地震 震源深度20千米】据中国地震台网正式测定，11月11日6时15分，江苏扬州市江都区（北纬32.62度，东经119.60度）发生3.9级地震，震源深度20千米。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-12T03:31:44.000Z",
-          "country": "日本",
-          "lat": 35.68,
-          "lng": 139.69,
-          "severity": 30,
-          "importance": "low",
+          "publishedAt": "2026-11-10T23:19:01.000Z",
+          "country": "中国",
+          "lat": 39.904,
+          "lng": 116.407,
+          "severity": 55,
+          "importance": "med",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-12T03:45:03.731Z",
-        "stale": false,
-        "count": 48,
+        "asof": "2026-11-10T23:19:19.682Z",
+        "stale": true,
+        "count": 117,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
-        "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
+        "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。 上游采集任务多轮未更新，数据可能滞后。"
       },
       {
         "id": "prediction.markets",
@@ -648,57 +648,64 @@
           }
         ],
         "sample": {
-          "id": "ev:770451",
-          "title": "Fed Decision in January?",
-          "titleZh": "美联储1月份的决定？",
-          "category": "central_bank",
+          "id": "ev:1328333",
+          "title": "Who will get the second mandate to form a government in Israel by December 31, 2027?",
+          "titleZh": "谁将在2027年12月31日之前获得在以色列组建政府的第二次授权？",
+          "category": "geopolitics",
           "partition": true,
-          "endDate": 1801112340000,
-          "updatedAt": 1797046922043,
-          "outcomeCount": 5,
+          "endDate": 1830315540000,
+          "updatedAt": 1797073314076,
+          "outcomeCount": 21,
           "outcomes": [
             {
-              "id": "pm:3215013",
-              "label": "25 bps increase",
-              "labelZh": "增加25个基点",
-              "probability": 0.745,
-              "change24h": 7
+              "id": "pm:6765361",
+              "label": "No second mandate",
+              "labelZh": "第二项任务",
+              "probability": 0.972,
+              "change24h": -1.3
             },
             {
-              "id": "pm:3215012",
-              "label": "No change",
-              "labelZh": "不变",
-              "probability": 0.235,
-              "change24h": -8
+              "id": "pm:6765341",
+              "label": "Benjamin Netanyahu",
+              "labelZh": "本杰明·内塔尼亚胡",
+              "probability": 0.011,
+              "change24h": -0.1
             },
             {
-              "id": "pm:3215014",
-              "label": "50+ bps increase",
-              "labelZh": "增加50 +个基点",
-              "probability": 0.015,
-              "change24h": 0.4
+              "id": "pm:6765356",
+              "label": "Nir Barkat",
+              "labelZh": "尼尔·巴卡特",
+              "probability": 0.004,
+              "change24h": 0.3
             },
             {
-              "id": "pm:3215010",
-              "label": "50+ bps decrease",
-              "labelZh": "降低50 +个基点",
-              "probability": 0.01,
-              "change24h": 0.4
-            },
-            {
-              "id": "pm:3215011",
-              "label": "25 bps decrease",
-              "labelZh": "下降25个基点",
-              "probability": 0.008,
+              "id": "pm:6765344",
+              "label": "Gadi Eizenkot",
+              "labelZh": "加迪·艾森科特",
+              "probability": 0.002,
               "change24h": 0.1
+            },
+            {
+              "id": "pm:6765342",
+              "label": "Naftali Bennett",
+              "labelZh": "纳夫塔利·贝内特",
+              "probability": 0.001,
+              "change24h": 0.1
+            },
+            {
+              "id": "pm:6765343",
+              "label": "Yair Lapid",
+              "labelZh": "亚伊尔·拉皮德",
+              "probability": 0.001,
+              "change24h": null
             }
           ],
           "rest": {
-            "probability": 0,
-            "count": 0
+            "probability": 0.015,
+            "count": 15
           }
         },
-        "asof": "2026-12-12T03:47:21.864Z",
+        "asof": "2026-12-12T11:04:12.578Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -737,7 +744,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-12T03:49:08.670Z",
+          "asOf": "2026-12-12T11:07:27.160Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -807,7 +814,7 @@
             ]
           }
         },
-        "asof": "2026-12-12T03:49:08.670Z",
+        "asof": "2026-12-12T11:07:27.160Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -891,10 +898,10 @@
           }
         },
         "asof": "2025-01-01T00:00:00.000Z",
-        "stale": false,
+        "stale": true,
         "count": 44,
         "license": "世界银行公开数据（CC BY 4.0）；仅用于信息展示。",
-        "note": "世界银行年度指标，最新非空年份为准；不同国家的发布滞后 1 年属正常。FRED 序列因前端不内置访问密钥默认未启用，只给出口径目录。"
+        "note": "本轮构建未能获取世界银行序列，沿用上一次提交的快照；请结合 meta.asof 判断时效。"
       },
       {
         "id": "health",
@@ -930,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-12T03:49:10.577Z",
+          "generatedAt": "2026-12-12T11:07:28.000Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-12T03:49:10.577Z",
+              "lastBuilt": "2026-12-12T11:07:28.000Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-12T03:49:10.577Z",
+        "asof": "2026-12-12T11:07:28.000Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -952,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-12T03:49:10.577Z",
-    "generatedAt": "2026-12-12T03:49:10.577Z",
+    "asof": "2026-12-12T11:07:28.000Z",
+    "generatedAt": "2026-12-12T11:07:28.000Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
