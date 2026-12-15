@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-14T06:50:04.033Z",
+          "generatedAt": "2026-12-15T02:54:56.303Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-14T06:50:04.033Z",
+        "asof": "2026-12-15T02:54:56.303Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-14T06:50:04.033Z",
+          "generatedAt": "2026-12-15T02:54:56.303Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-14T06:50:04.033Z",
+        "asof": "2026-12-15T02:54:56.303Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-14T06:50:04.033Z",
+        "asof": "2026-12-15T02:54:56.303Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -306,20 +306,20 @@
           "name": "中国石化",
           "market": "cn",
           "kind": "stock",
-          "price": 5.73,
-          "prevClose": 5.6,
-          "open": 5.57,
-          "high": 5.75,
-          "low": 5.53,
-          "change": 0.13,
-          "changePct": 2.32,
-          "quoteAt": 1797230999000,
-          "updatedAt": 1797231004673,
+          "price": 5.71,
+          "prevClose": 5.73,
+          "open": 5.73,
+          "high": 5.76,
+          "low": 5.7,
+          "change": -0.02,
+          "changePct": -0.35,
+          "quoteAt": 1797303293000,
+          "updatedAt": 1797303297063,
           "source": "tencent"
         },
-        "asof": "2026-12-14T06:50:05.092Z",
+        "asof": "2026-12-15T02:54:57.087Z",
         "stale": false,
-        "count": 194,
+        "count": 165,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
         "note": "实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。"
       },
@@ -362,29 +362,29 @@
               "name": "上证指数",
               "market": "cn",
               "path": "api/v1/klines/sh000001.json",
-              "asof": "2026-12-14",
+              "asof": "2026-12-15",
               "stale": false,
               "periods": {
                 "day": {
                   "count": 160,
-                  "asof": "2026-12-14",
+                  "asof": "2026-12-15",
                   "stale": false
                 },
                 "week": {
                   "count": 104,
-                  "asof": "2026-12-14",
+                  "asof": "2026-12-15",
                   "stale": false
                 },
                 "month": {
                   "count": 60,
-                  "asof": "2026-12-14",
+                  "asof": "2026-12-15",
                   "stale": false
                 }
               }
             }
           ]
         },
-        "asof": "2026-12-14T00:00:00.000Z",
+        "asof": "2026-12-15T00:00:00.000Z",
         "stale": false,
         "count": 19,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -430,22 +430,22 @@
             "day": {
               "interval": "day",
               "count": 160,
-              "asof": "2026-12-14",
+              "asof": "2026-12-15",
               "stale": false,
               "source": "tencent/eastmoney/binance（经 js/sources 适配器）",
               "rows": [
                 {
-                  "time": "2026-04-21",
-                  "open": 4075.85,
-                  "high": 4086.64,
-                  "low": 4062.13,
-                  "close": 4085.08
+                  "time": "2026-04-22",
+                  "open": 4074.81,
+                  "high": 4106.84,
+                  "low": 4074.68,
+                  "close": 4106.26
                 }
               ]
             }
           }
         },
-        "asof": "2026-12-14T00:00:00.000Z",
+        "asof": "2026-12-15T00:00:00.000Z",
         "stale": false,
         "count": 19,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "印度nifty银行指数下跌1||1797230655000",
+          "id": "特朗普 就商业和贸易问题进行了谈判||1797303041000",
           "category": "market",
-          "title": "印度Nifty银行指数下跌1%。",
+          "title": "特朗普：就商业和贸易问题进行了谈判。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-14T06:44:15.000Z",
-          "country": "印度",
-          "lat": 28.61,
-          "lng": 77.21,
+          "publishedAt": "2026-12-15T02:50:41.000Z",
+          "country": "美国",
+          "lat": 38.895,
+          "lng": -77.036,
           "severity": 30,
           "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-14T06:45:52.363Z",
+        "asof": "2026-12-15T02:50:53.834Z",
         "stale": false,
-        "count": 62,
+        "count": 67,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -654,43 +654,43 @@
           "category": "central_bank",
           "partition": true,
           "endDate": 1801112340000,
-          "updatedAt": 1797230512373,
+          "updatedAt": 1797302743424,
           "outcomeCount": 5,
           "outcomes": [
             {
               "id": "pm:3215013",
               "label": "25 bps increase",
               "labelZh": "增加25个基点",
-              "probability": 0.775,
-              "change24h": 3
+              "probability": 0.785,
+              "change24h": 1
             },
             {
               "id": "pm:3215012",
               "label": "No change",
               "labelZh": "不变",
-              "probability": 0.215,
+              "probability": 0.185,
               "change24h": -2
             },
             {
               "id": "pm:3215014",
               "label": "50+ bps increase",
               "labelZh": "增加50 +个基点",
-              "probability": 0.012,
-              "change24h": -0.1
+              "probability": 0.015,
+              "change24h": 0.3
             },
             {
               "id": "pm:3215010",
               "label": "50+ bps decrease",
               "labelZh": "降低50 +个基点",
-              "probability": 0.007,
-              "change24h": 0.1
+              "probability": 0.006,
+              "change24h": -0.2
             },
             {
               "id": "pm:3215011",
               "label": "25 bps decrease",
               "labelZh": "下降25个基点",
-              "probability": 0.007,
-              "change24h": null
+              "probability": 0.006,
+              "change24h": -0.1
             }
           ],
           "rest": {
@@ -698,7 +698,7 @@
             "count": 0
           }
         },
-        "asof": "2026-12-14T06:48:05.476Z",
+        "asof": "2026-12-15T02:53:04.273Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -737,7 +737,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-14T06:50:02.837Z",
+          "asOf": "2026-12-15T02:54:55.222Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -748,8 +748,8 @@
             }
           ],
           "etf": {
-            "asOf": "2026-12-10",
-            "published": "2026-12-10",
+            "asOf": "2026-12-11",
+            "published": "2026-12-13",
             "lagDays": 4,
             "funds": [
               {
@@ -772,7 +772,7 @@
           "fundHoldings": {
             "reportDate": "2026-09-30",
             "reportDateName": "2026年三季报",
-            "lagDays": 75,
+            "lagDays": 76,
             "topAdd": [
               {
                 "code": "688825",
@@ -807,7 +807,7 @@
             ]
           }
         },
-        "asof": "2026-12-14T06:50:02.837Z",
+        "asof": "2026-12-15T02:54:55.222Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -846,7 +846,7 @@
           }
         ],
         "sample": {
-          "count": 44,
+          "count": 32,
           "catalog": [
             {
               "key": "gdp",
@@ -892,7 +892,7 @@
         },
         "asof": "2025-01-01T00:00:00.000Z",
         "stale": false,
-        "count": 44,
+        "count": 32,
         "license": "世界银行公开数据（CC BY 4.0）；仅用于信息展示。",
         "note": "世界银行年度指标，最新非空年份为准；不同国家的发布滞后 1 年属正常。FRED 序列因前端不内置访问密钥默认未启用，只给出口径目录。"
       },
@@ -930,19 +930,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-14T06:50:04.033Z",
+          "generatedAt": "2026-12-15T02:54:56.303Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-14T06:50:04.033Z",
+              "lastBuilt": "2026-12-15T02:54:56.303Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-14T06:50:04.033Z",
+        "asof": "2026-12-15T02:54:56.303Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -952,8 +952,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-14T06:50:04.033Z",
-    "generatedAt": "2026-12-14T06:50:04.033Z",
+    "asof": "2026-12-15T02:54:56.303Z",
+    "generatedAt": "2026-12-15T02:54:56.303Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
