@@ -1,17 +1,19 @@
 {
   "ok": true,
   "data": {
-    "status": "ok",
-    "generatedAt": "2026-12-16T19:49:56.641Z",
-    "durationMs": 7684,
+    "status": "degraded",
+    "generatedAt": "2026-12-16T22:31:43.038Z",
+    "durationMs": 9210,
     "mode": "live",
-    "staleDatasets": [],
+    "staleDatasets": [
+      "events.global"
+    ],
     "datasets": [
       {
         "id": "index",
         "path": "api/v1/index.json",
-        "lastBuilt": "2026-12-16T19:49:56.641Z",
-        "asof": "2026-12-16T19:49:56.641Z",
+        "lastBuilt": "2026-12-16T22:31:43.038Z",
+        "asof": "2026-12-16T22:31:43.038Z",
         "count": 11,
         "ms": 0,
         "stale": false
@@ -19,8 +21,8 @@
       {
         "id": "manifest",
         "path": "api/v1/manifest.json",
-        "lastBuilt": "2026-12-16T19:49:56.641Z",
-        "asof": "2026-12-16T19:49:56.641Z",
+        "lastBuilt": "2026-12-16T22:31:43.038Z",
+        "asof": "2026-12-16T22:31:43.038Z",
         "count": 11,
         "ms": 0,
         "stale": false
@@ -28,8 +30,8 @@
       {
         "id": "universe",
         "path": "api/v1/universe.json",
-        "lastBuilt": "2026-12-16T19:49:56.641Z",
-        "asof": "2026-12-16T19:49:56.641Z",
+        "lastBuilt": "2026-12-16T22:31:43.038Z",
+        "asof": "2026-12-16T22:31:43.038Z",
         "count": 194,
         "ms": 0,
         "stale": false
@@ -37,71 +39,71 @@
       {
         "id": "quotes.latest",
         "path": "api/v1/quotes/latest.json",
-        "lastBuilt": "2026-12-16T19:49:56.641Z",
-        "asof": "2026-12-16T19:49:57.693Z",
+        "lastBuilt": "2026-12-16T22:31:43.038Z",
+        "asof": "2026-12-16T22:31:44.754Z",
         "count": 194,
-        "ms": 1037,
+        "ms": 1706,
         "stale": false
       },
       {
         "id": "klines.catalog",
         "path": "api/v1/markets/klines.json",
-        "lastBuilt": "2026-12-16T19:49:56.641Z",
+        "lastBuilt": "2026-12-16T22:31:43.038Z",
         "asof": "2026-12-16T00:00:00.000Z",
         "count": 19,
-        "ms": 5888,
+        "ms": 7144,
         "stale": false
       },
       {
         "id": "klines.symbol",
         "path": "api/v1/klines/{symbol}.json",
-        "lastBuilt": "2026-12-16T19:49:56.641Z",
+        "lastBuilt": "2026-12-16T22:31:43.038Z",
         "asof": "2026-12-16T00:00:00.000Z",
         "count": 19,
-        "ms": 5888,
+        "ms": 7144,
         "stale": false
       },
       {
         "id": "events.global",
         "path": "api/v1/events/global.json",
-        "lastBuilt": "2026-12-16T19:49:56.641Z",
-        "asof": "2026-12-16T19:45:34.911Z",
-        "count": 82,
-        "ms": 3,
-        "stale": false
+        "lastBuilt": "2026-12-16T22:31:43.038Z",
+        "asof": "2026-11-10T23:19:19.682Z",
+        "count": 117,
+        "ms": 5,
+        "stale": true
       },
       {
         "id": "prediction.markets",
         "path": "api/v1/prediction/markets.json",
-        "lastBuilt": "2026-12-16T19:49:56.641Z",
-        "asof": "2026-12-16T19:48:03.315Z",
+        "lastBuilt": "2026-12-16T22:31:43.038Z",
+        "asof": "2026-12-16T22:29:53.859Z",
         "count": 30,
-        "ms": 2,
+        "ms": 4,
         "stale": false
       },
       {
         "id": "institutions.holdings",
         "path": "api/v1/institutions/holdings.json",
-        "lastBuilt": "2026-12-16T19:49:56.641Z",
-        "asof": "2026-12-16T19:49:55.087Z",
+        "lastBuilt": "2026-12-16T22:31:43.038Z",
+        "asof": "2026-12-16T22:31:42.199Z",
         "count": 4,
-        "ms": 4,
+        "ms": 2,
         "stale": false
       },
       {
         "id": "macro.series",
         "path": "api/v1/macro/series.json",
-        "lastBuilt": "2026-12-16T19:49:56.641Z",
+        "lastBuilt": "2026-12-16T22:31:43.038Z",
         "asof": "2025-01-01T00:00:00.000Z",
         "count": 44,
-        "ms": 729,
+        "ms": 337,
         "stale": false
       },
       {
         "id": "health",
         "path": "api/v1/health.json",
-        "lastBuilt": "2026-12-16T19:49:56.641Z",
-        "asof": "2026-12-16T19:49:56.641Z",
+        "lastBuilt": "2026-12-16T22:31:43.038Z",
+        "asof": "2026-12-16T22:31:43.038Z",
         "count": 11,
         "ms": 0,
         "stale": false
@@ -110,8 +112,8 @@
   },
   "meta": {
     "dataset": "health",
-    "asof": "2026-12-16T19:49:56.641Z",
-    "generatedAt": "2026-12-16T19:49:56.641Z",
+    "asof": "2026-12-16T22:31:43.038Z",
+    "generatedAt": "2026-12-16T22:31:43.038Z",
     "source": "构建脚本自检",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
