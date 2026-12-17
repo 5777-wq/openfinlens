@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-17T22:52:19.441Z",
+          "generatedAt": "2026-12-17T23:19:36.621Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-17T22:52:19.441Z",
+        "asof": "2026-12-17T23:19:36.621Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-17T22:52:19.441Z",
+          "generatedAt": "2026-12-17T23:19:36.621Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-17T22:52:19.441Z",
+        "asof": "2026-12-17T23:19:36.621Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-17T22:52:19.441Z",
+        "asof": "2026-12-17T23:19:36.621Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,12 +314,12 @@
           "change": -0.04,
           "changePct": -0.71,
           "quoteAt": 1797495298000,
-          "updatedAt": 1797547940228,
+          "updatedAt": 1797549577506,
           "source": "tencent"
         },
-        "asof": "2026-12-17T22:52:20.297Z",
+        "asof": "2026-12-17T23:19:37.943Z",
         "stale": false,
-        "count": 194,
+        "count": 188,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
         "note": "实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。"
       },
@@ -559,25 +559,25 @@
           }
         ],
         "sample": {
-          "id": "输油管道企业力推美国合同规则大修 六家美国最大的油气及成品油管道运营商致信立法者表示 他们希望联邦监管机构修改规则 取消禁止在现有基础设施上使用长期运输合同的限制 并称此举将鼓励对老化原油管道的投资 包括energy transfer lp enbridge inc||1797547144000",
-          "category": "macro",
-          "title": "【输油管道企业力推美国合同规则大修】六家美国最大的油气及成品油管道运营商致信立法者表示，他们希望联邦监管机构修改规则，取消禁止在现有基础设施上使用长期运输合同的限制，并称此举将鼓励对老化原油管道的投资。包括Energy Transfer LP、Enbridge Inc.和Kinder Morgan Inc.在内的这些公司在提交的一封信中表示，他们希望美国联邦能源监管委员会（FERC）启动规则制定程序，允许运营商通过竞争性招标（即“开放季”）为现有的原油和成品油管道容量提供长期协议。美国燃料零售商和营销商已警告称，此举将把定价权交到少数几家管道公司手中，并最终推高消费者的成本。",
+          "id": "江苏扬州市江都区发生3 9级地震 震源深度20千米 据中国地震台网正式测定 11月11日6时15分 江苏扬州市江都区 北纬32 62度 东经119 60度||1794352741000",
+          "category": "market",
+          "title": "【江苏扬州市江都区发生3.9级地震 震源深度20千米】据中国地震台网正式测定，11月11日6时15分，江苏扬州市江都区（北纬32.62度，东经119.60度）发生3.9级地震，震源深度20千米。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-17T22:39:04.000Z",
-          "country": "美国",
-          "lat": 38.895,
-          "lng": -77.036,
-          "severity": 30,
-          "importance": "low",
+          "publishedAt": "2026-11-10T23:19:01.000Z",
+          "country": "中国",
+          "lat": 39.904,
+          "lng": 116.407,
+          "severity": 55,
+          "importance": "med",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-17T22:47:09.413Z",
-        "stale": false,
-        "count": 94,
+        "asof": "2026-11-10T23:19:19.682Z",
+        "stale": true,
+        "count": 117,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
-        "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
+        "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。 上游采集任务多轮未更新，数据可能滞后。"
       },
       {
         "id": "prediction.markets",
@@ -648,64 +648,57 @@
           }
         ],
         "sample": {
-          "id": "ev:31875",
-          "title": "Republican Presidential Nominee 2028",
-          "titleZh": "2028年共和党总统候选人",
-          "category": "election",
+          "id": "ev:770451",
+          "title": "Fed Decision in January?",
+          "titleZh": "美联储1月份的决定？",
+          "category": "central_bank",
           "partition": true,
-          "endDate": 1857272340000,
-          "updatedAt": 1797547462068,
-          "outcomeCount": 45,
+          "endDate": 1801112340000,
+          "updatedAt": 1797549143463,
+          "outcomeCount": 5,
           "outcomes": [
             {
-              "id": "pm:561997",
-              "label": "Robert F. Kennedy Jr.",
-              "labelZh": null,
-              "probability": 0.49,
-              "change24h": null
+              "id": "pm:3215013",
+              "label": "25 bps increase",
+              "labelZh": "增加25个基点",
+              "probability": 0.825,
+              "change24h": 4
             },
             {
-              "id": "pm:561974",
-              "label": "J.D. Vance",
-              "labelZh": null,
-              "probability": 0.323,
-              "change24h": -0.8
+              "id": "pm:3215012",
+              "label": "No change",
+              "labelZh": "不变",
+              "probability": 0.165,
+              "change24h": -4
             },
             {
-              "id": "pm:561975",
-              "label": "Marco Rubio",
-              "labelZh": "马可·鲁比奥",
-              "probability": 0.25,
-              "change24h": -1.4
+              "id": "pm:3215014",
+              "label": "50+ bps increase",
+              "labelZh": "增加50 +个基点",
+              "probability": 0.01,
+              "change24h": -0.3
             },
             {
-              "id": "pm:561979",
-              "label": "Ron DeSantis",
-              "labelZh": "荣·德桑提斯：",
-              "probability": 0.118,
-              "change24h": -1.6
+              "id": "pm:3215010",
+              "label": "50+ bps decrease",
+              "labelZh": "降低50 +个基点",
+              "probability": 0.007,
+              "change24h": -0.1
             },
             {
-              "id": "pm:562016",
-              "label": "John McEntee",
-              "labelZh": null,
-              "probability": 0.041,
-              "change24h": 0
-            },
-            {
-              "id": "pm:561996",
-              "label": "Tucker Carlson",
-              "labelZh": "塔克·卡森：",
-              "probability": 0.029,
+              "id": "pm:3215011",
+              "label": "25 bps decrease",
+              "labelZh": "下降25个基点",
+              "probability": 0.005,
               "change24h": null
             }
           ],
           "rest": {
-            "probability": 0.21,
-            "count": 39
+            "probability": 0,
+            "count": 0
           }
         },
-        "asof": "2026-12-17T22:50:27.839Z",
+        "asof": "2026-12-17T23:17:49.435Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -744,7 +737,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-17T22:52:18.203Z",
+          "asOf": "2026-12-17T23:19:35.652Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -814,7 +807,7 @@
             ]
           }
         },
-        "asof": "2026-12-17T22:52:18.203Z",
+        "asof": "2026-12-17T23:19:35.652Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -937,19 +930,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-17T22:52:19.441Z",
+          "generatedAt": "2026-12-17T23:19:36.621Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-17T22:52:19.441Z",
+              "lastBuilt": "2026-12-17T23:19:36.621Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-17T22:52:19.441Z",
+        "asof": "2026-12-17T23:19:36.621Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -959,8 +952,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-17T22:52:19.441Z",
-    "generatedAt": "2026-12-17T22:52:19.441Z",
+    "asof": "2026-12-17T23:19:36.621Z",
+    "generatedAt": "2026-12-17T23:19:36.621Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
