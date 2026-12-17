@@ -1,42 +1,46 @@
 {
   "ok": true,
   "data": {
-    "count": 94,
+    "count": 103,
     "windowHours": 6,
     "categories": [
       {
         "id": "market",
-        "count": 57
-      },
-      {
-        "id": "macro",
-        "count": 12
-      },
-      {
-        "id": "conflict",
-        "count": 11
+        "count": 62
       },
       {
         "id": "central_bank",
-        "count": 9
+        "count": 16
+      },
+      {
+        "id": "macro",
+        "count": 11
+      },
+      {
+        "id": "conflict",
+        "count": 8
       },
       {
         "id": "geopolitics",
-        "count": 5
+        "count": 6
       }
     ],
     "countries": [
       {
         "name": "美国",
-        "count": 17
+        "count": 25
       },
       {
         "name": "伊朗",
-        "count": 15
+        "count": 18
       },
       {
         "name": "英国",
-        "count": 10
+        "count": 11
+      },
+      {
+        "name": "墨西哥",
+        "count": 9
       },
       {
         "name": "以色列",
@@ -44,18 +48,14 @@
       },
       {
         "name": "乌克兰",
-        "count": 9
+        "count": 5
       },
       {
         "name": "欧元区",
         "count": 5
       },
       {
-        "name": "俄罗斯",
-        "count": 4
-      },
-      {
-        "name": "墨西哥",
+        "name": "中国",
         "count": 3
       },
       {
@@ -63,27 +63,15 @@
         "count": 2
       },
       {
-        "name": "中国",
-        "count": 2
-      },
-      {
         "name": "智利",
         "count": 2
       },
       {
-        "name": "挪威",
+        "name": "俄罗斯",
         "count": 2
       },
       {
         "name": "法国",
-        "count": 2
-      },
-      {
-        "name": "波兰",
-        "count": 2
-      },
-      {
-        "name": "阿根廷",
         "count": 2
       },
       {
@@ -99,6 +87,14 @@
         "count": 1
       },
       {
+        "name": "挪威",
+        "count": 1
+      },
+      {
+        "name": "波兰",
+        "count": 1
+      },
+      {
         "name": "意大利",
         "count": 1
       },
@@ -111,15 +107,332 @@
         "count": 1
       },
       {
-        "name": "日本",
+        "name": "阿根廷",
         "count": 1
       },
       {
-        "name": "阿联酋",
+        "name": "日本",
         "count": 1
       }
     ],
     "events": [
+      {
+        "id": "美国总统特朗普就芯片问题表示 我们必须加强相关法律||1797536999000",
+        "category": "market",
+        "title": "美国总统特朗普就芯片问题表示：我们必须加强相关法律。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:49:59.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "美国总统特朗普谈及爱泼斯坦案 相关指控受害者原本有机会在国会宣誓作证 他们获得了这个机会 但出于种种原因 拒绝出庭||1797536696000",
+        "category": "market",
+        "title": "美国总统特朗普谈及爱泼斯坦案：相关指控受害者原本有机会在国会宣誓作证。他们获得了这个机会，但出于种种原因，拒绝出庭。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:44:56.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "美国总统特朗普 美国商务部长卢特尼克为自己进行了很好的辩护||1797536660000",
+        "category": "market",
+        "title": "美国总统特朗普：美国商务部长卢特尼克为自己进行了很好的辩护。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:44:20.000Z",
+        "country": "中国",
+        "lat": 39.904,
+        "lng": 116.407,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "美国总统特朗普 我没有什么可隐瞒的||1797536601000",
+        "category": "market",
+        "title": "美国总统特朗普：我没有什么可隐瞒的。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:43:21.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "美国总统特朗普 司法部应着手处理爱泼斯坦档案以外的事务||1797536524000",
+        "category": "market",
+        "title": "美国总统特朗普：司法部应着手处理爱泼斯坦档案以外的事务。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:42:04.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "美国总统特朗普 最新的爱泼斯坦相关立法违宪||1797536418000",
+        "category": "market",
+        "title": "美国总统特朗普：最新的爱泼斯坦相关立法违宪。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:40:18.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "美国总统特朗普 国会推翻其对爱泼斯坦档案法案的否决并不令人意外||1797536363000",
+        "category": "market",
+        "title": "美国总统特朗普：国会推翻其对爱泼斯坦档案法案的否决并不令人意外。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:39:23.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "共和党罕见倒戈 美国国会推翻特朗普对爱泼斯坦文件公开法案的否决 继众议院之后 美国参议院也以压倒性多数票推翻了特朗普对旨在公开爱泼斯坦案文件的法案的否决 这两场接连迅速举行的表决 是共和党掌控的国会在明年控制权移交民主党之前采取的最后几项行动之一 否决被推翻对于特朗普无疑是沉重打击 这是特朗普的否决决定第二次被国会推翻 上一次发生在其首个总统任期即将结束之际 当时他竞选连任失败||1797536250000",
+        "category": "market",
+        "title": "【共和党罕见倒戈 美国国会推翻特朗普对爱泼斯坦文件公开法案的否决】继众议院之后，美国参议院也以压倒性多数票推翻了特朗普对旨在公开爱泼斯坦案文件的法案的否决。这两场接连迅速举行的表决，是共和党掌控的国会在明年控制权移交民主党之前采取的最后几项行动之一，否决被推翻对于特朗普无疑是沉重打击。这是特朗普的否决决定第二次被国会推翻。上一次发生在其首个总统任期即将结束之际，当时他竞选连任失败，国会推翻了他对一项国防政策法案的否决。特朗普周三晚间临近午夜时否决了《爱泼斯坦文件透明度法案II》，如果他不采取行动，该法案原本将在午夜自动成为法律。马里兰州民主党众议员Jamie Raskin周四嘲讽这一时机，称之为“灰姑娘式否决”。特朗普在致国会的一份函件中声称，该法案将侵犯受害者的隐私权，而且此事已是“昨日新闻”。参议院周四以98票对1票推翻特朗普的否决决定。司法部长Todd Blanche表示，特朗普政府将在法庭上对这项法律提出挑战。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:37:30.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "wti 1月原油期货收报81 51美元 桶 nymex 1月天然气期货收报3 6070美元 百万英热单位 nymex 1月汽油期货收报2||1797535858000",
+        "category": "macro",
+        "title": "WTI 1月原油期货收报81.51美元/桶。NYMEX 1月天然气期货收报3.6070美元/百万英热单位。NYMEX 1月汽油期货收报2.4621美元/加仑，NYMEX 1月取暖油期货收报3.3443美元/加仑。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:30:58.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [
+          "EM:102.CL00Y"
+        ],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗外长阿拉格齐 目前美伊之间虽有信息交换 但并未开展实质性谈判进程||1797535382000",
+        "category": "market",
+        "title": "伊朗外长阿拉格齐：目前美伊之间虽有信息交换，但并未开展实质性谈判进程。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:23:02.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗外长阿拉格齐 目前与美国之间不存在严肃的谈判进程||1797535256000",
+        "category": "market",
+        "title": "伊朗外长阿拉格齐：目前与美国之间不存在严肃的谈判进程。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:20:56.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "英国央行暂缓加息 下次是否加息取决于能源冲击的第二轮效应 英国央行周四维持利率不变 尽管由九名委员组成的货币政策委员会中 多数委员认为可能有必要加息 四名委员投票支持立即加息 另外两名委员则以不同措辞表示 下次会议可能加息 不过 他们的犹豫表明||1797535218000",
+        "category": "central_bank",
+        "title": "【英国央行暂缓加息 下次是否加息取决于能源冲击的第二轮效应】英国央行周四维持利率不变，尽管由九名委员组成的货币政策委员会中，多数委员认为可能有必要加息。四名委员投票支持立即加息，另外两名委员则以不同措辞表示，下次会议可能加息。不过，他们的犹豫表明，他们希望最终无需加息。货币政策的走向如今取决于英国企业和薪资谈判各方，他们必须决定在多大程度上转嫁能源冲击带来的成本压力。英国央行行长安德鲁·贝利在投票结束后接受媒体采访时表示，目前企业正在削减成本、压缩利润率，而不是提高价格。与此同时，随着职位空缺数量骤降，劳动者似乎缺乏议价能力。第二轮效应较弱。如今，货币政策委员会必须作出的关键判断是这些第二轮效应的程度，即能源价格在多大程度上传导至物价和工资。迄今为止，多数委员认为鲜有迹象表明相关风险正在显现。贝利在采访中表示，能源价格正在下降，“我们尚未看到我们所关注的情况，即通胀向经济其他领域传导”。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:20:18.000Z",
+        "country": "英国",
+        "lat": 51.51,
+        "lng": -0.13,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗外长阿拉格齐 与美国的战争没有军事或经济解决方案||1797535066000",
+        "category": "conflict",
+        "title": "伊朗外长阿拉格齐：与美国的战争没有军事或经济解决方案。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:17:46.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "记录显示 摩根大通因 1 月 6 日国会山骚乱事件关闭特朗普账户|1,6|1797534776000",
+        "category": "market",
+        "title": "记录显示：摩根大通因 1 月 6 日国会山骚乱事件关闭特朗普账户。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:12:56.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "据伊朗媒体fars news 伊朗外长阿拉格齐重申 在七项条件实现之前 谈判领域不会有任何进展 封锁和制裁必须解除 伊朗外长阿拉格齐称 美国在霍尔木兹海峡的战争中失去了优势 其威严已被打破||1797534645000",
+        "category": "geopolitics",
+        "title": "据伊朗媒体Fars News：伊朗外长阿拉格齐重申，在七项条件实现之前，谈判领域不会有任何进展，封锁和制裁必须解除。伊朗外长阿拉格齐称，美国在霍尔木兹海峡的战争中失去了优势，其威严已被打破。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:10:45.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "墨西哥央行 在当前经济存在闲置产能的条件下 汇率波动向消费价格的传导将较为有限||1797534259000",
+        "category": "central_bank",
+        "title": "墨西哥央行：在当前经济存在闲置产能的条件下，汇率波动向消费价格的传导将较为有限。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:04:19.000Z",
+        "country": "墨西哥",
+        "lat": 19.43,
+        "lng": -99.13,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "墨西哥央行评估认为 目前未出现普遍性通胀压力 整体通胀率的上升主要归因于少数非核心商品价格的上涨||1797534251000",
+        "category": "central_bank",
+        "title": "墨西哥央行评估认为，目前未出现普遍性通胀压力，整体通胀率的上升主要归因于少数非核心商品价格的上涨。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:04:11.000Z",
+        "country": "墨西哥",
+        "lat": 19.43,
+        "lng": -99.13,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "墨西哥央行 预计经济产出缺口在整个预测期内仍将持续 且经济活动面临一定的下行风险||1797534234000",
+        "category": "central_bank",
+        "title": "墨西哥央行：预计经济产出缺口在整个预测期内仍将持续，且经济活动面临一定的下行风险。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:03:54.000Z",
+        "country": "墨西哥",
+        "lat": 19.43,
+        "lng": -99.13,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "墨西哥央行 在预测期内 通胀走势面临的风险仍偏向上行||1797534212000",
+        "category": "central_bank",
+        "title": "墨西哥央行：在预测期内，通胀走势面临的风险仍偏向上行。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:03:32.000Z",
+        "country": "墨西哥",
+        "lat": 19.43,
+        "lng": -99.13,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "墨西哥央行 预计整体通胀仍将在2027年底前收敛至目标水平||1797534200000",
+        "category": "central_bank",
+        "title": "墨西哥央行：预计整体通胀仍将在2027年底前收敛至目标水平。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:03:20.000Z",
+        "country": "墨西哥",
+        "lat": 19.43,
+        "lng": -99.13,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "墨西哥央行预计 2026年第四季度核心通胀率为3 7 与此前预测的3 7 持平 在作出决策时 将考虑通胀及其决定因素的已观察和预期表现 包括通胀预期和闲置状况 并将继续警惕汇率向消费者价格的传导|7|1797534191000",
+        "category": "central_bank",
+        "title": "墨西哥央行预计，2026年第四季度核心通胀率为3.7%，与此前预测的3.7%持平。在作出决策时，将考虑通胀及其决定因素的已观察和预期表现，包括通胀预期和闲置状况，并将继续警惕汇率向消费者价格的传导。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-17T19:03:11.000Z",
+        "country": "墨西哥",
+        "lat": 19.43,
+        "lng": -99.13,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
       {
         "id": "墨西哥央行 委员会在利率决定上并非一致同意 以4比1的投票结果决定维持利率不变 预计2027年第四季度整体通胀率为3 0 与此前预测的3 0 持平 展望未来 理事会认为|0|1797534149000",
         "category": "central_bank",
@@ -1355,193 +1668,13 @@
           "EM:102.CL00Y"
         ],
         "relatedAssets": []
-      },
-      {
-        "id": "英国海事贸易行动组织 从经核实的消息来源收到多起关于阿联酋富查伊拉锚地发生事件的报告 船只报告称 不明抛射物的碎片落在其甲板上 造成轻微损坏||1797524959000",
-        "category": "market",
-        "title": "英国海事贸易行动组织：从经核实的消息来源收到多起关于阿联酋富查伊拉锚地发生事件的报告。船只报告称，不明抛射物的碎片落在其甲板上，造成轻微损坏。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-17T16:29:19.000Z",
-        "country": "阿联酋",
-        "lat": 24.47,
-        "lng": 54.37,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "阿根廷11月基本预算盈余2 025万亿阿根廷比索||1797524953000",
-        "category": "market",
-        "title": "阿根廷11月基本预算盈余2.025万亿阿根廷比索。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-17T16:29:13.000Z",
-        "country": "阿根廷",
-        "lat": -34.6,
-        "lng": -58.38,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "海德鲁出价3000万美元竞购波兰铝加工厂 挪威海德鲁公司 hydro 周四表示 已提交2800万欧元 3000万美元 的报价 拟收购波兰瓦尔奇 wa cz||1797524873000",
-        "category": "market",
-        "title": "【海德鲁出价3000万美元竞购波兰铝加工厂】挪威海德鲁公司（Hydro）周四表示，已提交2800万欧元（3000万美元）的报价，拟收购波兰瓦尔奇（Wałcz）一家铝挤压工厂的资产。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-17T16:27:53.000Z",
-        "country": "挪威",
-        "lat": 59.91,
-        "lng": 10.75,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "上月全球海运原油进口量创下历史新高 两家业内顶尖石油与航运分析机构的数据显示 受中东原油运量持续回升 其他主要出口地区保持高出货量推动 上月全球海运原油进口量创下历史新高 vortexa 和 kpler 的数据均显示 11月各国海运原油及凝析油到货量超过每日4500万桶||1797524597000",
-        "category": "macro",
-        "title": "【上月全球海运原油进口量创下历史新高】两家业内顶尖石油与航运分析机构的数据显示，受中东原油运量持续回升、其他主要出口地区保持高出货量推动，上月全球海运原油进口量创下历史新高。Vortexa 和 Kpler 的数据均显示，11月各国海运原油及凝析油到货量超过每日4500万桶。两家机构至少十年统计数据中，该值均为历史峰值；仅原油一项的进口量同样创出新高。进口量大增，也解释了布伦特原油期货上月大跌23%的原因，缓解了市场对伊朗冲突以及德黑兰方面试图封锁霍尔木兹海峡油气通道带来通胀冲击的担忧。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-17T16:23:17.000Z",
-        "country": "伊朗",
-        "lat": 35.69,
-        "lng": 51.39,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "普京说欧洲渲染 俄罗斯威胁 旨在掩盖自身发展问题 俄罗斯总统普京17日在首都莫斯科说 欧洲渲染 俄罗斯威胁 论调旨在掩盖其自身发展问题 普京当天在出席俄国防部部务会扩大会议时说 欧洲精英渲染 俄罗斯威胁||1797524433000",
-        "category": "conflict",
-        "title": "【普京说欧洲渲染“俄罗斯威胁”旨在掩盖自身发展问题】俄罗斯总统普京17日在首都莫斯科说，欧洲渲染“俄罗斯威胁”论调旨在掩盖其自身发展问题。 普京当天在出席俄国防部部务会扩大会议时说，欧洲精英渲染“俄罗斯威胁”论调，只是为了将其自身造成的本国发展问题归咎于俄罗斯，转嫁本国民众对这些问题的不满。欧洲国家持续推行遏制俄罗斯的政策，“这是对俄采取的侵略性行动”。 普京说，北约发展军事设施以及在俄边境附近部署打击性武器已经成为一种系统性行为，北约官方文件更是明确将俄列为长期威胁。俄罗斯充分认识到自身面临的外部威胁，将继续增强陆军和海军力量。他还说，俄武装部队人数的增加是对北约扩张的回应。（新华社）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-17T16:20:33.000Z",
-        "country": "俄罗斯",
-        "lat": 55.76,
-        "lng": 37.62,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "美众议院推翻特朗普对公开更多爱泼斯坦案文件法案的否决 当地时间17日 美国众议院以压倒性多数推翻美国总统特朗普对一项要求强制公开更多与爱泼斯坦案相关文件的法案的否决 并将其送交参议院 据悉 该法案要求美国政府公布更多与美国已故富商杰弗里 爱泼斯坦案有关的文件 如果参议院也投票推翻特朗普的否决 该法案将自动成为法律 美国总统特朗普16日否决了该法案||1797524364000",
-        "category": "market",
-        "title": "【美众议院推翻特朗普对公开更多爱泼斯坦案文件法案的否决】当地时间17日，美国众议院以压倒性多数推翻美国总统特朗普对一项要求强制公开更多与爱泼斯坦案相关文件的法案的否决，并将其送交参议院。据悉，该法案要求美国政府公布更多与美国已故富商杰弗里·爱泼斯坦案有关的文件。如果参议院也投票推翻特朗普的否决，该法案将自动成为法律。美国总统特朗普16日否决了该法案。据白宫在社交媒体上发表的声明，特朗普称这一法案“违宪”。（央视新闻）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-17T16:19:24.000Z",
-        "country": "美国",
-        "lat": 38.895,
-        "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "俄罗斯国防部长安德烈 别洛乌索夫表示 到2030年 俄罗斯卫星集群规模将扩大至目前的三倍 部分增量来自为低轨宽带通信网络部署数百颗卫星||1797524235000",
-        "category": "market",
-        "title": "俄罗斯国防部长安德烈·别洛乌索夫表示，到2030年，俄罗斯卫星集群规模将扩大至目前的三倍，部分增量来自为低轨宽带通信网络部署数百颗卫星。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-17T16:17:15.000Z",
-        "country": "俄罗斯",
-        "lat": 55.76,
-        "lng": 37.62,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "乌克兰的季希表示 土耳其 埃及和印度提出了休战方案||1797524065000",
-        "category": "market",
-        "title": "乌克兰的季希表示，土耳其、埃及和印度提出了休战方案。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-17T16:14:25.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "乌克兰称俄罗斯应接受黑海停火提议||1797524058000",
-        "category": "conflict",
-        "title": "乌克兰称俄罗斯应接受黑海停火提议。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-17T16:14:18.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "据报道 乌克兰在停火期间采取了与俄罗斯类似的黑海行动||1797524000000",
-        "category": "conflict",
-        "title": "据报道，乌克兰在停火期间采取了与俄罗斯类似的黑海行动。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-17T16:13:20.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "波兰顶级石油公司orlen遭遇 重大 网络攻击 波兰最大的油气公司奥伦集团 orlen sa 的服务器遭遇 重大 网络攻击 可能导致其加油站的银行卡支付出现中断||1797523964000",
-        "category": "macro",
-        "title": "【波兰顶级石油公司Orlen遭遇“重大”网络攻击】波兰最大的油气公司奥伦集团（Orlen SA）的服务器遭遇“重大”网络攻击，可能导致其加油站的银行卡支付出现中断。根据奥伦在X平台上的帖子，这家国有控股公司成功保护其炼油厂和发电单元免受周四攻击的影响。该公司表示，其在波兰近2000家加油站中，部分加油站的银行卡支付仍可能出现“暂时中断”。据立陶宛新闻门户15min.lt报道，奥伦已暂停其在立陶宛的所有加油站运营。其捷克子公司Unipetrol在X平台上表示，已限制对批发客户的服务，但补充说其加油站的燃料供应充足。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-17T16:12:44.000Z",
-        "country": "波兰",
-        "lat": 52.23,
-        "lng": 21.01,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "俄罗斯表示节日停火将覆盖黑海 芝加哥小麦价格下跌 在俄罗斯表示 只要基辅不在该地区发动袭击 临时的节日停火将覆盖黑海后 cbot小麦价格下跌 这一举措可能允许两国通过这条关键航运路线恢复部分出口 克里姆林宫发言人德米特里 佩斯科夫表示 只要乌克兰方面不在黑海地区发动任何袭击||1797523854000",
-        "category": "conflict",
-        "title": "【俄罗斯表示节日停火将覆盖黑海，芝加哥小麦价格下跌】在俄罗斯表示，只要基辅不在该地区发动袭击，临时的节日停火将覆盖黑海后，CBOT小麦价格下跌。这一举措可能允许两国通过这条关键航运路线恢复部分出口。克里姆林宫发言人德米特里·佩斯科夫表示，只要乌克兰方面不在黑海地区发动任何袭击，临时停火将延伸至黑海区域；一旦发生违反停火的情况，俄罗斯军方将立即做出回应。自至少7月以来，由于双方针对彼此的船只和港口发动袭击，俄罗斯和乌克兰在黑海的粮食运输均陷入困境。俄罗斯袭击了乌克兰的港口和船只，而乌克兰的袭击则中断了俄罗斯在黑海和亚速海的农业航运。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-17T16:10:54.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
       }
     ]
   },
   "meta": {
     "dataset": "events.global",
-    "asof": "2026-12-17T19:03:11.363Z",
-    "generatedAt": "2026-12-17T19:07:10.755Z",
+    "asof": "2026-12-17T19:55:31.203Z",
+    "generatedAt": "2026-12-17T20:00:48.293Z",
     "source": "新浪财经7x24",
     "stale": false,
     "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",

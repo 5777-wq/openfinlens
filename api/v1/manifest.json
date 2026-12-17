@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-17T19:07:10.755Z",
+          "generatedAt": "2026-12-17T20:00:48.293Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-17T19:07:10.755Z",
+        "asof": "2026-12-17T20:00:48.293Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-17T19:07:10.755Z",
+          "generatedAt": "2026-12-17T20:00:48.293Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-17T19:07:10.755Z",
+        "asof": "2026-12-17T20:00:48.293Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-17T19:07:10.755Z",
+        "asof": "2026-12-17T20:00:48.293Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,12 +314,12 @@
           "change": -0.04,
           "changePct": -0.71,
           "quoteAt": 1797495298000,
-          "updatedAt": 1797534431583,
+          "updatedAt": 1797537649084,
           "source": "tencent"
         },
-        "asof": "2026-12-17T19:07:11.799Z",
+        "asof": "2026-12-17T20:00:49.086Z",
         "stale": false,
-        "count": 194,
+        "count": 165,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
         "note": "实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。"
       },
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "墨西哥央行 委员会在利率决定上并非一致同意 以4比1的投票结果决定维持利率不变 预计2027年第四季度整体通胀率为3 0 与此前预测的3 0 持平 展望未来 理事会认为|0|1797534149000",
-          "category": "central_bank",
-          "title": "墨西哥央行：委员会在利率决定上并非一致同意。以4比1的投票结果决定维持利率不变。预计2027年第四季度整体通胀率为3.0%，与此前预测的3.0%持平。展望未来，理事会认为，在较长时期内将基准利率维持在当前水平，将有助于通胀向目标水平收敛。",
+          "id": "美国总统特朗普就芯片问题表示 我们必须加强相关法律||1797536999000",
+          "category": "market",
+          "title": "美国总统特朗普就芯片问题表示：我们必须加强相关法律。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-17T19:02:29.000Z",
-          "country": "墨西哥",
-          "lat": 19.43,
-          "lng": -99.13,
+          "publishedAt": "2026-12-17T19:49:59.000Z",
+          "country": "美国",
+          "lat": 38.895,
+          "lng": -77.036,
           "severity": 30,
           "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-17T19:03:11.363Z",
+        "asof": "2026-12-17T19:55:31.203Z",
         "stale": false,
-        "count": 94,
+        "count": 103,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -654,13 +654,13 @@
           "category": "election",
           "partition": true,
           "endDate": 1857272340000,
-          "updatedAt": 1797534141309,
+          "updatedAt": 1797537025569,
           "outcomeCount": 45,
           "outcomes": [
             {
               "id": "pm:561997",
               "label": "Robert F. Kennedy Jr.",
-              "labelZh": "罗伯特·F·肯尼迪二世",
+              "labelZh": null,
               "probability": 0.49,
               "change24h": null
             },
@@ -689,7 +689,7 @@
               "id": "pm:562016",
               "label": "John McEntee",
               "labelZh": null,
-              "probability": 0.044,
+              "probability": 0.043,
               "change24h": 1.1
             },
             {
@@ -697,15 +697,15 @@
               "label": "Tucker Carlson",
               "labelZh": "塔克·卡森：",
               "probability": 0.029,
-              "change24h": 0
+              "change24h": null
             }
           ],
           "rest": {
-            "probability": 0.207,
+            "probability": 0.208,
             "count": 39
           }
         },
-        "asof": "2026-12-17T19:05:29.044Z",
+        "asof": "2026-12-17T19:58:58.370Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -744,7 +744,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-17T19:07:09.273Z",
+          "asOf": "2026-12-17T20:00:46.861Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -814,7 +814,7 @@
             ]
           }
         },
-        "asof": "2026-12-17T19:07:09.273Z",
+        "asof": "2026-12-17T20:00:46.861Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -937,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-17T19:07:10.755Z",
+          "generatedAt": "2026-12-17T20:00:48.293Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-17T19:07:10.755Z",
+              "lastBuilt": "2026-12-17T20:00:48.293Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-17T19:07:10.755Z",
+        "asof": "2026-12-17T20:00:48.293Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -959,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-17T19:07:10.755Z",
-    "generatedAt": "2026-12-17T19:07:10.755Z",
+    "asof": "2026-12-17T20:00:48.293Z",
+    "generatedAt": "2026-12-17T20:00:48.293Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
