@@ -495,9 +495,13 @@
   /* Wave 1（Gemini 裁定：⌘K 词典扩容）：异步拉 us-signals.json 补装美股词典。
      不阻塞首帧、失败静默；拿到后 localSymbols 置空，下次搜索懒重建自动带上。 */
   function fetchUsSignalsIntoLocal() {
-    fetch('data/us-signals.json', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
-      .then((j) => {
+    // 复用 app.js 的共享去重加载口（in-flight 复用 + 10min 缓存）：否则与自选雷达/美股信号 Tab
+    // 各自 fetch 一次同一份 446KB 产物
+    const p = (typeof window.__oflFetchUsSignals === 'function')
+      ? window.__oflFetchUsSignals()
+      : fetch('data/us-signals.json', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))));
+    p.then((j) => {
         if (!j || j.schemaVersion !== 1 || !Array.isArray(j.items)) return;
         usSignalsItems = j.items;
         localSymbols = null;
@@ -720,7 +724,8 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
   else bind();
-  fetchUsSignalsIntoLocal();
+  // us-signals.json 约 446KB：延后 2.5s 与 app.js 共享加载口一起拉，避免和首屏行情抢带宽
+  setTimeout(fetchUsSignalsIntoLocal, 2500);
 
   global.CommandPalette = {
     open: openPalette,

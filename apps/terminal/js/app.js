@@ -241,21 +241,69 @@
   /* 首屏后懒加载包（js/bundle-lazy.js）：
      只被「点开详情 / 基金 / 持仓 / 事件 / 科普」才用到的模块被切了出去
      （清单见 _scripts/js-bundle.manifest.json 的 lazy）。
-     首屏骨架铺好后立刻开始下载（只占空闲带宽，不与行情请求抢），
-     真正 await 它的位置在首屏渲染完成之后、装配各面板之前。
-     拉取失败也只是少几个面板：下面所有 mount 都有 window.X 守卫，行情不受影响。 */
+     首屏启动即与行情并行下载，真正 await 它的位置在首屏渲染之后。
+     稳定性（2026-12 修复）：脚本下载带超时 + 3 次退避重试；只有真正成功才置 _lazyDone=true。
+     旧实现失败时也把 _lazyDone 置 true，一次随机网络抖动就会让全部懒加载面板永久缺失且不重试。 */
   let _lazyReady = null;
-  let _lazyDone = false;   // 包已到齐（或已失败）：交互入口据此决定要不要挂起
-  function loadScriptOnce(src) {
+  let _lazyDone = false;   // 只有真正加载成功才置 true
+  let _lazyMounted = false;
+  let _onLazyReady = null;
+
+  function loadScriptOnce(src, timeoutMs) {
     return new Promise(function (res, rej) {
       const s = document.createElement('script');
+      let timer = 0;
+      const finish = function (ok, err) {
+        clearTimeout(timer);
+        s.onload = s.onerror = null;
+        if (ok) { res(); return; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+        rej(err || new Error('脚本加载失败：' + src));
+      };
       s.src = src; s.async = true;
-      s.onload = function () { res(); };
-      s.onerror = function () { rej(new Error('脚本加载失败：' + src)); };
+      s.onload = function () { finish(true); };
+      s.onerror = function () { finish(false); };
+      timer = setTimeout(function () { finish(false, new Error('脚本加载超时：' + src)); }, timeoutMs || 12000);
       document.head.appendChild(s);
     });
   }
+  function loadScriptRetry(src, tries) {
+    const total = tries || 3;
+    let k = 0;
+    const step = function () {
+      k++;
+      return loadScriptOnce(src).catch(function (e) {
+        if (k >= total) throw e;
+        return new Promise(function (r) { setTimeout(r, 350 * k); }).then(step);
+      });
+    };
+    return step();
+  }
+  let _chartVendorReady = null;
+  function loadChartVendor() {
+    if (window.LightweightCharts) return Promise.resolve();
+    if (_chartVendorReady) return _chartVendorReady;
+    _chartVendorReady = loadScriptRetry('core/vendor/lightweight-charts.standalone.production.js?v=4.2.3')
+      .catch(function (e) { _chartVendorReady = null; throw e; });
+    return _chartVendorReady;
+  }
+  /* 平面地图 vendor（topojson + d3-geo）：不再放进 index.html 首屏 <script>——
+     只有进「事件 · 地图」才用得到，按需加载后首屏少 3 个请求（约 21KB gzip）。 */
+  let _mapVendorsReady = null;
+  function loadMapVendors() {
+    if (window.topojson && window.d3) return Promise.resolve();
+    if (_mapVendorsReady) return _mapVendorsReady;
+    const p = Promise.all([
+      loadScriptRetry('core/vendor/topojson-client.min.js?v=3.1.0'),
+      loadScriptRetry('core/vendor/d3-array.min.js?v=3.2.4').then(function () {
+        return loadScriptRetry('core/vendor/d3-geo.min.js?v=3.1.1');
+      }),
+    ]).catch(function (e) { _mapVendorsReady = null; throw e; });
+    _mapVendorsReady = p;
+    return p;
+  }
   function loadLazyBundle() {
+    if (_lazyDone) return Promise.resolve();
     if (_lazyReady) return _lazyReady;
     /* 版本号取首屏包自己的 ?v=，这样 index.html 里升一次版本，两个包一起换缓存 */
     let v = String(Date.now());
@@ -264,21 +312,27 @@
       const m = s && /[?&]v=([^&]+)/.exec(s.src);
       if (m) v = m[1];
     } catch (e) { /* 取不到就用时间戳，最坏情况是多下一份 */ }
-    /* 图表库跟着懒加载包一起下：charts.js 只在函数里取 window.LightweightCharts，
-       两者并行加载是安全的（库没到时建图函数返回 null，不会抛）。 */
-    _lazyReady = Promise.all([
-      loadScriptOnce('core/vendor/lightweight-charts.standalone.production.js?v=4.2.3').catch(function () {}),
-      loadScriptOnce('js/bundle-lazy.js?v=' + v),
-    ]).then(function () { _lazyDone = true; }, function (e) { _lazyDone = true; throw e; });
+    /* 只下载懒加载包本身：图表库（160KB raw / 50KB gzip）只有点开 K 线详情才用得到，
+       交给 openDetail 调 loadChartVendor() 按需加载（同样带 3 次重试），首屏不再加载它。
+       bundle-lazy 失败时清空句柄，下次交互 / 后台重试会重新拉（不再钉死 _lazyDone=true）。 */
+    _lazyReady = loadScriptRetry('js/bundle-lazy.js?v=' + v).then(function () {
+      _lazyDone = true;
+      if (typeof _onLazyReady === 'function') {
+        try { _onLazyReady(); } catch (e) { console.warn('[OpenFinLens] 懒加载面板装配失败', e); }
+      }
+    }, function (e) {
+      _lazyReady = null;   // 允许下一次调用/重试重新加载
+      throw e;
+    });
     return _lazyReady;
   }
 
-  /* 懒加载包还没到就点了某个入口（实测慢网下这段窗口有 0.3~1s）：
-     把这次操作挂起，包到齐后原样重放一次，而不是渲染出「一半有数据、一半没模块」的面板。
-     包已经失败时（_lazyDone 但模块仍缺）直接放行——各模块自己的 window.X 守卫会兜底。 */
+  /* 懒加载包还没到就点了某个入口：把这次操作挂起，包到齐后原样重放一次；
+     若加载失败，重试由 loadLazyBundle 内部完成，全部失败才放行（各模块的 window.X 守卫兜底），
+     且句柄已清空，下一次交互仍会重新尝试加载。 */
   function whenLazy(fn) {
-    if (!_lazyReady || _lazyDone) { fn(); return; }
-    _lazyReady.then(fn, fn);
+    if (_lazyDone) { fn(); return; }
+    loadLazyBundle().then(fn, function () { fn(); });
   }
 
   /* ---- 加密内容内部开关（界面上没有任何入口；为微信小程序合规预留）----
@@ -1264,31 +1318,54 @@
      data-ussig=<状态> 与 data-ussig-ev=<vegas 穿线事件>——数据属性先行，样式 Wave 2。 */
   let usSigMap = null;
   let usSigAt = 0;
-  function ensureUsSigMap() {
+  let _usSigRaw = null;
+  let _usSigRawAt = 0;
+  let _usSigRawPromise = null;
+  /* us-signals.json 约 446KB，自选雷达 / ⌘K 美股词典 / 美股信号 Tab 三处都消费同一份产物。
+     这里做唯一的去重加载口：in-flight 复用 + 10 分钟缓存；懒加载模块通过
+     window.__oflFetchUsSignals() 复用同一份，避免一次开屏重复下载 2~3 次（本地瀑布实测 2 次）。 */
+  function fetchUsSignalsRaw(force) {
     const now = Date.now();
-    if (usSigMap && now - usSigAt < 10 * 60 * 1000) return Promise.resolve(usSigMap);
-    return fetch('data/us-signals.json', { cache: 'no-store' })
-      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(j => {
+    if (!force && _usSigRaw && now - _usSigRawAt < 10 * 60 * 1000) return Promise.resolve(_usSigRaw);
+    if (_usSigRawPromise) return _usSigRawPromise;
+    const p = fetch('data/us-signals.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
         if (!j || j.schemaVersion !== 1 || !Array.isArray(j.items)) throw new Error('协议不符');
-        const map = new Map();
-        const norm = window.U && window.U.normUsSymbol;
-        j.items.forEach(it => {
-          const key = norm ? (norm(it.symbol) || it.symbol) : ('us' + it.symbol);
-          const r6 = it.daily && it.daily.rsi6;
-          const ev = (it.daily && it.daily.vegas || []).map(v => v && v.event).filter(Boolean).join(',');
-          map.set(key, { st: (r6 && r6.state) || '', cross: (r6 && r6.cross) || '', ev, revert: !!(it.daily && it.daily.revert) });
-        });
-        usSigMap = map;
-        usSigAt = now;
-        // S2：产物新鲜度给健康度浮层用（us-schema.mjs 校验过 generatedAt 是合法时间）
-        state.usSigGeneratedAt = j.generatedAt
-          ? (window.Events && typeof window.Events.toMs === 'function'
-            ? window.Events.toMs(j.generatedAt)
-            : (typeof j.generatedAt === 'number' ? j.generatedAt : (Date.parse(j.generatedAt) || null)))
-          : null;
-        return map;
+        _usSigRaw = j;
+        _usSigRawAt = Date.now();
+        _usSigRawPromise = null;
+        return j;
+      }, function (e) {
+        _usSigRawPromise = null;
+        throw e;
       });
+    _usSigRawPromise = p;
+    return p;
+  }
+  window.__oflFetchUsSignals = fetchUsSignalsRaw;
+  function ensureUsSigMap() {
+    return fetchUsSignalsRaw().then(function (j) {
+      const now = Date.now();
+      if (usSigMap && now - usSigAt < 10 * 60 * 1000) return usSigMap;
+      const map = new Map();
+      const norm = window.U && window.U.normUsSymbol;
+      j.items.forEach(it => {
+        const key = norm ? (norm(it.symbol) || it.symbol) : ('us' + it.symbol);
+        const r6 = it.daily && it.daily.rsi6;
+        const ev = (it.daily && it.daily.vegas || []).map(v => v && v.event).filter(Boolean).join(',');
+        map.set(key, { st: (r6 && r6.state) || '', cross: (r6 && r6.cross) || '', ev, revert: !!(it.daily && it.daily.revert) });
+      });
+      usSigMap = map;
+      usSigAt = now;
+      // S2：产物新鲜度给健康度浮层用（us-schema.mjs 校验过 generatedAt 是合法时间）
+      state.usSigGeneratedAt = j.generatedAt
+        ? (window.Events && typeof window.Events.toMs === 'function'
+          ? window.Events.toMs(j.generatedAt)
+          : (typeof j.generatedAt === 'number' ? j.generatedAt : (Date.parse(j.generatedAt) || null)))
+        : null;
+      return map;
+    });
   }
 
   function renderWatchlist(noAnim) {
@@ -2625,8 +2702,9 @@
 
   async function openDetail(target, opts) {
     if (target && target.market === 'crypto' && !CRYPTO_ON) return;   // 合规开关：加密标的详情不放行
-    // 详情页依赖懒加载包（图表库 / 历史源 / 副图指标）：没到齐就等一下，而不是画空图
-    if (!_lazyDone && _lazyReady) { try { await _lazyReady; } catch (e) { /* 掉了也继续：守卫兜底 */ } }
+    // 详情页依赖懒加载包（图表库 / 历史源 / 副图指标）：没到齐就等待/重试，而不是画空图
+    if (!_lazyDone) { try { await loadLazyBundle(); } catch (e) { /* 重试后仍失败：下面守卫兜底 */ } }
+    if (!window.LightweightCharts) { try { await loadChartVendor(); } catch (e) { /* 图表库不可用：守卫兜底 */ } }
     // 防御：hashchange/popstate 曾在 IIFE 顶层注册（早于 init 填充 el），
     // 窗口期内的深链导航会命中空 el 直接 TypeError。真深链由 init 尾部的 renderFromHash 兜底
     if (!el.detailName) return;
@@ -3823,8 +3901,12 @@
     if (state.mapReady && window.WorldMapView) window.WorldMapView.setEvents(evs);
   }
 
-  function ensureWorldMap() {
-    if (state.mapReady || state.mapFailed || !el.mapStage) return Promise.resolve(null);
+  async function ensureWorldMap() {
+    if (state.mapReady || state.mapFailed || !el.mapStage) return null;
+    if (!window.WorldMapView) return null;
+    /* d3-geo / topojson 不再进首屏：首次进事件地图时按需加载（带重试）。
+       失败不写 mapFailed，下次进入/切换会重新尝试。 */
+    try { await loadMapVendors(); } catch (e) { console.warn('[OpenFinLens] 地图底图库加载失败，稍后重试', e); return null; }
     return window.WorldMapView.create(el.mapStage, {
       onSelect: selectGlobalEvent,
       onCluster: showCluster,
@@ -7653,105 +7735,12 @@
      对数据终端只是把首屏数据推迟 0.6~2.6s。现在 .sk 骨架直接可见，行情到位即渲染。
      相关 DOM（#splash / #spFill / #spStatus）、CSS（.sp-* / .splash-on）与内联脚本同步删除。 */
 
-  async function init() {
-    DOM_IDS.forEach(id => { el[id] = $(id); });
-    // Wave 1：老数据迁移先行——us-signals 早期写入的裸 AAPL 自选在这里统一成
-    // usAAPL（幂等去重）。必须赶在任何 watchlist 读取/渲染之前。
-    try {
-      const mig = window.U && window.U.migrateWatchlist ? window.U.migrateWatchlist(window.Store.watchlist.all()) : null;
-      if (mig && mig.changed) window.Store.set('watchlist', mig.list);
-    } catch (e) { /* 迁移失败不阻断启动，行为退回旧状 */ }
-    bindHashNav();
-    applySettings();
-    // 顶栏板块按用户配置重排/隐藏：必须在 renderFromHash 之前——
-    // 否则深链指向一个被隐藏的板块时，hash 解析完才发现那个 tab 根本不在顶栏里。
-    applyTabCfg();
-    watchShellMetrics();   // 顶栏真实高度（窄屏两行）写进 CSS 变量，二级条/跑马条读它
-    // 全站 tablist 的 roving tabindex：同一时刻每个 tablist 里只有一个 tab 在 Tab 序里
-    syncAllRovingTabs();
-    initReveal();
-    bindEvents();
-    renderStatus();
-    // 触屏/无悬停设备上"滚轮/右键"全是错词，且复位入口要默认可见
-    //（否则触屏用户可能永远找不到复位）；坐标仍由 onViewportChange 维护
-    const touchLike = window.matchMedia('(pointer: coarse), (hover: none)').matches;
-    if (el.heatHint && touchLike) {
-      el.heatHint.textContent = '单指拖动 · 双指缩放 · 长按查看 · 点「复位」回初始视图 · 也可切「表格视图」';
-    }
-    if (el.heatReset && touchLike) el.heatReset.hidden = false;
-
-    /* v3.3 首屏提速①：缓存优先。
-       老访客上一次的行情就在 localStorage 里，先把它们铺上去（带 cache 角标），
-       网络那一轮回来再原地刷新——"打开就是空的、等两秒才出数"是最刺眼的那种慢。 */
-    try {
-      fillFromCache(TENCENT_SYMS);
-      fillFromCache(window.EM_UNIVERSE.map(x => x.symbol));
-      if (state.quotes.size) { renderTape(); renderHero(); renderCardWall(); }
-    } catch (e) { /* 缓存坏了就退回骨架 */ }
-
-    /* v3.3：hero 也要骨架。'all' 页的指数表已删，数据没到时首屏只剩标题 + 空框，
-       看起来像"页面坏了"而不是"正在加载"。这里先把 4 格的位置占住。 */
-    if (el.heroStrip && !el.heroStrip.children.length) {
-      el.heroStrip.innerHTML = '<div class="hero-cell"><div class="sk sk-hero-a"></div><div class="sk sk-hero-b"></div><div class="sk sk-hero-c"></div></div>'.repeat(4);
-    }
-
-    // 首屏骨架：数据到达前先给结构（opacity 呼吸），不白屏
-    el.cardWall.innerHTML = '<div class="section"><div class="card-grid">' +
-      '<div class="sk sk-card"></div>'.repeat(8) + '</div></div>';
-
-    /* v3.4 首屏提速⑤：懒加载包在这里就开始下载——和行情请求并行，
-       等它到齐的位置在首屏渲染之后（见下面的 continuation）。 */
-    const lazyReady = loadLazyBundle();
-
-    /* 分区栏与分享卡片都不依赖行情，必须排在 await fetchAllQuotes() 之前：
-       行情源不通时这个 await 会一直挂着，挂在它后面的初始化永远跑不到，
-       结果是"数据没来连分区都没有"——分层反倒成了数据加载的附属品。
-       同样地，分享卡片只需要事件数据，取不到时安静返回即可。 */
-    syncZones();
-    /* 分享卡片（pmshare.js）已切到懒加载包，mount 挪到下面的 continuation 里。 */
-
-    // 首屏只等行情（47 标的，数百毫秒级）；全市场热力图（56 页并发）走后台加载——
-    // 它曾把首屏阻塞 1-3 秒，是"打开变慢"的主因。到位后补画热力图并计算市场宽度。
-    /* v3.3 首屏提速②：全球指数条与热力图都在后台并发，不再排在行情 await 之后。 */
-    void loadGlobe();
-    const heatBg = loadHeatCN().then(() => {
-      drawHeat();
-      return loadMood();   // 市场宽度/情绪历史/加密宽度一并在后台算好
-    }).catch(() => {});
-    /* v3.3 首屏提速③：最多等 3.5s。
-       原来直接 await fetchAllQuotes()，只要有一个源挂住（实测 10s 超时），
-       整屏就一直是骨架。现在到点先渲染已到的数据，晚到的由后续轮询补上。 */
-    await Promise.race([fetchAllQuotes(), new Promise(function (r) { setTimeout(r, 3500); })]);
-    renderTape();
-    renderHero();
-    renderCardWall();
-    // 「全部」是默认 tab，而 setTab 对"已在的 tab"会早退（首屏就是 all 时那个分支根本不跑），
-    // 所以首屏专属的两块（我的自选 / 全球涨跌概览）与走势线必须在 init 里自己来一遍
-    if (state.tab === 'all') {
-      renderHomeWatch();
-      ensureSparks();
-    }
-    // 数据到位后再算一次分区：此时自选块等才解开，可用分区可能变了
-    syncZones();
-    // 图例：色块颜色取自 treemap 的涨/跌色（跟皮肤、红绿模式走），要先画出来
-    renderHeatLegend();
-    renderStatus();
-    drawHeat();
-    void heatBg;
-
-    // 新闻/研报不再启动即抓：首次进入对应 tab 时懒加载（setTab 分支），避免白跑请求
-    // 首屏就把产业链渲染好，切到该 tab 时不会先看到空白
-    /* v3.3 首屏提速④：产业链要拉 163 只标的，原来在首屏就和 47 只主标的抢带宽。
-       改成空闲时预取（不抢首屏），进「洞察」tab 时若还没数据立刻补。 */
-    if (CRYPTO_ON) loadHeatCrypto();
-
-    /* ===== 首屏渲染完成：等懒加载包，再装配「点开才可见」的面板 =====
-       走到这里用户已经看到行情了。详情图表 / 基金对比与画像 / 持仓 / 到价提醒 /
-       事件与预测 / 产业链 / 科普层，它们的代码在 js/bundle-lazy.js 里，
-       与行情请求并行下载，这里只等它到齐。 */
-    try { await lazyReady; } catch (e) {
-      console.warn('[OpenFinLens] 懒加载包未就绪，部分面板不可用', e);
-    }
+  /* 「点开才可见」的面板装配：依赖懒加载包（bundle-lazy.js）里的模块。
+     只有包到齐才执行一次；首次加载失败、重试成功后由 _onLazyReady 再次触发，
+     所以一次随机网络失败不会让详情/基金/持仓/提醒/事件面板永久失效。 */
+  function mountLazyPanels() {
+    if (_lazyMounted || !_lazyDone) return;
+    _lazyMounted = true;
 
     // 分享卡片（pmshare.js，懒加载）
     if (window.PMShare) {
@@ -7837,10 +7826,122 @@
       }, { findQuote, openDetail, targetFromSymbol, getDetail: () => state.detail });
     }
 
-    // 全球事件 + 龙虎榜：开屏后后台预取（K 线事件标记要用，事件页/资金页进来秒显）
-    loadEvents().catch(() => { /* 无数据时 UI 显示"采集任务未运行" */ });
-    loadLhb().catch(() => { /* 同上 */ });
-    loadBrk().catch(() => { /* 13F 静态 JSON 不可用时资金页显示诚实空态 */ });
+    // 全球事件 / 龙虎榜 / 13F：数据体积大（龙虎榜 ~470KB、13F ~57KB、事件 ~42KB），
+    // 延后 2.5s 再后台预取，避免和首屏行情抢带宽（本地瀑布实测它们原本在 288ms 同时开跑）。
+    // 对应 tab / 详情打开时另有按需加载兜底，不影响功能。
+    setTimeout(function () {
+      loadEvents().catch(() => { /* 无数据时 UI 显示"采集任务未运行" */ });
+      loadLhb().catch(() => { /* 同上 */ });
+      loadBrk().catch(() => { /* 13F 静态 JSON 不可用时资金页显示诚实空态 */ });
+    }, 2500);
+  }
+
+  async function init() {
+    DOM_IDS.forEach(id => { el[id] = $(id); });
+    // Wave 1：老数据迁移先行——us-signals 早期写入的裸 AAPL 自选在这里统一成
+    // usAAPL（幂等去重）。必须赶在任何 watchlist 读取/渲染之前。
+    try {
+      const mig = window.U && window.U.migrateWatchlist ? window.U.migrateWatchlist(window.Store.watchlist.all()) : null;
+      if (mig && mig.changed) window.Store.set('watchlist', mig.list);
+    } catch (e) { /* 迁移失败不阻断启动，行为退回旧状 */ }
+    bindHashNav();
+    applySettings();
+    // 顶栏板块按用户配置重排/隐藏：必须在 renderFromHash 之前——
+    // 否则深链指向一个被隐藏的板块时，hash 解析完才发现那个 tab 根本不在顶栏里。
+    applyTabCfg();
+    watchShellMetrics();   // 顶栏真实高度（窄屏两行）写进 CSS 变量，二级条/跑马条读它
+    // 全站 tablist 的 roving tabindex：同一时刻每个 tablist 里只有一个 tab 在 Tab 序里
+    syncAllRovingTabs();
+    initReveal();
+    bindEvents();
+    renderStatus();
+    // 触屏/无悬停设备上"滚轮/右键"全是错词，且复位入口要默认可见
+    //（否则触屏用户可能永远找不到复位）；坐标仍由 onViewportChange 维护
+    const touchLike = window.matchMedia('(pointer: coarse), (hover: none)').matches;
+    if (el.heatHint && touchLike) {
+      el.heatHint.textContent = '单指拖动 · 双指缩放 · 长按查看 · 点「复位」回初始视图 · 也可切「表格视图」';
+    }
+    if (el.heatReset && touchLike) el.heatReset.hidden = false;
+
+    /* v3.3 首屏提速①：缓存优先。
+       老访客上一次的行情就在 localStorage 里，先把它们铺上去（带 cache 角标），
+       网络那一轮回来再原地刷新——"打开就是空的、等两秒才出数"是最刺眼的那种慢。 */
+    try {
+      fillFromCache(TENCENT_SYMS);
+      fillFromCache(window.EM_UNIVERSE.map(x => x.symbol));
+      if (state.quotes.size) { renderTape(); renderHero(); renderCardWall(); }
+    } catch (e) { /* 缓存坏了就退回骨架 */ }
+
+    /* v3.3：hero 也要骨架。'all' 页的指数表已删，数据没到时首屏只剩标题 + 空框，
+       看起来像"页面坏了"而不是"正在加载"。这里先把 4 格的位置占住。 */
+    if (el.heroStrip && !el.heroStrip.children.length) {
+      el.heroStrip.innerHTML = '<div class="hero-cell"><div class="sk sk-hero-a"></div><div class="sk sk-hero-b"></div><div class="sk sk-hero-c"></div></div>'.repeat(4);
+    }
+
+    // 首屏骨架：数据到达前先给结构（opacity 呼吸），不白屏
+    el.cardWall.innerHTML = '<div class="section"><div class="card-grid">' +
+      '<div class="sk sk-card"></div>'.repeat(8) + '</div></div>';
+
+    /* v3.4 首屏提速⑤：懒加载包在这里就开始下载——和行情请求并行，
+       等它到齐的位置在首屏渲染之后（见下面的 continuation）。
+       _onLazyReady：加载成功即装配面板（涵盖首次失败后重试成功的路径）。 */
+    _onLazyReady = mountLazyPanels;
+    const lazyReady = loadLazyBundle();
+
+    /* 分区栏与分享卡片都不依赖行情，必须排在 await fetchAllQuotes() 之前：
+       行情源不通时这个 await 会一直挂着，挂在它后面的初始化永远跑不到，
+       结果是"数据没来连分区都没有"——分层反倒成了数据加载的附属品。
+       同样地，分享卡片只需要事件数据，取不到时安静返回即可。 */
+    syncZones();
+    /* 分享卡片（pmshare.js）已切到懒加载包，mount 挪到下面的 continuation 里。 */
+
+    // 首屏只等行情（47 标的，数百毫秒级）；全市场热力图（56 页并发）走后台加载——
+    // 它曾把首屏阻塞 1-3 秒，是"打开变慢"的主因。到位后补画热力图并计算市场宽度。
+    /* v3.3 首屏提速②：全球指数条与热力图都在后台并发，不再排在行情 await 之后。 */
+    void loadGlobe();
+    const heatBg = loadHeatCN().then(() => {
+      drawHeat();
+      return loadMood();   // 市场宽度/情绪历史/加密宽度一并在后台算好
+    }).catch(() => {});
+    /* v3.3 首屏提速③：最多等 3.5s。
+       原来直接 await fetchAllQuotes()，只要有一个源挂住（实测 10s 超时），
+       整屏就一直是骨架。现在到点先渲染已到的数据，晚到的由后续轮询补上。 */
+    await Promise.race([fetchAllQuotes(), new Promise(function (r) { setTimeout(r, 3500); })]);
+    renderTape();
+    renderHero();
+    renderCardWall();
+    // 「全部」是默认 tab，而 setTab 对"已在的 tab"会早退（首屏就是 all 时那个分支根本不跑），
+    // 所以首屏专属的两块（我的自选 / 全球涨跌概览）与走势线必须在 init 里自己来一遍
+    if (state.tab === 'all') {
+      renderHomeWatch();
+      ensureSparks();
+    }
+    // 数据到位后再算一次分区：此时自选块等才解开，可用分区可能变了
+    syncZones();
+    // 图例：色块颜色取自 treemap 的涨/跌色（跟皮肤、红绿模式走），要先画出来
+    renderHeatLegend();
+    renderStatus();
+    drawHeat();
+    void heatBg;
+
+    // 新闻/研报不再启动即抓：首次进入对应 tab 时懒加载（setTab 分支），避免白跑请求
+    // 首屏就把产业链渲染好，切到该 tab 时不会先看到空白
+    /* v3.3 首屏提速④：产业链要拉 163 只标的，原来在首屏就和 47 只主标的抢带宽。
+       改成空闲时预取（不抢首屏），进「洞察」tab 时若还没数据立刻补。 */
+    if (CRYPTO_ON) loadHeatCrypto();
+
+    /* ===== 首屏渲染完成：等懒加载包，再装配「点开才可见」的面板 =====
+       走到这里用户已经看到行情了。详情图表 / 基金对比与画像 / 持仓 / 到价提醒 /
+       事件与预测 / 产业链 / 科普层，它们的代码在 js/bundle-lazy.js 里，
+       与行情请求并行下载，这里只等它到齐。 */
+    try { await lazyReady; } catch (e) {
+      console.warn('[OpenFinLens] 懒加载包首次加载未就绪，4s 后自动重试（面板模块随后补齐）', e);
+    }
+    mountLazyPanels();
+    if (!_lazyDone) {
+      /* 首访网络抖动：4s 后后台重试一次；再失败就等下一次交互（whenLazy / openDetail）重试 */
+      setTimeout(function () { loadLazyBundle().catch(function () { /* 静默：守卫兜底 */ }); }, 4000);
+    }
     // K 线 marker 点击 → 事件卡（charts.js 抛出，详情页渲染）
     window.Bus.on('chart:event', renderChartEventCard);
     // 标的详情统一入口（bus.js 约定的 symbol:open）：跨面板（美股信号 Tab 等）复用 openDetail
@@ -7854,9 +7955,13 @@
     // Wave 1（Gemini 创新 1：自选栏信号雷达）：异步懒拉 us-signals，命中信号的美股
     // 在自选行上挂轻量数据属性（样式 Wave 2 美化）。绝不阻塞首屏；10 分钟自刷新，
     // 数据到了且正看着自选页就重放一遍行。
-    ensureUsSigMap().then(() => {
-      if (state.view === 'watch') renderWatchlist(true);
-    }).catch(() => { /* us-signals 未部署时自选保持无角标，不重试轰炸 */ });
+    // us-signals.json 约 446KB：延后 2.5s 再拉（首屏行情优先）；进入美股信号 Tab/打开 ⌘K
+    // 时会通过同一个去重加载口立刻发起，不会重复下载。
+    setTimeout(function () {
+      ensureUsSigMap().then(() => {
+        if (state.view === 'watch') renderWatchlist(true);
+      }).catch(() => { /* us-signals 未部署时自选保持无角标，不重试轰炸 */ });
+    }, 2500);
 
     // 深链还原：带 #tab= / #symbol= 打开时直达对应视图（此时数据调度已起，详情会自行拉数）
     // 默认指标配置 MA_CFG_DEFAULT 定义在模块作用域（state 之前）——

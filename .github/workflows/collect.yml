@@ -30,7 +30,16 @@
 # 更新一模一样"，事后分不出哪一轮是残缺的。
 # 现在：每个脚本的退出码记进 $RUNNER_TEMP/ofl-status.tsv；失败时**先提交已经成功
 # 的其它数据**（事件流是主数据，不能被 13F 的失败连累），提交完成后再由最后
-# 一个 gate 步骤 exit 1 —— CI 变红，Actions 界面能看出来。
+# 一个 gate 步骤判定要不要变红。
+# 2026-12-17 起为「软闸」：上游瞬断（GDELT 429 / 新浪 fetch failed 等）且旧产物仍在
+# 新鲜度红线内 → 只打 ::warning:: 退出 0（不再每轮失败都发邮件）；旧产物超红线或
+# 步骤缺记录（崩溃/没执行）→ exit 1 判红。
+#
+# ── 2026-12-17 根因修复：产物年龄闸门必须读 data 分支的最新产物，而不是 main 的冻结夹具 ──
+# 实测日志（run 49920296858）：global-events 产物年龄 51785m（≈36 天，= main 里的
+# 2026-11-10 夹具）→ 每轮所有采集器全量重跑 → GDELT 被反复打到 429。现在在闸门
+# 之前增加一步「预热 data 分支产物」（只检出产物路径，不碰代码），闸门按真实最新
+# generatedAt 判龄，未到期的采集器真正跳过。
 #
 # 数据无变化时不产生提交；data 分支写冲突时重拉基点重试（人工干预或并发写）。
 name: collect
@@ -63,6 +72,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: 预热 data 分支产物（产物年龄闸门读最新 generatedAt，而不是 main 的冻结夹具）
+        # 2026-12-17 修复：此前只 checkout main，data/ 是 11-10 的离线测试夹具，age_minutes
+        # 恒得 36 天+ → 所有采集器每轮全量重跑 → GDELT 429 / 新浪抖动直接刷红 + 邮件轰炸。
+        # 这里把 data 分支的产物路径检出到工作区（不碰代码），闸门按最新产物判龄。
+        run: |
+          if git fetch --quiet --depth=1 origin refs/heads/data 2>/dev/null; then
+            if git checkout FETCH_HEAD -- data/events data/actors data/academy-terms.json js/data/academy-assets.js api 2>/dev/null; then
+              echo "已同步 data 分支产物；global-events generatedAt=$(node -e 'try{console.log(require("./data/events/global-events.json").generatedAt||"?")}catch(e){console.log("?")}')"
+            else
+              echo "::warning::data 分支产物检出失败，本轮按 main 冻结夹具判龄（将全量采集）"
+            fi
+          else
+            echo "data 分支尚不存在或拉取失败，本轮按 main 冻结夹具判龄"
+          fi
 
       - name: 准备采集闸门（产物年龄判据 + 结果记账）
         run: |
@@ -324,8 +348,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy-pages.yml --repo "${GITHUB_REPOSITORY}" --ref main
 
-      - name: 失败闸门（采集失败的脚本在这里让 workflow 变红）
-        # 必须排在提交步骤之后：先把已经成功的数据推上远端，再把失败暴露成红。
+      - name: 失败闸门（上游瞬断且旧产物仍新 → 只告警不判红；真断更才让 workflow 变红）
+        # 必须排在提交步骤之后：先把已经成功的数据推上远端，再判断失败要不要判红。
+        # 2026-12-17 软闸：失败采集器保留的旧产物若仍在硬红线内（与 deploy-pages 新鲜度哨兵同口径），
+        # 只打 ::warning:: 退出 0（Actions 不再发失败邮件）；超红线（站点数据真过期）或步骤缺记录才 exit 1。
         if: always()
         run: |
           STATUS_FILE="$RUNNER_TEMP/ofl-status.tsv"
@@ -338,7 +364,18 @@ jobs:
             fi
             printf '%s' "$st"
           }
-          BAD=""; MISSING=""
+          age_minutes() {
+            node -e '
+              const fs = require("fs");
+              const BIG = 999999999;
+              let j = null;
+              try { j = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); } catch (e) { j = null; }
+              const t = j ? Date.parse(j.generatedAt) : NaN;
+              if (!isFinite(t)) { process.stdout.write(String(BIG)); return; }
+              process.stdout.write(String(Math.max(0, Math.floor((Date.now() - t) / 60000))));
+            ' "$1" 2>/dev/null
+          }
+          BAD=""; MISSING=""; SOFT=""; HARD=""
           for n in global-events polymarket 13f fundholds etf; do
             st=$(status_of "$n")
             case "$st" in
@@ -347,13 +384,28 @@ jobs:
               *) MISSING="$MISSING $n" ;;
             esac
           done
+          for n in $BAD; do
+            case "$n" in
+              global-events) f=data/events/global-events.json; lim=360 ;;
+              polymarket)    f=data/events/polymarket.json;    lim=360 ;;
+              13f)           f=data/actors/13f.json;           lim=2880 ;;
+              fundholds)     f=data/actors/fundholds.json;     lim=4320 ;;
+              etf)           f=data/actors/etf.json;           lim=4320 ;;
+            esac
+            age=$(age_minutes "$f" || true)
+            case "${age:-}" in ''|*[!0-9]*) age=999999999 ;; esac
+            if [ "$age" -le "$lim" ]; then SOFT="$SOFT $n(${age}m≤${lim}m)"; else HARD="$HARD $n(${age}m>${lim}m)"; fi
+          done
           if [ -n "$MISSING" ]; then
             echo "::error::这些采集脚本没有留下结果记录（步骤崩溃或未执行）：${MISSING# }"
           fi
-          if [ -n "$BAD" ]; then
-            echo "::error::采集失败（旧产物已保留，其余数据已提交）：${BAD# }"
+          if [ -n "$HARD" ]; then
+            echo "::error::采集失败且旧产物已超新鲜度红线（真断更）：${HARD# }"
           fi
-          if [ -n "${BAD}${MISSING}" ]; then
+          if [ -n "$SOFT" ]; then
+            echo "::warning::上游瞬断，旧产物仍在新鲜度红线内，本轮不判红（data 分支保留上一版）：${SOFT# }"
+          fi
+          if [ -n "${MISSING}${HARD}" ]; then
             exit 1
           fi
-          echo "本轮全部采集脚本正常（无失败、无缺记录）"
+          echo "本轮无需要判红的采集失败"

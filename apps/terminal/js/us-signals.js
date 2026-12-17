@@ -487,10 +487,13 @@
     state.status = 'loading';
     var body = $('ussig-body');
     if (body) body.innerHTML = '<div class="ussig-empty">载入美股信号…</div>';
-    fetch('data/us-signals.json', { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function (j) {
+    var source = (typeof window.__oflFetchUsSignals === 'function')
+      ? window.__oflFetchUsSignals()
+      : fetch('data/us-signals.json', { cache: 'no-store' }).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        });
+    source.then(function (j) {
       if (!j || j.schemaVersion !== 1) throw new Error('协议版本不符（schemaVersion=' + (j && j.schemaVersion) + '）');
       state.data = j;
       // 自选集合快照（星标初始态）——与主终端 Store.watchlist 同源。

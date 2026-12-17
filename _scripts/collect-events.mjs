@@ -187,17 +187,36 @@ function sinaToMs(s) {
 }
 async function fetchSina(pages = 2) {
   const out = [];
-  for (let p = 1; p <= pages; p++) {
+  // 新浪 7x24 在 Actions runner 上偶发 fetch failed（实测 2026-12-16 两页全挂）：补齐浏览器式
+  // 请求头 + 每页重试一次，并把失败收在页内——第 2 页失败不能把第 1 页已拿到的条目一起带走。
+  const SINA_HEADERS = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
+    'Referer': 'https://finance.sina.com.cn/',
+    'Accept': 'application/json, text/plain, */*',
+  };
+  const fetchPage = async (p) => {
     const qs = new URLSearchParams({ page: String(p), page_size: '100', zhibo_id: '152' });
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 12000);
-    // 单页失败收在页内：第 2 页超时不能把第 1 页已拿到的条目一起带走
-    //（新浪 7x24 的存在意义就是 GDELT 不可达时的兜底，正抖动时最容易只挂一页）
+    let lastErr = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 10000);
+      try {
+        const res = await fetch(SINA_API + '?' + qs.toString(), { signal: ctl.signal, headers: SINA_HEADERS });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const j = await res.json();
+        return (j && j.result && j.result.data && j.result.data.feed && j.result.data.feed.list) || [];
+      } catch (e) {
+        lastErr = e;
+      } finally {
+        clearTimeout(timer);
+      }
+      if (attempt === 0) await sleep(1200);
+    }
+    throw lastErr || new Error('unknown');
+  };
+  for (let p = 1; p <= pages; p++) {
     try {
-      const res = await fetch(SINA_API + '?' + qs.toString(), { signal: ctl.signal, headers: { 'User-Agent': 'openfinlens-collector/1.0' } });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const j = await res.json();
-      const list = (j && j.result && j.result.data && j.result.data.feed && j.result.data.feed.list) || [];
+      const list = await fetchPage(p);
       list.forEach(it => {
         const title = String(it.rich_text || '').replace(/\s+/g, ' ').trim();
         if (!title || !GLOBAL_RE.test(title)) return;
@@ -216,8 +235,6 @@ async function fetchSina(pages = 2) {
       });
     } catch (e) {
       console.error(`  新浪7x24 第 ${p} 页失败: ` + e.message);
-    } finally {
-      clearTimeout(timer);
     }
     await sleep(800);
   }
@@ -235,9 +252,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const GDELT_BUDGET_MS = (Number(process.env.OFL_TIMEOUT) > 0 ? Number(process.env.OFL_TIMEOUT) : 300) * 1000;
 // 给新浪兜底、去重、写盘留出的时间：GDELT 只用到预算的 55%
 const GDELT_DEADLINE = Date.now() + GDELT_BUDGET_MS * 0.55;
-// 429 重试阶梯（原来 5/10/15s 且最多 3 次，单查询最坏 90s）：限流时等再久也未必好转，
-// 不如少等、少试，把时间留给还没发起的查询
-const RETRY_WAITS_429 = [3000, 7000];
+// 429 重试阶梯：GDELT 限流窗是 5 秒，重试等待必须 ≥5s（旧的 3s 首等等于白送一次 429）；
+// 响应带 Retry-After 时以它为准（上限 20s），仍最多重试 2 次把时间留给未发起的查询
+const RETRY_WAITS_429 = [6000, 9000];
 // GDELT 官方限流阈值：请求间隔 ≥ 5 秒（429 响应体里明确写了）。留 0.5s 余量。
 const GDELT_MIN_INTERVAL_MS = 5500;
 
@@ -250,11 +267,12 @@ async function fetchQuery(item, attempt = 0) {
   const ctl = new AbortController();
   // 超时也纳入总预算：剩余时间不足时缩短，别让最后一个查询独自吃掉 15s
   const remaining = Math.max(1000, GDELT_DEADLINE - Date.now());
-  const timer = setTimeout(() => ctl.abort(), Math.min(15000, remaining));
+  const timer = setTimeout(() => ctl.abort(), Math.min(20000, remaining));
   try {
     const res = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'openfinlens-collector/1.0' } });
     if (res.status === 429 && attempt < RETRY_WAITS_429.length) {
-      const wait = RETRY_WAITS_429[attempt];
+      const ra = Number(res.headers.get('retry-after'));
+      const wait = Math.max(RETRY_WAITS_429[attempt], Number.isFinite(ra) && ra > 0 ? Math.min(20000, ra * 1000) : 0);
       // 等待会越过 deadline 就放弃这次重试，把余下时间留给别的查询
       if (Date.now() + wait >= GDELT_DEADLINE) throw new Error('HTTP 429（重试预算用尽）');
       await sleep(wait);
@@ -316,7 +334,8 @@ async function main() {
 
   if (!raw.length) {
     console.error('所有来源均失败，保留旧数据不动。\n' + fails.join('\n'));
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   // 跨源重复计数（去重前）→ 重要性；seen 时间窗过滤
