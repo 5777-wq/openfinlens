@@ -168,7 +168,7 @@
     'heatTable', 'heatTableToggle', 'heatCursorLive', 'heatIdxSwitch', 'heatFull',
     'newsList', 'newsSub', 'chainList',
     'boardStrip', 'boardVia', 'boardDrawer',
-    'moodSub', 'moodScore', 'moodBand', 'moodFill', 'breadthGrid', 'distWrap', 'distSub', 'moodSpark', 'heroStrip', 'moodCrypto', 'moodUS',
+    'moodSub', 'moodScore', 'moodBand', 'moodFill', 'breadthGrid', 'distWrap', 'distSub', 'moodSpark', 'macroLab', 'heroStrip', 'moodCrypto', 'moodUS',
     'searchInput', 'searchResults', 'settingsBtn', 'settingsModal', 'settingsClose',
     'segUpdown', 'segRefresh', 'segTheme', 'swDegraded', 'swAcademy', 'academyLink', 'sourceStatus', 'updatedLine', 'tabCfg',
     // UI v2 外壳：一级栏 + 滑动指示器 + 二级条宿主 + 顶栏实时状态 + 命令面板入口 + 主题直切 + 一键还原
@@ -581,6 +581,7 @@
     if (state.view === 'watch') patchCards(el.watchWall);
     if (state.view === 'portfolio' && window.PortfolioView) window.PortfolioView.patch();
     if (state.tab === 'fxmacro' && window.MacroView) window.MacroView.patch();
+    if (state.view === 'market' && state.tab === 'cn' && window.MacroLabView) window.MacroLabView.refresh();
     if (state.view === 'detail') {
       refreshDetailQuote();
       // 停在分时页时分钟线跟着刷新（chartGen 守卫保证不与手动切换打架）
@@ -2251,6 +2252,7 @@
       el.breadthGrid.innerHTML = '<div class="empty">暂无市场宽度数据</div>';
       el.distWrap.innerHTML = '';
       moodSkeleton = null;
+      if (window.MacroLabView) window.MacroLabView.refresh();
       return;
     }
     // 情绪页数据来自 A 股全市场（cn），读 cn 槽位，不被加密热力图的加载状态污染
@@ -2300,6 +2302,7 @@
     });
 
     renderMoodSpark();
+    if (window.MacroLabView) window.MacroLabView.refresh();
   }
 
   // 情绪走势 sparkline：手写 SVG 折线（不引新库），数据来自本机逐日快照
@@ -7799,6 +7802,15 @@
           setCmpMode('profile');
           if (window.FundProfile) window.FundProfile.open(code);
         },
+      });
+    }
+
+    // 情绪归因 & 宏观压力推演：零新增请求，读已算好的 state.breadth 与已轮询 state.quotes
+    if (window.MacroLabView) {
+      window.MacroLabView.mount({
+        root: el.macroLab,
+        getBreadth: () => state.breadth,
+        getQuotes: () => state.quotes,
       });
     }
 

@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OpenFinLens">
 <script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='daylight'){document.documentElement.dataset.theme='daylight';document.documentElement.style.colorScheme='light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#F4F4F2';}}catch(e){}})();</script>
-<link rel="stylesheet" href="css/bundle.css?v=20261218a">
+<link rel="stylesheet" href="css/bundle.css?v=20261218b">
 </head>
 <body data-updown="red">
 <a class="skip-link" href="#main">跳到主内容</a>
@@ -216,6 +216,15 @@
 
       <div class="section">
         <div class="spark-box" id="moodSpark"></div>
+      </div>
+      <div class="section ml-wrap" id="macroLab">
+        <div class="section-head">
+          <h2 class="section-title">情绪归因 &amp; 宏观压力推演</h2>
+          <span class="section-sub">可解释因子贡献 · 教学推演，非预测</span>
+        </div>
+        <div id="mlAttrib" class="ml-attrib"><div class="sk sk-row"></div></div>
+        <div id="mlStress" class="ml-stress"></div>
+      </div>
       </div>
     </div>
 
@@ -870,6 +879,6 @@
   </div>
 </div>
 
-<script defer src="js/bundle.js?v=20261218a"></script>
+<script defer src="js/bundle.js?v=20261218b"></script>
 </body>
 </html>
