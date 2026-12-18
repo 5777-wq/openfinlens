@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* collect-polymarket.mjs —— Polymarket 预测市场"事件概率"采集
    Gamma API（公开只读）→ data/events/polymarket.json
-   CLOB 公开只读历史 → data/events/polymarket-history.json（概率走势的数据源）
+   Data API v2 公开只读历史 → data/events/polymarket-history.json（概率走势的数据源）
+   （2026-12 起旧 CLOB /prices-history 已整体下线：任何 token 均返 410 Gone，官方迁移到 data-api v2）
 
    合规铁律（强约束，与文件头 apps/terminal/js/polymarket.js 同一份口径）：
    - 只读公开接口，只提取"事件发生概率"（Yes 价格）与该概率的历史序列；
@@ -30,7 +31,9 @@ const OUT = path.join(ROOT, 'data', 'events', 'polymarket.json');
 const OUT_HIST = path.join(ROOT, 'data', 'events', 'polymarket-history.json');
 const OUT_I18N = path.join(ROOT, 'data', 'events', 'polymarket-i18n.json');
 const API = 'https://gamma-api.polymarket.com/events';
-const CLOB_HIST = 'https://clob.polymarket.com/prices-history';
+// 2026-12 起旧 CLOB /prices-history 已整体下线（任何 token 均 410 Gone），官方迁移到 Data API v2：
+// 响应 { data: [{ timestamp(秒), price, resolution_seconds }], pagination: { has_more, next_cursor } }。
+const HIST_API = 'https://data-api.polymarket.com/v2/prices-history';
 const TR_MEMORY = 'https://api.mymemory.translated.net/get';   // 主通道：对数据中心 IP 友好（Actions 实测 gtx 直接 429）
 const TR_GTX = 'https://translate.googleapis.com/translate_a/single';  // 备用：用户自建服务器（非数据中心段）上可用
 const PAGES = 3;            // 每页 100、按 24h 成交降序：拿头部 300 个活跃市场足够
@@ -117,11 +120,16 @@ async function fetchJSON(url) {
         headers: { 'User-Agent': 'openfinlens-collector/1.0 (read-only; probability display only)' },
       });
       if (res.status === 429 || res.status >= 500) throw new Error('HTTP ' + res.status);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (!res.ok) {
+        // 其余 4xx（如旧端点 410 Gone）重试也不会变好，直接判失败，别浪费重试间隔
+        const err = new Error('HTTP ' + res.status);
+        err.retryable = false;
+        throw err;
+      }
       const data = await res.json();
       return data;
     } catch (e) {
-      if (attempt === RETRIES) throw e;
+      if (attempt === RETRIES || e.retryable === false) throw e;
       const wait = 2000 * Math.pow(2, attempt) + Math.random() * 800;
       console.error(`  重试 ${attempt + 1}/${RETRIES}（${Math.round(wait / 1000)}s 后）：${e.message}`);
       await sleep(wait);
@@ -133,16 +141,37 @@ async function fetchJSON(url) {
 
 /* ---------- 概率历史回填（走势线的数据源） ---------- */
 
-/* 拉单个档位的历史价格序列。tokenId 只在内存里用，绝不写盘。
-   失败返回 null（不编造历史）。 */
+/* Data API v2 价格历史（公开免 Key）：token_id + 相对窗口 interval + bucket_seconds（秒）。
+   tokenId 是 outcome token id，只在内存里用，绝不写盘；与个人 API token / 鉴权无关。 */
+function buildHistoryUrl(tokenId, cursor) {
+  const base = `${HIST_API}?token_id=${encodeURIComponent(tokenId)}&interval=${HIST_INTERVAL}&bucket_seconds=${HIST_FIDELITY * 60}`;
+  return cursor ? `${base}&cursor=${encodeURIComponent(cursor)}` : base;
+}
+
+/* 解析 Data API v2 响应 → [[epoch秒, price], …]。字段不对 / 旧 CLOB history 形状 → null。 */
+function parseHistoryPayload(j) {
+  if (!j || !Array.isArray(j.data)) return null;
+  return j.data
+    .filter(p => p && typeof p.timestamp === 'number' && typeof p.price === 'number')
+    .map(p => [p.timestamp, p.price]);
+}
+
+/* 拉单个档位的历史价格序列。失败返回 null（不编造历史）；分页按 next_cursor 续拉（1w/3600s 通常 1 页）。 */
 async function fetchHistory(tokenId) {
   if (!tokenId) return null;
-  const url = `${CLOB_HIST}?market=${encodeURIComponent(tokenId)}&interval=${HIST_INTERVAL}&fidelity=${HIST_FIDELITY}`;
   try {
-    const j = await fetchJSON(url);
-    if (!j || !Array.isArray(j.history)) return null;
-    return j.history.filter(p => p && typeof p.t === 'number' && typeof p.p === 'number')
-      .map(p => [p.t, p.p]);
+    const out = [];
+    let cursor = null;
+    for (let page = 0; page < 5; page++) {
+      const j = await fetchJSON(buildHistoryUrl(tokenId, cursor));
+      const pts = parseHistoryPayload(j);
+      if (!pts) return null;
+      for (const pt of pts) out.push(pt);
+      const next = j && j.pagination && j.pagination.has_more ? j.pagination.next_cursor : null;
+      if (!next || next === cursor) break;
+      cursor = next;
+    }
+    return out;
   } catch (e) {
     console.error(`  历史拉取失败（token ${String(tokenId).slice(0, 8)}…）：${e.message}`);
     return null;
@@ -330,7 +359,15 @@ async function main() {
   }
 }
 
-main().catch(e => {
-  console.error('采集失败：' + (e && e.stack || e));
-  process.exit(1);
-});
+const invokedDirectly = (() => {
+  try { return !!process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url); }
+  catch { return false; }
+})();
+if (invokedDirectly) {
+  main().catch(e => {
+    console.error('采集失败：' + (e && e.stack || e));
+    process.exit(1);
+  });
+}
+
+export { buildHistoryUrl, parseHistoryPayload };

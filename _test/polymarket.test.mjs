@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(import.meta.dirname, '..', 'apps', 'terminal');
 let pass = 0, fail = 0;
@@ -301,6 +302,36 @@ await test('历史网格：4h 对齐、缺测为 null、序列还原丢弃空洞
   // 越界点（超出窗口）不进网格
   const g2 = PM.buildHistoryGrid([{ id: 'pm:x', points: [[(now + 999 * 3600 * 1000) / 1000, 0.5]] }], now, bin, 6);
   assert.ok(g2.series['pm:x'].every(v => v === null));
+});
+
+await test('tokenId 提取：clobTokenIds 缺失时回落 positionIds（Polymarket Protocol V2 市场）', () => {
+  const v2Event = { id: '700100', title: 'Fed Decision in January?', active: true, closed: false, negRisk: false,
+    volume: '500000', volume24hr: '900000', liquidity: '90000', endDate: '2026-12-31T18:00:00Z', updatedAt: '2026-12-18T00:00:00Z',
+    markets: [{ id: '70001', groupItemTitle: 'No change', outcomes: '["Yes", "No"]', outcomePrices: '["0.5", "0.5"]',
+      oneDayPriceChange: '0', volume24hr: '200000', closed: false, positionIds: ['pos-yes-v2', 'pos-no-v2'] }],
+    tags: [{ id: '1', label: 'Fed Rates', slug: 'fed-rates' }] };
+  const raw = PM.normalize([v2Event]);
+  assert.equal(raw.length, 1);
+  assert.equal(raw[0].outcomes[0].tokenId, 'pos-yes-v2', '缺 clobTokenIds 时应回落 positionIds 第一个');
+  const clean = JSON.stringify(PM.sanitizeEvents(raw));
+  assert.ok(!/tokenId|positionIds/.test(clean), '清洗后的产物不得泄露 tokenId / positionIds');
+});
+
+const collectMod = await import(pathToFileURL(path.resolve(import.meta.dirname, '..', '_scripts', 'collect-polymarket.mjs')).href);
+await test('历史迁移 Data API v2：URL 构造与响应解析（旧 CLOB 410 retired）', () => {
+  const u = collectMod.buildHistoryUrl('811514469', null);
+  assert.ok(u.startsWith('https://data-api.polymarket.com/v2/prices-history?'), '必须使用 Data API v2 新端点');
+  assert.ok(!/clob\.polymarket\.com/.test(u), '不得再打已下线的 CLOB /prices-history');
+  assert.ok(u.includes('token_id=811514469') && u.includes('interval=1w') && u.includes('bucket_seconds=3600'));
+  assert.ok(collectMod.buildHistoryUrl('t', 'cur-1').includes('&cursor=cur-1'), '分页游标参数');
+  const parsed = collectMod.parseHistoryPayload({ data: [
+    { timestamp: 1796961600, price: 0.435, resolution_seconds: 3600 },
+    { timestamp: 1796965200, price: 0.445, resolution_seconds: 3600 },
+    { timestamp: 'bad', price: 0.5 }, { timestamp: 1, price: null },
+  ], pagination: { has_more: false, next_cursor: null } });
+  assert.deepEqual(parsed, [[1796961600, 0.435], [1796965200, 0.445]]);
+  assert.equal(collectMod.parseHistoryPayload({ history: [{ t: 1, p: 0.5 }] }), null, '旧 CLOB history 形状应判失败而不是误读');
+  assert.equal(collectMod.parseHistoryPayload(null), null);
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

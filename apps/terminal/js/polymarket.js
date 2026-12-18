@@ -218,9 +218,13 @@ const Polymarket = (() => {
         change24h: num(m.oneDayPriceChange) === null ? null : round(num(m.oneDayPriceChange) * 100, 1),
         volume24hr: mVol === null ? null : Math.round(mVol),
         liquidity: mLiq === null ? null : Math.round(mLiq),
+        // CTF 市场取 clobTokenIds；Polymarket Protocol V2 市场（无 clobTokenIds）回落 positionIds
         tokenId: (typeof m.clobTokenIds === 'string' ? parseList(m.clobTokenIds)[0]
           : Array.isArray(m.clobTokenIds) ? m.clobTokenIds[0]
-          : (m.clobTokenIds && typeof m.clobTokenIds === 'object' ? m.clobTokenIds[0] : null)) || null,
+          : (m.clobTokenIds && typeof m.clobTokenIds === 'object' ? m.clobTokenIds[0] : null))
+          || (typeof m.positionIds === 'string' ? parseList(m.positionIds)[0]
+            : Array.isArray(m.positionIds) ? m.positionIds[0] : null)
+          || null,
       });
     });
     if (!outcomes.length) return null;
