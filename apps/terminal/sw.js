@@ -11,7 +11,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v9';                 // ← 发版时修改这个版本号（20261218b 情绪归因 & 宏观压力推演：可解释因子贡献 + 教学弹性推演）
+const CACHE = 'ofl-v10';                // ← 发版时修改这个版本号（20261218c 关键读数 + 事件浮层 + MCP get_financials）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

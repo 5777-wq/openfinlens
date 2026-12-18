@@ -519,7 +519,7 @@ h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01e
   color: var(--text-tertiary); margin-bottom: var(--sp-24); }
 .detail-stats b { display: block; font-size: var(--fs-13); color: var(--text); font-weight: 500;
   margin-top: 2px; font-family: var(--font-mono); }
-.chart-box { border: 1px solid var(--border); padding: var(--sp-12); min-height: 300px; }
+.chart-box { position: relative; border: 1px solid var(--border); padding: var(--sp-12); min-height: 300px; }
 /* 主图高度（副图在它下面自己画，TradingView 的"主图 + 指标窗"结构）。
    副图高度固定 110px（见 .k-pane），两块总高 420 + 110。 */
 #klineChart { width: 100%; height: 420px; }
@@ -1067,23 +1067,8 @@ h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01e
 .ma-menu .ma-swatch.on { border-color: var(--text-secondary); }
 .ma-empty { font-size: var(--fs-12); color: var(--text-faint); padding: var(--sp-4) 0; }
 
-/* 技术面板块（替换原大师卡片） */
-.tech-summary { display: flex; align-items: baseline; gap: var(--sp-12); flex-wrap: wrap;
-  padding: var(--sp-12) var(--sp-16); margin-bottom: var(--sp-16);
-  border: 1px solid var(--border); border-left: 2px solid var(--accent-signature); }
-.ts-up { font-size: var(--fs-13); font-weight: 700; color: var(--up-text); }
-.ts-down { font-size: var(--fs-13); font-weight: 700; color: var(--down-text); }
-.ts-flat { font-size: var(--fs-13); color: var(--text-secondary); }
-.ts-dash { color: var(--text-faint); }
-.ts-note { margin-left: auto; font-size: var(--fs-12); color: var(--text-faint); }
-.tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--sp-12); }
-.tech-card { border: 1px solid var(--border); padding: var(--sp-12) var(--sp-16); }
-.tc-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-12); margin-bottom: var(--sp-8); }
-.tc-tag { font-size: var(--fs-12); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); }
-.tc-bias { font-size: var(--fs-12); color: var(--text-tertiary); }
-.tc-bias.up { color: var(--up-text); }
-.tc-bias.down { color: var(--down-text); }
-.tc-text { font-size: var(--fs-12); line-height: 1.65; color: var(--text-secondary); }
+/* 详情页关键读数提示（网格布局在 03-panels.css，确保压过 02-market 的 .breadth-grid 4 列） */
+.tech-hint { margin-top: var(--sp-12); font-size: var(--fs-12); color: var(--text-faint); line-height: 1.6; }
 
 /* 新闻板块 chip 行（板块筛选器：带计数的多选一） */
 .news-catbar { margin-top: var(--sp-8); }
@@ -1118,7 +1103,6 @@ h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01e
 .watch-sortbar { display: flex; gap: var(--sp-8); margin-bottom: var(--sp-16); }
 
 @media (max-width: 640px) {
-  .tech-grid { grid-template-columns: 1fr; }
   .mrow { grid-template-columns: 92px repeat(6, minmax(74px, 1fr)); }
   .globe-grid { grid-template-columns: repeat(2, 1fr); }
   .gcard:nth-child(3n) { border-right: 1px solid var(--border); }
@@ -1271,13 +1255,36 @@ h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01e
   .lrow-head span:nth-child(5) { display: none; }
 }
 
-/* ==================== K线事件卡（点击 marker 弹出） ==================== */
-.chart-event { margin-top: var(--sp-12); border: 1px solid var(--border); border-left: 2px solid var(--accent-signature);
-  border-radius: var(--r-md); background: var(--bg-card); padding: var(--sp-12) var(--sp-16); }
-.ce-head { display: flex; align-items: center; gap: var(--sp-12); }
+/* ==================== K线事件浮层（悬停摘要 + 点击详情卡） ==================== */
+.k-event-tip {
+  position: absolute; z-index: 19; top: var(--sp-12);
+  max-width: 280px; padding: var(--sp-8) var(--sp-12);
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--bg-elevated); color: var(--text-secondary);
+  font-size: var(--fs-12); line-height: 1.45; pointer-events: none;
+}
+.chart-event {
+  position: absolute; z-index: 20; top: var(--sp-12); right: var(--sp-12);
+  width: min(360px, calc(100% - var(--sp-24)));
+  max-height: calc(100% - var(--sp-24)); overflow-y: auto;
+  border: 1px solid var(--border); border-left: 2px solid var(--accent-signature);
+  border-radius: var(--r-md); background: var(--bg-elevated);
+  padding: var(--sp-12) var(--sp-16);
+  box-shadow: var(--shadow-2);
+}
+.ce-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-12); }
 .ce-tag { font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.08em; }
-.ce-line { margin-top: var(--sp-8); font-size: var(--fs-12); color: var(--text-secondary); line-height: 1.6; }
+.ce-sub { font-size: var(--fs-12); color: var(--text-faint); }
+.ce-list { display: flex; flex-direction: column; gap: var(--sp-8); margin-top: var(--sp-8); }
+.ce-item { padding-top: var(--sp-8); border-top: 1px solid var(--border-soft); }
+.ce-item:first-child { padding-top: 0; border-top: 0; }
+.ce-item-head { display: flex; align-items: baseline; gap: var(--sp-8); flex-wrap: wrap; }
+.ce-line { margin-top: var(--sp-4); font-size: var(--fs-12); color: var(--text-secondary); line-height: 1.6; }
 .ce-line a { color: var(--accent-signature); text-decoration: none; }
+@media (max-width: 640px) {
+  .chart-event { left: var(--sp-8); right: var(--sp-8); width: auto; top: var(--sp-8); max-height: calc(100% - var(--sp-16)); }
+  .k-event-tip { max-width: calc(100% - var(--sp-16)); }
+}
 
 /* ==================== 市场预测（Polymarket 概率卡片，只读展示） ==================== */
 .pm-list { border-top: 1px solid var(--border); padding-top: var(--sp-12); }

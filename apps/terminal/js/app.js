@@ -186,7 +186,7 @@
     'evGlobePane', 'evNewsPane', 'evPmPane', 'evTypeBar', 'eventList', 'eventDetail', 'mapStage',
     'pmSub', 'pmList', 'pmOverview',
     'mapLayers', 'countryDetail',
-    'lhbBox', 'lhbVia', 'evtToggle', 'chartEventCard',
+    'lhbBox', 'lhbVia', 'evtToggle', 'chartEventCard', 'chartEventTip',
     'seatDir', 'seatDirVia',
     'brkBox', 'brkVia', 'marketTitle', 'globalOverview', 'moodPanel',
     // 二级分区导航（一级 tab 下的第二层）
@@ -2531,6 +2531,7 @@
     // 竞态守卫：等待期间用户可能已切到别的标的
     if (state.detail !== t || !box) return;
     const an = window.Technical.analyze(klines);
+    const prof = window.Technical.computeProfile ? window.Technical.computeProfile(klines) : null;
 
     const what = ex ? `<div class="explain-box">
         <p class="explain-what"><span class="explain-kind">这是什么</span>${escapeHTML(ex.text)}</p>
@@ -2538,35 +2539,62 @@
 
     if (!an) {
       box.innerHTML = `${sigCard}<div class="section-head">
-          <h2 class="section-title">技术面 · 「${escapeHTML(t.name || t.code || '')}」</h2>
+          <h2 class="section-title">关键读数 · 「${escapeHTML(t.name || t.code || '')}」</h2>
           <span class="section-sub">日K 数据不足（需要 60 根以上），指标暂无法计算</span>
         </div>${what}`;
       return;
     }
 
-    // 信号速览：偏多/偏空计票（描述性统计，不是评级）
-    const summary = `<div class="tech-summary">
-        <span class="ts-up num">偏多信号 ${an.bias.up}</span>
-        <span class="ts-dash">·</span>
-        <span class="ts-down num">偏空信号 ${an.bias.down}</span>
-        <span class="ts-dash">·</span>
-        <span class="ts-flat num">中性 ${an.bias.flat}</span>
-        <span class="ts-note">指标间互相矛盾是常态——它们量的是不同维度</span>
-      </div>`;
-
-    // 技术面指标卡：挂上科普站的术语标记，悬停就能问「这是啥」
-    const TECH_GLOSS = { '均线': 'moving-average', 'MACD': 'macd', 'RSI': 'rsi' };
-    const cards = an.signals.map(s => `<div class="tech-card"${TECH_GLOSS[s.tag] ? ` data-gloss="${TECH_GLOSS[s.tag]}" tabindex="0"` : ''}>
-        <div class="tc-head"><span class="tc-tag">${escapeHTML(s.tag)}</span><span class="tc-bias ${s.bias === 'up' ? 'up' : s.bias === 'down' ? 'down' : ''}">${s.bias === 'up' ? '偏多读法' : s.bias === 'down' ? '偏空读法' : '中性事实'}</span></div>
-        <p class="tc-text">${escapeHTML(s.text)}</p>
+    /* 2026-12 改版：删掉 7 张长篇技术指标解读卡（均线/MACD/RSI/KDJ/BOLL/ATR/量能），
+       换成 6 格可扫读的事实读数（趋势/20日动量/52周位置/最大回撤/年化波动/量比）。
+       完整指标仍保留在上方「指标」菜单，按需叠加到图表；这里不再重复铺满页面。 */
+    const pctText = (v) => (v === null || v === undefined || !isFinite(v)) ? '--' : fmtPct(v);
+    const trendTxt = an.ma
+      ? (an.ma.trend === 'bull' ? '多头排列' : an.ma.trend === 'bear' ? '空头排列' : '均线纠缠')
+      : '--';
+    const trendCls = an.ma ? (an.ma.trend === 'bull' ? 'up' : an.ma.trend === 'bear' ? 'down' : '') : '';
+    const pos52 = (prof && prof.high52w > prof.low52w && an.price !== null)
+      ? ((an.price - prof.low52w) / (prof.high52w - prof.low52w) * 100) : null;
+    const kpis = [
+      {
+        label: '趋势', value: trendTxt, cls: trendCls,
+        sub: an.ma ? ('站上 ' + an.ma.above + '/4 条均线') : '均线数据不足',
+      },
+      {
+        label: '20日动量', value: pctText(prof && prof.mom20Pct), cls: prof && prof.mom20Pct !== null ? pctClass(prof.mom20Pct) : '',
+        sub: '近 20 个交易日涨跌',
+      },
+      {
+        label: '52周位置', value: pos52 === null ? '--' : pos52.toFixed(0) + '%', cls: '',
+        sub: prof ? ('距高 ' + pctText(prof.offHighPct) + ' · 距低 ' + pctText(prof.offLowPct)) : '区间数据不足',
+      },
+      {
+        label: '最大回撤', value: pctText(prof && prof.maxDDPct), cls: prof && prof.maxDDPct !== null ? 'down' : '',
+        sub: '近一年峰谷回撤',
+      },
+      {
+        label: '年化波动', value: prof && prof.volAnnual !== null ? prof.volAnnual.toFixed(1) + '%' : '--', cls: '',
+        sub: an.atr && an.atr.pct !== null ? ('ATR 日均 ' + an.atr.pct.toFixed(1) + '%') : '日收益年化',
+      },
+      {
+        label: '量比', value: an.volRatio !== null ? an.volRatio.toFixed(2) : '--',
+        cls: an.volRatio !== null ? (an.volRatio >= 1.5 ? 'up' : an.volRatio <= 0.7 ? 'down' : '') : '',
+        sub: 'vs 5 日均量',
+      },
+    ];
+    const kpiHtml = kpis.map(k => `<div class="bd-cell">
+        <div class="bd-label">${k.label}</div>
+        <div class="bd-value"><span class="${k.cls}">${escapeHTML(k.value)}</span></div>
+        <div class="bd-sub">${escapeHTML(k.sub)}</div>
       </div>`).join('');
 
     box.innerHTML = `${sigCard}<div class="section-head">
-        <h2 class="section-title">技术面 · 「${escapeHTML(t.name || t.code || '')}」</h2>
-        <span class="section-sub">基于日K 的常用指标读数 · 只描述事实与常用读法 · 不构成投资建议</span>
+        <h2 class="section-title">关键读数 · 「${escapeHTML(t.name || t.code || '')}」</h2>
+        <span class="section-sub">基于日K与公开行情的事实摘要 · 仅描述事实，不构成投资建议</span>
       </div>
-      ${summary}${what}
-      <div class="tech-grid">${cards}</div>`;
+      <div class="breadth-grid tech-kpi">${kpiHtml}</div>
+      ${what}
+      <p class="tech-hint">完整技术指标（MACD / RSI / KDJ / BOLL / ATR 等）已收进上方「指标」菜单，可按需叠加到图表。</p>`;
   }
 
   /* ---- 主图 Vegas 通道叠线（Wave 1，Gemini 裁定 4：优先主图叠线）----
@@ -4635,6 +4663,11 @@
     return out.slice(0, 40);
   }
 
+  function hideChartEventUi() {
+    if (el.chartEventCard) el.chartEventCard.hidden = true;
+    if (el.chartEventTip) el.chartEventTip.hidden = true;
+  }
+
   function applyDetailEvents() {
     if (!state.chart || state.chartKind !== 'kline') return;
     const evs = state.chartEventsOn ? chartEventsFor(state.detail) : [];
@@ -4643,44 +4676,83 @@
       el.evtToggle.textContent = '事件 ' + (evs.length ? '●' + evs.length : '○0');
       el.evtToggle.classList.toggle('active', state.chartEventsOn);
     }
+    if (!state.chartEventsOn) hideChartEventUi();
   }
 
+  /* 事件悬停摘要（chart:event-hover）：图表十字线落到有事件的交易日时，在图上方显示轻提示 */
+  function renderChartEventTip(m) {
+    const tip = el.chartEventTip;
+    if (!tip) return;
+    const list = (m && m.events) || [];
+    if (!list.length) { tip.hidden = true; return; }
+    const first = list[0];
+    let summary = '';
+    if (first.ev && first.ev.kind === 'seat') {
+      const a = first.ev.activity || {};
+      summary = '席位' + (a.action === 'BUY' ? '买' : '卖') + ' · ' + (a.seatName || '席位');
+    } else if (first.ev && first.ev.kind === 'lhb') {
+      const r = first.ev.row || {};
+      summary = '龙虎榜 · 净买 ' + fmtAmt(r.netAmt);
+    } else {
+      const ev = first.ev || {};
+      summary = (window.Events && window.Events.typeLabel ? window.Events.typeLabel(ev.type) : '事件') + ' · ' + (ev.title || '');
+    }
+    tip.textContent = (m.time ? m.time + ' · ' : '') + summary + (list.length > 1 ? '（共 ' + list.length + ' 条）' : '');
+    tip.hidden = false;
+    const box = el.chartBox;
+    const boxW = box ? box.clientWidth : 0;
+    const tipW = tip.offsetWidth || 0;
+    const x = (m.x === null || m.x === undefined) ? (boxW / 2) : m.x;
+    const left = boxW > 0 ? Math.max(8, Math.min(x - tipW / 2, Math.max(8, boxW - tipW - 8))) : 8;
+    tip.style.left = Math.round(left) + 'px';
+  }
+
+  /* 单个事件条目（同日多事件时逐条渲染；所有上游字符串一律转义） */
+  function chartEventItemHtml(item) {
+    const ev = item && item.ev;
+    if (ev && ev.kind === 'seat') {
+      const a = ev.activity || {};
+      const isBuy = a.action === 'BUY';
+      return `<div class="ce-item">
+          <div class="ce-item-head">
+            <span class="ce-tag num" style="color:${isBuy ? 'var(--up)' : 'var(--down)'}">席位${isBuy ? '买' : '卖'} · ${escapeHTML(a.tradeDate || item.time || '')}</span>
+            ${a.actorId ? `<button class="ce-link" data-actor="${escapeHTML(a.actorId)}">查看席位档案</button>` : ''}
+          </div>
+          <div class="ce-line">${escapeHTML(a.seatName || '席位')}</div>
+          <div class="ce-line num">净 <b class="${pctClass(a.net)}">${fmtAmt(a.net)}</b>${a.buy !== null && a.buy !== undefined ? ` · 买 ${fmtAmt(a.buy)}` : ''}${a.sell !== null && a.sell !== undefined ? ` · 卖 ${fmtAmt(a.sell)}` : ''} · ${escapeHTML(a.explanation || '')}</div>
+          <div class="ce-line">交易所龙虎榜公开披露（日频）· 营业部口径，非个人账户实时交易</div>
+        </div>`;
+    }
+    if (ev && ev.kind === 'lhb') {
+      const r = ev.row || {};
+      return `<div class="ce-item">
+          <div class="ce-item-head"><span class="ce-tag" style="color:var(--accent-signature)">龙虎榜 · ${escapeHTML(r.tradeDate || item.time || '')}</span></div>
+          <div class="ce-line num">净买 <b class="${pctClass(r.netAmt)}">${fmtAmt(r.netAmt)}</b> · 榜上成交 ${fmtAmt(r.dealAmt)}${r.d1 !== null && r.d1 !== undefined ? ` · 次日 <b class="${pctClass(r.d1)}">${fmtPct(r.d1)}</b>` : ''}${r.d5 !== null && r.d5 !== undefined ? ` · 5日 <b class="${pctClass(r.d5)}">${fmtPct(r.d5)}</b>` : ''}</div>
+          <div class="ce-line">上榜原因：${escapeHTML(r.reason || '--')} · 交易所公开披露（日频），非实时交易</div>
+        </div>`;
+    }
+    const e = ev || {};
+    const meta = window.Events.TYPE_META[e.type] || {};
+    const safeUrl = /^https?:\/\//i.test(e.sourceUrl || '') ? e.sourceUrl : '';
+    return `<div class="ce-item">
+        <div class="ce-item-head"><span class="ce-tag" style="color:${meta.color || '#8a93a6'}">${escapeHTML(window.Events.typeLabel(e.type))}</span><span class="ce-sub num">${escapeHTML(item.time || '')}</span></div>
+        <div class="ce-line">${escapeHTML(e.title || '')}</div>
+        <div class="ce-line num">来源 ${escapeHTML(e.source || '--')}${safeUrl ? ` · <a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener">原文</a>` : ''} · 按报道日期落位，非成交时间</div>
+      </div>`;
+  }
+
+  /* 点击事件标记 → 图表右上浮层（不再把卡片塞在图下方；同日多事件合并成列表） */
   function renderChartEventCard(m) {
     if (!el.chartEventCard) return;
-    const first = m && m.events && m.events[0];
-    if (!first) return;
-    if (first.ev && first.ev.kind === 'seat') {
-      const a = first.ev.activity;
-      const isBuy = a.action === 'BUY';
-      el.chartEventCard.hidden = false;
-      el.chartEventCard.innerHTML = `<div class="ce-head">
-          <span class="ce-tag num" style="color:${isBuy ? 'var(--up)' : 'var(--down)'}">席位${isBuy ? '买' : '卖'} · ${escapeHTML(a.tradeDate)}</span>
-          <button class="ce-link" data-actor="${escapeHTML(a.actorId)}">查看席位档案</button>
-          <button class="evd-close" data-ceclose aria-label="关闭">×</button></div>
-        <div class="ce-line">${escapeHTML(a.seatName || '席位')}</div>
-        <div class="ce-line num">净 <b class="${pctClass(a.net)}">${fmtAmt(a.net)}</b>${a.buy !== null ? ` · 买 ${fmtAmt(a.buy)}` : ''}${a.sell !== null ? ` · 卖 ${fmtAmt(a.sell)}` : ''} · ${escapeHTML(a.explanation || '')}</div>
-        <div class="ce-line">交易所龙虎榜公开披露（日频）· 营业部口径，非个人账户实时交易</div>`;
-      return;
-    }
-    if (first.ev && first.ev.kind === 'lhb') {
-      const r = first.ev.row;
-      el.chartEventCard.hidden = false;
-      el.chartEventCard.innerHTML = `<div class="ce-head"><span class="ce-tag" style="color:var(--accent-signature)">龙虎榜 · ${escapeHTML(r.tradeDate)}</span>
-          <button class="evd-close" data-ceclose aria-label="关闭">×</button></div>
-        <div class="ce-line num">净买 <b class="${pctClass(r.netAmt)}">${fmtAmt(r.netAmt)}</b> · 榜上成交 ${fmtAmt(r.dealAmt)}` +
-        (r.d1 !== null ? ` · 次日 <b class="${pctClass(r.d1)}">${fmtPct(r.d1)}</b>` : '') +
-        (r.d5 !== null ? ` · 5日 <b class="${pctClass(r.d5)}">${fmtPct(r.d5)}</b>` : '') + `</div>
-        <div class="ce-line">上榜原因：${escapeHTML(r.reason || '--')} · 交易所公开披露（日频），非实时交易</div>`;
-      return;
-    }
-    const ev = first.ev;
-    const meta = window.Events.TYPE_META[ev.type] || {};
-    const safeUrl = /^https?:\/\//i.test(ev.sourceUrl || '') ? ev.sourceUrl : '';
+    const list = (m && m.events) || [];
+    if (!list.length) { el.chartEventCard.hidden = true; return; }
+    if (el.chartEventTip) el.chartEventTip.hidden = true;
+    const day = m.time || list[0].time || '';
     el.chartEventCard.hidden = false;
-    el.chartEventCard.innerHTML = `<div class="ce-head"><span class="ce-tag" style="color:${meta.color || '#8a93a6'}">${escapeHTML(window.Events.typeLabel(ev.type))} · <span class="num">${escapeHTML(first.time)}</span></span>
+    el.chartEventCard.innerHTML = `<div class="ce-head">
+        <span class="ce-tag num">事件 · ${escapeHTML(day)} · ${list.length} 条</span>
         <button class="evd-close" data-ceclose aria-label="关闭">×</button></div>
-      <div class="ce-line">${escapeHTML(ev.title)}</div>
-      <div class="ce-line num">来源 ${escapeHTML(ev.source || '--')}${safeUrl ? ` · <a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener">原文</a>` : ''} · 按报道日期落位，非成交时间</div>`;
+      <div class="ce-list">${list.map(chartEventItemHtml).join('')}</div>`;
   }
 
   /* ==================== 世界经济仪表盘（世界银行，免密钥） ==================== */
@@ -5474,7 +5546,7 @@
     disposeChart();
     state.detail = null;
     state.pendingActivity = null;
-    if (el.chartEventCard) el.chartEventCard.hidden = true;
+    hideChartEventUi();
     document.title = 'OpenFinLens · 全球金融看板';
   }
 
@@ -6910,7 +6982,7 @@
         if (t) openDetail(t);
         return;
       }
-      if (e.target.closest('[data-ceclose]')) { if (el.chartEventCard) el.chartEventCard.hidden = true; return; }
+      if (e.target.closest('[data-ceclose]')) { hideChartEventUi(); return; }
       // ---- 席位档案：目录行 / 事件卡里的"查看席位档案" ----
       // ---- 披露面板的子页按钮 / 基金持仓方向 / 基金持仓行 ----
       const subBtn = e.target.closest('[data-fundssub]');
@@ -7969,6 +8041,7 @@
     }
     // K 线 marker 点击 → 事件卡（charts.js 抛出，详情页渲染）
     window.Bus.on('chart:event', renderChartEventCard);
+    window.Bus.on('chart:event-hover', renderChartEventTip);
     // 标的详情统一入口（bus.js 约定的 symbol:open）：跨面板（美股信号 Tab 等）复用 openDetail
     window.Bus.on('symbol:open', function (t) { openDetail(t); });
 

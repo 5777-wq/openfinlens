@@ -341,3 +341,95 @@ export async function fetchFundProfile(rawCode, { offline = false, timeoutMs = 1
 
   return { profile, stocks: stocks || [], fetchedAt: Date.now() };
 }
+
+/* ---------------- A 股主要财务指标（公开 F10 接口） ----------------
+   数据源：东方财富 F10「主要指标」公开 JSON（emweb.securities.eastmoney.com），免密钥。
+   只做字段归一与空值清理；离线模式没有静态快照，明确报错而不是伪造。 */
+function finNum(v) {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+function finDate(v) {
+  const s = String(v == null ? '' : v).trim();
+  return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null;
+}
+
+/* 把口语代码归一成 A 股财报接口需要的形态：{ symbol:'sh600519', prefix:'sh', code:'600519' }。
+   只接受沪深京 A 股（sh/sz/bj + 6 位数字，或纯 6 位数字）；其它市场返回 null。 */
+export function cnFinancialCode(input) {
+  const raw = String(input == null ? '' : input).trim().toLowerCase();
+  let m = /^(sh|sz|bj)(\d{6})$/.exec(raw);
+  if (m) return { symbol: m[1] + m[2], prefix: m[1], code: m[2] };
+  m = /^(\d{6})$/.exec(raw);
+  if (!m) return null;
+  const code = m[1];
+  const prefix = /^6/.test(code) ? 'sh' : (/^[03]/.test(code) ? 'sz' : 'bj');
+  return { symbol: prefix + code, prefix, code };
+}
+
+/* 解析 F10 主要指标返回：按报告期倒序取最近 periods 期，字段只保留常用口径。
+   入参可以是接口 JSON（{ data:[...] }）或直接数组；脏行/缺值不抛错。 */
+export function normalizeFinancialIndicators(payload, periods = 4) {
+  const src = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.data) ? payload.data : []);
+  const rows = src
+    .filter((r) => r && typeof r === 'object' && r.REPORT_DATE)
+    .map((r) => ({
+      reportDate: finDate(r.REPORT_DATE),
+      reportName: r.REPORT_DATE_NAME || '',
+      reportType: r.REPORT_TYPE || '',
+      noticeDate: finDate(r.NOTICE_DATE),
+      currency: r.CURRENCY || '',
+      eps: finNum(r.EPSJB),
+      bps: finNum(r.BPS),
+      roe: finNum(r.ROEJQ),
+      roic: finNum(r.ROIC),
+      grossMargin: finNum(r.XSMLL),
+      netMargin: finNum(r.XSJLL),
+      debtRatio: finNum(r.ZCFZL),
+      revenue: finNum(r.TOTALOPERATEREVE),
+      revenueYoY: finNum(r.TOTALOPERATEREVETZ),
+      netProfit: finNum(r.PARENTNETPROFIT),
+      netProfitYoY: finNum(r.PARENTNETPROFITTZ),
+      deductedNetProfit: finNum(r.KCFJCXSYJLR),
+      deductedNetProfitYoY: finNum(r.KCFJCXSYJLRTZ),
+      operatingCashflowPerShare: finNum(r.MGJYXJJE),
+    }))
+    .filter((r) => r.reportDate)
+    .sort((a, b) => (a.reportDate < b.reportDate ? 1 : a.reportDate > b.reportDate ? -1 : 0));
+  const max = Math.max(1, Math.min(12, Math.trunc(Number(periods) || 4)));
+  const first = src.find((r) => r && typeof r === 'object');
+  return {
+    name: first && first.SECURITY_NAME_ABBR ? String(first.SECURITY_NAME_ABBR) : '',
+    code: first && first.SECURITY_CODE ? String(first.SECURITY_CODE) : '',
+    rows: rows.slice(0, max),
+  };
+}
+
+export async function fetchFinancials(rawSymbol, { offline = false, timeoutMs = 12000, periods = 4 } = {}) {
+  const info = cnFinancialCode(rawSymbol);
+  if (!info) throw new Error('get_financials 目前只支持 A 股（sh/sz/bj + 6 位数字，或纯 6 位数字）');
+  if (offline) throw new Error('离线模式：财报指标没有静态快照，请在联网环境调用');
+  const url = 'https://emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/ZYZBAjaxNew?type=0&code=' + info.prefix.toUpperCase() + info.code;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), Math.max(3000, timeoutMs));
+  let json;
+  try {
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; OpenFinLens-MCP/1.0)',
+        'Referer': 'https://data.eastmoney.com/',
+      },
+      signal: ctl.signal,
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    json = await res.json();
+  } catch (e) {
+    throw new Error('财务指标接口不可达：' + String(e && e.message || e));
+  } finally {
+    clearTimeout(timer);
+  }
+  const parsed = normalizeFinancialIndicators(json, periods);
+  if (!parsed.rows.length) throw new Error('该标的暂无公开财务指标数据：' + info.symbol);
+  return { symbol: info.symbol, code: info.code, name: parsed.name, rows: parsed.rows, fetchedAt: Date.now() };
+}

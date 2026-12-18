@@ -550,32 +550,63 @@ const Charts = (() => {
     // 事件标记层（Event-on-Chart）：宏观/新闻/龙虎榜等事件画到对应日期K线上，
     // 点击 marker 通过 Bus 抛给详情页弹事件卡。数据结构见 js/events.js toChartEvent。
     let chartEvents = [];
+    let lastHoverKey = null;
     const tKey = (t) => typeof t === 'string' ? t
       : (t && typeof t === 'object' && t.year) ? t.year + '-' + String(t.month).padStart(2, '0') + '-' + String(t.day).padStart(2, '0')
       : String(t);
     const tCmp = (a, b) => (typeof a === 'number' && typeof b === 'number') ? a - b
       : (tKey(a) < tKey(b) ? -1 : tKey(a) > tKey(b) ? 1 : 0);
 
+    /* 十字线经过有事件的交易日时，通过 Bus 抛给详情页画浮层提示；
+       只在日期变化时发一次，避免鼠标每动一像素都重绘 DOM。 */
+    function emitEventHover(timeKey, point) {
+      if (!window.Bus) return;
+      if (!timeKey) { window.Bus.emit('chart:event-hover', null); return; }
+      const hits = chartEvents.filter(e => tKey(e.time) === timeKey);
+      if (!hits.length) { window.Bus.emit('chart:event-hover', null); return; }
+      window.Bus.emit('chart:event-hover', {
+        time: timeKey, events: hits,
+        x: point && typeof point.x === 'number' && isFinite(point.x) ? point.x : null,
+      });
+    }
+
     function applyMarkers() {
       if (!candle.setMarkers) return;
       if (!chartEvents.length) { candle.setMarkers([]); return; }
       // 只画落在实际K线上的事件（周末/停牌日没有 bar，画不出去还得排序报错）
       const times = new Set(lastKlines.map(k => tKey(k.time)));
-      const ms = chartEvents
-        .filter(e => times.has(tKey(e.time)))
-        .slice(0, 40)
-        .map(e => ({
-          // size 3：marker 不带文字了（见 js/events.js 的 toChartEvent），
-          // 圆点就是唯一的可见线索，太小（1~2px）在浅色图上根本看不见。
-          time: e.time, position: 'aboveBar', shape: 'circle', size: 3,
-          color: e.color || '#e8a33d', text: e.text || '',
-        }))
-        .sort((a, b) => tCmp(a.time, b.time));
+      // 同一交易日多事件合并成一个标记：避免右侧挤成一排重叠圆点；数量 >1 用数字角标。
+      // 披露类（龙虎榜/席位）用方形，新闻/宏观事件用圆点，形状本身就是分类线索。
+      const byDay = new Map();
+      chartEvents.forEach(e => {
+        const k = tKey(e.time);
+        if (!times.has(k)) return;
+        if (!byDay.has(k)) byDay.set(k, []);
+        byDay.get(k).push(e);
+      });
+      const ms = [];
+      let n = 0;
+      Array.from(byDay.keys()).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).forEach(k => {
+        if (n >= 40) return;
+        const hits = byDay.get(k);
+        const disclosure = hits.find(e => e && e.ev && (e.ev.kind === 'lhb' || e.ev.kind === 'seat'));
+        const primary = disclosure || hits[0];
+        ms.push({
+          time: primary.time, position: 'aboveBar',
+          shape: disclosure ? 'square' : 'circle',
+          size: hits.length > 1 ? 4 : 3,
+          color: primary.color || '#e8a33d',
+          text: hits.length > 1 ? String(hits.length) : '',
+        });
+        n++;
+      });
       candle.setMarkers(ms);
     }
 
     function setEvents(list) {
       chartEvents = Array.isArray(list) ? list : [];
+      lastHoverKey = null;
+      if (window.Bus) window.Bus.emit('chart:event-hover', null);
       applyMarkers();
     }
 
@@ -727,12 +758,20 @@ const Charts = (() => {
     if (typeof chart.subscribeCrosshairMove === 'function') {
       chart.subscribeCrosshairMove((param) => {
         if (!lastKlines.length) return;
+        const hasTime = !!(param && param.time !== undefined && param.time !== null);
+        const hk = hasTime ? tKey(param.time) : null;
         // 副图竖线跟主图十字线同 x（联动的一侧；另一侧是副图 hover → setCrosshairPosition）
-        setPaneCross(param && param.time !== undefined && param.time !== null ? param.time : null);
-        if (!param || param.time === undefined || param.time === null) { paintLegend(null); return; }
-        const key = tKey(param.time);
-        const idx = lastKlines.findIndex(k => tKey(k.time) === key);
-        paintLegend(idx >= 0 ? idx : lastKlines.length - 1);
+        setPaneCross(hasTime ? param.time : null);
+        if (!hasTime) {
+          paintLegend(null);
+        } else {
+          const idx = lastKlines.findIndex(k => tKey(k.time) === hk);
+          paintLegend(idx >= 0 ? idx : lastKlines.length - 1);
+        }
+        if (hk !== lastHoverKey) {
+          lastHoverKey = hk;
+          emitEventHover(hk, param && param.point ? param.point : null);
+        }
       });
     }
 

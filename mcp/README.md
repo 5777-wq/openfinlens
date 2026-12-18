@@ -16,7 +16,7 @@ mcp/
   package.json            type=module，bin 指向 server.mjs
   lib/
     rpc.mjs               JSON-RPC 2.0 协议层
-    tools.mjs             11 个工具的定义与实现
+    tools.mjs             12 个工具的定义与实现
     api-store.mjs         读静态 API、统一信封校验、标的模糊匹配
     live-sources.mjs      实时行情/K线/基金画像（经 vm 复用 js/sources/*.js）
     window-env.mjs        用 vm + 假 window 加载前端模块
@@ -134,6 +134,7 @@ Windows 的 `args` 写绝对路径并保留反斜杠转义，例如 `"D:\\57的v
 | `get_institution_holdings` | 13F / 因子 ETF / 基金合计持仓 |
 | `get_macro_series` | 世界银行年度宏观序列 |
 | `get_fund_profile` | 公募基金画像（费率、收益、净值、持仓） |
+| `get_financials` | A 股主要财务指标（营收/净利/ROE/毛利率/负债率等，需联网） |
 
 每个工具都有中文 `description` 与 JSON Schema `inputSchema`；`tools/call` 返回 `content: [{type:"text", text:"<JSON>"}]`。参数错误、未识别标的、离线不可用等情况返回 `isError: true`，文本里是可读的中文错误信息，不会抛异常栈。
 
@@ -146,7 +147,7 @@ Windows 的 `args` 写绝对路径并保留反斜杠转义，例如 `"D:\\57的v
 1. `list_datasets`：确认有哪些数据、哪些已经 stale；
 2. `get_manifest({dataset:"..."})`：看字段名、单位与样例；
 3. `search_symbols({query:"茅台"})`：把用户口语解析成标准 `symbol`；
-4. 按问题选数据工具：行情 `get_quotes`、走势 `get_klines`、事件 `get_events`、概率 `get_prediction_markets`、持仓 `get_institution_holdings`、宏观 `get_macro_series`、基金 `get_fund_profile`。
+4. 按问题选数据工具：行情 `get_quotes`、走势 `get_klines`、事件 `get_events`、概率 `get_prediction_markets`、持仓 `get_institution_holdings`、宏观 `get_macro_series`、基金 `get_fund_profile`、A 股财报指标 `get_financials`。
 
 回答用户时请把 `meta.asof` 与 `meta.stale` 一并考虑：`stale=true` 表示数据滞后或已降级，应主动说明，不要当成实时数据。
 

@@ -14,7 +14,7 @@ import {
   readEnvelope, readJson, slimMeta, universeSymbols,
   searchSymbols, resolveSymbol,
 } from './api-store.mjs';
-import { fetchQuotes, fetchKlines, fetchFundProfile } from './live-sources.mjs';
+import { fetchQuotes, fetchKlines, fetchFundProfile, fetchFinancials } from './live-sources.mjs';
 
 const CN_NUM = {
   type: 'integer',
@@ -595,6 +595,35 @@ async function tGetFundProfile(args, ctx) {
   };
 }
 
+async function tGetFinancials(args, ctx) {
+  const rawSymbol = asStr(args.symbol);
+  if (!rawSymbol) throw new Error('symbol 不能为空，例如 sh600519 / 600519 / 贵州茅台');
+  const periods = asInt(args.periods, 4, 1, 12);
+  // 先尝试解析宇宙里的中文名/别名；不在宇宙里的 6 位代码交给 fetchFinancials 的代码归一
+  const entry = resolveSymbol(rawSymbol);
+  const target = entry && entry.market === 'cn' ? entry.symbol : rawSymbol;
+  const got = await fetchFinancials(target, { offline: ctx.offline, timeoutMs: ctx.timeoutMs, periods });
+  const latest = got.rows[0] || {};
+  return {
+    ok: true,
+    meta: {
+      dataset: 'financials.indicators',
+      asof: latest.reportDate || null,
+      generatedAt: new Date(got.fetchedAt).toISOString(),
+      source: '东方财富 F10 主要财务指标（公开接口）',
+      stale: false,
+      license: '公开披露的定期报告指标，仅用于信息展示；不构成投资建议。',
+      note: '目前只覆盖 A 股（sh/sz/bj）；字段为公开财务指标口径，缺失值返回 null；离线模式无静态快照。',
+    },
+    symbol: got.symbol,
+    code: got.code,
+    name: got.name || (entry && entry.name) || '',
+    count: got.rows.length,
+    via: 'live:eastmoney',
+    rows: got.rows,
+  };
+}
+
 /* ---------------- 工具清单（顺序即 tools/list 返回顺序） ---------------- */
 
 export const TOOLS = [
@@ -750,6 +779,20 @@ export const TOOLS = [
       additionalProperties: false,
     },
     handler: tGetFundProfile,
+  },
+  {
+    name: 'get_financials',
+    description: '查询 A 股主要财务指标（按报告期倒序）：营收/归母净利及同比、扣非净利、ROE、ROIC、毛利率、净利率、资产负债率、EPS、每股净资产、每股经营现金流等。目前仅支持沪深京 A 股；需联网（离线模式无静态快照）。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        symbol: { type: 'string', description: 'A 股标的：sh600519 / 600519 / 贵州茅台 / gzmt' },
+        periods: LIMIT(4, 12),
+      },
+      required: ['symbol'],
+      additionalProperties: false,
+    },
+    handler: tGetFinancials,
   },
 ];
 

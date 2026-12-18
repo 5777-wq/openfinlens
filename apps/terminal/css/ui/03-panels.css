@@ -1456,19 +1456,19 @@ html[data-theme="daylight"] .sig-card { box-shadow: var(--shadow-1); }
 .pm-out-bar { flex: 1 1 auto; min-width: 24px; }
 .pm-out .pm-chg, .pm-out .pm-out-p { flex: none; }
 
-/* 详情页技术面卡、事件卡与提醒下拉统一 v3 令牌质感 */
-.tech-summary {
-  border: 1px solid var(--border);
-  border-left: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--bg-sunken);
+/* 详情页关键读数：6 格事实摘要（桌面 3 列 × 2 行，≤860px 2 列 × 3 行）。
+   必须写在 03-panels（晚于 02-market 的 .breadth-grid）才能压过它的 4 列规则。 */
+.tech-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tech-kpi .bd-cell:nth-child(3n+1) { border-left: 0; }
+.tech-kpi .bd-cell:nth-child(n+4) { border-top: 1px solid var(--border-soft); }
+@media (max-width: 860px) {
+  .tech-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tech-kpi .bd-cell { border-left: 1px solid var(--border-soft); border-top: 0; }
+  .tech-kpi .bd-cell:nth-child(odd) { border-left: 0; }
+  .tech-kpi .bd-cell:nth-child(n+3) { border-top: 1px solid var(--border-soft); }
 }
-.tech-card {
-  border-radius: var(--r-md);
-  background: var(--bg-card);
-  transition: border-color var(--dur-fast) var(--ease-out);
-}
-.tech-card:hover { border-color: var(--border-hover); }
+
+/* 提醒下拉统一 v3 令牌质感（技术面卡已改为 .tech-kpi 网格，旧 .tech-card 样式删除） */
 .alert-panel {
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-2);
