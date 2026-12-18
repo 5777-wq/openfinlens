@@ -11,7 +11,7 @@
  */
 
 import {
-  readEnvelope, readJson, slimMeta, universeSymbols,
+  readEnvelope, slimMeta, universeSymbols,
   searchSymbols, resolveSymbol,
 } from './api-store.mjs';
 import { fetchQuotes, fetchKlines, fetchFundProfile, fetchFinancials, staticFinancials } from './live-sources.mjs';
@@ -219,7 +219,7 @@ async function tGetQuotes(args, ctx) {
   let live = { quotes: [], errors: [], via: 'offline' };
   if (liveAllowed) {
     try {
-      live = await fetchQuotes(target.map((t) => t.symbol), { offline: false });
+      live = await fetchQuotes(target.map((t) => t.symbol), { offline: false, timeoutMs: ctx.timeoutMs });
     } catch (e) {
       live = { quotes: [], errors: [{ source: 'network', message: String(e && e.message || e) }], via: 'fail' };
     }
@@ -298,7 +298,8 @@ async function tGetKlines(args, ctx) {
   if (!rawSymbol) throw new Error('symbol 不能为空，例如 sh600519 / 600519 / 贵州茅台 / AAPL');
   const entry = resolveSymbol(rawSymbol);
   if (!entry) throw new Error('无法识别标的：' + rawSymbol + '，请先用 search_symbols 查询。');
-  if (!/^[A-Za-z0-9.]{2,16}$/.test(entry.symbol)) throw new Error('标的代码格式不合法：' + entry.symbol);
+  // EM: 前缀的海外指数/外汇/商品/利率（如 EM:101.GC00Y）也是合法 K 线标的
+  if (!/^(?:EM:[A-Za-z0-9.]{2,24}|[A-Za-z0-9.]{2,16})$/.test(entry.symbol)) throw new Error('标的代码格式不合法：' + entry.symbol);
 
   const period = asStr(args.period) || 'day';
   if (!['day', 'week', 'month'].includes(period)) throw new Error('period 只支持 day / week / month');
@@ -310,7 +311,7 @@ async function tGetKlines(args, ctx) {
   let error = null;
   if (liveAllowed) {
     try {
-      const live = await fetchKlines(entry.symbol, period, limit, { offline: false });
+      const live = await fetchKlines(entry.symbol, period, limit, { offline: false, timeoutMs: ctx.timeoutMs });
       rows = live.rows || [];
       if (rows.length) via = 'live:' + (live.via || 'unknown');
       if (live.error) error = live.error;
@@ -557,7 +558,7 @@ async function tGetMacroSeries(args) {
 async function tGetFundProfile(args, ctx) {
   const code = asStr(args.code);
   if (!code) throw new Error('code 不能为空，例如 005827');
-  const got = await fetchFundProfile(code, { offline: ctx.offline });
+  const got = await fetchFundProfile(code, { offline: ctx.offline, timeoutMs: ctx.timeoutMs });
   const p = got.profile || {};
   const netWorth = (p.netWorth || []).slice(-60).map((row) => ({
     date: new Date(row.t).toISOString(),
@@ -819,7 +820,7 @@ export const TOOLS = [
       properties: {
         symbol: { type: 'string', description: 'A 股标的：sh600519 / 600519 / 贵州茅台 / gzmt' },
         statement: { type: 'string', enum: ['indicators', 'income', 'balance', 'cashflow'], default: 'indicators', description: '报表口径：主要指标 / 利润表 / 资产负债表 / 现金流量表' },
-        periods: LIMIT(4, 12),
+        periods: { type: 'integer', minimum: 1, maximum: 12, default: 4, description: '返回期数上限，默认 4；indicators 最多 12 期，income/balance/cashflow 最多 8 期（超出按 8 期截断）' },
       },
       required: ['symbol'],
       additionalProperties: false,
@@ -827,8 +828,6 @@ export const TOOLS = [
     handler: tGetFinancials,
   },
 ];
-
-export const TOOL_NAMES = TOOLS.map((t) => t.name);
 
 /* ---------------- 调用入口 ---------------- */
 

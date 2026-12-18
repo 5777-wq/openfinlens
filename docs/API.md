@@ -431,7 +431,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 
 ### 5.1 参数细节
 
-- **symbol 解析**：`get_quotes` / `get_klines` 接受标准代码（`sh600519`）、纯代码（`600519`）、中文名（`贵州茅台`）、拼音首字母（`gzmt`）、常见别名（`茅台`、`宁王`、`恒指`）与美股/加密简写（`AAPL` → `usAAPL`、`BTC` → `BTCUSDT`）。解析规则与 `api/v1/universe.json` 同源。
+- **symbol 解析**：`get_quotes` / `get_klines` 接受标准代码（`sh600519`）、纯代码（`600519`）、中文名（`贵州茅台`）、拼音首字母（`gzmt`）、常见别名（`茅台`、`宁王`、`恒指`）与美股/加密简写（`AAPL` → `usAAPL`、`BTC` → `BTCUSDT`）。解析规则与 `api/v1/universe.json` 同源；`get_klines` 还接受 `EM:` 前缀的海外指数/外汇/商品/利率 secid（如 `EM:101.GC00Y`）。所有实时抓取工具都会透传 `ctx.timeoutMs`（由 `OPENFINLENS_TIMEOUT_MS` 配置）。
 - **period**：`day` / `week` / `month`，默认 `day`。
 - **since**：ISO 时间字符串或毫秒时间戳；用于事件的时间下界。
 - **quarter**：支持 `2026-06-30` 与 `2026Q2` 两种写法。

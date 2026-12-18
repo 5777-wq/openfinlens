@@ -4,8 +4,8 @@
  *   ① 美股代码规范化 helper（裸 ticker ↔ usAAPL 终端命名空间）
  *   ② 自选老数据幂等迁移（裸 AAPL → usAAPL、双记录去重、反复执行稳定）
  *   ③ Meridian 信号胶囊卡（renderCard 纯函数：真实协议对象 → 结构化 HTML）
- *   ④ 接线静态断言（hash 修复 / #ussig 深链 / usSignals 消费 / Vegas 叠线 /
- *      desktop.js 图表销毁配对 / 跨站主题同步双向）
+ *   ④ 接线静态断言（hash 修复 / #ussig 深链 / usSignals 消费 /
+ *      Vegas 叠线已删除 / desktop.js 图表销毁配对 / 跨站主题同步双向）
  *   ⑤ 跨站主题映射（nexus/daylight ↔ night/day）
  * 用法：node _test/wave1.test.mjs */
 
@@ -191,14 +191,12 @@ test('app.js：usSignals 正式消费 + 信号卡插入技术面', () => {
   assert.match(js, /data-ussig=/, '自选行挂信号数据属性');
 });
 
-test('charts.js + app.js：Vegas 主图叠线链路', () => {
+test('charts.js + app.js：Vegas Tunnel 主图叠线已彻底移除', () => {
   const charts = read(path.join(SITE, 'js', 'charts.js'));
   const app = read(path.join(SITE, 'js', 'app.js'));
-  assert.match(charts, /function setOverlays\(list\)/, 'charts.js 缺 setOverlays');
-  assert.match(charts, /renderOverlays\(\);[\s\S]*?paintLegend/, 'setData 必须同步重算叠加层');
-  assert.match(charts, /setOverlays,/, '返回面必须暴露 setOverlays');
-  assert.match(app, /applyVegasOverlay/, 'app.js 缺 Vegas 叠线接线');
-  assert.match(app, /vegasToggle/, '详情工具条缺一键开关按钮');
+  assert.ok(!/setOverlays|renderOverlays|overlaySeries|OVERLAY_COLORS/.test(charts), 'charts.js 仍残留叠加层代码');
+  assert.ok(!/applyVegasOverlay|vegasToggle|vegasChannels|vegasEmaList|detailVegas|syncVegasBtn|ensureVegasToggle/.test(app), 'app.js 仍残留 Vegas 叠线代码');
+  assert.ok(!/klineLimit|\? 700 : 320/.test(app), 'kline 700 根只为 Vegas 服务，应回到统一 320');
 });
 
 test('desktop.js：图表实例销毁配对（防泄漏）', () => {

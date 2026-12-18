@@ -1255,6 +1255,18 @@ h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01e
   .lrow-head span:nth-child(5) { display: none; }
 }
 
+/* ==================== 详情即时反馈（图表加载 / 失败占位） ==================== */
+.chart-status {
+  position: absolute; inset: var(--sp-12); z-index: 18;
+  display: grid; place-items: center;
+  background: var(--bg-card); border: 1px dashed var(--border); border-radius: var(--r-sm);
+  color: var(--text-tertiary); font-size: var(--fs-12); text-align: center;
+}
+.chart-status[hidden] { display: none; }
+.chart-status-inner { display: flex; flex-direction: column; gap: var(--sp-12); align-items: center; }
+.chart-status-inner p { color: var(--text-secondary); font-size: var(--fs-12); line-height: 1.6; }
+.detail-wait { padding: var(--sp-16) 0; color: var(--text-tertiary); font-size: var(--fs-12); font-family: var(--font-mono); }
+
 /* ==================== K线事件浮层（悬停摘要 + 点击详情卡） ==================== */
 .k-event-tip {
   position: absolute; z-index: 19; top: var(--sp-12);
@@ -1411,6 +1423,9 @@ h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01e
   font-size: var(--fs-12); color: var(--text-faint); letter-spacing: 0.08em; }
 .srow { padding: var(--sp-12) 0; border-bottom: 1px solid var(--border); cursor: pointer; }
 .srow:hover { background: var(--bg-hover); }
+/* 席位目录的「通道合计」行：不是可识别席位（无档案可进），明确不给手型与 hover 反馈 */
+.srow.srow-static { cursor: default; }
+.srow.srow-static:hover { background: transparent; }
 .sr-no { font-size: var(--fs-12); color: var(--text-faint); }
 .sr-name { font-size: var(--fs-13); font-weight: 500; min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1455,7 +1470,6 @@ h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01e
 .brow-head { padding: var(--sp-8) 0; border-bottom: 1px solid var(--border);
   font-size: var(--fs-12); color: var(--text-faint); letter-spacing: 0.08em; }
 .brow { padding: var(--sp-12) 0; border-bottom: 1px solid var(--border); }
-.brow:hover { background: var(--bg-hover); }
 .br-name { font-size: var(--fs-13); font-weight: 500; min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .br-val, .br-shares, .br-pct { font-size: var(--fs-12); text-align: right;

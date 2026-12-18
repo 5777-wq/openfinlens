@@ -87,7 +87,16 @@ window.FundProfile = (() => {
     });
     els.results.addEventListener('click', (e) => {
       const it = e.target.closest('[data-fpenter]');
-      if (it) { els.results.classList.remove('active'); open(it.getAttribute('data-fpenter')); }
+      if (it) { e.stopPropagation(); els.results.classList.remove('active'); open(it.getAttribute('data-fpenter')); }
+    });
+    // 点候选框外任意处 / 焦点离开后按 Esc → 收起
+    document.addEventListener('click', (e) => {
+      if (!els.results.classList.contains('active')) return;
+      if (els.results.contains(e.target) || e.target === els.input) return;
+      els.results.classList.remove('active');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && els.results.classList.contains('active')) els.results.classList.remove('active');
     });
     els.presets.addEventListener('click', (e) => {
       const b = e.target.closest('[data-fpcode]');
@@ -184,8 +193,10 @@ window.FundProfile = (() => {
   /* ---- 渲染 ---- */
 
   function section(no, title, sub, bodyHTML, fold = true) {
-    return `<div class="section"${fold ? ' data-fold' : ''}>
-      <div class="section-head">
+    // 折叠区块自带 id 与键盘角色：动态插入也能被 app.js 的委托折叠 + 记忆折叠态
+    const fid = 'fp-sec-' + String(no).replace(/[^0-9a-z]/gi, '');
+    return `<div class="section"${fold ? ` id="${fid}" data-fold` : ''}>
+      <div class="section-head"${fold ? ' role="button" tabindex="0" aria-expanded="true"' : ''}>
         <span class="sec-no">${no}</span>
         <h2 class="section-title">${escapeHTML(title)}</h2>
         <span class="sec-line"></span>

@@ -447,71 +447,64 @@ export function cnFinancialCode(input) {
   return { symbol: prefix + code, prefix, code };
 }
 
-/* 解析 F10 主要指标返回：按报告期倒序取最近 periods 期，字段只保留常用口径。 */
-export function normalizeFinancialIndicators(payload, periods = 4) {
+/* 财报归一公共骨架：过滤合法报告期 → 逐行映射 → 报告期倒序 → 截断 periods 期；
+   返回值统一带 { name, code, rows }。指标/三表只在 mapRow 与 max 上不同。 */
+function normalizeFinancialRows(payload, periods, def, maxCap, mapRow) {
   const src = finRowsOf(payload);
   const rows = src
     .filter((r) => r && typeof r === 'object' && finDate(r.REPORT_DATE))
-    .map((r) => Object.assign(finMeta(r), {
-      eps: finNum(r.EPSJB),
-      bps: finNum(r.BPS),
-      roe: finNum(r.ROEJQ),
-      roic: finNum(r.ROIC),
-      grossMargin: finNum(r.XSMLL),
-      netMargin: finNum(r.XSJLL),
-      debtRatio: finNum(r.ZCFZL),
-      revenue: finNum(r.TOTALOPERATEREVE),
-      revenueYoY: finNum(r.TOTALOPERATEREVETZ),
-      netProfit: finNum(r.PARENTNETPROFIT),
-      netProfitYoY: finNum(r.PARENTNETPROFITTZ),
-      deductedNetProfit: finNum(r.KCFJCXSYJLR),
-      deductedNetProfitYoY: finNum(r.KCFJCXSYJLRTZ),
-      operatingCashflowPerShare: finNum(r.MGJYXJJE),
-    }))
+    .map(mapRow)
     .filter((r) => r.reportDate)
     .sort((a, b) => (a.reportDate < b.reportDate ? 1 : a.reportDate > b.reportDate ? -1 : 0));
-  const max = finCap(periods, 4, 12);
   const first = src.find((r) => r && typeof r === 'object');
   return {
     name: first && first.SECURITY_NAME_ABBR ? String(first.SECURITY_NAME_ABBR) : '',
     code: first && first.SECURITY_CODE ? String(first.SECURITY_CODE) : '',
-    rows: rows.slice(0, max),
+    rows: rows.slice(0, finCap(periods, def, maxCap)),
   };
 }
 
-/* 解析三大报表（利润表/资产负债表/现金流量表）：字段映射 + 常用派生（负债率/自由现金流）。
-   payload 可以是数据中心响应 { result: { data: [...] } } 或直接数组。 */
+/* 解析 F10 主要指标返回：按报告期倒序取最近 periods 期（最多 12），字段只保留常用口径。 */
+export function normalizeFinancialIndicators(payload, periods = 4) {
+  return normalizeFinancialRows(payload, periods, 4, 12, (r) => Object.assign(finMeta(r), {
+    eps: finNum(r.EPSJB),
+    bps: finNum(r.BPS),
+    roe: finNum(r.ROEJQ),
+    roic: finNum(r.ROIC),
+    grossMargin: finNum(r.XSMLL),
+    netMargin: finNum(r.XSJLL),
+    debtRatio: finNum(r.ZCFZL),
+    revenue: finNum(r.TOTALOPERATEREVE),
+    revenueYoY: finNum(r.TOTALOPERATEREVETZ),
+    netProfit: finNum(r.PARENTNETPROFIT),
+    netProfitYoY: finNum(r.PARENTNETPROFITTZ),
+    deductedNetProfit: finNum(r.KCFJCXSYJLR),
+    deductedNetProfitYoY: finNum(r.KCFJCXSYJLRTZ),
+    operatingCashflowPerShare: finNum(r.MGJYXJJE),
+  }));
+}
+
+/* 解析三大报表（利润表/资产负债表/现金流量表）：字段映射 + 常用派生（负债率/自由现金流）；
+   payload 可以是数据中心响应 { result: { data: [...] } } 或直接数组（最多 8 期）。 */
 export function normalizeFinancialStatement(payload, statement, periods = 4) {
   const fields = FIN_FIELDS[statement];
   if (!fields) return { name: '', code: '', rows: [] };
-  const src = finRowsOf(payload);
-  const map = Object.keys(fields);
-  const rows = src
-    .filter((r) => r && typeof r === 'object' && finDate(r.REPORT_DATE))
-    .map((r) => {
-      const out = finMeta(r);
-      map.forEach((k) => { out[k] = finNum(r[fields[k]]); });
-      if (statement === 'balance') {
-        out.debtRatio = (out.totalAssets !== null && out.totalAssets > 0 && out.totalLiabilities !== null)
-          ? Math.round((out.totalLiabilities / out.totalAssets) * 10000) / 100
-          : null;
-      }
-      if (statement === 'cashflow') {
-        out.freeCashFlow = (out.operatingNetCash !== null && out.capex !== null)
-          ? out.operatingNetCash - out.capex
-          : null;
-      }
-      return out;
-    })
-    .filter((r) => r.reportDate)
-    .sort((a, b) => (a.reportDate < b.reportDate ? 1 : a.reportDate > b.reportDate ? -1 : 0));
-  const max = finCap(periods, 4, 8);
-  const first = src.find((r) => r && typeof r === 'object');
-  return {
-    name: first && first.SECURITY_NAME_ABBR ? String(first.SECURITY_NAME_ABBR) : '',
-    code: first && first.SECURITY_CODE ? String(first.SECURITY_CODE) : '',
-    rows: rows.slice(0, max),
-  };
+  const keys = Object.keys(fields);
+  return normalizeFinancialRows(payload, periods, 4, 8, (r) => {
+    const out = finMeta(r);
+    keys.forEach((k) => { out[k] = finNum(r[fields[k]]); });
+    if (statement === 'balance') {
+      out.debtRatio = (out.totalAssets !== null && out.totalAssets > 0 && out.totalLiabilities !== null)
+        ? Math.round((out.totalLiabilities / out.totalAssets) * 10000) / 100
+        : null;
+    }
+    if (statement === 'cashflow') {
+      out.freeCashFlow = (out.operatingNetCash !== null && out.capex !== null)
+        ? out.operatingNetCash - out.capex
+        : null;
+    }
+    return out;
+  });
 }
 
 /* 实时抓取：statement=indicators 走 F10 主要指标；income/balance/cashflow 走数据中心报表。
@@ -558,16 +551,15 @@ export async function fetchFinancials(rawSymbol, { statement = 'indicators', per
 
 /* ---------------- 财报静态快照（离线 / 实时失败回退） ---------------- */
 let _finSnapshot = null;
-let _finSnapshotRead = false;
 
+/* 只缓存读取成功的结果：首次缺失/损坏不钉死 null，文件恢复/补装后下一次调用自动读到。 */
 export function loadFinancialsSnapshot() {
-  if (_finSnapshotRead) return _finSnapshot;
-  _finSnapshotRead = true;
+  if (_finSnapshot) return _finSnapshot;
   try {
     const fp = fileURLToPath(new URL('../financials-snapshot.json', import.meta.url));
     _finSnapshot = JSON.parse(readFileSync(fp, 'utf8'));
   } catch {
-    _finSnapshot = null;
+    return null;
   }
   return _finSnapshot;
 }

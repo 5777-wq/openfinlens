@@ -457,7 +457,8 @@
             '" type="button" data-us-f="' + p[0] + '"' + (n != null ? ' data-n="' + n + '"' : '') + '>' +
             esc(p[1]) + (n != null ? ' ' + n : '') + '</button>';
         }).join(' ');
-      var items = (j.items || []).slice(0, 24).filter(function (it) { return self.matches(it); });
+      // 先筛选再截断：旧顺序先取 Top24 再筛，badge 计数来自全量、点进去却常常"暂无明细"
+      var items = (j.items || []).filter(function (it) { return self.matches(it); }).slice(0, 24);
       if (!items.length) {
         body.innerHTML = (chips ? '<div style="margin-bottom:8px">' + chips + '</div>' : '') +
           '<div class="dt-empty">该筛选下暂无明细</div>';
@@ -542,12 +543,25 @@
       input.addEventListener('input', function () {
         clearTimeout(self.timer);
         var kw = input.value.trim();
-        if (!kw) { list.hidden = true; return; }
+        if (!kw) {
+          self.gen = (self.gen || 0) + 1;     // 作废在途查询
+          self.results = [];
+          list.hidden = true;
+          list.innerHTML = '';                // 清掉旧候选：隐藏的下拉不该还能被 Enter 选中
+          return;
+        }
         self.timer = setTimeout(function () { self.query(kw); }, 300);
       });
       input.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { list.hidden = true; return; }
+        if (e.key === 'Escape') {
+          self.gen = (self.gen || 0) + 1;
+          self.results = [];
+          list.hidden = true;
+          list.innerHTML = '';
+          return;
+        }
         if (e.key === 'Enter') {
+          if (list.hidden || !input.value.trim()) return;   // 空输入/已收起时不误选旧候选
           var pick = list.querySelector('li.on') || list.querySelector('li');
           if (pick) pick.click();
         }
@@ -578,10 +592,15 @@
     },
     query: function (kw) {
       var list = $('dtSearchList');
+      if (!list) return;
       var self = this;
+      var gen = (self.gen = (self.gen || 0) + 1);
       EM.search(kw).then(function (out) {
+        if (gen !== self.gen) return;     // 旧输入的结果晚到了：丢弃，避免覆盖/误选
+        var box = $('dtSearch');
+        if (!box || box.value.trim() !== kw) return;
         self.results = out || [];
-        if (!self.results.length) { list.hidden = true; return; }
+        if (!self.results.length) { list.hidden = true; list.innerHTML = ''; return; }
         list.innerHTML = self.results.map(function (r, i) {
           return '<li role="option" data-secid="' + esc(r.secid) + '" data-code="' + esc(r.code) +
             '" data-name="' + esc(r.name) + '"' + (i === 0 ? ' class="on"' : '') + '>' +
@@ -590,7 +609,7 @@
             '<span class="s-mkt">' + esc(r.marketName || '') + '</span></li>';
         }).join('');
         list.hidden = false;
-      }).catch(function () { if (list) list.hidden = true; });
+      }).catch(function () { if (gen === self.gen) { list.hidden = true; list.innerHTML = ''; } });
     },
   };
 

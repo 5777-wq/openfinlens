@@ -630,9 +630,7 @@ window.CompareView = (() => {
     };
     if (el.legend) el.legend.addEventListener('click', openFromEvent);
     if (el.metrics) el.metrics.addEventListener('click', openFromEvent);
-    if (el.legend) el.legend.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFromEvent(e); }
-    });
+    // 键盘 Enter/Space 统一走 app.js 的全局 [role="button"] 委托（再监听一次会双开详情）
   }
 
   function openFund(key) {

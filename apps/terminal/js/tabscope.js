@@ -30,6 +30,7 @@
     { key: 'watch', label: '自选' },
     { key: 'portfolio', label: '持仓' },
     { key: 'compare', label: '基金' },
+    { key: 'ussig', label: '美股信号' },   // 独立视图（一级「美股信号」唯一子项；收进同一套显隐配置）
   ];
 
   const DEFAULT_ORDER = TAB_DEFS.map(d => d.key);

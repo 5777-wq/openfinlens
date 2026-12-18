@@ -87,14 +87,23 @@ window.PortfolioView = (() => {
     els.input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        pick(searchItems.length ? 0 : -1);
+        if (els.results.classList.contains('active')) pick(searchItems.length ? 0 : -1);
       } else if (e.key === 'Escape') {
         els.results.classList.remove('active');
       }
     });
     els.results.addEventListener('click', (e) => {
       const it = e.target.closest('.sr-item');
-      if (it) pick(+it.dataset.idx);
+      if (it) { e.stopPropagation(); pick(+it.dataset.idx); }
+    });
+    // 点候选框外任意处 / 焦点离开后按 Esc → 收起（与主搜索同一套行为，不留悬空下拉）
+    document.addEventListener('click', (e) => {
+      if (!els.results.classList.contains('active')) return;
+      if (els.results.contains(e.target) || e.target === els.input) return;
+      els.results.classList.remove('active');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && els.results.classList.contains('active')) els.results.classList.remove('active');
     });
     els.save.addEventListener('click', save);
     els.cancel.addEventListener('click', () => setEdit(null));
@@ -123,7 +132,7 @@ window.PortfolioView = (() => {
   function find(id) { return window.Store.portfolio.all().find(x => x.id === id) || null; }
 
   async function runSearch(kw) {
-    if (!kw) { ++searchGen; els.results.classList.remove('active'); return; }
+    if (!kw) { ++searchGen; searchItems = []; els.results.classList.remove('active'); return; }
     // 直接输 BTCUSDT / ETHUSDT 这类币对：本地就能确定标的，不必等搜索接口
     if (/^[A-Z0-9]{4,11}USDT$/i.test(kw)) {
       searchItems = [{ symbol: kw.toUpperCase(), name: kw.toUpperCase(), market: 'crypto', raw: true }];
@@ -183,6 +192,11 @@ window.PortfolioView = (() => {
     els.save.textContent = '保存修改';
     els.cancel.hidden = false;
     setStatus(`正在编辑 ${h.name}`);
+    // 编辑态：把表单滚进视野并聚焦股数，避免点了行内「编辑」却看不到任何反馈
+    try {
+      els.shares.focus({ preventScroll: true });
+      if (els.shares.scrollIntoView) els.shares.scrollIntoView({ block: 'center' });
+    } catch (e) { /* 忽略 */ }
   }
 
   function setEdit(id) {

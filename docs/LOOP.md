@@ -57,3 +57,12 @@
 - **新增（MCP / Skill）**：`get_financials` 扩展 `statement=income/balance/cashflow`（利润表/资产负债表/现金流量表核心科目 + 负债率/自由现金流派生）；新增 `_scripts/collect-financials.mjs` 与 `mcp/financials-snapshot.json`（28 只 A 股 × 4 口径 × 4 期），离线或实时失败自动回退（`via=static`、`stale=true`）；同步 API/MCP README/Skill 与 `_test/round2.test.mjs`。
 - **验证**：`node _test/run-all.mjs --offline` → 共 62 组（离线 56 全部通过 / 实网 6 跳过）；`financials.test.mjs` 6 项、`round2.test.mjs` 4 项、`technical.test.mjs` 10 项通过；MCP 实测四类 statement 均在线返回，离线回退静态快照（via=static、stale=true），银行缺失通用报表诚实报错；无头 Edge 实测美股信号详情日K Vegas 显示六个 EMA、首次点击即关闭、切周K 隐藏禁用、切回日K 恢复，0 JS 异常。
 - **下一轮候选**：M1.3 公告/财报日历；或 M2 估值/资金流（PE/PB/北向）。
+
+### Round 3 — 2026-12-18
+- **精简 / 删除 Vegas Tunnel**：按用户决定直接移除详情主图 Vegas 通道叠线整套能力——`app.js` 的 `detailVegasOn/vegasChannels/vegasEmaList/applyVegasOverlay/ensureVegasToggle/syncVegasBtn` 与按钮、`charts.js` 的叠加 Line 系列池 / `setOverlays` / `barCount` 出口、美股信号日 K 专属 700 根特例（回到统一 320 根）；旧测试断言同步改为“已彻底移除”。（美股信号表与信号卡里的 Vegas 通道数据仍属 Meridian 信号口径，保留展示；上游 core/pipelines 未动。）
+- **修复「美股信号详情打不开」**：根因是 `symbol:open` 监听注册在 init 末尾（要等首屏行情与懒加载包）、`openDetail` 又先 `await` 懒加载包+图表库（各 12s×3 重试）才切视图；加上 `syncNavDom` 重入 `setTab('all')` 把 ussig 打回全部。现在 Bus 监听提前到模块尾（DOMContentLoaded 之前）唯一注册；`openDetail` 立即切详情+占位+拉报价，图表/关键读数异步补齐，失败给可重试按钮；`tabscope` 纳入 `ussig`、`syncNavDom` 纯渲染不重入、子项全隐藏的一级整枚收起。实测断掉懒加载包+图表库时点行 100ms 内进入详情骨架并给出重试。
+- **点哪里显示哪里（全站交互整修）**：深链 `#tab=compare` 高亮修复；深链还原不再 push 历史、详情/席位返回用 replaceState、空 hash 后退还原 detail/actor；数字键 1–6 与 `?` 速查表一致切可见一级；详情 5 个下拉统一开合（互斥/外部点击/Esc/aria-expanded）；热力图/热力表格/焦点三榜在腾讯备源（无 secid）下按规范 symbol 正确进详情；基金持仓行补 tencent/secid；子面板搜索候选不再被顶栏旧搜索劫持并支持外部点击/Esc 关闭；美股信号行不再劫持星标/术语徽标（RSI/Vegas/不复权）且去掉重复 keydown（一次 Enter 只触发一次）；预测市场档位保持焦点并加 aria-pressed；席位“通道合计”行去掉假手型；13F 行不再冒充可点按钮；折叠标题键盘双触发修复；持仓编辑聚焦滚动；基金画像动态折叠区块带 id/键盘属性；对比图例去重复键盘触发；桌面版信号先筛后截断、搜索加请求代号与清空旧候选。
+- **后端 / 脚本精简与修复**：`get_klines` 接受 `EM:` secid 并修复原本被校验误拒；`get_quotes/get_klines/get_fund_profile` 透传 `ctx.timeoutMs`；`get_financials` periods schema 描述与三表 8 期上限对齐；删除无消费方的 `TOOL_NAMES` 与未用 `readJson` 导入；财报两个 normalizer 合并共用 `normalizeFinancialRows`；快照读取失败不再永久缓存 null；`collect-financials.mjs` 整轮失败不覆盖旧快照、部分失败用旧数据逐条补齐并记 `mergedFromPrevious`；`mcp/package.json` 收录 `financials-snapshot.json`。
+- **验证**：`node _test/run-all.mjs --offline` → 共 63 组（离线 57 全绿 / 实网 6 跳过）；`round3.test.mjs` 9 项通过；无头 Edge 实测一级导航 6 枚逐一点击高亮/二级栏/视图一致、`#tab=ussig` 深链与返回正确、断网场景详情 100ms 进入并出现重试、菜单互斥/外部点击/Esc、术语徽标点击不跳详情、移动 390 无横向溢出；桌面 1440 / 移动 390、深色 / 日光截图存 `_qa/round3-*.png`。
+- **下一轮候选**：M1.3 公告/财报日历；或 build-api 部分失败合并旧快照与 stale 标注一致性修复（本轮审计发现，未动）。
+

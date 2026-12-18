@@ -114,7 +114,7 @@ const PMView = (() => {
       const color = C.PALETTE[i % C.PALETTE.length];
       const tip = esc(x.q || x.label) + '｜隐含概率 ' + pct.toFixed(1) + '%'
         + (chg ? '｜24h ' + (chg > 0 ? '+' : '') + chg.toFixed(1) + ' 个百分点' : '');
-      return `<button type="button" class="pm-out${on ? ' on' : ''}" data-pmout="${esc(x.id)}" data-pmev="${esc(e.id)}" title="${tip}">
+      return `<button type="button" class="pm-out${on ? ' on' : ''}" data-pmout="${esc(x.id)}" data-pmev="${esc(e.id)}" aria-pressed="${on}" title="${tip}">
         <i class="pm-dot" style="background:${color}"></i>
         <span class="pm-out-l">${esc(x.labelZh || x.label)}</span>
         <span class="pm-out-bar" style="--pm-bar-c:${color}"><i style="width:${Math.max(1, Math.min(100, pct))}%"></i></span>

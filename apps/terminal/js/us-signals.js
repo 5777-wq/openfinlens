@@ -537,7 +537,8 @@
       if (e.target.closest('[data-ussig-retry]')) { load(); return; }
       // 点行 → 详情（走 bus.js 约定的 symbol:open，app.js 接 openDetail）
       var row = e.target.closest('.ussig-row');
-      if (row && !e.target.closest('[data-star]')) {
+      // 星标是切自选、术语徽标（RSI/Vegas/不复权）是看解释：都不能被行点击劫持进详情
+      if (row && !e.target.closest('[data-star], [data-gloss], button, a')) {
         var it = (state.data && state.data.items || []).filter(function (x) { return x.symbol === row.getAttribute('data-symbol'); })[0]
           || (state.data && state.data.spmo);
         if (it) {
@@ -553,12 +554,8 @@
         }
       }
     });
-    // 键盘可达性：行上 Enter/Space 进详情（与主终端卡片行为一致）
-    view.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      var row = e.target.closest('.ussig-row');
-      if (row) { e.preventDefault(); row.click(); }
-    });
+    // 键盘可达性统一交给 app.js 的全局 [role="button"] 委托（行本身 role=button）：
+    // 这里不再重复监听，否则一次 Enter 会触发两次 row.click()，且会抢走行内术语徽标的 Enter。
     // 自选变化（主终端任意处收/取星）→ 星标初始态同步（键与星标同一把 usAAPL 钥匙）
     window.Bus.on('watchlist', function () {
       try {

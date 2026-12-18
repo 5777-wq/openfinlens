@@ -104,7 +104,7 @@
      topbar 其余区域挤压，minmax(0,1fr) 会把「美股信号」四字按钮压到 48px 以下
      文字溢出盒外；auto 下限让轨道尊重文字宽（topbar 该带宽下空间充足）。
      ≤640 横滚分支改 auto 列按内容排，390px 撑爆问题由横滚+mask 承担。 */
-  grid-template-columns: repeat(6, minmax(auto, 1fr));
+  grid-template-columns: repeat(var(--nav-n, 6), minmax(auto, 1fr));
   align-items: stretch;
   flex: 0 1 auto;
   min-width: 0;
@@ -132,6 +132,7 @@
   white-space: nowrap;
   transition: color var(--dur-1) var(--ease-out);
 }
+.nav-primary[hidden] { display: none; }
 .nav-primary:hover { color: var(--text); }
 .nav-primary.active { color: var(--text); font-weight: 600; }
 .nav-primary:active { opacity: 0.8; transition: none; }

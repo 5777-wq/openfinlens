@@ -1179,7 +1179,12 @@
 
   function moversBoardHTML(list, label, metric) {
     const rows = list.map((r, i) => {
-      const sym = 'EM:' + r.secid;
+      // 键必须唯一：腾讯备源行没有 secid，不能都落到 'EM:' 上互相覆盖
+      const sym = r.secid ? ('EM:' + r.secid)
+        : (/^(us|hk)/i.test(String(r.symbol || '')) ? String(r.symbol).toLowerCase()
+          : (r.market === 'us' ? 'us' + String(r.code || '').toUpperCase().replace(/^US/, '')
+            : r.market === 'hk' && /^\d{1,5}$/.test(String(r.code || '')) ? 'hk' + String(r.code).padStart(5, '0')
+              : 'EM:' + (r.code || r.name || i)));
       state.moversRows.set(sym, r);
       const cls = pctClass(r.changePct);
       const digits = U.priceDigits(r.price);
@@ -1619,19 +1624,35 @@
     }));
   }
 
+  /* 热力图/榜单行 → 详情目标：东财主源行有 secid；腾讯备源行（港/美）没有 secid，
+     必须按 market + code 拼出规范终端 symbol（hk00700 / usAAPL），否则会跳错市场或空详情。 */
+  function heatTargetOf(p) {
+    if (!p) return null;
+    if (p.market === 'crypto') return { symbol: p.code, name: p.name, code: p.code, market: 'crypto', binance: p.binance || p.code };
+    if (p.secid) {
+      return {
+        symbol: p.symbol || ('EM:' + p.secid), name: p.name, code: p.code,
+        market: marketFromSecid(p.secid) || 'cn',
+        secid: p.secid, tencent: tencentOfSecid(p.secid),
+      };
+    }
+    const raw = String(p.symbol || p.code || '').trim();
+    if (!raw) return null;
+    let sym = '';
+    if (/^(us|hk)/i.test(raw)) sym = raw.toLowerCase().replace(/^us/, 'us').replace(/^hk/, 'hk');
+    else if (p.market === 'us') sym = 'us' + raw.replace(/^us/i, '').toUpperCase();
+    else if (p.market === 'hk' && /^\d{1,5}$/.test(raw)) sym = 'hk' + raw.padStart(5, '0');
+    if (!sym) return null;
+    const mkt = /^us/i.test(sym) ? 'us' : 'hk';
+    return { symbol: sym, name: p.name, code: p.code, market: mkt, tencent: sym };
+  }
   function ensureHeat() {
     if (state.heat) return state.heat;
     state.heat = window.Treemap.create(el.heatCanvas, {
       onClick: (item) => {
         const p = item.payload;
-        if (state.heatMode === 'crypto') openDetail({ symbol: p.code, name: p.name, code: p.code, market: 'crypto', binance: p.binance || p.code });
-        else openDetail({
-          symbol: p.secid ? 'EM:' + p.secid : p.code, name: p.name, code: p.code,
-          // 市场按 secid 反查，不再写死 'cn'——港股/美股热力图点进去必须落到正确市场
-          // （market 决定币种与成交额单位分档、以及详情页的"交易时段"口径）
-          market: marketFromSecid(p.secid) || 'cn',
-          secid: p.secid, tencent: tencentOfSecid(p.secid),
-        });
+        const t = heatTargetOf(p);
+        if (t) openDetail(t);
       },
       // 加密热力图 tile 印 LOGO（本地化图标集）；A 股无免费 logo 源，维持文字
       iconFor: (item) => (item.payload && item.payload.market === 'crypto')
@@ -2029,7 +2050,8 @@
         : (window.TENCENT_UNIVERSE || []).filter(u => /^hk/i.test(u.symbol));
       const quotes = await window.TencentSource.getQuotes(hk.map(u => u.symbol)).catch(() => []);
       const rows2 = (quotes || []).filter(q => q && q.marketCap).map(q => ({
-        code: q.code || q.symbol,
+        code: String(q.code || q.symbol || '').replace(/^hk/i, ''),
+        symbol: /^hk/i.test(String(q.symbol || '')) ? String(q.symbol).toLowerCase() : ('hk' + String(q.code || '').replace(/^hk/i, '').padStart(5, '0')),
         name: q.name || q.symbol,
         secid: '', market: 'hk',
         price: q.price, changePct: q.changePct, change: q.change,
@@ -2081,6 +2103,7 @@
       const t = (norm ? norm(String(q.symbol || '').replace(/^us/i, '')) : q.symbol) || '';
       return {
         code: t.replace(/^us/i, ''),
+        symbol: t,                       // 腾讯备源行的规范终端 symbol（usAAPL），点详情不再依赖 secid
         name: q.name || q.symbol,
         secid: '',                       // 腾讯行无东财 secid：实时换色跳过（首拉价已是最新）
         market: 'us',
@@ -2597,77 +2620,7 @@
       <p class="tech-hint">完整技术指标（MACD / RSI / KDJ / BOLL / ATR 等）已收进上方「指标」菜单，可按需叠加到图表。</p>`;
   }
 
-  /* ---- 主图 Vegas 通道叠线（Wave 1，Gemini 裁定 4：优先主图叠线）----
-     us-signals 深链带来的 usSignals.daily.vegas 自带 {n:[144,169|288,338|576,676]}。
-     开关是会话级（不落盘）：只对带 usSignals 的美股详情出现，按钮由这里动态插入
-     工具条（不动 index.html）；通道数据经 charts.setOverlays 现算，换周期自动跟随。 */
-  let vegasBtn = null;
-  function detailVegasOn() { return state.detailVegas !== false; }   // 默认开：信号详情进来就带通道
-
-  /* Vegas 可用性（用户视角：数据不够就不显示入口，不摆空功能）：
-     · 只在「美股信号」标的 + 日K周期生效（usSignals.daily.vegas 是日线口径）；
-     · 当前图表实际根数必须 ≥ 144（EMA144 是 Vegas 的最低门槛）；
-     · 逐通道检查整对 EMA（144/169、288/338、576/676）都能在现有根数里算出来，
-       不可 incomplete 的通道直接不画；一对都凑不齐 → 按钮 hidden，图表不叠线。 */
-  function vegasChannels(t) {
-    if (!t || !t.usSignals || state.detailPeriod !== 'day') return [];
-    const us = t.usSignals;
-    const vg = us && us.daily && Array.isArray(us.daily.vegas) ? us.daily.vegas : [];
-    const bars = (state.chart && typeof state.chart.barCount === 'function') ? state.chart.barCount() : 0;
-    if (!(bars >= 144)) return [];
-    const out = [];
-    vg.forEach(pair => {
-      if (!pair || pair.insufficient || !Array.isArray(pair.n) || !pair.n.length) return;
-      const ns = pair.n.filter(n => Number.isFinite(n) && n >= 2);
-      if (!ns.length || ns.some(n => n > bars)) return;   // 任一 EMA 算不出 → 这条通道不显示
-      out.push({ key: pair.key || '通道', n: ns });
-    });
-    return out;
-  }
-  function vegasEmaList(t) {
-    const list = [];
-    vegasChannels(t).forEach(p => p.n.forEach(n => { if (list.indexOf(n) < 0) list.push(n); }));
-    return list;
-  }
-  function applyVegasOverlay() {
-    const h = state.chart;
-    if (!h || typeof h.setOverlays !== 'function') return;
-    const list = vegasEmaList(state.detail);
-    if (!detailVegasOn() || !list.length) { h.setOverlays(null); return; }
-    h.setOverlays(list.map(n => ({ label: 'EMA' + n, n, on: true })));
-  }
-  function ensureVegasToggle() {
-    if (vegasBtn || !el.maToggle || !el.maToggle.parentNode) return;
-    vegasBtn = document.createElement('button');
-    vegasBtn.type = 'button';
-    vegasBtn.className = 'pill';
-    vegasBtn.id = 'vegasToggle';
-    vegasBtn.title = 'Vegas 通道';
-    vegasBtn.setAttribute('aria-pressed', 'false');
-    vegasBtn.textContent = 'Vegas';
-    vegasBtn.hidden = true;    // 默认隐藏：数据够（≥EMA144）才由 syncVegasBtn 显形
-    vegasBtn.addEventListener('click', () => {
-      state.detailVegas = !detailVegasOn();   // 首次 undefined 视为开：第一次点击必须真的关掉
-      syncVegasBtn();
-      applyVegasOverlay();
-    });
-    el.maToggle.parentNode.insertBefore(vegasBtn, el.maToggle);
-  }
-  function syncVegasBtn() {
-    if (!vegasBtn) return;
-    const list = vegasEmaList(state.detail);
-    const show = list.length > 0;
-    if (show) {
-      vegasBtn.title = '开关主图 Vegas 通道叠线（' + list.map(n => 'EMA' + n).join(' / ') + '，来自美股信号日线口径）';
-    }
-    vegasBtn.hidden = !show;
-    vegasBtn.disabled = !show;
-    const on = show && detailVegasOn();
-    vegasBtn.classList.toggle('active', on);
-    vegasBtn.setAttribute('aria-pressed', String(on));
-  }
-
-  /* ---- 详情页「一键加入对比」（S2）：ensureVegasToggle 同款动态按钮，插在 maToggle 前 ----
+  /* ---- 详情页「一键加入对比」（S2）：动态按钮，插在 maToggle 前 ----
      对比列表本体在 compareview.js（window.CompareView，localStorage 键 'cmp'，
      条目 {code, secid}，上限 MAX_FUNDS=8）——这里不另起存储：先按 CompareView.state
      做去重/上限预检并给出诚实反馈，能加才走它自己的 addItem（持久化 + 刷新都归它管）。 */
@@ -2757,15 +2710,82 @@
     return false;
   }
 
+  /* ---- 详情即时反馈：打开先切页 + 占位，图表库/懒加载包异步补齐 ----
+     旧实现把「切到详情视图」卡在懒加载包（带 12s×3 重试）与图表库下载之后：
+     用户点了美股信号行，页面几秒甚至半分钟纹丝不动，看起来就是"打不开"。
+     现在同步切视图、立刻拉报价，重资源到位后再填图与读数；失败给可重试提示。 */
+  let detailLibsP = null;
+  function ensureDetailLibs() {
+    if (!detailLibsP) {
+      detailLibsP = (async () => {
+        if (!_lazyDone) { try { await loadLazyBundle(); } catch (e) { /* 下面守卫兜底 */ } }
+        if (!window.LightweightCharts) { try { await loadChartVendor(); } catch (e) { /* 下面守卫兜底 */ } }
+      })().finally(() => { detailLibsP = null; });
+    }
+    return detailLibsP;
+  }
+  function setChartStatus(html) {
+    if (!el.chartBox) return;
+    let box = $('chartStatus');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'chartStatus';
+      box.className = 'chart-status';
+      box.setAttribute('role', 'status');
+      el.chartBox.appendChild(box);
+    }
+    if (!html) { box.hidden = true; box.innerHTML = ''; return; }
+    box.innerHTML = html;
+    box.hidden = false;
+  }
+  function chartLoadingHtml() {
+    return '<div class="chart-status-inner"><p>正在载入图表…</p></div>';
+  }
+  function chartRetryHtml(msg) {
+    return '<div class="chart-status-inner"><p>' + escapeHTML(msg) + '</p>' +
+      '<button type="button" class="pill" data-chart-retry="1">重试加载图表</button></div>';
+  }
+  function showChartLoading() {
+    if (!el.chartBox) return;
+    el.chartBox.classList.remove('off');
+    setChartStatus(chartLoadingHtml());
+  }
+  async function refreshDetailChartSurface(t) {
+    if (state.detail !== t) return;
+    await ensureDetailLibs();
+    if (state.detail !== t) return;
+    if (!window.LightweightCharts) { setChartStatus(chartRetryHtml('图表库加载失败，请检查网络后重试。')); return; }
+    try { await loadDetailChart(); }
+    catch (e) { if (state.detail === t) setChartStatus(chartRetryHtml('图表加载失败，请稍后重试。')); return; }
+    if (state.detail === t) setChartStatus('');
+  }
+  async function refreshDetailTechSurface(t) {
+    if (state.detail !== t) return;
+    await ensureDetailLibs();
+    if (state.detail !== t) return;
+    if (!window.Technical) {
+      if (el.detailInsight) el.detailInsight.innerHTML = '<div class="detail-wait">指标模块加载失败，请稍后重试。</div>';
+      return;
+    }
+    try { await loadTechnical(); }
+    catch (e) { if (state.detail === t && el.detailInsight) el.detailInsight.innerHTML = '<div class="detail-wait">关键读数计算失败，请稍后重试。</div>'; }
+  }
+
   async function openDetail(target, opts) {
     if (target && target.market === 'crypto' && !CRYPTO_ON) return;   // 合规开关：加密标的详情不放行
-    // 详情页依赖懒加载包（图表库 / 历史源 / 副图指标）：没到齐就等待/重试，而不是画空图
-    if (!_lazyDone) { try { await loadLazyBundle(); } catch (e) { /* 重试后仍失败：下面守卫兜底 */ } }
-    if (!window.LightweightCharts) { try { await loadChartVendor(); } catch (e) { /* 图表库不可用：守卫兜底 */ } }
-    // 防御：hashchange/popstate 曾在 IIFE 顶层注册（早于 init 填充 el），
-    // 窗口期内的深链导航会命中空 el 直接 TypeError。真深链由 init 尾部的 renderFromHash 兜底
+    // 防御：hashchange/popstate 可能在 el 尚未填充时触发（真深链由 init 尾部 renderFromHash 兜底）
     if (!el.detailName) return;
-    state.prevView = state.view === 'detail' ? state.prevView : state.tab;
+    const prevSymbol = state.detail && state.detail.symbol;
+    // 深链 #tab=ussig 时行可能早于 init 末尾的 renderFromHash 可点：以地址栏里的 tab 为准落定来源，
+    // 否则返回会落到"全部"且一级高亮停在市场
+    const hashTab = (String(location.hash || '').match(/^#tab=([a-z]+)/) || [])[1];
+    const originTab = (hashTab && VIEW_OF_TAB[hashTab]) ? hashTab : state.tab;
+    state.prevView = state.view === 'detail' ? state.prevView : originTab;
+    if (state.view !== 'detail' && originTab !== state.tab) {
+      state.tab = originTab;
+      if (NM()) lastSubOfPrimary[NM().tabToPrimary(originTab)] = originTab;
+      syncNavDom();
+    }
     state.detail = target;
     // 换标的不继承上一个标的的对比线：对比会话整体重置（cmpSeq 作废在途对比请求）
     state.cmpTarget = null;
@@ -2803,17 +2823,25 @@
     el.detailStats.innerHTML = '';
     document.title = (target.name || target.code || '详情') + ' · OpenFinLens';
     updateStar();
-    // Wave 1：Vegas 开关按钮的显隐随详情目标走（非美股信号标的隐藏）
-    ensureVegasToggle();
-    syncVegasBtn();
-    // S2：「一键加入对比」按钮同样随详情目标走（可加/禁用/对比中三态）
+    // S2：「一键加入对比」按钮随详情目标走（可加/禁用/对比中三态）
     ensureCompareBtn();
     syncCompareBtn();
     // 周期按钮 active 与 state 同步（detailPeriod 跨详情保留上次选择）
     document.querySelectorAll('[data-period]').forEach(b =>
       b.classList.toggle('active', b.dataset.period === state.detailPeriod));
-    // allSettled：任一 loader 抛错不拖垮其余三路，也不再产生 unhandled rejection
-    await Promise.allSettled([refreshDetailQuote(), loadDetailChart(), loadTechnical()]);
+    // 换标的先清掉旧图/旧读数并立刻给加载占位：点哪里就显示哪里的骨架，不留上一个标的的画面
+    if (prevSymbol !== target.symbol) {
+      if (state.chart) disposeChart();
+      hideChartEventUi();
+      if (el.detailInsight) el.detailInsight.innerHTML = '<div class="detail-wait">正在载入关键读数…</div>';
+    }
+    showChartLoading();
+    // 报价不依赖懒加载包/图表库，立即发；图表与关键读数由各 surface 在库就绪后填充
+    await Promise.allSettled([
+      refreshDetailQuote(),
+      refreshDetailChartSurface(target),
+      refreshDetailTechSurface(target),
+    ]);
   }
 
   async function refreshDetailQuote() {
@@ -3265,10 +3293,6 @@
       // 图表类型每次重放当前档位（同上：实例可能刚换 kind 或跨标的复用；分时分支不重放）
       if (state.chart.setType) state.chart.setType(state.chartType);
       applyCompareOverlay(gen);
-      // Wave 1：Vegas 通道叠线（只对带 usSignals 的美股详情生效，其余清线）
-      ensureVegasToggle();
-      syncVegasBtn();
-      applyVegasOverlay();
     }
     // 事件标记层：全球事件 + 龙虎榜按 symbol 落位（分时为 no-op）
     applyDetailEvents();
@@ -3323,15 +3347,14 @@
       if (t.secid) return window.EastmoneySource.getMinuteKline(t.secid, period, 320);
       return [];
     }
-    // 美股信号标的的日K需要覆盖 Vegas 最长通道 EMA676：抓 700 根；其它场景仍是 320 根
-    const klineLimit = (t.usSignals && period === 'day') ? 700 : 320;
+    // 详情主图统一抓 320 根（约 15 个月日K）：足够 MA/BOLL 等常用指标，又不过量拉取
     if (sym) {
-      const d = await window.TencentSource.getKline(sym, period, klineLimit);
+      const d = await window.TencentSource.getKline(sym, period, 320);
       if (d.length) return d;
     }
     if (t.secid) {
       const klt = period === 'week' ? 102 : period === 'month' ? 103 : 101;
-      const d = await window.EastmoneySource.getKline(t.secid, klt, klineLimit);
+      const d = await window.EastmoneySource.getKline(t.secid, klt, 320);
       if (d.length) return d;
     }
     return [];
@@ -4413,7 +4436,7 @@
       const attrs = mode === 'channel'
         ? 'aria-label="' + escapeHTML(a.name) + ' 净额 ' + fmtAmt(a.stats.net) + '（通道合计）"'
         : 'data-actor="' + escapeHTML(a.id) + '" tabindex="0" role="button" aria-label="' + escapeHTML(a.name) + ' 净买 ' + fmtAmt(a.stats.net) + '"';
-      return `<div class="srow" ${attrs}>
+      return `<div class="srow${mode === 'channel' ? ' srow-static' : ''}" ${attrs}>
         <span class="sr-no num">${String(i + 1).padStart(2, '0')}</span>
         <span class="sr-name" title="${escapeHTML(a.name)}">${escapeHTML(a.name)}</span>
         <span class="sr-net num ${cls}">${fmtAmt(a.stats.net)}</span>
@@ -4650,8 +4673,7 @@
       `</div><div class="brow-head" aria-hidden="true">
         <span>发行公司</span><span>持仓市值</span><span>持股数</span><span>占比</span><span>环比</span>
       </div>` + shown.map(h => `
-      <div class="brow" tabindex="0" role="button"
-        aria-label="${escapeHTML(h.issuer)}${h.kind === 'SH' ? '' : h.kind === 'CALL' ? ' 看涨期权' : ' 看跌期权'} 持仓 ${fmtUsd(h.valueUsd)}">
+      <div class="brow">
         <span class="br-name">${kindTag(h)}${escapeHTML(h.issuer)}<span class="lr-code num">${escapeHTML(h.cusip || '')}</span></span>
         <span class="br-val num">${fmtUsd(h.valueUsd)}</span>
         <span class="br-shares num">${h.shares === null ? '--' : fmtVol(h.shares) + (h.kind === 'SH' ? ' 股' : ' 张')}</span>
@@ -5209,7 +5231,8 @@
   function moveNavInk(primary) {
     const ink = el.navInk;
     if (!ink) return;
-    const btns = primaryButtons();
+    // 被隐藏的一级（子项全被藏掉）不占列：轨道数与指示器基准只看可见按钮
+    const btns = primaryButtons().filter(b => !b.hidden);
     const i = Math.max(0, btns.findIndex(b => b.dataset.primary === primary));
     ink.style.setProperty('--ink-i', String(i));
     ink.style.setProperty('--ink-n', String(btns.length || 1));
@@ -5242,8 +5265,8 @@
     if (!map || !nav) return;
     cacheTabNodes();
     const keys = window.TabScope ? window.TabScope.visibleTabs(tabCfg(), CRYPTO_ON, OPTIONS_ON) : map.ALL_TABS;
-    // 当前 tab 被用户藏掉了 → 回到「全部」（否则顶栏没有任何当前态）
-    if (keys.indexOf(state.tab) < 0 && state.view === 'market') { setTab('all', { animate: false }); return; }
+    // 隐藏当前 tab 的归位在 setTab / applyTabCfg 里处理；这里只负责把状态画出来，
+    // 不再在渲染函数里重入 setTab（旧写法会把 ussig 误判成"被藏掉"而打回 all）。
     const primary = map.tabToPrimary(state.tab) || map.DEFAULT_PRIMARY;
     const kids = map.childrenOf(primary);
     const visible = keys.filter(k => kids.indexOf(k) >= 0);
@@ -5262,14 +5285,20 @@
       b.setAttribute('tabindex', on ? '0' : '-1');
     });
 
-    // 一级按钮状态（aria-selected = 读屏唯一能读到的"当前在哪一级"）
+    // 一级按钮状态（aria-selected = 读屏唯一能读到的"当前在哪一级"）；
+    // 其子项被用户全部隐藏时整枚收起——不留能点进空页的入口
+    const shownPrimary = [];
     primaryButtons().forEach(b => {
-      const on = b.dataset.primary === primary;
+      const hasVisible = map.childrenOf(b.dataset.primary).some(k => keys.indexOf(k) >= 0);
+      b.hidden = !hasVisible;
+      if (hasVisible) shownPrimary.push(b.dataset.primary);
+      const on = hasVisible && b.dataset.primary === primary;
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', String(on));
       b.setAttribute('tabindex', on ? '0' : '-1');
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    if (el.primaryNav) el.primaryNav.style.setProperty('--nav-n', String(Math.max(1, shownPrimary.length)));
     moveNavInk(primary);
 
     // 二级条只在子项 ≥2 时出现；隐藏时给 body 打标记（.main 留白与跑马条位置读它）
@@ -5286,6 +5315,9 @@
     if (!NM() || !el.tabs) return;
     cacheTabNodes();
     renderTabCfgUI();
+    const map = NM();
+    const keys = window.TabScope ? window.TabScope.visibleTabs(tabCfg(), CRYPTO_ON, OPTIONS_ON) : map.ALL_TABS;
+    if (keys.indexOf(state.tab) < 0) { setTab('all', { animate: false }); return; }
     syncNavDom();
   }
 
@@ -5296,8 +5328,9 @@
     if (!map) { setTab(p); return; }
     const keys = window.TabScope ? window.TabScope.visibleTabs(tabCfg(), CRYPTO_ON, OPTIONS_ON) : map.ALL_TABS;
     const kids = map.childrenOf(p).filter(k => keys.indexOf(k) >= 0);
+    if (!kids.length) return;   // 该一级没有可见子项（整枚按钮已收起）
     const remembered = lastSubOfPrimary[p];
-    const target = (remembered && kids.indexOf(remembered) >= 0) ? remembered : (kids[0] || map.defaultTabOf(p));
+    const target = (remembered && kids.indexOf(remembered) >= 0) ? remembered : kids[0];
     setTab(target);
   }
 
@@ -5325,9 +5358,12 @@
         + '</span>'
         + '</div>';
     };
+    const usable = new Set(window.TabScope.normalize(tabCfg(), CRYPTO_ON, OPTIONS_ON).order);
     box.innerHTML = map.PRIMARY_DEFS.map(p => {
+      const kids = p.children.filter(k => usable.has(k));
+      if (!kids.length) return '';
       return '<fieldset class="tab-cfg-group"><legend class="tab-cfg-group-t">' + p.label + '</legend>'
-        + p.children.map(rowOf).join('') + '</fieldset>';
+        + kids.map(rowOf).join('') + '</fieldset>';
     }).join('');
   }
 
@@ -5491,7 +5527,7 @@
       // 科普站那边「动量选股 / 低波选股 / 因子 ETF」的词条直接落到这块持仓
       state.etfSub = mEtf[1];
       state.pendingEtfScroll = true;
-      setTab('us');
+      setTab('us', { push: false });   // 深链还原不新增历史，浏览器后退可回到来源
       applyZone('disclosure', false);            // 「披露」分区：13F / 因子 ETF 都在这儿
       const bar = document.getElementById('usFundsBar');
       if (bar) switchFundsSub(bar, 'etf');
@@ -5515,7 +5551,7 @@
     // Wave 1：旧版美股信号站（Meridian）的迁移深链是裸 #ussig（redirect 页写的），
     // 终端 hash 语法只有 #tab= ——不认就落默认市场页，老用户"看起来跳了但没到位"
     if (h === '#ussig' || h === '#us-signals') {
-      setTab('ussig');
+      setTab('ussig', { push: false });
       return;
     }
     const mTab = h.match(/#tab=([a-z]+)/);
@@ -5532,10 +5568,13 @@
       if (VIEW_OF_TAB[tabKey]) {
         // 基金对比的深链带自己的参数（f/start/end/g/n/a/log）→ 交给视图自己解析后取数，
         // 直接 setTab 会按"上次选择"渲染，用户点开分享链接看到的就不是那条曲线了
-        if (tabKey === 'compare') {
+        const visibleNow = window.TabScope ? window.TabScope.visibleTabs(tabCfg(), CRYPTO_ON, OPTIONS_ON) : null;
+        if (tabKey === 'compare' && (!visibleNow || visibleNow.indexOf('compare') >= 0)) {
           if (state.view !== 'compare') { if (state.view === 'actor') leaveActor(); leaveDetail(); }
-          syncNavDom();
+          // 先落定 state.tab 再同步导航：旧顺序用旧 tab 画高亮，一级会停在「市场」
+          if (NM()) lastSubOfPrimary[NM().tabToPrimary('compare')] = 'compare';
           state.tab = 'compare';
+          syncNavDom();
           setView('compare');
           // 懒加载包未到时先跳过：init 末尾的深链还原（已在懒加载之后）会再走一遍
           if (window.CompareView) window.CompareView.applyHash(h);
@@ -5565,7 +5604,10 @@
       return;
     }
     if (!h || h === '#') {
-      if (state.view === 'detail') { leaveDetail(); setTab(state.prevView || 'all', { push: false }); }
+      // 无 hash 首屏（默认 全部）：后退回空 hash 时也要把详情/席位/其他 tab 还原，不能停在旧画面
+      if (state.view === 'detail') leaveDetail();
+      else if (state.view === 'actor') leaveActor();
+      if (state.view !== 'market' || state.tab !== 'all') setTab('all', { push: false });
     }
   }
 
@@ -5678,16 +5720,17 @@
     }
     if (tab === 'crypto' && !CRYPTO_ON) tab = 'all';   // 合规开关：加密深链/快捷键归位「全部」
     if (tab === 'option' && !OPTIONS_ON) tab = 'all';   // 合规开关：期权深链/快捷键归位「全部」（照抄加密）
+    // 被用户在设置里隐藏的板块 / 失效深链 → 归位「全部」（渲染函数不再重入 setTab）
+    if (window.TabScope && window.Navmap && window.Navmap.ALL_TABS.indexOf(tab) >= 0) {
+      const keys = window.TabScope.visibleTabs(tabCfg(), CRYPTO_ON, OPTIONS_ON);
+      if (keys.indexOf(tab) < 0) tab = 'all';
+    }
     const animate = !opts || opts.animate !== false;   // 返回详情/改设置时不重播入场动画
     const prevView = state.view;                       // 用于区分「换面板」与「同面板换二级」
-    // 重复点击同一 tab：短路，避免整墙重建 + stagger 重播 + 焦点丢失
-    if (tab === state.tab && state.view === (VIEW_OF_TAB[tab] || 'market')) return;
-    // 从详情/席位档案直接切走（数字键/点 tab）：清理详情态，否则标题残留、后退出现"死点"
-    if (state.view === 'detail' && (VIEW_OF_TAB[tab] || 'market') !== 'detail') {
-      disposeChart();
-      state.detail = null;
-      document.title = 'OpenFinLens · 全球金融看板';
-    }
+    // 重复点击同一 tab：省略正文重建，但幂等同步一次导航态（高亮/二级条/aria 可自愈）
+    if (tab === state.tab && state.view === (VIEW_OF_TAB[tab] || 'market')) { syncNavDom(); return; }
+    // 从详情/席位档案直接切走（数字键/点 tab）：统一走 leaveDetail，清图表/事件卡/席位居中上下文
+    if (state.view === 'detail' && (VIEW_OF_TAB[tab] || 'market') !== 'detail') leaveDetail();
     if (state.view === 'actor' && (VIEW_OF_TAB[tab] || 'market') !== 'actor') leaveActor();
     state.tab = tab;
     window.Bus.emit('tab', tab);   // 跨面板激活信号（美股信号 Tab 惰性首拉自己的产物）
@@ -6796,13 +6839,8 @@
       if (window.PMShare) window.PMShare.open(btn.getAttribute('data-pm-share'));
     }, true);
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      const head = e.target.closest && e.target.closest('[data-fold] > .section-head');
-      if (!head) return;
-      e.preventDefault();
-      head.click();
-    });
+    // 折叠标题的 Enter/Space 统一走下方全局 [role="button"] 委托（此前两处都调 head.click()，
+    // 按一次回车会连续折叠+展开两次，看起来键盘完全失效）；这里只补按钮角色与初始态
     // 可折叠标题的可访问性：按钮角色 + 初始展开态
     document.querySelectorAll('[data-fold] > .section-head').forEach(h => {
       h.setAttribute('role', 'button');
@@ -6843,6 +6881,8 @@
 
     // 卡片：点击进详情 / 星标收藏（事件委托，覆盖卡片墙+自选+产业链）
     document.addEventListener('click', (e) => {
+      // 详情页下拉菜单：点击菜单/触发按钮之外任意处 → 收起（不抢其它点击行为）
+      if (state.view === 'detail' && !detailMenuOf(e.target)) closeDetailMenus(false);
       // 「?」只负责浮出解释，不触发行进入详情
       const ask = e.target.closest('.ask');
       if (ask) { e.stopPropagation(); return; }
@@ -6869,15 +6909,10 @@
       // Movers 三榜行：全市场行不在 universe 轮询全集里，按渲染时登记的载荷进详情
       const mv = e.target.closest('[data-mv]');
       if (mv) {
-        const p = state.moversRows.get(mv.getAttribute('data-mv'));
-        if (p && p.secid) {
+        const t = heatTargetOf(state.moversRows.get(mv.getAttribute('data-mv')));
+        if (t) {
           hideSearch();   // 点行进详情时搜索下拉还开着的话一并关掉（本分支 return 得早，到不了末尾的兜底）
-          openDetail({
-            symbol: 'EM:' + p.secid, name: p.name, code: p.code,
-            // 市场按 secid 反查（与热力图点击同一套口径），决定币种与成交额单位
-            market: marketFromSecid(p.secid) || 'cn',
-            secid: p.secid, tencent: tencentOfSecid(p.secid),
-          });
+          openDetail(t);
         }
         return;
       }
@@ -6925,7 +6960,11 @@
       if (periodBtn) {
         state.detailPeriod = periodBtn.dataset.period;
         document.querySelectorAll('[data-period]').forEach(b => b.classList.toggle('active', b === periodBtn));
-        loadDetailChart();
+        const dt = state.detail;
+        if (dt) {
+          showChartLoading();
+          refreshDetailChartSurface(dt);
+        }
         return;
       }
       const newsBtn = e.target.closest('[data-newsmkt]');
@@ -6964,8 +7003,16 @@
       // 点档位行 = 切换这张卡的概率走势图跟的是哪个档位
       const pmout = e.target.closest('[data-pmout]');
       if (pmout) {
-        state.pmSel[pmout.dataset.pmev] = pmout.dataset.pmout;
+        const evId = pmout.getAttribute('data-pmev');
+        const outId = pmout.getAttribute('data-pmout');
+        state.pmSel[evId] = outId;
         renderPmList();
+        // 整表重渲染会把按钮换成新节点：把焦点还给同一档位，键盘选档不断线
+        if (el.pmList) {
+          const again = Array.from(el.pmList.querySelectorAll('[data-pmout]'))
+            .find(x => x.getAttribute('data-pmev') === evId && x.getAttribute('data-pmout') === outId);
+          if (again) { try { again.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
+        }
         return;
       }
       const maplayer = e.target.closest('[data-maplayer]');
@@ -7041,8 +7088,11 @@
       const fundRow = e.target.closest('[data-fundsym]');
       if (fundRow) {
         const sym = fundRow.getAttribute('data-fundsym');
-        openDetail({ symbol: sym, name: fundRow.getAttribute('data-fundname') || sym,
-          code: sym.slice(2), market: 'cn' });
+        const t = targetFromHashSymbol(sym);
+        if (t) {
+          t.name = fundRow.getAttribute('data-fundname') || t.name || sym;
+          openDetail(t);   // 走统一目标构造：tencent/secid 一并带齐，报价与 K 线才取得到
+        }
         return;
       }
       const brkBtn = e.target.closest('[data-brk-idx]');
@@ -7062,7 +7112,8 @@
       }
       const actorRow = e.target.closest('[data-actor]');
       if (actorRow) { openActor(actorRow.getAttribute('data-actor')); return; }
-      const sr = e.target.closest('.sr-item');
+      // 只接管顶栏主搜索的下拉：子面板（持仓/基金画像）也有 .sr-item，不能劫持它们的候选点击
+      const sr = e.target.closest('#searchResults .sr-item');
       if (sr) { pickSearch(+sr.dataset.idx); return; }
       if (!e.target.closest('.search-wrap')) hideSearch();
     });
@@ -7074,7 +7125,7 @@
       if (e.target.closest('[data-star]') || e.target.closest('.ask')) return;
       // 找最近的 role="button" 容器，让它走**和鼠标完全一样**的那条事件委托路径。
       // 之前这里写死了一份类名清单（只覆盖 5 类行），结果自选卡（.wcard）、因子 ETF
-      // 持仓行（.srow）、龙虎榜行（.lrow）、板块行（.brow）等十几种行只能鼠标点，
+      // 持仓行（.srow）、龙虎榜行（.lrow）等十几种行只能鼠标点，
       // 键盘用户 Tab 到了按回车没反应。改成按 role 找，新增行类型不必再同步清单。
       const node = e.target.closest('[role="button"]');
       if (!node) return;
@@ -7091,14 +7142,16 @@
       const tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape' && state.view === 'detail' && !anyModalOpen() && closeDetailMenus(true)) {
+        e.preventDefault();
+        return;
+      }
       if (/^[0-9]$/.test(e.key)) {
-        // 顺序直接读 DOM 里**可见**的 tab（加密 tab 是合规开关下的 crypto-only，
-        // 关掉时不可见；写死数组会和实际可见数错位、导致数字键选错板块）。
-        const order = [...document.querySelectorAll('#tabs .tab')]
-          .filter(b => b.offsetParent !== null)
-          .map(b => b.dataset.tab);
-        const tab = order[+e.key === 0 ? 9 : +e.key - 1];
-        if (tab) { setTab(tab, { focus: true }); e.preventDefault(); }
+        // 与 ? 速查表一致：1–6 切「可见的一级板块」（市场/事件/资产/基金/洞察/美股信号），
+        // 按真实可见按钮顺序算，隐藏/合规关闭的一级不占号；数字键切换不抢焦点（保持当前操作位）
+        const primaries = primaryButtons().filter(b => !b.hidden).map(b => b.dataset.primary);
+        const p = primaries[+e.key === 0 ? 9 : +e.key - 1];
+        if (p) { navToPrimary(p); e.preventDefault(); }
         return;
       }
       if (e.key === '/') {
@@ -7200,10 +7253,11 @@
           openDetail({ symbol: code, name, code, market: 'crypto', binance: code });
           return;
         }
-        openDetail({
-          symbol: b.getAttribute('data-ht-sym'), name, code,
-          market: marketFromSecid(secid) || 'cn', secid, tencent: tencentOfSecid(secid),
+        const t = heatTargetOf({
+          symbol: b.getAttribute('data-ht-sym'), name, code, secid,
+          market: marketFromSecid(secid) || state.heatMode,
         });
+        if (t) openDetail(t);
       });
     }
 
@@ -7214,12 +7268,16 @@
 
     el.detailBack.addEventListener('click', () => {
       // 有本会话推入的历史 → 走浏览器后退（后退栈里的 tab hash 会经 renderFromHash 恢复视图）；
-      // 深链直达（无历史）→ 退回进入前的 tab
-      if (state.pushed > 0) history.back();
-      else {
-        leaveDetail();
-        setTab(state.prevView || 'all', { animate: false });
+      // 深链直达（无历史）→ 退回进入前的 tab，用 replaceState 改当前条目而不是再压一条
+      if (state.pushed > 0) { history.back(); return; }
+      const prev = state.prevView || 'all';
+      leaveDetail();
+      if (!_lazyDone) {
+        // 懒加载包未到：setTab 的落位会排进 whenLazy；先回市场外壳，不把用户晾在空详情页
+        setView('market'); state.view = 'market'; state.tab = 'all'; syncNavDom();
       }
+      setTab(prev, { animate: false, push: false });
+      try { history.replaceState(null, '', '#tab=' + (state.tab || prev)); } catch { /* file:// 忽略 */ }
     });
     el.detailStar.addEventListener('click', () => {
       const t = state.detail;
@@ -7316,23 +7374,69 @@
       }).join('') || '<div class="ma-empty">还没有主图指标</div>';
     }
 
+    /* 详情页 5 个下拉（指标/标尺/类型/布局/对比）：统一开合控制器——
+       打开一个先关其余；点菜单外任意处或按 Esc 收起并还焦点；aria-expanded 跟随。 */
+    const DETAIL_MENUS = [
+      { toggle: el.maToggle, menu: () => document.getElementById('maMenu') },
+      { toggle: el.scaleToggle, menu: () => el.scaleMenu },
+      { toggle: el.ktypeToggle, menu: () => el.ktypeMenu },
+      { toggle: el.layoutToggle, menu: () => el.layoutMenu },
+      { toggle: el.kcmpToggle, menu: () => el.kcmpMenu },
+    ];
+    DETAIL_MENUS.forEach(x => {
+      if (!x.toggle) return;
+      const m = x.menu();
+      if (m && m.id) x.toggle.setAttribute('aria-controls', m.id);
+      x.toggle.setAttribute('aria-haspopup', 'true');
+      x.toggle.setAttribute('aria-expanded', 'false');
+    });
+    function closeDetailMenuItem(x) {
+      const m = x.menu();
+      if (!m || m.hidden) return false;
+      m.hidden = true;
+      x.toggle.classList.remove('active');
+      x.toggle.setAttribute('aria-expanded', 'false');
+      return true;
+    }
+    function setDetailMenu(toggle, open) {
+      const entry = DETAIL_MENUS.find(x => x.toggle === toggle);
+      const menu = entry && entry.menu();
+      if (!menu) return;
+      if (open) DETAIL_MENUS.forEach(x => { if (x.toggle !== toggle) closeDetailMenuItem(x); });
+      menu.hidden = !open;
+      toggle.classList.toggle('active', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    }
+    function detailMenuOf(target) {
+      for (const x of DETAIL_MENUS) {
+        const m = x.menu();
+        if (x.toggle && x.toggle.contains(target)) return x;
+        if (m && m.contains(target)) return x;
+      }
+      return null;
+    }
+    function closeDetailMenus(returnFocus) {
+      let closed = null;
+      DETAIL_MENUS.forEach(x => { if (closeDetailMenuItem(x)) closed = x.toggle; });
+      if (closed && returnFocus && closed.focus) { try { closed.focus(); } catch (e) { /* ignore */ } }
+      return closed;
+    }
+
     // 指标菜单：打开时按真实配置回显（否则菜单全空、用户以为"都关了"图上还有线）
     el.maToggle.addEventListener('click', () => {
       const menu = document.getElementById('maMenu');
       if (!menu) return;
-      const open = menu.hidden;
-      if (open) renderMaMenu();
-      menu.hidden = !open;
-      el.maToggle.classList.toggle('active', open);
+      const willOpen = menu.hidden;
+      if (willOpen) renderMaMenu();
+      setDetailMenu(el.maToggle, willOpen);
     });
 
-    /* 价格标尺菜单：active = 菜单展开中（maToggle 同款）；打开时按当前档位回显 radio */
+    /* 价格标尺菜单：打开时按当前档位回显 radio */
     if (el.scaleToggle && el.scaleMenu) {
       el.scaleToggle.addEventListener('click', () => {
-        const open = el.scaleMenu.hidden;
-        if (open) applyScale();
-        el.scaleMenu.hidden = !open;
-        el.scaleToggle.classList.toggle('active', open);
+        const willOpen = el.scaleMenu.hidden;
+        if (willOpen) applyScale();
+        setDetailMenu(el.scaleToggle, willOpen);
       });
     }
     if (el.scaleMenu) {
@@ -7342,13 +7446,12 @@
       });
     }
 
-    /* 图表类型菜单：active = 菜单展开中（scaleToggle 同款）；打开时按当前类型回显 radio */
+    /* 图表类型菜单：打开时按当前类型回显 radio */
     if (el.ktypeToggle && el.ktypeMenu) {
       el.ktypeToggle.addEventListener('click', () => {
-        const open = el.ktypeMenu.hidden;
-        if (open) applyType();
-        el.ktypeMenu.hidden = !open;
-        el.ktypeToggle.classList.toggle('active', open);
+        const willOpen = el.ktypeMenu.hidden;
+        if (willOpen) applyType();
+        setDetailMenu(el.ktypeToggle, willOpen);
       });
     }
     if (el.ktypeMenu) {
@@ -7358,13 +7461,12 @@
       });
     }
 
-    /* 多图布局菜单：active = 菜单展开中（scaleToggle 同款）；打开时按当前布局回显 */
+    /* 多图布局菜单：打开时按当前布局回显 */
     if (el.layoutToggle && el.layoutMenu) {
       el.layoutToggle.addEventListener('click', () => {
-        const open = el.layoutMenu.hidden;
-        if (open) applyMultiLayoutUi();
-        el.layoutMenu.hidden = !open;
-        el.layoutToggle.classList.toggle('active', open);
+        const willOpen = el.layoutMenu.hidden;
+        if (willOpen) applyMultiLayoutUi();
+        setDetailMenu(el.layoutToggle, willOpen);
       });
     }
     if (el.layoutMenu) {
@@ -7393,6 +7495,10 @@
         loadMultiCells();
       });
       el.chartBox.addEventListener('click', (e) => {
+        if (e.target.closest('[data-chart-retry]')) {
+          if (state.detail) openDetail(state.detail, { push: false });
+          return;
+        }
         const btn = e.target.closest('[data-mcpromo]');
         if (!btn) return;
         const c = (state.multiCharts || [])[+btn.dataset.mcpromo + 1];
@@ -7461,9 +7567,9 @@
 
     if (el.kcmpToggle && el.kcmpMenu) {
       el.kcmpToggle.addEventListener('click', () => {
-        const open = el.kcmpMenu.hidden;
-        el.kcmpMenu.hidden = !open;
-        if (open && el.kcmpInput) el.kcmpInput.focus();
+        const willOpen = el.kcmpMenu.hidden;
+        setDetailMenu(el.kcmpToggle, willOpen);
+        if (willOpen && el.kcmpInput) el.kcmpInput.focus();
       });
     }
     if (el.kcmpInput) {
@@ -7473,7 +7579,8 @@
         if (e.key === 'ArrowDown' && n) { cmpSel = (cmpSel + 1) % n; renderCmpResults(cmpItems, cmpSel); e.preventDefault(); return; }
         if (e.key === 'ArrowUp' && n) { cmpSel = (cmpSel - 1 + n) % n; renderCmpResults(cmpItems, cmpSel); e.preventDefault(); return; }
         if (e.key === 'Escape') {
-          if (el.kcmpMenu) el.kcmpMenu.hidden = true;
+          setDetailMenu(el.kcmpToggle, false);
+          if (el.kcmpToggle) { try { el.kcmpToggle.focus(); } catch (err) { /* ignore */ } }
           return;
         }
         if (e.key !== 'Enter') return;
@@ -7624,11 +7731,16 @@
       }
     });
 
-    // 席位档案返回：有本会话历史走浏览器后退（#tab= / #symbol= hash 会被还原），深链直达退回之前 tab
+    // 席位档案返回：有本会话历史走浏览器后退（#tab= / #symbol= hash 会被还原），
+    // 深链直达退回之前 tab：replaceState 替换当前条目，不再压入新历史（否则后退又弹回档案）
     if (el.actorBack) {
       el.actorBack.addEventListener('click', () => {
-        if (state.pushed > 0) history.back();
-        else { leaveActor(); setTab(state.prevView || 'all', { animate: false }); }
+        if (state.pushed > 0) { history.back(); return; }
+        const prev = state.prevView || 'all';
+        leaveActor();
+        if (!_lazyDone) { setView('market'); state.view = 'market'; state.tab = 'all'; syncNavDom(); }
+        setTab(prev, { animate: false, push: false });
+        try { history.replaceState(null, '', '#tab=' + (state.tab || prev)); } catch { /* file:// 忽略 */ }
       });
     }
 
@@ -8067,12 +8179,6 @@
       /* 首访网络抖动：4s 后后台重试一次；再失败就等下一次交互（whenLazy / openDetail）重试 */
       setTimeout(function () { loadLazyBundle().catch(function () { /* 静默：守卫兜底 */ }); }, 4000);
     }
-    // K 线 marker 点击 → 事件卡（charts.js 抛出，详情页渲染）
-    window.Bus.on('chart:event', renderChartEventCard);
-    window.Bus.on('chart:event-hover', renderChartEventTip);
-    // 标的详情统一入口（bus.js 约定的 symbol:open）：跨面板（美股信号 Tab 等）复用 openDetail
-    window.Bus.on('symbol:open', function (t) { openDetail(t); });
-
     startScheduler();
     // 自检区也走 setTimeout 链（禁令 3：不许用 setInterval）
     setTimeout(renderSelfTest, 1500);
@@ -8262,6 +8368,12 @@
       };
     },
   };
+
+  /* 跨面板事件入口：必须在任何 await/懒加载之前注册——美股信号表（us-signals.js 在
+     主包内）可能先于首屏行情/懒加载包就绪就能点，晚注册会让点击直接掉进黑洞。 */
+  window.Bus.on('symbol:open', function (t) { openDetail(t); });
+  window.Bus.on('chart:event', renderChartEventCard);
+  window.Bus.on('chart:event-hover', renderChartEventTip);
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
