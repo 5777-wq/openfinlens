@@ -369,7 +369,7 @@ let resizeRaf=0;function runResizeRender(){if(!resizeRaf)return;resizeRaf=0;if(l
 function onResize(){if(resizeRaf)return;resizeRaf=requestAnimationFrame(()=>{resizeRaf=requestAnimationFrame(runResizeRender);});setTimeout(()=>{if(!resizeRaf)return;cancelAnimationFrame(resizeRaf);runResizeRender();},80);}
 let paneRO=null;if(typeof ResizeObserver==='function'){paneRO=new ResizeObserver(onResize);}
 if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('resize',onResize);}
-return{chart,get candle(){return candle;},setData,applyTheme,setMAVisible,setEvents,setPanes,setInfo,setOverlays,setDrawings,setDrawTool,setHidden,getKlines:()=>lastKlines,setScale,setCompare,setType,remove(){try{chart.timeScale().unsubscribeVisibleLogicalRangeChange(onRangeChange);}
+return{chart,get candle(){return candle;},setData,applyTheme,setMAVisible,setEvents,setPanes,setInfo,barCount:()=>lastKlines.length,setOverlays,setDrawings,setDrawTool,setHidden,getKlines:()=>lastKlines,setScale,setCompare,setType,remove(){try{chart.timeScale().unsubscribeVisibleLogicalRangeChange(onRangeChange);}
 catch{}
 if(paneRO){try{paneRO.disconnect();}catch{}paneRO=null;}
 try{chart.remove();}catch{}
@@ -876,10 +876,13 @@ const pctText=(v)=>(v===null||v===undefined||!isFinite(v))?'--':fmtPct(v);const 
       ${what}
       <p class="tech-hint">完整技术指标（MACD / RSI / KDJ / BOLL / ATR 等）已收进上方「指标」菜单，可按需叠加到图表。</p>`;}
 let vegasBtn=null;function detailVegasOn(){return state.detailVegas!==false;}
-function applyVegasOverlay(){const h=state.chart;if(!h||typeof h.setOverlays!=='function')return;const us=state.detail&&state.detail.usSignals;const vg=us&&us.daily&&Array.isArray(us.daily.vegas)?us.daily.vegas:[];if(!detailVegasOn()||!vg.length){h.setOverlays(null);return;}
-const list=[];vg.forEach(pair=>{if(!pair||!Array.isArray(pair.n)||pair.insufficient)return;pair.n.forEach(n=>list.push({label:'EMA'+n,n,on:true}));});h.setOverlays(list);}
-function ensureVegasToggle(){if(vegasBtn||!el.maToggle||!el.maToggle.parentNode)return;vegasBtn=document.createElement('button');vegasBtn.type='button';vegasBtn.className='pill';vegasBtn.id='vegasToggle';vegasBtn.title='开关主图 Vegas 通道叠线（EMA144/169 · 288/338，来自美股信号口径）';vegasBtn.setAttribute('aria-pressed','false');vegasBtn.textContent='Vegas';vegasBtn.addEventListener('click',()=>{state.detailVegas=!state.detailVegas;syncVegasBtn();applyVegasOverlay();});el.maToggle.parentNode.insertBefore(vegasBtn,el.maToggle);}
-function syncVegasBtn(){if(!vegasBtn)return;const on=detailVegasOn();vegasBtn.classList.toggle('active',on);vegasBtn.setAttribute('aria-pressed',String(on));vegasBtn.hidden=!(state.detail&&state.detail.usSignals);}
+function vegasChannels(t){if(!t||!t.usSignals||state.detailPeriod!=='day')return[];const us=t.usSignals;const vg=us&&us.daily&&Array.isArray(us.daily.vegas)?us.daily.vegas:[];const bars=(state.chart&&typeof state.chart.barCount==='function')?state.chart.barCount():0;if(!(bars>=144))return[];const out=[];vg.forEach(pair=>{if(!pair||pair.insufficient||!Array.isArray(pair.n)||!pair.n.length)return;const ns=pair.n.filter(n=>Number.isFinite(n)&&n>=2);if(!ns.length||ns.some(n=>n>bars))return;out.push({key:pair.key||'通道',n:ns});});return out;}
+function vegasEmaList(t){const list=[];vegasChannels(t).forEach(p=>p.n.forEach(n=>{if(list.indexOf(n)<0)list.push(n);}));return list;}
+function applyVegasOverlay(){const h=state.chart;if(!h||typeof h.setOverlays!=='function')return;const list=vegasEmaList(state.detail);if(!detailVegasOn()||!list.length){h.setOverlays(null);return;}
+h.setOverlays(list.map(n=>({label:'EMA'+n,n,on:true})));}
+function ensureVegasToggle(){if(vegasBtn||!el.maToggle||!el.maToggle.parentNode)return;vegasBtn=document.createElement('button');vegasBtn.type='button';vegasBtn.className='pill';vegasBtn.id='vegasToggle';vegasBtn.title='Vegas 通道';vegasBtn.setAttribute('aria-pressed','false');vegasBtn.textContent='Vegas';vegasBtn.hidden=true;vegasBtn.addEventListener('click',()=>{state.detailVegas=!detailVegasOn();syncVegasBtn();applyVegasOverlay();});el.maToggle.parentNode.insertBefore(vegasBtn,el.maToggle);}
+function syncVegasBtn(){if(!vegasBtn)return;const list=vegasEmaList(state.detail);const show=list.length>0;if(show){vegasBtn.title='开关主图 Vegas 通道叠线（'+list.map(n=>'EMA'+n).join(' / ')+'，来自美股信号日线口径）';}
+vegasBtn.hidden=!show;vegasBtn.disabled=!show;const on=show&&detailVegasOn();vegasBtn.classList.toggle('active',on);vegasBtn.setAttribute('aria-pressed',String(on));}
 let cmpAddBtn=null;function compareSupported(t){if(!t)return false;if(t.market==='crypto')return true;if(t.market==='cn'||t.market==='hk'||t.market==='us')return true;if(t.market==='index'&&/^(sh|sz|bj)/.test(t.symbol||''))return true;return false;}
 function compareHas(t){const cv=window.CompareView;if(!cv||!cv.state||!Array.isArray(cv.state.items)||!t)return false;const code=String(t.symbol||'').trim().toUpperCase();return!!code&&cv.state.items.some(i=>String(i.code||'').trim().toUpperCase()===code);}
 function compareBtnFlash(text){if(!cmpAddBtn)return;clearTimeout(compareBtnFlash._t);cmpAddBtn.textContent=text;compareBtnFlash._t=setTimeout(()=>{compareBtnFlash._t=null;if(cmpAddBtn)cmpAddBtn.textContent='+ 对比';syncCompareBtn();},1200);}
@@ -941,8 +944,8 @@ const klineInflight=new Map();function klineFor(t,period){const key=(t.tencent||
 return klineInflight.get(key);}
 async function klineForRaw(t,period){const sym=t.tencent||tencentOfSecid(t.secid);if(INTRADAY_PERIODS.includes(period)){if(t.market==='crypto')return[];const isCN=t.market==='cn'||(t.market==='index'&&/^(sh|sz|bj)/.test(t.symbol||''));if(isCN&&sym){const rows=await window.TencentSource.getMinuteKline(sym,period,320);if(rows.length>=2)return rows;}
 if(t.secid)return window.EastmoneySource.getMinuteKline(t.secid,period,320);return[];}
-if(sym){const d=await window.TencentSource.getKline(sym,period);if(d.length)return d;}
-if(t.secid){const klt=period==='week'?102:period==='month'?103:101;const d=await window.EastmoneySource.getKline(t.secid,klt);if(d.length)return d;}
+const klineLimit=(t.usSignals&&period==='day')?700:320;if(sym){const d=await window.TencentSource.getKline(sym,period,klineLimit);if(d.length)return d;}
+if(t.secid){const klt=period==='week'?102:period==='month'?103:101;const d=await window.EastmoneySource.getKline(t.secid,klt,klineLimit);if(d.length)return d;}
 return[];}
 async function applyCompareOverlay(gen){const t=state.detail;if(!t)return;const seq=state.cmpSeq;const target=state.cmpTarget;if(!target){if(state.chart&&state.chart.setCompare)state.chart.setCompare(null);syncCompareUi('');return;}
 syncCompareUi('加载对比数据…');let rows=[];try{rows=await klineFor(state.cmpTarget,state.detailPeriod);}catch{rows=[];}

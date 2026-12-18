@@ -2603,31 +2603,51 @@
      工具条（不动 index.html）；通道数据经 charts.setOverlays 现算，换周期自动跟随。 */
   let vegasBtn = null;
   function detailVegasOn() { return state.detailVegas !== false; }   // 默认开：信号详情进来就带通道
+
+  /* Vegas 可用性（用户视角：数据不够就不显示入口，不摆空功能）：
+     · 只在「美股信号」标的 + 日K周期生效（usSignals.daily.vegas 是日线口径）；
+     · 当前图表实际根数必须 ≥ 144（EMA144 是 Vegas 的最低门槛）；
+     · 逐通道检查整对 EMA（144/169、288/338、576/676）都能在现有根数里算出来，
+       不可 incomplete 的通道直接不画；一对都凑不齐 → 按钮 hidden，图表不叠线。 */
+  function vegasChannels(t) {
+    if (!t || !t.usSignals || state.detailPeriod !== 'day') return [];
+    const us = t.usSignals;
+    const vg = us && us.daily && Array.isArray(us.daily.vegas) ? us.daily.vegas : [];
+    const bars = (state.chart && typeof state.chart.barCount === 'function') ? state.chart.barCount() : 0;
+    if (!(bars >= 144)) return [];
+    const out = [];
+    vg.forEach(pair => {
+      if (!pair || pair.insufficient || !Array.isArray(pair.n) || !pair.n.length) return;
+      const ns = pair.n.filter(n => Number.isFinite(n) && n >= 2);
+      if (!ns.length || ns.some(n => n > bars)) return;   // 任一 EMA 算不出 → 这条通道不显示
+      out.push({ key: pair.key || '通道', n: ns });
+    });
+    return out;
+  }
+  function vegasEmaList(t) {
+    const list = [];
+    vegasChannels(t).forEach(p => p.n.forEach(n => { if (list.indexOf(n) < 0) list.push(n); }));
+    return list;
+  }
   function applyVegasOverlay() {
     const h = state.chart;
     if (!h || typeof h.setOverlays !== 'function') return;
-    const us = state.detail && state.detail.usSignals;
-    const vg = us && us.daily && Array.isArray(us.daily.vegas) ? us.daily.vegas : [];
-    if (!detailVegasOn() || !vg.length) { h.setOverlays(null); return; }
-    const list = [];
-    vg.forEach(pair => {
-      if (!pair || !Array.isArray(pair.n) || pair.insufficient) return;
-      pair.n.forEach(n => list.push({ label: 'EMA' + n, n, on: true }));
-    });
-    h.setOverlays(list);
+    const list = vegasEmaList(state.detail);
+    if (!detailVegasOn() || !list.length) { h.setOverlays(null); return; }
+    h.setOverlays(list.map(n => ({ label: 'EMA' + n, n, on: true })));
   }
   function ensureVegasToggle() {
     if (vegasBtn || !el.maToggle || !el.maToggle.parentNode) return;
-    // 只在有 usSignals 的详情里出现（A股/加密详情没有 Meridian 通道，不占位置）
     vegasBtn = document.createElement('button');
     vegasBtn.type = 'button';
     vegasBtn.className = 'pill';
     vegasBtn.id = 'vegasToggle';
-    vegasBtn.title = '开关主图 Vegas 通道叠线（EMA144/169 · 288/338，来自美股信号口径）';
+    vegasBtn.title = 'Vegas 通道';
     vegasBtn.setAttribute('aria-pressed', 'false');
     vegasBtn.textContent = 'Vegas';
+    vegasBtn.hidden = true;    // 默认隐藏：数据够（≥EMA144）才由 syncVegasBtn 显形
     vegasBtn.addEventListener('click', () => {
-      state.detailVegas = !state.detailVegas;
+      state.detailVegas = !detailVegasOn();   // 首次 undefined 视为开：第一次点击必须真的关掉
       syncVegasBtn();
       applyVegasOverlay();
     });
@@ -2635,10 +2655,16 @@
   }
   function syncVegasBtn() {
     if (!vegasBtn) return;
-    const on = detailVegasOn();
+    const list = vegasEmaList(state.detail);
+    const show = list.length > 0;
+    if (show) {
+      vegasBtn.title = '开关主图 Vegas 通道叠线（' + list.map(n => 'EMA' + n).join(' / ') + '，来自美股信号日线口径）';
+    }
+    vegasBtn.hidden = !show;
+    vegasBtn.disabled = !show;
+    const on = show && detailVegasOn();
     vegasBtn.classList.toggle('active', on);
     vegasBtn.setAttribute('aria-pressed', String(on));
-    vegasBtn.hidden = !(state.detail && state.detail.usSignals);
   }
 
   /* ---- 详情页「一键加入对比」（S2）：ensureVegasToggle 同款动态按钮，插在 maToggle 前 ----
@@ -3297,13 +3323,15 @@
       if (t.secid) return window.EastmoneySource.getMinuteKline(t.secid, period, 320);
       return [];
     }
+    // 美股信号标的的日K需要覆盖 Vegas 最长通道 EMA676：抓 700 根；其它场景仍是 320 根
+    const klineLimit = (t.usSignals && period === 'day') ? 700 : 320;
     if (sym) {
-      const d = await window.TencentSource.getKline(sym, period);
+      const d = await window.TencentSource.getKline(sym, period, klineLimit);
       if (d.length) return d;
     }
     if (t.secid) {
       const klt = period === 'week' ? 102 : period === 'month' ? 103 : 101;
-      const d = await window.EastmoneySource.getKline(t.secid, klt);
+      const d = await window.EastmoneySource.getKline(t.secid, klt, klineLimit);
       if (d.length) return d;
     }
     return [];

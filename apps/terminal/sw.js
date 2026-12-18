@@ -11,7 +11,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v10';                // ← 发版时修改这个版本号（20261218c 关键读数 + 事件浮层 + MCP get_financials）
+const CACHE = 'ofl-v11';                // ← 发版时修改这个版本号（20261218d Vegas 数据门槛 + MCP 三表/财报快照）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

@@ -164,97 +164,22 @@ const Technical = (() => {
     return { price, mas, above, trend: bull ? 'bull' : bear ? 'bear' : 'mix' };
   }
 
-  /* ---------- 汇总：事实 + 信号（描述性，不荐股） ---------- */
-  // signals: [{ tag, text, bias }] bias: 'up'|'down'|'flat'
+  /* ---------- 汇总：详情页关键读数只用到的三项事实（`ma` / `atr` / `volRatio`） ----------
+     2026-12 精简：原 analyze 会生成 7 段长文案 signals + 多/空计票，7 张技术面卡删除后无人消费；
+     只保留 key readings 真正使用的 `ma` / `atr` / `volRatio`（各指标独立函数仍导出，指标菜单照常可用）。 */
   function analyze(klines) {
     if (!Array.isArray(klines) || klines.length < 60) return null;
     const closes = klines.map(k => k.close);
     const price = last(clean(closes));
-    const out = { price, signals: [] };
-
-    // 均线系统
     const ma = maSystem(closes);
-    out.ma = ma;
-    if (ma) {
-      out.signals.push(ma.trend === 'bull'
-        ? { tag: '均线', text: `多头排列：5>10>20>60 日线自上而下张开，现价站上全部 4 条均线。常用读法：趋势市，回踩均线是观察点。`, bias: 'up' }
-        : ma.trend === 'bear'
-          ? { tag: '均线', text: `空头排列：5<10<20<60 日线自上而下压住，现价低于全部 4 条均线。常用读法：弱势市，反弹到均线处常见抛压。`, bias: 'down' }
-          : { tag: '均线', text: `均线纠缠：现价处于 ${ma.above}/4 条均线上方，短中期方向不一致。常用读法：震荡市，等排列重新张开。`, bias: 'flat' });
-    }
-
-    // MACD
-    const md = macd(closes);
-    out.macd = md;
-    if (md) {
-      const cross = (md.prevDif !== null && md.prevDea !== null)
-        ? (md.prevDif <= md.prevDea && md.dif > md.dea ? 'golden'
-          : md.prevDif >= md.prevDea && md.dif < md.dea ? 'dead' : null) : null;
-      out.signals.push(cross === 'golden'
-        ? { tag: 'MACD', text: `金叉：DIF(${md.dif.toFixed(3)}) 刚上穿 DEA(${md.dea.toFixed(3)})。常用读法：下跌动能衰竭的信号，但在零轴下方出现时可靠性打折。`, bias: 'up' }
-        : cross === 'dead'
-          ? { tag: 'MACD', text: `死叉：DIF(${md.dif.toFixed(3)}) 刚下穿 DEA(${md.dea.toFixed(3)})。常用读法：上涨动能衰竭的信号，零轴上方出现时同样打折。`, bias: 'down' }
-          : md.dif > 0 && md.dea > 0
-            ? { tag: 'MACD', text: `零轴上方运行：DIF ${md.dif.toFixed(3)} / DEA ${md.dea.toFixed(3)}，多头市场环境未破坏。`, bias: 'up' }
-            : md.dif < 0 && md.dea < 0
-              ? { tag: 'MACD', text: `零轴下方运行：DIF ${md.dif.toFixed(3)} / DEA ${md.dea.toFixed(3)}，空头市场环境未改变。`, bias: 'down' }
-              : { tag: 'MACD', text: `围绕零轴反复：DIF ${md.dif.toFixed(3)} / DEA ${md.dea.toFixed(3)}，动能方向不明确。`, bias: 'flat' });
-    }
-
-    // RSI
-    const r = rsi(closes, 14);
-    out.rsi = r;
-    if (r !== null) {
-      out.signals.push(r >= 70
-        ? { tag: 'RSI', text: `RSI(14) = ${r.toFixed(0)}：进入通常定义的"超买区"（≥70）。注意：强趋势里 RSI 可以长期停在 70 上方，超买≠马上下跌。`, bias: 'down' }
-        : r <= 30
-          ? { tag: 'RSI', text: `RSI(14) = ${r.toFixed(0)}：进入通常定义的"超卖区"（≤30）。同理：弱势里可以持续钝化，超卖≠马上反弹。`, bias: 'up' }
-          : { tag: 'RSI', text: `RSI(14) = ${r.toFixed(0)}：处于中性区（30-70），${r > 50 ? '偏强半区' : '偏弱半区'}。`, bias: r > 50 ? 'up' : r < 50 ? 'down' : 'flat' });
-    }
-
-    // KDJ
-    const j = kdj(klines);
-    out.kdj = j;
-    if (j) {
-      out.signals.push(j.j > 100
-        ? { tag: 'KDJ', text: `J 值 ${j.j.toFixed(0)} > 100：短线情绪过热，K=${j.k.toFixed(0)} / D=${j.d.toFixed(0)}。J 值对短线拐点敏感，但大涨行情里会连续钝化。`, bias: 'down' }
-        : j.j < 0
-          ? { tag: 'KDJ', text: `J 值 ${j.j.toFixed(0)} < 0：短线情绪过冷，K=${j.k.toFixed(0)} / D=${j.d.toFixed(0)}。恐慌末段常见，但阴跌里也会反复钝化。`, bias: 'up' }
-          : { tag: 'KDJ', text: `K=${j.k.toFixed(0)} / D=${j.d.toFixed(0)} / J=${j.j.toFixed(0)}：${j.k > j.d ? 'K 在 D 上方，短线动能偏向上' : 'K 在 D 下方，短线动能偏向下'}。`, bias: j.k > j.d ? 'up' : 'down' });
-    }
-
-    // BOLL
-    const b = boll(closes);
-    out.boll = b;
-    if (b) {
-      out.signals.push(b.pctB > 1
-        ? { tag: 'BOLL', text: `收盘价突破布林上轨（%B=${b.pctB.toFixed(2)}，带宽 ${b.width.toFixed(1)}%）。常用读法：强势突破或短期过热，看量能是否配合。`, bias: 'up' }
-        : b.pctB < 0
-          ? { tag: 'BOLL', text: `收盘价跌破布林下轨（%B=${b.pctB.toFixed(2)}）。常用读法：超跌或破位下行，等缩口企稳再判断。`, bias: 'down' }
-          : { tag: 'BOLL', text: `价格在带内 %B=${b.pctB.toFixed(2)} 位置（0=下轨 1=上轨），带宽 ${b.width.toFixed(1)}%。带宽收窄常预示变盘临近。`, bias: 'flat' });
-    }
-
-    // ATR + 量比（事实条目）
     const a = atr(klines);
-    out.atr = a;
-    if (a && a.pct !== null) {
-      out.signals.push({ tag: 'ATR', text: `ATR(14) = ${a.value.toFixed(2)}（日均波动约 ${a.pct.toFixed(1)}%）。它不是方向指标：止损宽度、仓位大小常用它来定标。`, bias: 'flat' });
-    }
     const vr = volumeRatio(klines);
-    out.volRatio = vr;
-    if (vr !== null) {
-      out.signals.push(vr >= 1.5
-        ? { tag: '量能', text: `量比 ${vr.toFixed(2)}（vs 5 日均量）：明显放量，价格方向的"认可度"提高，假突破概率下降。`, bias: 'flat' }
-        : vr <= 0.7
-          ? { tag: '量能', text: `量比 ${vr.toFixed(2)}（vs 5 日均量）：明显缩量，涨跌都缺乏增量资金确认，突破易失败。`, bias: 'flat' }
-          : { tag: '量能', text: `量比 ${vr.toFixed(2)}（vs 5 日均量）：量能平常。`, bias: 'flat' });
-    }
-
-    // 综合计票（描述性统计，不是评级）
-    const up = out.signals.filter(s => s.bias === 'up').length;
-    const down = out.signals.filter(s => s.bias === 'down').length;
-    out.bias = { up, down, flat: out.signals.length - up - down };
-    return out;
+    return {
+      price,
+      ma,
+      atr: a && a.pct !== null ? a : null,
+      volRatio: vr,
+    };
   }
 
   /* ---------- 日K画像（原大师模块的纯数据部分，随板块更名迁入） ----------

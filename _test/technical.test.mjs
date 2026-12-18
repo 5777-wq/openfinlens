@@ -99,32 +99,29 @@ await test('防御：空/短/脏输入一律 null 不抛', () => {
   assert.equal(T.analyze(Array.from({ length: 50 }, (_, i) => ({ close: i }))), null, '不足 60 根');
 });
 
-await test('analyze：单边强趋势 → 信号齐全、无 NaN/荐股词、偏多为', () => {
+await test('analyze：只产出关键读数三件套（ma/atr/volRatio），不再保留已下线的信号文案/计票', () => {
   const kl = Array.from({ length: 120 }, (_, i) => {
     const c = 100 * Math.pow(1.01, i);
     return { close: c, high: c * 1.005, low: c * 0.995, open: c * 0.998, volume: 1000 + i * 10 };
   });
   const an = T.analyze(kl);
-  assert.ok(an && an.signals.length >= 5, '信号条目 ' + (an && an.signals.length));
-  const all = an.signals.map(s => s.tag + s.text).join('|');
-  assert.ok(!/NaN|undefined/.test(all), '文本含 NaN/undefined');
-  assert.ok(!/建议买入|建议卖出|应该买|应该卖|推荐买入|可以抄底|可以买入/.test(all), '出现荐股表述');
-  // 均线系统必须正确识别单边趋势；RSI/KDJ 在强趋势里报"超买"是指标本质（矛盾是常态），
-  // 因此只要求偏多不少于偏空，且均线/MACD 两个趋势类指标站多头一边
-  const maSig = an.signals.find(s => s.tag === '均线');
-  assert.ok(maSig && maSig.bias === 'up', '单边涨均线应为多头排列');
-  const mdSig = an.signals.find(s => s.tag === 'MACD');
-  assert.ok(mdSig && mdSig.bias === 'up', '单边涨 MACD 应偏多');
-  assert.ok(an.bias.up >= an.bias.down, `偏多应不少于偏空 (${an.bias.up}/${an.bias.down})`);
+  assert.ok(an && an.ma && an.ma.trend === 'bull', '单边涨均线应为多头排列');
+  assert.ok(an.atr && an.atr.pct !== null && Number.isFinite(an.atr.value) && Number.isFinite(an.atr.pct), 'ATR 事实应在');
+  assert.ok(an.volRatio !== null && Number.isFinite(an.volRatio), '量比应在');
+  assert.equal(an.signals, undefined, '旧 signals 文案应已删除（7 张技术卡已下线）');
+  assert.equal(an.bias, undefined, '旧偏多/偏空计票应已删除');
+  assert.ok(!/NaN|undefined/.test(JSON.stringify(an)), '事实对象不得含 NaN/undefined');
 });
 
-await test('analyze：单边深跌 → 偏空为；文本互斥性成立', () => {
+await test('analyze：单边深跌 → 均线空头排列，ATR/量比仍为有限事实', () => {
   const kl = Array.from({ length: 120 }, (_, i) => {
     const c = 100 * Math.pow(0.99, i);
     return { close: c, high: c * 1.005, low: c * 0.995, open: c * 1.002, volume: 1000 };
   });
   const an = T.analyze(kl);
-  assert.ok(an.bias.down > an.bias.up, `单边跌应偏空为 (${an.bias.up}/${an.bias.down})`);
+  assert.ok(an && an.ma && an.ma.trend === 'bear', '单边跌均线应为空头排列');
+  assert.ok(an.atr && Number.isFinite(an.atr.value));
+  assert.ok(an.volRatio !== null && Number.isFinite(an.volRatio));
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

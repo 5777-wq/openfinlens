@@ -68,6 +68,7 @@ const groups = [
   { file: 'api.test.mjs', net: false },     // API 链路：统一信封/manifest/openapi/合规 + MCP 协议冒烟（离线）
   { file: 'financials.test.mjs', net: false }, // MCP get_financials：A 股代码归一 + F10 主要指标字段映射/排序/空值
   { file: 'chart-round.test.mjs', net: false }, // Round 1 详情页：关键读数/事件聚合与浮层/get_financials 文档同步
+  { file: 'round2.test.mjs', net: false },       // Round 2：Vegas 数据门槛/三表扩展/财报离线快照
   { file: 'breadth.test.mjs', net: true },  // 结构断言为主，但取数需联网
   { file: 'detail.test.mjs', net: true },
   // 降级链拆两组：离线组（静态 JSON 源 + 缓存 + 诚实空态，零外网）进 CI；

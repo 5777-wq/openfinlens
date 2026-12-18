@@ -33,7 +33,8 @@
 ## Backlog（按优先级）
 
 - [x] **M1 财报与基本面（第一阶段）**：新增 MCP `get_financials`（A 股主要财务指标：营收/净利/ROE/毛利率/净利率/资产负债率/EPS/每股净资产/每股经营现金流等，按报告期倒序）；同步 API 文档、Skill 与单测。
-- [ ] **M1.2 财报与基本面（扩展）**：利润表/资产负债表/现金流量表关键科目、公告原文/财报日历；离线静态快照。
+- [x] **M1.2 财报扩展（三表 + 离线快照）**：`get_financials` 支持 `indicators/income/balance/cashflow`；28 只 A 股离线快照自动回退；银行/保险部分通用报表口径缺失时保持空/null。
+- [ ] **M1.3 公告原文 / 财报日历**：公告检索与业绩日历（下一轮候选）。
 - [ ] **M2 估值与资金流**：PE/PB 分位、行业对比、主力/北向/龙虎榜查询工具与 Skill。
 - [ ] **M3 事件/公告时间轴**：统一事件查询 + 图表事件浮层/筛选（本轮已完成图表交互改版）。
 - [ ] **M4 宏观与利率/汇率/商品**：扩展 MCP 与 Skill 配方。
@@ -50,3 +51,9 @@
 - **新增（MCP / Skill）**：MCP 新增 `get_financials`（A 股主要财务指标，东财 F10 公开接口，需联网）；同步 `docs/API.md`、`mcp/README.md`、`skills/openfinlens/SKILL.md`、`_test/financials.test.mjs`。
 - **验证**：`node _test/run-all.mjs --offline` → 共 61 组（离线 55 全部通过 / 实网 6 跳过）；`financials.test.mjs` 3 项、`chart-round.test.mjs` 4 项通过；MCP `get_financials` 在线实测返回贵州茅台 2026Q3（营收 1332.84 亿、ROE 24.47%），离线模式明确报错；无头 Edge 实测详情页桌面 1440（关键读数 3 列 × 2 行）、移动 390（2 列 × 3 行），事件悬停摘要与多事件浮层均在图内定位，0 JS 异常、无横向溢出。
 - **下一轮候选**：M1.2 财报三表/公告/离线快照；或 M2 估值/资金流。
+
+### Round 2 — 2026-12-18
+- **精简 / 按用户视角删除空功能**：Vegas 只在美股信号标的 + 日K + 当前图表实际根数 ≥ EMA144 时显示；逐通道要求整对 EMA 都算得出（144/169、288/338、576/676），不满足的通道不画，一对都凑不齐则按钮隐藏/禁用；非日K不显示。美股信号日K抓取提升到 700 根以覆盖最长 EMA676；同时修掉 Vegas 首次点击没反应（undefined 取反仍为 true）的旧问题。另把已无人消费的 `Technical.analyze` 七段信号文案/多空计票（约 4.5KB 源码）精简为 `ma/atr/volRatio` 三项事实（约 0.6KB），懒加载包 313KB→309KB。
+- **新增（MCP / Skill）**：`get_financials` 扩展 `statement=income/balance/cashflow`（利润表/资产负债表/现金流量表核心科目 + 负债率/自由现金流派生）；新增 `_scripts/collect-financials.mjs` 与 `mcp/financials-snapshot.json`（28 只 A 股 × 4 口径 × 4 期），离线或实时失败自动回退（`via=static`、`stale=true`）；同步 API/MCP README/Skill 与 `_test/round2.test.mjs`。
+- **验证**：`node _test/run-all.mjs --offline` → 共 62 组（离线 56 全部通过 / 实网 6 跳过）；`financials.test.mjs` 6 项、`round2.test.mjs` 4 项、`technical.test.mjs` 10 项通过；MCP 实测四类 statement 均在线返回，离线回退静态快照（via=static、stale=true），银行缺失通用报表诚实报错；无头 Edge 实测美股信号详情日K Vegas 显示六个 EMA、首次点击即关闭、切周K 隐藏禁用、切回日K 恢复，0 JS 异常。
+- **下一轮候选**：M1.3 公告/财报日历；或 M2 估值/资金流（PE/PB/北向）。

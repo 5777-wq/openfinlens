@@ -11,6 +11,8 @@
  *   3. 输出只保留展示口径需要的字段——价格与涨跌，不含交易活跃度字段。
  */
 
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { loadWindowModules, runScriptText } from './window-env.mjs';
 
 const BASE_SCRIPTS = ['js/utils.js', 'js/data/universe.js'];
@@ -342,9 +344,66 @@ export async function fetchFundProfile(rawCode, { offline = false, timeoutMs = 1
   return { profile, stocks: stocks || [], fetchedAt: Date.now() };
 }
 
-/* ---------------- A 股主要财务指标（公开 F10 接口） ----------------
-   数据源：东方财富 F10「主要指标」公开 JSON（emweb.securities.eastmoney.com），免密钥。
-   只做字段归一与空值清理；离线模式没有静态快照，明确报错而不是伪造。 */
+/* ---------------- A 股财务数据（主要指标 + 三大报表，公开接口） ----------------
+   数据源：东方财富 F10 主要指标（ZYZBAjaxNew）+ 数据中心三大报表
+   （RPT_F10_FINANCE_GINCOME / GBALANCE / GCASHFLOW），免密钥、只做字段归一。
+   实时抓取在 tools.mjs 层负责失败/离线时回退 mcp/financials-snapshot.json；
+   缺失字段一律 null，绝不伪造。 */
+
+export const FINANCIAL_STATEMENTS = ['indicators', 'income', 'balance', 'cashflow'];
+
+const FIN_REPORTS = {
+  income: 'RPT_F10_FINANCE_GINCOME',
+  balance: 'RPT_F10_FINANCE_GBALANCE',
+  cashflow: 'RPT_F10_FINANCE_GCASHFLOW',
+};
+
+const FIN_FIELDS = {
+  income: {
+    totalRevenue: 'TOTAL_OPERATE_INCOME', totalRevenueYoY: 'TOTAL_OPERATE_INCOME_YOY',
+    revenue: 'OPERATE_INCOME', revenueYoY: 'OPERATE_INCOME_YOY',
+    totalOperatingCost: 'TOTAL_OPERATE_COST', totalOperatingCostYoY: 'TOTAL_OPERATE_COST_YOY',
+    operatingCost: 'OPERATE_COST', operatingCostYoY: 'OPERATE_COST_YOY',
+    taxesAndSurcharges: 'OPERATE_TAX_ADD',
+    sellingExpense: 'SALE_EXPENSE', sellingExpenseYoY: 'SALE_EXPENSE_YOY',
+    adminExpense: 'MANAGE_EXPENSE', adminExpenseYoY: 'MANAGE_EXPENSE_YOY',
+    researchExpense: 'RESEARCH_EXPENSE', researchExpenseYoY: 'RESEARCH_EXPENSE_YOY',
+    financeExpense: 'FINANCE_EXPENSE', financeExpenseYoY: 'FINANCE_EXPENSE_YOY',
+    operatingProfit: 'OPERATE_PROFIT', operatingProfitYoY: 'OPERATE_PROFIT_YOY',
+    totalProfit: 'TOTAL_PROFIT', totalProfitYoY: 'TOTAL_PROFIT_YOY',
+    incomeTax: 'INCOME_TAX',
+    netProfit: 'NETPROFIT', netProfitYoY: 'NETPROFIT_YOY',
+    parentNetProfit: 'PARENT_NETPROFIT', parentNetProfitYoY: 'PARENT_NETPROFIT_YOY',
+    minorityInterest: 'MINORITY_INTEREST',
+    deductedNetProfit: 'DEDUCT_PARENT_NETPROFIT', deductedNetProfitYoY: 'DEDUCT_PARENT_NETPROFIT_YOY',
+    basicEps: 'BASIC_EPS', dilutedEps: 'DILUTED_EPS',
+  },
+  balance: {
+    totalAssets: 'TOTAL_ASSETS', totalLiabilities: 'TOTAL_LIABILITIES', totalEquity: 'TOTAL_EQUITY',
+    parentEquity: 'TOTAL_PARENT_EQUITY', minorityEquity: 'MINORITY_EQUITY',
+    currentAssets: 'TOTAL_CURRENT_ASSETS', currentLiabilities: 'TOTAL_CURRENT_LIAB',
+    noncurrentAssets: 'TOTAL_NONCURRENT_ASSETS', noncurrentLiabilities: 'TOTAL_NONCURRENT_LIAB',
+    cash: 'MONETARYFUNDS', accountsReceivable: 'ACCOUNTS_RECE', notesAndAccountsReceivable: 'NOTE_ACCOUNTS_RECE',
+    inventory: 'INVENTORY', fixedAssets: 'FIXED_ASSET', constructionInProgress: 'CIP',
+    intangibleAssets: 'INTANGIBLE_ASSET', goodwill: 'GOODWILL', longTermEquityInvest: 'LONG_EQUITY_INVEST',
+    shortTermLoan: 'SHORT_LOAN', longTermLoan: 'LONG_LOAN', bondsPayable: 'BOND_PAYABLE',
+    leaseLiabilities: 'LEASE_LIAB', contractLiabilities: 'CONTRACT_LIAB',
+    accountsPayable: 'ACCOUNTS_PAYABLE', advanceReceipts: 'ADVANCE_RECEIVABLES',
+    shareCapital: 'SHARE_CAPITAL', capitalReserve: 'CAPITAL_RESERVE', surplusReserve: 'SURPLUS_RESERVE',
+  },
+  cashflow: {
+    salesCash: 'SALES_SERVICES',
+    operatingInflow: 'TOTAL_OPERATE_INFLOW', operatingOutflow: 'TOTAL_OPERATE_OUTFLOW',
+    operatingNetCash: 'NETCASH_OPERATE',
+    investingInflow: 'TOTAL_INVEST_INFLOW', investingOutflow: 'TOTAL_INVEST_OUTFLOW', investingNetCash: 'NETCASH_INVEST',
+    capex: 'CONSTRUCT_LONG_ASSET',
+    financingInflow: 'TOTAL_FINANCE_INFLOW', financingOutflow: 'TOTAL_FINANCE_OUTFLOW', financingNetCash: 'NETCASH_FINANCE',
+    debtRepayment: 'PAY_DEBT_CASH', dividendsAndInterestPaid: 'ASSIGN_DIVIDEND_PORFIT',
+    fxEffect: 'RATE_CHANGE_EFFECT',
+    cashNetIncrease: 'CCE_ADD', cashBegin: 'BEGIN_CCE', cashEnd: 'END_CCE',
+  },
+};
+
 function finNum(v) {
   if (v === null || v === undefined || v === '') return null;
   const n = Number(v);
@@ -353,6 +412,26 @@ function finNum(v) {
 function finDate(v) {
   const s = String(v == null ? '' : v).trim();
   return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null;
+}
+function finRowsOf(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (payload && Array.isArray(payload.data)) return payload.data;
+  if (payload && payload.result && Array.isArray(payload.result.data)) return payload.result.data;
+  return [];
+}
+function finCap(periods, def, max) {
+  const n = Math.trunc(Number(periods));
+  if (!Number.isFinite(n) || n <= 0) return def;
+  return Math.max(1, Math.min(max, n));
+}
+function finMeta(r) {
+  return {
+    reportDate: finDate(r.REPORT_DATE),
+    reportName: r.REPORT_DATE_NAME || '',
+    reportType: r.REPORT_TYPE || '',
+    noticeDate: finDate(r.NOTICE_DATE),
+    currency: r.CURRENCY || '',
+  };
 }
 
 /* 把口语代码归一成 A 股财报接口需要的形态：{ symbol:'sh600519', prefix:'sh', code:'600519' }。
@@ -368,18 +447,12 @@ export function cnFinancialCode(input) {
   return { symbol: prefix + code, prefix, code };
 }
 
-/* 解析 F10 主要指标返回：按报告期倒序取最近 periods 期，字段只保留常用口径。
-   入参可以是接口 JSON（{ data:[...] }）或直接数组；脏行/缺值不抛错。 */
+/* 解析 F10 主要指标返回：按报告期倒序取最近 periods 期，字段只保留常用口径。 */
 export function normalizeFinancialIndicators(payload, periods = 4) {
-  const src = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.data) ? payload.data : []);
+  const src = finRowsOf(payload);
   const rows = src
-    .filter((r) => r && typeof r === 'object' && r.REPORT_DATE)
-    .map((r) => ({
-      reportDate: finDate(r.REPORT_DATE),
-      reportName: r.REPORT_DATE_NAME || '',
-      reportType: r.REPORT_TYPE || '',
-      noticeDate: finDate(r.NOTICE_DATE),
-      currency: r.CURRENCY || '',
+    .filter((r) => r && typeof r === 'object' && finDate(r.REPORT_DATE))
+    .map((r) => Object.assign(finMeta(r), {
       eps: finNum(r.EPSJB),
       bps: finNum(r.BPS),
       roe: finNum(r.ROEJQ),
@@ -397,7 +470,7 @@ export function normalizeFinancialIndicators(payload, periods = 4) {
     }))
     .filter((r) => r.reportDate)
     .sort((a, b) => (a.reportDate < b.reportDate ? 1 : a.reportDate > b.reportDate ? -1 : 0));
-  const max = Math.max(1, Math.min(12, Math.trunc(Number(periods) || 4)));
+  const max = finCap(periods, 4, 12);
   const first = src.find((r) => r && typeof r === 'object');
   return {
     name: first && first.SECURITY_NAME_ABBR ? String(first.SECURITY_NAME_ABBR) : '',
@@ -406,11 +479,55 @@ export function normalizeFinancialIndicators(payload, periods = 4) {
   };
 }
 
-export async function fetchFinancials(rawSymbol, { offline = false, timeoutMs = 12000, periods = 4 } = {}) {
+/* 解析三大报表（利润表/资产负债表/现金流量表）：字段映射 + 常用派生（负债率/自由现金流）。
+   payload 可以是数据中心响应 { result: { data: [...] } } 或直接数组。 */
+export function normalizeFinancialStatement(payload, statement, periods = 4) {
+  const fields = FIN_FIELDS[statement];
+  if (!fields) return { name: '', code: '', rows: [] };
+  const src = finRowsOf(payload);
+  const map = Object.keys(fields);
+  const rows = src
+    .filter((r) => r && typeof r === 'object' && finDate(r.REPORT_DATE))
+    .map((r) => {
+      const out = finMeta(r);
+      map.forEach((k) => { out[k] = finNum(r[fields[k]]); });
+      if (statement === 'balance') {
+        out.debtRatio = (out.totalAssets !== null && out.totalAssets > 0 && out.totalLiabilities !== null)
+          ? Math.round((out.totalLiabilities / out.totalAssets) * 10000) / 100
+          : null;
+      }
+      if (statement === 'cashflow') {
+        out.freeCashFlow = (out.operatingNetCash !== null && out.capex !== null)
+          ? out.operatingNetCash - out.capex
+          : null;
+      }
+      return out;
+    })
+    .filter((r) => r.reportDate)
+    .sort((a, b) => (a.reportDate < b.reportDate ? 1 : a.reportDate > b.reportDate ? -1 : 0));
+  const max = finCap(periods, 4, 8);
+  const first = src.find((r) => r && typeof r === 'object');
+  return {
+    name: first && first.SECURITY_NAME_ABBR ? String(first.SECURITY_NAME_ABBR) : '',
+    code: first && first.SECURITY_CODE ? String(first.SECURITY_CODE) : '',
+    rows: rows.slice(0, max),
+  };
+}
+
+/* 实时抓取：statement=indicators 走 F10 主要指标；income/balance/cashflow 走数据中心报表。
+   失败抛错（由 tools.mjs 决定回退静态快照或把错误抛给调用方）。 */
+export async function fetchFinancials(rawSymbol, { statement = 'indicators', periods = 4, timeoutMs = 12000 } = {}) {
+  const st = String(statement || 'indicators');
+  if (!FINANCIAL_STATEMENTS.includes(st)) throw new Error('statement 只支持 indicators / income / balance / cashflow');
   const info = cnFinancialCode(rawSymbol);
   if (!info) throw new Error('get_financials 目前只支持 A 股（sh/sz/bj + 6 位数字，或纯 6 位数字）');
-  if (offline) throw new Error('离线模式：财报指标没有静态快照，请在联网环境调用');
-  const url = 'https://emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/ZYZBAjaxNew?type=0&code=' + info.prefix.toUpperCase() + info.code;
+  const maxP = st === 'indicators' ? finCap(periods, 4, 12) : finCap(periods, 4, 8);
+  const exch = info.prefix.toUpperCase();
+  const url = st === 'indicators'
+    ? 'https://emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/ZYZBAjaxNew?type=0&code=' + exch + info.code
+    : 'https://datacenter.eastmoney.com/securities/api/data/v1/get?reportName=' + FIN_REPORTS[st] +
+      '&columns=ALL&filter=' + encodeURIComponent('(SECUCODE="' + info.code + '.' + exch + '")') +
+      '&pageNumber=1&pageSize=' + maxP + '&sortTypes=-1&sortColumns=REPORT_DATE';
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), Math.max(3000, timeoutMs));
   let json;
@@ -425,11 +542,49 @@ export async function fetchFinancials(rawSymbol, { offline = false, timeoutMs = 
     if (!res.ok) throw new Error('HTTP ' + res.status);
     json = await res.json();
   } catch (e) {
-    throw new Error('财务指标接口不可达：' + String(e && e.message || e));
+    throw new Error('财务接口不可达：' + String(e && e.message || e));
   } finally {
     clearTimeout(timer);
   }
-  const parsed = normalizeFinancialIndicators(json, periods);
-  if (!parsed.rows.length) throw new Error('该标的暂无公开财务指标数据：' + info.symbol);
-  return { symbol: info.symbol, code: info.code, name: parsed.name, rows: parsed.rows, fetchedAt: Date.now() };
+  const parsed = st === 'indicators'
+    ? normalizeFinancialIndicators(json, maxP)
+    : normalizeFinancialStatement(json, st, maxP);
+  if (!parsed.rows.length) throw new Error('该标的暂无公开财务数据（' + st + '）：' + info.symbol);
+  return {
+    symbol: info.symbol, code: info.code, name: parsed.name || '',
+    statement: st, rows: parsed.rows, fetchedAt: Date.now(), via: 'live:eastmoney',
+  };
+}
+
+/* ---------------- 财报静态快照（离线 / 实时失败回退） ---------------- */
+let _finSnapshot = null;
+let _finSnapshotRead = false;
+
+export function loadFinancialsSnapshot() {
+  if (_finSnapshotRead) return _finSnapshot;
+  _finSnapshotRead = true;
+  try {
+    const fp = fileURLToPath(new URL('../financials-snapshot.json', import.meta.url));
+    _finSnapshot = JSON.parse(readFileSync(fp, 'utf8'));
+  } catch {
+    _finSnapshot = null;
+  }
+  return _finSnapshot;
+}
+
+export function staticFinancials(rawSymbol, statement = 'indicators', periods = 4) {
+  const st = String(statement || 'indicators');
+  if (!FINANCIAL_STATEMENTS.includes(st)) return null;
+  const info = cnFinancialCode(rawSymbol);
+  if (!info) return null;
+  const snap = loadFinancialsSnapshot();
+  const entry = snap && snap.symbols && snap.symbols[info.symbol];
+  if (!entry) return null;
+  const max = st === 'indicators' ? finCap(periods, 4, 12) : finCap(periods, 4, 8);
+  const rows = Array.isArray(entry[st]) ? entry[st].slice(0, max) : [];
+  if (!rows.length) return null;
+  return {
+    symbol: info.symbol, code: info.code, name: entry.name || '',
+    statement: st, rows, via: 'static', generatedAt: snap.generatedAt || null,
+  };
 }

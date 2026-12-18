@@ -1599,6 +1599,8 @@ const Charts = (() => {
       // setType 重指派闭包 candle 后自动跟随新主系列，无需外部重新 attach
       get candle() { return candle; },
       setData, applyTheme, setMAVisible, setEvents, setPanes, setInfo,
+      // 当前主图数据根数（供叠加层/开关判断数据是否足够，如 Vegas 至少需要 EMA144）
+      barCount: () => lastKlines.length,
       // 主图叠加层（Meridian Vegas 通道）：[{label, n, on, color}]，null/[] 一律收敛清线
       setOverlays,
       // 画线：setDrawings 回灌（按标的）、setDrawTool 切换画线模式、

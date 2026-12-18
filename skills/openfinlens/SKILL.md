@@ -1,6 +1,6 @@
 ---
 name: openfinlens
-description: Query OpenFinLens financial market data through its zero-dependency MCP server or static REST snapshots — quotes, OHLC klines, global events, prediction-market probabilities, 13F/factor-ETF/fund holdings, World Bank macro series, Chinese mutual fund profiles, and A-share financial indicators (revenue, net profit, ROE, margins, debt ratio, EPS). Use when a user asks about market data, A/HK/US/crypto prices, technical context, macro data, filings/holdings, fund profiles, or A-share financial reports.
+description: Query OpenFinLens financial market data through its zero-dependency MCP server or static REST snapshots — quotes, OHLC klines, global events, prediction-market probabilities, 13F/factor-ETF/fund holdings, World Bank macro series, Chinese mutual fund profiles, and A-share financial reports (key indicators, income statement, balance sheet, cash flow). Use when a user asks about market data, A/HK/US/crypto prices, technical context, macro data, filings/holdings, fund profiles, or A-share financial reports.
 ---
 
 # OpenFinLens Financial Data Skill
@@ -21,12 +21,17 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 | SEC 13F / factor ETF / mutual-fund holdings | `get_institution_holdings` | `kind?`, `institution?`, `quarter?`, `limit?` |
 | World Bank annual macro series | `get_macro_series` | `series_id?`, `country?`, `indicator?`, `from?`, `to?`, `limit?` |
 | Chinese mutual fund profile & top holdings | `get_fund_profile` | `code` (required, 5–6 digits) |
-| A-share financial indicators (reports) | `get_financials` | `symbol` (required, A-share), `periods?` |
+| A-share financial reports (indicators / income / balance / cashflow) | `get_financials` | `symbol` (required, A-share), `statement?`, `periods?` |
 
 ### Financial reports (`get_financials`)
-- Covers **A-shares only** right now: `sh600519`, `600519`, `sz000001`, `bj...`, or Chinese name / pinyin resolved via the symbol universe.
-- Returns most-recent periods first (`periods` default 4, max 12), with `reportDate/reportName/noticeDate`, `revenue`, `revenueYoY`, `netProfit`, `netProfitYoY`, `deductedNetProfit`, `deductedNetProfitYoY`, `roe`, `roic`, `grossMargin`, `netMargin`, `debtRatio`, `eps`, `bps`, `operatingCashflowPerShare`. Missing fields are `null` (never fabricated).
-- Live public F10 source; **offline mode has no static snapshot** and returns an explicit error. Full income/balance/cashflow statements and filings are on the roadmap — do not invent them.
+- Covers **A-shares only**: `sh600519`, `600519`, `sz000001`, `bj...`, or Chinese name / pinyin resolved via the symbol universe.
+- `statement` selects the view (all return most-recent periods first, `periods` default 4):
+  - `indicators` (default, max 12 periods): `revenue`, `revenueYoY`, `netProfit`, `netProfitYoY`, `deductedNetProfit`, `deductedNetProfitYoY`, `roe`, `roic`, `grossMargin`, `netMargin`, `debtRatio`, `eps`, `bps`, `operatingCashflowPerShare`.
+  - `income` (利润表, max 8): total/operating revenue, operating cost, selling/admin/research/finance expenses, operating profit, total profit, income tax, net profit, parent net profit, deducted net profit, basic/diluted EPS + YoY fields.
+  - `balance` (资产负债表, max 8): total assets/liabilities/equity, parent equity, current/non-current assets & liabilities, cash, receivables, inventory, fixed assets, CIP, intangibles, goodwill, debt, payables, plus derived `debtRatio` (%).
+  - `cashflow` (现金流量表, max 8): sales cash, operating/investing/financing inflow/outflow/net cash, capex, debt repayment, dividends/interest paid, FX effect, cash net increase/begin/end, plus derived `freeCashFlow`.
+- Missing fields are `null` (never fabricated). Monetary amounts are CNY yuan; ratios/YoY are percent numbers (e.g. `24.47` = 24.47%). Bank/insurer statements may lack generic line items and return empty/missing values honestly.
+- Live public Eastmoney source. Offline or when live fails, the tool automatically falls back to the bundled `mcp/financials-snapshot.json` (28 A-shares from the universe, 4 periods, `via=static`, `meta.stale=true`). Other symbols need network. Filings/announcements and earnings calendar are not included yet — do not invent them.
 
 ## Running the MCP server
 
@@ -49,5 +54,5 @@ See `mcp/README.md` for client configuration. Static REST fallback: `https://577
 
 1. **Always cite freshness**: include `meta.asof`, `via` and whether `meta.stale === true`; if a source is offline/unavailable, say so.
 2. **Factual reporting only**: present prices, indicators, drawdowns, holdings and financial metrics as objective facts — never buy/sell recommendations, target prices, or guarantees.
-3. **Never fabricate**: missing values stay `null` / `--`; `get_financials` is A-share-only and requires network.
+3. **Never fabricate**: missing values stay `null` / `--`; `get_financials` is A-share-only. Offline fallback only covers the 28-symbol snapshot; otherwise it returns an explicit error.
 4. **Report scope**: distinguish live vs static vs offline, and financial-report period vs current price data.

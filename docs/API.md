@@ -427,7 +427,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 | `get_institution_holdings` | 13F / 因子 ETF / 基金合计持仓 | `kind?`（13f/etf/fund）、`institution?`、`quarter?`、`limit?` |
 | `get_macro_series` | 世界银行年度宏观序列 + FRED 目录 | `series_id?`、`country?`、`indicator?`、`from?`、`to?`、`limit?` |
 | `get_fund_profile` | 公募基金画像：费率、收益、净值、规模、持有人、配置、经理、重仓股 | `code`（必填，5~6 位数字） |
-| `get_financials` | A 股主要财务指标：营收/归母净利及同比、扣非净利、ROE、ROIC、毛利率、净利率、资产负债率、EPS、每股净资产、每股经营现金流等 | `symbol`（必填，A 股）、`periods?` |
+| `get_financials` | A 股财报：`statement` 选择主要指标（营收/净利/ROE/毛利率/负债率/EPS 等）或利润表 / 资产负债表 / 现金流量表核心科目；实时失败或离线自动回退静态快照 | `symbol`（必填，A 股）、`statement?`、`periods?` |
 
 ### 5.1 参数细节
 
@@ -436,7 +436,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 - **since**：ISO 时间字符串或毫秒时间戳；用于事件的时间下界。
 - **quarter**：支持 `2026-06-30` 与 `2026Q2` 两种写法。
 - **indicator**：`gdp` / `growth` / `cpi` / `unemp` / `debt` / `cab`。
-- **periods**：`get_financials` 返回最近 N 期报告，默认 4、最大 12；目前仅支持沪深京 A 股（`sh/sz/bj` 或 6 位代码），需联网，离线模式无静态快照。
+- **statement / periods**：`get_financials` 的 `statement` 默认 `indicators`（主要指标，最多 12 期），可选 `income` / `balance` / `cashflow`（三大报表，最多 8 期）；`periods` 默认 4。目前仅支持沪深京 A 股（`sh/sz/bj` 或 6 位代码）；实时失败或 `--offline` 自动回退 `mcp/financials-snapshot.json`（覆盖 universe 内 28 只 A 股，`via=static`、`meta.stale=true`）；银行/保险部分报表通用口径缺失时保持空/null。
 - **limit**：每个工具有自己的上限（最大 400/200/100 不等），超出会被收敛到上限。
 
 ### 5.2 JSON-RPC 示例
