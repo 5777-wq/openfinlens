@@ -8,17 +8,10 @@
       "day": {
         "interval": "day",
         "count": 160,
-        "asof": "2026-12-17",
+        "asof": "2026-12-18",
         "stale": false,
         "source": "tencent/eastmoney/binance（经 js/sources 适配器）",
         "rows": [
-          {
-            "time": "2026-05-01",
-            "open": 382.49,
-            "high": 397.82,
-            "low": 378.8,
-            "close": 390.82
-          },
           {
             "time": "2026-05-04",
             "open": 390.23,
@@ -1131,13 +1124,20 @@
             "high": 381.13,
             "low": 371.08,
             "close": 376.03
+          },
+          {
+            "time": "2026-12-18",
+            "open": 375.5,
+            "high": 392.37,
+            "low": 374.59,
+            "close": 387.52
           }
         ]
       },
       "week": {
         "interval": "week",
         "count": 104,
-        "asof": "2026-12-17",
+        "asof": "2026-12-18",
         "stale": false,
         "source": "tencent/eastmoney/binance（经 js/sources 适配器）",
         "rows": [
@@ -1863,18 +1863,18 @@
             "close": 349.17
           },
           {
-            "time": "2026-12-17",
+            "time": "2026-12-18",
             "open": 357.1,
-            "high": 381.13,
+            "high": 392.37,
             "low": 349.03,
-            "close": 376.03
+            "close": 387.53
           }
         ]
       },
       "month": {
         "interval": "month",
         "count": 60,
-        "asof": "2026-12-17",
+        "asof": "2026-12-18",
         "stale": false,
         "source": "tencent/eastmoney/binance（经 js/sources 适配器）",
         "rows": [
@@ -2292,11 +2292,11 @@
             "close": 413.73
           },
           {
-            "time": "2026-12-17",
+            "time": "2026-12-18",
             "open": 417.75,
             "high": 430.5,
             "low": 343.6,
-            "close": 376.03
+            "close": 387.58
           }
         ]
       }
@@ -2304,8 +2304,8 @@
   },
   "meta": {
     "dataset": "klines.symbol",
-    "asof": "2026-12-17",
-    "generatedAt": "2026-12-17T22:52:19.441Z",
+    "asof": "2026-12-18",
+    "generatedAt": "2026-12-18T15:20:09.931Z",
     "source": "腾讯 ifzq / 东方财富 push2his / 币安 klines（复用 js/sources 口径）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
