@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="nexus">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>OpenFinLens — 通往全球市场的开源金融终端与 AI Agent 数据层</title>
+<meta name="description" content="零依赖、免 API Key 的开源全球金融终端与 AI Agent 数据层：A 股、港股、美股、加密资产、宏观利率与免密钥 MCP 全部收进一块实时画布。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230D0D0D'/%3E%3Cpolygon points='6,44 14.8,44 18.825,32.5 10.025,32.5' fill='%237A7A7A'/%3E%3Cpolygon points='16.8,48 25.6,48 33.65,25 24.85,25' fill='%23F0F0F0'/%3E%3Cpolygon points='29,48 37.8,48 49,16 40.2,16' fill='%23F0F0F0'/%3E%3Cpolygon points='44.35,39 53.15,39 58.05,25 49.25,25' fill='%23F0A500'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0B0B">
+<script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='daylight'){document.documentElement.dataset.theme='daylight';document.documentElement.style.colorScheme='light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#F4F4F2';}}catch(e){}})();</script>
+<style>
+:root {
+  --bg: #0B0B0B;
+  --bg-elev: #111111;
+  --bg-panel: #141414;
+  --bg-hover: #1C1C1C;
+  --bg-sunken: #070707;
+  --ink: #F2F1EE;
+  --ink-2: #A6A5A0;
+  --ink-3: #787773;
+  --ink-4: #565552;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --accent: #F0A500;
+  --accent-rgb: 240, 165, 0;
+  --accent-soft: rgba(240, 165, 0, 0.12);
+  --up: #F25C66;
+  --down: #26C281;
+  --up-tile: #9E2632;
+  --up-tile-hi: #C92A37;
+  --down-tile: #146E47;
+  --down-tile-hi: #18965E;
+  --flat-tile: #262626;
+  --cta-bg: #F2F1EE;
+  --cta-ink: #0B0B0B;
+  --r-sm: 2px;
+  --r-md: 4px;
+  --r-lg: 6px;
+  --r-pill: 999px;
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --max-w: 1240px;
+}
+html[data-theme="daylight"] {
+  --bg: #F4F4F2;
+  --bg-elev: #FFFFFF;
+  --bg-panel: #FFFFFF;
+  --bg-hover: #EAEAE6;
+  --bg-sunken: #ECECE8;
+  --ink: #141414;
+  --ink-2: #4A4A47;
+  --ink-3: #6C6C68;
+  --ink-4: #8A8A85;
+  --line: rgba(0, 0, 0, 0.09);
+  --line-strong: rgba(0, 0, 0, 0.20);
+  --accent: #9F4807;
+  --accent-rgb: 159, 72, 7;
+  --accent-soft: rgba(159, 72, 7, 0.09);
+  --up: #C41E30;
+  --down: #0A6B43;
+  --up-tile: #B22A37;
+  --up-tile-hi: #C92A37;
+  --down-tile: #16784D;
+  --down-tile-hi: #18965E;
+  --flat-tile: #525250;
+  --cta-bg: #141414;
+  --cta-ink: #F4F4F2;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "tnum" 1, "lnum" 1; }
+.mono { font-family: var(--font-mono); }
+
+.skip-link {
+  position: fixed; top: -64px; left: 20px; z-index: 300;
+  padding: 8px 14px; background: var(--cta-bg); color: var(--cta-ink);
+  border-radius: var(--r-md); font-size: 13px; font-weight: 600;
+  transition: top 0.16s var(--ease-out);
+}
+.skip-link:focus { top: 14px; }
+
+/* ---------------- Top Navigation (OpenMarket × Apple restraint) ---------------- */
+.nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 100; height: 60px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  max-width: var(--max-w); height: 100%; margin: 0 auto; padding: 0 32px;
+  display: flex; align-items: center; gap: 32px;
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.brand svg { width: 24px; height: 24px; display: block; flex: none; }
+.brand .lm-dim { fill: var(--ink-3); }
+.brand .lm-top { fill: var(--ink); }
+.brand .lm-acc { fill: var(--accent); }
+
+.nav-links { display: flex; align-items: center; gap: 24px; }
+.nav-links a {
+  font-size: 13px; font-weight: 500; color: var(--ink-2);
+  transition: color 0.14s var(--ease-out);
+}
+.nav-links a:hover { color: var(--ink); }
+
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.nav-ghost {
+  height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px;
+  border-radius: var(--r-pill); border: 1px solid transparent;
+  font-size: 13px; font-weight: 500; color: var(--ink-2);
+  transition: color 0.14s var(--ease-out), border-color 0.14s var(--ease-out), background-color 0.14s var(--ease-out);
+}
+.nav-ghost:hover { color: var(--ink); border-color: var(--line-strong); background: var(--bg-hover); }
+.nav-ghost:active { transform: scale(0.97); }
+
+.nav-outline {
+  height: 32px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px;
+  border-radius: var(--r-pill); border: 1px solid var(--line-strong);
+  font-size: 13px; font-weight: 500; color: var(--ink);
+  transition: background-color 0.14s var(--ease-out), border-color 0.14s var(--ease-out), transform 0.12s var(--ease-out);
+}
+.nav-outline:hover { background: var(--bg-hover); }
+.nav-outline:active { transform: scale(0.97); }
+
+.nav-cta {
+  height: 34px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px;
+  border-radius: var(--r-pill); background: var(--cta-bg); color: var(--cta-ink);
+  font-size: 13px; font-weight: 600; letter-spacing: -0.01em;
+  transition: opacity 0.14s var(--ease-out), transform 0.12s var(--ease-out);
+}
+.nav-cta:hover { opacity: 0.9; }
+.nav-cta:active { transform: scale(0.97); }
+
+/* ---------------- Hero (Full Viewport + Bespoke Quant Depth Canvas + Live Ticker Fold) ---------------- */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  padding-top: 60px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+.hero-canvas {
+  position: absolute; inset: 60px 0 44px 0;
+  width: 100%; height: calc(100% - 104px);
+  z-index: 1;
+  cursor: crosshair;
+}
+.hero-inner {
+  position: relative; z-index: 2;
+  width: 100%; max-width: var(--max-w); margin: auto;
+  padding: 64px 32px 56px;
+  pointer-events: none;
+}
+.hero-copy { max-width: 640px; pointer-events: auto; }
+.hero-kbar {
+  position: absolute; top: 82px; right: max(32px, calc((100% - var(--max-w)) / 2 + 32px));
+  z-index: 3;
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-3);
+}
+.hero-kswitch {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px; border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--bg-elev);
+}
+.hero-kswitch button {
+  height: 22px; padding: 0 8px; border-radius: var(--r-sm);
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-3);
+  transition: color 0.14s var(--ease-out), background-color 0.14s var(--ease-out);
+}
+.hero-kswitch button:hover { color: var(--ink); }
+.hero-kswitch button[aria-pressed="true"] {
+  background: var(--bg-hover); color: var(--ink); font-weight: 600;
+  box-shadow: inset 0 -1.5px 0 var(--accent);
+}
+.hero-ohlc {
+  padding: 3px 8px; border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--bg-elev); color: var(--ink-2); white-space: nowrap;
+}
+@media (max-width: 960px) {
+  .hero-kbar { display: none; }
+  .hero-canvas { pointer-events: none; cursor: default; }
+}
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+  letter-spacing: 0.10em; text-transform: uppercase;
+  color: var(--ink-2);
+  margin-bottom: 24px;
+}
+.eyebrow-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+}
+.hero h1 {
+  font-size: clamp(42px, 5.4vw, 76px);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  color: var(--ink);
+  margin-bottom: 24px;
+}
+.hero-sub {
+  font-size: clamp(16px, 1.45vw, 19px);
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--ink-2);
+  max-width: 560px;
+  margin-bottom: 36px;
+  text-wrap: pretty;
+}
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.btn-primary {
+  height: 46px; padding: 0 22px; display: inline-flex; align-items: center; gap: 8px;
+  border-radius: var(--r-pill);
+  background: var(--bg-elev);
+  color: var(--ink);
+  border: 1px solid rgba(var(--accent-rgb), 0.72);
+  font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
+  transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), transform 0.12s var(--ease-out);
+}
+.btn-primary:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+}
+.btn-primary:active { transform: scale(0.97); }
+.btn-primary .chev { color: var(--accent); font-weight: 700; transition: transform 0.16s var(--ease-out); }
+.btn-primary:hover .chev { transform: translateX(2px); }
+
+.btn-secondary {
+  height: 46px; padding: 0 20px; display: inline-flex; align-items: center; gap: 10px;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-2);
+  border: 1px solid var(--line-strong);
+  font-size: 14px; font-weight: 500;
+  transition: color 0.16s var(--ease-out), background-color 0.16s var(--ease-out), transform 0.12s var(--ease-out);
+}
+.btn-secondary:hover { color: var(--ink); background: var(--bg-hover); }
+.btn-secondary:active { transform: scale(0.97); }
+.micro-tag {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  padding: 2px 6px; border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+  color: var(--ink-3);
+}
+
+.hero-meta {
+  margin-top: 44px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 28px;
+  font-size: 12px; color: var(--ink-3);
+}
+.hero-meta-item { display: inline-flex; align-items: center; gap: 8px; }
+.hero-meta-item strong { color: var(--ink-2); font-weight: 600; }
+
+/* Bottom Fold Quiet Multi-Market Ticker Strip */
+.fold-ticker {
+  position: relative; z-index: 2;
+  height: 44px;
+  background: var(--bg-sunken);
+  border-top: 1px solid var(--line);
+  display: flex; align-items: stretch;
+  overflow-x: auto; scrollbar-width: none;
+}
+.fold-ticker::-webkit-scrollbar { display: none; }
+.ft-track {
+  display: flex; align-items: stretch; min-width: 100%;
+  max-width: var(--max-w); margin: 0 auto; padding: 0 16px;
+}
+.ft-item {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 0 16px; white-space: nowrap; font-size: 12px;
+  border-right: 1px solid var(--line);
+  transition: background-color 0.14s var(--ease-out);
+}
+.ft-item:last-child { border-right: 0; }
+.ft-item:hover { background: var(--bg-hover); }
+.ft-name { color: var(--ink-3); font-weight: 500; }
+.ft-price { color: var(--ink); font-weight: 600; }
+.ft-pct { font-weight: 600; }
+.up { color: var(--up); }
+.down { color: var(--down); }
+
+/* ---------------- Shared Section Architecture ---------------- */
+.section {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 112px 32px;
+  border-bottom: 1px solid var(--line);
+}
+.section-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 24px; margin-bottom: 44px;
+}
+.section-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+  letter-spacing: 0.10em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 14px;
+}
+.section h2 {
+  font-size: clamp(28px, 3.4vw, 46px);
+  font-weight: 650; line-height: 1.10; letter-spacing: -0.035em;
+  color: var(--ink); max-width: 680px; text-wrap: balance;
+}
+.section-desc {
+  font-size: 15px; line-height: 1.6; color: var(--ink-2);
+  max-width: 440px; text-wrap: pretty;
+}
+
+/* ---------------- Section 2: Interactive Live Market Canvas ---------------- */
+.canvas-shell {
+  background: var(--bg-elev);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.canvas-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 12px 20px;
+  background: var(--bg-sunken);
+  border-bottom: 1px solid var(--line);
+}
+.tab-group { display: inline-flex; align-items: center; gap: 4px; }
+.tab-btn {
+  height: 30px; padding: 0 12px; border-radius: var(--r-sm);
+  font-size: 12px; font-weight: 500; color: var(--ink-3);
+  border: 1px solid transparent;
+  transition: color 0.14s var(--ease-out), background-color 0.14s var(--ease-out), border-color 0.14s var(--ease-out);
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn[aria-selected="true"] {
+  color: var(--ink); background: var(--bg-panel);
+  border-color: var(--line-strong);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.canvas-status {
+  display: inline-flex; align-items: center; gap: 14px;
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-3);
+}
+.canvas-open-link {
+  color: var(--ink); font-family: var(--font-ui); font-weight: 600;
+  display: inline-flex; align-items: center; gap: 4px;
+  transition: color 0.14s var(--ease-out);
+}
+.canvas-open-link:hover { color: var(--accent); }
+
+.canvas-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+.treemap-pane {
+  padding: 16px;
+  border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.treemap-stage {
+  position: relative;
+  width: 100%; height: 390px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.tm-tile {
+  position: absolute;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 6px; text-align: center; overflow: hidden;
+  border: 1px solid var(--bg-sunken);
+  color: #F6F6F4;
+  transition: filter 0.14s var(--ease-out);
+}
+.tm-tile:hover { filter: brightness(1.16); z-index: 3; outline: 1px solid #F6F6F4; outline-offset: -1px; }
+.tm-name { font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tm-pct { font-size: 12px; font-weight: 600; opacity: 0.92; margin-top: 2px; }
+.tm-tile.sm .tm-name { font-size: 11px; }
+.tm-tile.sm .tm-pct { font-size: 11px; }
+.tm-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--ink-3);
+}
+
+.desk-pane {
+  display: flex; flex-direction: column;
+}
+.desk-head {
+  display: grid; grid-template-columns: 1.5fr 0.9fr 0.8fr;
+  padding: 10px 20px; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-3); border-bottom: 1px solid var(--line);
+}
+.desk-head span:not(:first-child) { text-align: right; }
+.desk-list { flex: 1; display: flex; flex-direction: column; }
+.desk-row {
+  display: grid; grid-template-columns: 1.5fr 0.9fr 0.8fr; align-items: center;
+  padding: 11px 20px; border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  transition: background-color 0.12s var(--ease-out);
+}
+.desk-row:last-child { border-bottom: 0; }
+.desk-row:hover { background: var(--bg-hover); }
+.dr-main { display: flex; flex-direction: column; min-width: 0; }
+.dr-name { font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dr-sym { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); margin-top: 1px; }
+.dr-price { text-align: right; font-weight: 600; color: var(--ink); }
+.dr-pct { text-align: right; font-weight: 600; }
+
+/* ---------------- Section 3: AI Agent Native Layer ---------------- */
+.agent-split {
+  display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+  gap: 56px; align-items: start;
+}
+.agent-points {
+  margin-top: 32px; display: flex; flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.agent-pt {
+  padding: 18px 0; border-bottom: 1px solid var(--line);
+  display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; align-items: start;
+}
+.pt-idx {
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+  color: var(--accent); padding-top: 2px;
+}
+.pt-title { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.pt-body { font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+
+.code-frame {
+  background: var(--bg-elev);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.code-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px;
+  background: var(--bg-sunken);
+  border-bottom: 1px solid var(--line);
+}
+.copy-btn {
+  height: 26px; padding: 0 10px; border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-2);
+  transition: color 0.14s var(--ease-out), border-color 0.14s var(--ease-out);
+}
+.copy-btn:hover { color: var(--ink); border-color: var(--accent); }
+.code-pre {
+  padding: 20px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7;
+  color: var(--ink); overflow-x: auto; white-space: pre;
+  min-height: 300px;
+}
+.tok-com { color: var(--ink-3); }
+.tok-key { color: var(--accent); }
+.tok-str { color: var(--down); }
+.tok-num { color: var(--ink); font-weight: 600; }
+
+/* ---------------- Section 4: Engineering Proof (Apple Keynote Numerals) ---------------- */
+.proof-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  margin-bottom: 48px;
+}
+.proof-cell {
+  padding: 36px 24px 36px 0;
+  border-right: 1px solid var(--line);
+}
+.proof-cell:not(:first-child) { padding-left: 28px; }
+.proof-cell:last-child { border-right: 0; padding-right: 0; }
+.proof-num {
+  font-size: clamp(32px, 3.6vw, 52px);
+  font-weight: 650; line-height: 1.05; letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.proof-num .unit { font-size: 0.48em; font-weight: 500; color: var(--accent); margin-left: 4px; letter-spacing: 0; }
+.proof-label { font-size: 14px; font-weight: 600; color: var(--ink); margin-top: 12px; }
+.proof-sub { font-size: 13px; color: var(--ink-3); margin-top: 4px; line-height: 1.5; }
+
+.pillars {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px;
+}
+.pillar {
+  padding: 24px; background: var(--bg-elev);
+  border: 1px solid var(--line); border-radius: var(--r-md);
+}
+.pillar-tag {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
+}
+.pillar h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 10px; color: var(--ink); }
+.pillar p { font-size: 13.5px; line-height: 1.65; color: var(--ink-2); }
+
+/* ---------------- Section 5: Final CTA & Footer ---------------- */
+.cta-band {
+  max-width: var(--max-w); margin: 0 auto; padding: 104px 32px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px;
+  border-bottom: 1px solid var(--line);
+}
+.cta-band h2 {
+  font-size: clamp(28px, 3.6vw, 48px); font-weight: 650;
+  line-height: 1.08; letter-spacing: -0.038em; max-width: 600px; text-wrap: balance;
+}
+.cta-band p { margin-top: 12px; color: var(--ink-2); font-size: 15px; }
+
+.footer {
+  max-width: var(--max-w); margin: 0 auto; padding: 48px 32px 64px;
+  display: flex; flex-direction: column; gap: 36px;
+}
+.footer-top {
+  display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 32px;
+}
+.footer-col h4 {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink-3); margin-bottom: 14px;
+}
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-col a { font-size: 13px; color: var(--ink-2); transition: color 0.14s var(--ease-out); }
+.footer-col a:hover { color: var(--ink); }
+
+.footer-bottom {
+  padding-top: 24px; border-top: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+  font-size: 12px; color: var(--ink-3);
+}
+.theme-seg {
+  display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r-pill);
+  padding: 2px; background: var(--bg-sunken);
+}
+.theme-seg button {
+  height: 24px; padding: 0 12px; border-radius: var(--r-pill);
+  font-size: 12px; color: var(--ink-3);
+  transition: background-color 0.14s var(--ease-out), color 0.14s var(--ease-out);
+}
+.theme-seg button[aria-pressed="true"] {
+  background: var(--bg-elev); color: var(--ink); font-weight: 600;
+}
+.disclaimer { font-size: 12px; line-height: 1.65; color: var(--ink-4); max-width: 920px; }
+
+/* ---------------- Entrance & Reduced Motion ---------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .enter { opacity: 0; transform: translateY(10px); animation: fadeUp 0.55s var(--ease-out) forwards; }
+  .enter-d1 { animation-delay: 0.06s; }
+  .enter-d2 { animation-delay: 0.12s; }
+  .enter-d3 { animation-delay: 0.18s; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 1024px) {
+  .canvas-grid, .agent-split { grid-template-columns: 1fr; }
+  .treemap-pane { border-right: 0; border-bottom: 1px solid var(--line); }
+  .proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proof-cell:nth-child(2n) { border-right: 0; }
+  .proof-cell:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .proof-cell:nth-child(odd) { padding-left: 0; }
+  .pillars { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .nav-inner { padding: 0 18px; gap: 14px; }
+  .nav-links, .nav-outline { display: none; }
+  .hero-inner { padding: 28px 18px 230px; margin: 0; }
+  .hero-meta { margin-top: 24px; gap: 12px 20px; }
+  .section, .cta-band, .footer { padding-left: 18px; padding-right: 18px; }
+  .section { padding-top: 72px; padding-bottom: 72px; }
+  .proof-grid { grid-template-columns: 1fr; }
+  .proof-cell { border-right: 0; padding: 24px 0 !important; border-top: 1px solid var(--line); }
+  .proof-cell:first-child { border-top: 0; }
+  .treemap-stage { height: 300px; }
+  .footer-top { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主内容</a>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="landing.html" aria-label="OpenFinLens 首页">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <polygon class="lm-dim" points="6,44 14.8,44 18.825,32.5 10.025,32.5"/>
+        <polygon class="lm-top" points="16.8,48 25.6,48 33.65,25 24.85,25"/>
+        <polygon class="lm-top" points="29,48 37.8,48 49,16 40.2,16"/>
+        <polygon class="lm-acc" points="44.35,39 53.15,39 58.05,25 49.25,25"/>
+      </svg>
+      <span>OpenFinLens</span>
+    </a>
+
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#markets">实时盘面</a>
+      <a href="#agent">AI Agent</a>
+      <a href="#architecture">零依赖架构</a>
+      <a href="docs/API.md">API 文档</a>
+    </nav>
+
+    <div class="nav-right">
+      <button type="button" class="nav-ghost" id="topThemeBtn" aria-label="切换深浅色模式">浅色</button>
+      <a class="nav-outline" href="https://github.com/5777-wq/openfinlens" target="_blank" rel="noopener">GitHub</a>
+      <a class="nav-cta" href="index.html">打开终端 <span aria-hidden="true">›</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Screen 1: Editorial Hero + Real Ascending OHLC K-Line Canvas + Quiet Live Fold Ticker -->
+  <section class="hero" aria-label="产品首屏">
+    <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+
+    <div class="hero-kbar" aria-label="首屏真实 K 线标的切换">
+      <div class="hero-kswitch" id="heroKSwitch" role="group" aria-label="切换首屏真实 K 线">
+        <button type="button" data-ksym="usINX" data-kper="week" data-kn="76" aria-pressed="true">标普500 · 周K</button>
+        <button type="button" data-ksym="usAAPL" data-kper="week" data-kn="64" aria-pressed="false">苹果 · 周K</button>
+        <button type="button" data-ksym="usIXIC" data-kper="month" data-kn="52" aria-pressed="false">纳斯达克 · 月K</button>
+      </div>
+      <span class="hero-ohlc num" id="heroOhlc">真实历史 OHLC · 加载中…</span>
+    </div>
+
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow enter">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>OPEN-SOURCE MARKET TERMINAL · MCP · REST</span>
+        </div>
+
+        <h1 class="enter enter-d1">全球市场的<br>下一代开源界面。</h1>
+
+        <p class="hero-sub enter enter-d2">
+          A 股、港股、美股、加密资产、宏观利率与全球事件收进同一块实时画布；同时向 Claude、Cursor 与自定义 Agent 提供免密钥 MCP 与静态 REST 数据层。
+        </p>
+
+        <div class="hero-actions enter enter-d3">
+          <a class="btn-primary" href="index.html">
+            <span>进入实时终端</span>
+            <span class="chev" aria-hidden="true">›</span>
+          </a>
+          <a class="btn-secondary" href="#agent">
+            <span>接入 AI Agent</span>
+            <span class="micro-tag">Zero Key</span>
+          </a>
+        </div>
+
+        <div class="hero-meta enter enter-d3">
+          <span class="hero-meta-item"><strong>0</strong> 运行时依赖</span>
+          <span class="hero-meta-item"><strong>186.8 KB</strong> 首屏关键传输</span>
+          <span class="hero-meta-item"><strong>11</strong> 只读 MCP 工具</span>
+          <span class="hero-meta-item"><strong>MIT</strong> 纯前端可离线自托管</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="fold-ticker" aria-label="全球主要标的快照">
+      <div class="ft-track" id="foldTicker">
+        <span class="ft-item"><span class="ft-name">正在加载全球快照…</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 2: Live Interactive Market Artifact -->
+  <section class="section" id="markets" aria-labelledby="marketsTitle">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">01 · LIVE MARKET CANVAS</div>
+        <h2 id="marketsTitle">真实盘面，不是静态样机。</h2>
+      </div>
+      <p class="section-desc">
+        直接读取仓库内结构化行情快照，按市场切换热力图与盘面列表；点击任意标的直达终端 K 线、技术指标与资金流详情。
+      </p>
+    </div>
+
+    <div class="canvas-shell">
+      <div class="canvas-bar">
+        <div class="tab-group" role="tablist" aria-label="市场预览切换" id="mktTabs">
+          <button type="button" class="tab-btn" role="tab" data-mkt="cn" aria-selected="true">A 股核心</button>
+          <button type="button" class="tab-btn" role="tab" data-mkt="us" aria-selected="false">美股科技</button>
+          <button type="button" class="tab-btn" role="tab" data-mkt="hk" aria-selected="false">港股蓝筹</button>
+          <button type="button" class="tab-btn" role="tab" data-mkt="crypto" aria-selected="false">加密资产</button>
+        </div>
+        <div class="canvas-status">
+          <span class="num" id="snapMeta">快照加载中…</span>
+          <a class="canvas-open-link" id="openMktLink" href="index.html#tab=cn">在完整终端打开 ›</a>
+        </div>
+      </div>
+
+      <div class="canvas-grid">
+        <div class="treemap-pane">
+          <div class="treemap-stage" id="treemapStage" aria-label="交互式市场热力图"></div>
+          <div class="tm-foot">
+            <span>Finviz 式 0px 直角哑光热力图 · 点击任意色块直达终端详情</span>
+            <span class="mono" id="tmCount">--</span>
+          </div>
+        </div>
+
+        <div class="desk-pane">
+          <div class="desk-head">
+            <span>标的 / 代码</span>
+            <span>最新价</span>
+            <span>涨跌幅</span>
+          </div>
+          <div class="desk-list" id="deskList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 3: AI Agent Native Layer -->
+  <section class="section" id="agent" aria-labelledby="agentTitle">
+    <div class="agent-split">
+      <div>
+        <div class="section-kicker">02 · AI AGENT NATIVE</div>
+        <h2 id="agentTitle">不只给交易者看，也为 Agent 而生。</h2>
+        <p class="section-desc" style="margin-top:16px">
+          配置一段 JSON 即可接入 Claude Code、Cursor、Windsurf 或任意支持 MCP 的智能体。零 API Key、零 npm 安装，数据以静态快照与 REST 为准并诚实标注新鲜度。
+        </p>
+
+        <div class="agent-points">
+          <div class="agent-pt">
+            <span class="pt-idx">01</span>
+            <div>
+              <div class="pt-title">MCP Server · 11 只读数据工具</div>
+              <div class="pt-body">覆盖行情快照、K 线、全球事件、预测概率、13F / ETF 机构持仓、宏观序列与基金画像；只读、零依赖、可离线读取静态快照。</div>
+            </div>
+          </div>
+          <div class="agent-pt">
+            <span class="pt-idx">02</span>
+            <div>
+              <div class="pt-title">静态 REST · 免密钥 GET 直读</div>
+              <div class="pt-body">同一批数据编译为静态 JSON 端点（OpenAPI 3.1），GitHub Pages 直接分发，免注册、免 CORS 配置。</div>
+            </div>
+          </div>
+          <div class="agent-pt">
+            <span class="pt-idx">03</span>
+            <div>
+              <div class="pt-title">只读事实口径 · 永不编造数字</div>
+              <div class="pt-body">统一 <span class="mono">{ ok, meta, data }</span> 信封返回，显式暴露 <span class="mono">meta.asof</span> 与 <span class="mono">meta.stale</span>，严格排除荐股语义。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-frame">
+        <div class="code-bar">
+          <div class="tab-group" role="tablist" aria-label="接入方式切换" id="codeTabs">
+            <button type="button" class="tab-btn" role="tab" data-code="mcp" aria-selected="true">MCP Server</button>
+            <button type="button" class="tab-btn" role="tab" data-code="rest" aria-selected="false">Static REST</button>
+          </div>
+          <button type="button" class="copy-btn" id="copyCodeBtn">复制命令</button>
+        </div>
+        <pre class="code-pre" id="codeBlock"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 4: Engineering Craft & Architecture Proof -->
+  <section class="section" id="architecture" aria-labelledby="archTitle">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">03 · ENGINEERING DISCIPLINE</div>
+        <h2 id="archTitle">克制的架构，经得起检查的数字。</h2>
+      </div>
+      <p class="section-desc">
+        不堆框架，不藏密钥，不设后端数据库。打开 GitHub Pages 即可完整运行；本地用 <span class="mono">node scripts/serve.mjs</span> 起静态服务。
+      </p>
+    </div>
+
+    <div class="proof-grid">
+      <div class="proof-cell">
+        <div class="proof-num num">0<span class="unit">deps</span></div>
+        <div class="proof-label">零 node_modules 依赖</div>
+        <div class="proof-sub">原生浏览器 API + Node 内置模块，克隆即跑</div>
+      </div>
+      <div class="proof-cell">
+        <div class="proof-num num">186.8<span class="unit">KB</span></div>
+        <div class="proof-label">首屏关键传输 gzip</div>
+        <div class="proof-sub">33 核心模块首屏秒开，37 扩展模块按需懒加载</div>
+      </div>
+      <div class="proof-cell">
+        <div class="proof-num num">52/52<span class="unit">pass</span></div>
+        <div class="proof-label">离线自动化测试门禁</div>
+        <div class="proof-sub">含宪法视觉守卫、降级链、合规词与压缩无损自证</div>
+      </div>
+      <div class="proof-cell">
+        <div class="proof-num num">100<span class="unit">%</span></div>
+        <div class="proof-label">纯本机隐私归属</div>
+        <div class="proof-sub">无账号、无埋点，自选 / 持仓 / 提醒仅存本机</div>
+      </div>
+    </div>
+
+    <div class="pillars">
+      <article class="pillar">
+        <div class="pillar-tag">DIRECT FEEDS</div>
+        <h3>国内直连 + 静态预采双轨</h3>
+        <p>腾讯与东财公开源浏览器直连；GDELT 全球事件、SEC 13F 机构持仓与预测市场概率由 GitHub Actions 定时预采为静态 JSON，无代理亦可完整看盘。</p>
+      </article>
+      <article class="pillar">
+        <div class="pillar-tag">HONEST DEGRADATION</div>
+        <h3>四级降级链，绝不白屏造假</h3>
+        <p>主源 → 备源 → 本机缓存（显式标注时间戳与 stale）→ 诚实空态。即使离线或上游限流，核心面板仍稳定可查，绝不填充虚假行情。</p>
+      </article>
+      <article class="pillar">
+        <div class="pillar-tag">MULTI-SURFACE</div>
+        <h3>Web · PWA · Android · Agent 同源</h3>
+        <p>同一份纯前端终端既可桌面端多图看盘、手机安装为 PWA / Android APK，也可通过 MCP 与静态 REST 接入个人 AI 投研工作流。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Screen 5: Final CTA -->
+  <section class="cta-band" aria-label="开始使用">
+    <div>
+      <h2>现在就打开属于你的全球盘面。</h2>
+      <p>无需注册，无需配置密钥，几秒内开始跨市场盯盘或接入你的 AI Agent。</p>
+    </div>
+    <div class="hero-actions">
+      <a class="nav-cta" style="height:46px;padding:0 24px;font-size:14px" href="index.html">打开实时终端 ›</a>
+      <a class="btn-secondary" href="https://github.com/5777-wq/openfinlens" target="_blank" rel="noopener">查看 GitHub 源码</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-top">
+    <div>
+      <a class="brand" href="landing.html">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <polygon class="lm-dim" points="6,44 14.8,44 18.825,32.5 10.025,32.5"/>
+          <polygon class="lm-top" points="16.8,48 25.6,48 33.65,25 24.85,25"/>
+          <polygon class="lm-top" points="29,48 37.8,48 49,16 40.2,16"/>
+          <polygon class="lm-acc" points="44.35,39 53.15,39 58.05,25 49.25,25"/>
+        </svg>
+        <span>OpenFinLens</span>
+      </a>
+      <p style="margin-top:14px;font-size:13px;color:var(--ink-3);max-width:300px;line-height:1.6">
+        零依赖开源全球金融终端与免密钥 AI Agent 数据层。
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <h4>产品</h4>
+      <ul>
+        <li><a href="index.html">全球实时终端</a></li>
+        <li><a href="index.html#tab=cn">A 股全市场热力图</a></li>
+        <li><a href="index.html#tab=events">全球事件与概率</a></li>
+        <li><a href="index.html#tab=compare">基金与资产量化对比</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>开发者与 Agent</h4>
+      <ul>
+        <li><a href="docs/API.md">REST &amp; MCP 文档</a></li>
+        <li><a href="api/v1/index.json">静态 API 索引 JSON</a></li>
+        <li><a href="llms.txt">llms.txt 接入清单</a></li>
+        <li><a href="AGENTS.md">工程与设计宪法</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>生态</h4>
+      <ul>
+        <li><a href="https://github.com/5777-wq/openfinlens" target="_blank" rel="noopener">GitHub 仓库</a></li>
+        <li><a href="https://github.com/5777-wq/openfinlens/releases" target="_blank" rel="noopener">Android APK 发布页</a></li>
+        <li><a href="https://5777-wq.github.io/openfin-academy/" target="_blank" rel="noopener">OpenFin Academy 白话金融 ↗</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© 2026 OpenFinLens · MIT License · 纯客户端开源项目</span>
+    <div class="theme-seg" role="group" aria-label="界面主题">
+      <button type="button" data-set-theme="nexus" aria-pressed="true">深色</button>
+      <button type="button" data-set-theme="daylight" aria-pressed="false">浅色</button>
+    </div>
+  </div>
+
+  <p class="disclaimer">
+    风险与合规声明：OpenFinLens 仅聚合公开金融行情与披露数据，用于客观信息展示、技术统计与研究参考，可能存在源端延迟或降级，不提供任何交易执行、买卖建议或目标价预测。
+  </p>
+</footer>
+
+<script>
+(function () {
+  /* ---------------- 1. Theme Sync with index.html (gfd_settings) ---------------- */
+  function getTheme() {
+    return document.documentElement.dataset.theme === 'daylight' ? 'daylight' : 'nexus';
+  }
+  function applyTheme(t) {
+    var next = t === 'daylight' ? 'daylight' : 'nexus';
+    document.documentElement.dataset.theme = next;
+    document.documentElement.style.colorScheme = next === 'daylight' ? 'light' : 'dark';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = next === 'daylight' ? '#F4F4F2' : '#0B0B0B';
+    try {
+      var cur = JSON.parse(localStorage.getItem('gfd_settings') || '{}') || {};
+      cur.theme = next;
+      localStorage.setItem('gfd_settings', JSON.stringify(cur));
+    } catch (e) {}
+    syncThemeUI();
+    drawHeroStatic();
+  }
+  function syncThemeUI() {
+    var t = getTheme();
+    var topBtn = document.getElementById('topThemeBtn');
+    if (topBtn) topBtn.textContent = t === 'daylight' ? '深色' : '浅色';
+    document.querySelectorAll('[data-set-theme]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.setTheme === t ? 'true' : 'false');
+    });
+  }
+  document.getElementById('topThemeBtn').addEventListener('click', function () {
+    applyTheme(getTheme() === 'daylight' ? 'nexus' : 'daylight');
+  });
+  document.querySelectorAll('[data-set-theme]').forEach(function (b) {
+    b.addEventListener('click', function () { applyTheme(b.dataset.setTheme); });
+  });
+  if (window.MutationObserver) {
+    new MutationObserver(function () { syncThemeUI(); drawHeroStatic(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+  syncThemeUI();
+
+  /* ---------------- 2. Real Ascending OHLC Candlestick Canvas (from api/v1/klines/*.json) ---------------- */
+  var canvas = document.getElementById('heroCanvas');
+  var ctx = canvas.getContext('2d');
+  var ohlcEl = document.getElementById('heroOhlc');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rafId = 0;
+  var kState = {
+    sym: 'usINX', label: '标普500', period: 'week', n: 76,
+    rows: [], ema: [], hoverIdx: -1, revealStart: 0, cache: {},
+    plot: null
+  };
+
+  function computeEMA(rows, span) {
+    var k = 2 / (span + 1);
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var c = rows[i].close;
+      out.push(i === 0 ? c : c * k + out[i - 1] * (1 - k));
+    }
+    return out;
+  }
+
+  function updateOhlcReadout(idx) {
+    if (!ohlcEl || !kState.rows.length) return;
+    var r = kState.rows[idx >= 0 && idx < kState.rows.length ? idx : kState.rows.length - 1];
+    var pct = r.open ? ((r.close - r.open) / r.open * 100) : 0;
+    var sign = pct > 0 ? '+' : '';
+    ohlcEl.textContent = r.time + '  O ' + fmtPrice(r.open) + '  H ' + fmtPrice(r.high) +
+      '  L ' + fmtPrice(r.low) + '  C ' + fmtPrice(r.close) + ' (' + sign + pct.toFixed(2) + '%)';
+  }
+
+  function loadHeroKlines(sym, period, n, label) {
+    kState.sym = sym; kState.period = period; kState.n = n; kState.label = label; kState.hoverIdx = -1;
+    var key = sym + ':' + period + ':' + n;
+    function applyRows(rows) {
+      kState.rows = rows;
+      kState.ema = computeEMA(rows, 12);
+      kState.revealStart = performance.now();
+      updateOhlcReadout(-1);
+      drawHeroStatic();
+    }
+    if (kState.cache[key]) { applyRows(kState.cache[key]); return; }
+    fetch('api/v1/klines/' + encodeURIComponent(sym) + '.json')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var all = (j && j.data && j.data.periods && j.data.periods[period] && j.data.periods[period].rows) || [];
+        var sliced = all.slice(-n).filter(function (b) {
+          return b && isFinite(b.open) && isFinite(b.high) && isFinite(b.low) && isFinite(b.close);
+        });
+        if (sliced.length) {
+          kState.cache[key] = sliced;
+          applyRows(sliced);
+        }
+      })
+      .catch(function () {
+        if (ohlcEl) ohlcEl.textContent = '离线模式 · 打开终端查看实时 K 线';
+      });
+  }
+
+  function renderDepthField(ts) {
+    if (!canvas || !ctx) return;
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(320, Math.floor(rect.width));
+    var h = Math.max(320, Math.floor(rect.height));
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var rows = kState.rows;
+    if (!rows.length) return;
+
+    var light = getTheme() === 'daylight';
+    var compact = w < 780;
+    var now = ts || performance.now();
+    var revealT = reduced ? 1 : Math.min(1, Math.max(0, (now - kState.revealStart) / 900));
+    var easeReveal = 1 - Math.pow(1 - revealT, 3);
+    var visibleCount = Math.max(2, Math.round(rows.length * easeReveal));
+
+    /* Plot bounds: right-anchored editorial layout so left headline & meta stay 100% unobstructed */
+    var padRight = compact ? 16 : 74;
+    var padLeft = compact ? 14 : Math.max(w * 0.43, 560);
+    var padTop = compact ? h * 0.66 : h * 0.14;
+    var padBottom = compact ? 16 : h * 0.10;
+    var plotW = Math.max(180, w - padLeft - padRight);
+    var plotH = Math.max(140, h - padTop - padBottom);
+    kState.plot = { left: padLeft, top: padTop, w: plotW, h: plotH, count: rows.length };
+
+    var lo = Infinity, hi = -Infinity;
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].low < lo) lo = rows[i].low;
+      if (rows[i].high > hi) hi = rows[i].high;
+    }
+    var range = Math.max(1e-6, hi - lo);
+    lo -= range * 0.08;
+    hi += range * 0.08;
+    var spanP = hi - lo;
+    function yOf(price) { return padTop + (1 - (price - lo) / spanP) * plotH; }
+
+    var step = plotW / rows.length;
+    var bodyW = Math.max(2, Math.min(9, step * 0.62));
+
+    /* 1. Quiet horizontal price gridlines + right-axis numerals */
+    var ticks = compact ? 3 : 5;
+    ctx.font = '500 10.5px ui-monospace, "SF Mono", Consolas, monospace';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    for (var g = 0; g < ticks; g++) {
+      var frac = g / (ticks - 1);
+      var py = Math.round(padTop + frac * plotH) + 0.5;
+      var pVal = hi - frac * spanP;
+      ctx.strokeStyle = light ? 'rgba(0,0,0,0.055)' : 'rgba(255,255,255,0.045)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, py);
+      ctx.lineTo(w - padRight, py);
+      ctx.stroke();
+
+      if (!compact) {
+        ctx.fillStyle = light ? 'rgba(20,20,20,0.42)' : 'rgba(242,241,238,0.34)';
+        ctx.fillText(fmtPrice(pVal), w - padRight + 10, py);
+      }
+    }
+
+    /* 2. Soft editorial area wash under EMA trendline */
+    var ema = kState.ema;
+    if (visibleCount > 1) {
+      ctx.beginPath();
+      for (var e = 0; e < visibleCount; e++) {
+        var ex = padLeft + (e + 0.5) * step;
+        var ey = yOf(ema[e]);
+        if (e === 0) ctx.moveTo(ex, ey);
+        else ctx.lineTo(ex, ey);
+      }
+      ctx.lineTo(padLeft + (visibleCount - 0.5) * step, padTop + plotH);
+      ctx.lineTo(padLeft + 0.5 * step, padTop + plotH);
+      ctx.closePath();
+      var areaGrad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+      if (light) {
+        areaGrad.addColorStop(0, 'rgba(159, 72, 7, 0.08)');
+        areaGrad.addColorStop(1, 'rgba(159, 72, 7, 0.00)');
+      } else {
+        areaGrad.addColorStop(0, 'rgba(240, 165, 0, 0.09)');
+        areaGrad.addColorStop(1, 'rgba(240, 165, 0, 0.00)');
+      }
+      ctx.fillStyle = areaGrad;
+      ctx.fill();
+    }
+
+    /* 3. Authentic Japanese Candlesticks (Real OHLC wicks + bodies with smooth left-edge fade) */
+    for (var c = 0; c < visibleCount; c++) {
+      var b = rows[c];
+      var cx = Math.round(padLeft + (c + 0.5) * step) + 0.5;
+      var yH = yOf(b.high);
+      var yL = yOf(b.low);
+      var yO = yOf(b.open);
+      var yC = yOf(b.close);
+      var isUp = b.close >= b.open;
+      var isHovered = c === kState.hoverIdx;
+
+      /* Smooth horizontal fade on the leftmost 22% so headline space stays airy */
+      var u = c / Math.max(1, rows.length - 1);
+      var fade = compact ? (0.45 + 0.55 * u) : Math.min(1, 0.22 + u * 2.8);
+      if (isHovered) fade = 1;
+
+      var upCol = light ? 'rgba(196, 30, 48, ' : 'rgba(218, 66, 78, ';
+      var dnCol = light ? 'rgba(14, 118, 76, ' : 'rgba(32, 164, 108, ';
+      var col = isUp ? upCol : dnCol;
+
+      /* High-Low wick */
+      ctx.strokeStyle = col + (fade * (isHovered ? 1 : 0.78)).toFixed(3) + ')';
+      ctx.lineWidth = isHovered ? 1.5 : 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, yH);
+      ctx.lineTo(cx, yL);
+      ctx.stroke();
+
+      /* Open-Close body */
+      var topY = Math.min(yO, yC);
+      var bh = Math.max(1.5, Math.abs(yC - yO));
+      var bx = Math.round(cx - bodyW * 0.5);
+      ctx.fillStyle = col + (fade * (isHovered ? 1 : (isUp ? 0.88 : 0.72))).toFixed(3) + ')';
+      ctx.fillRect(bx, topY, Math.max(2, Math.round(bodyW)), bh);
+    }
+
+    /* 4. Crisp Terminal Amber EMA-12 Ascending Trendline */
+    if (visibleCount > 1) {
+      ctx.beginPath();
+      for (var m = 0; m < visibleCount; m++) {
+        var mx = padLeft + (m + 0.5) * step;
+        var my = yOf(ema[m]);
+        if (m === 0) ctx.moveTo(mx, my);
+        else ctx.lineTo(mx, my);
+      }
+      var lineGrad = ctx.createLinearGradient(padLeft, 0, padLeft + plotW, 0);
+      if (light) {
+        lineGrad.addColorStop(0, 'rgba(159, 72, 7, 0.22)');
+        lineGrad.addColorStop(0.35, 'rgba(159, 72, 7, 0.82)');
+        lineGrad.addColorStop(1, 'rgba(159, 72, 7, 1)');
+      } else {
+        lineGrad.addColorStop(0, 'rgba(240, 165, 0, 0.20)');
+        lineGrad.addColorStop(0.35, 'rgba(240, 165, 0, 0.82)');
+        lineGrad.addColorStop(1, 'rgba(240, 165, 0, 1)');
+      }
+      ctx.strokeStyle = lineGrad;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+
+    /* 5. Live Terminal Close Line, Breathing Amber Beacon & Right-Axis Price Tag */
+    var lastBar = rows[visibleCount - 1];
+    var lastX = padLeft + (visibleCount - 0.5) * step;
+    var lastY = yOf(lastBar.close);
+
+    ctx.setLineDash([3, 4]);
+    ctx.strokeStyle = light ? 'rgba(159, 72, 7, 0.45)' : 'rgba(240, 165, 0, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padLeft, Math.round(lastY) + 0.5);
+    ctx.lineTo(w - padRight, Math.round(lastY) + 0.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    var pulse = reduced ? 0 : (Math.sin(now * 0.0032) * 0.5 + 0.5);
+    var haloR = 14 + pulse * 10;
+    var halo = ctx.createRadialGradient(lastX, lastY, 1, lastX, lastY, haloR);
+    halo.addColorStop(0, light ? 'rgba(159, 72, 7, 0.34)' : 'rgba(240, 165, 0, 0.38)');
+    halo.addColorStop(1, light ? 'rgba(159, 72, 7, 0)' : 'rgba(240, 165, 0, 0)');
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, haloR, 0, Math.PI * 2);
+    ctx.fillStyle = halo;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = light ? '#9F4807' : '#F0A500';
+    ctx.fill();
+
+    if (!compact) {
+      var tagTxt = fmtPrice(lastBar.close);
+      var tagW = 62, tagH = 20;
+      var tagX = w - padRight + 6;
+      var tagY = Math.round(lastY - tagH / 2);
+      ctx.fillStyle = light ? '#9F4807' : '#F0A500';
+      ctx.fillRect(tagX, tagY, tagW, tagH);
+      ctx.fillStyle = light ? '#FFFFFF' : '#0B0B0B';
+      ctx.font = '600 10.5px ui-monospace, "SF Mono", Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tagTxt, tagX + tagW / 2, tagY + tagH / 2 + 0.5);
+    }
+
+    /* 6. Interactive Hover Crosshair */
+    if (!compact && kState.hoverIdx >= 0 && kState.hoverIdx < visibleCount) {
+      var hb = rows[kState.hoverIdx];
+      var hx = Math.round(padLeft + (kState.hoverIdx + 0.5) * step) + 0.5;
+      var hy = Math.round(yOf(hb.close)) + 0.5;
+      ctx.setLineDash([2, 3]);
+      ctx.strokeStyle = light ? 'rgba(20,20,20,0.28)' : 'rgba(242,241,238,0.32)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(hx, padTop);
+      ctx.lineTo(hx, padTop + plotH);
+      ctx.moveTo(padLeft, hy);
+      ctx.lineTo(w - padRight, hy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  function drawHeroStatic() { renderDepthField(performance.now()); }
+  function loop(ts) {
+    renderDepthField(ts);
+    if (!reduced) rafId = requestAnimationFrame(loop);
+  }
+  canvas.addEventListener('pointermove', function (e) {
+    if (!kState.plot || !kState.rows.length || window.innerWidth < 960) return;
+    var rect = canvas.getBoundingClientRect();
+    var x = e.clientX - rect.left;
+    if (x < kState.plot.left || x > kState.plot.left + kState.plot.w) {
+      if (kState.hoverIdx !== -1) { kState.hoverIdx = -1; updateOhlcReadout(-1); drawHeroStatic(); }
+      return;
+    }
+    var idx = Math.floor((x - kState.plot.left) / (kState.plot.w / kState.plot.count));
+    idx = Math.max(0, Math.min(kState.rows.length - 1, idx));
+    if (idx !== kState.hoverIdx) {
+      kState.hoverIdx = idx;
+      updateOhlcReadout(idx);
+      drawHeroStatic();
+    }
+  });
+  canvas.addEventListener('pointerleave', function () {
+    if (kState.hoverIdx !== -1) { kState.hoverIdx = -1; updateOhlcReadout(-1); drawHeroStatic(); }
+  });
+  var kSwitch = document.getElementById('heroKSwitch');
+  if (kSwitch) {
+    kSwitch.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-ksym]');
+      if (!btn) return;
+      kSwitch.querySelectorAll('[data-ksym]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      loadHeroKlines(btn.dataset.ksym, btn.dataset.kper, Number(btn.dataset.kn) || 72, btn.textContent.trim());
+    });
+  }
+  window.addEventListener('resize', drawHeroStatic, { passive: true });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    else if (!document.hidden && !reduced && !rafId) { rafId = requestAnimationFrame(loop); }
+  });
+  loadHeroKlines('usINX', 'week', 76, '标普500');
+  if (reduced) drawHeroStatic();
+  else rafId = requestAnimationFrame(loop);
+
+  /* ---------------- 3. Real Data Loader (api/v1/quotes/latest.json) ---------------- */
+  var state = { quotes: [], asof: '', mkt: 'cn' };
+
+  function fmtPrice(v) {
+    if (v == null || !isFinite(v)) return '--';
+    var abs = Math.abs(v);
+    if (abs >= 1000) return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (abs >= 1) return v.toFixed(2);
+    return v.toFixed(4);
+  }
+  function fmtPct(v) {
+    if (v == null || !isFinite(v)) return '--';
+    return (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+  }
+  function tileColor(pct) {
+    if (pct == null || !isFinite(pct) || Math.abs(pct) < 0.05) return 'var(--flat-tile)';
+    if (pct >= 2) return 'var(--up-tile-hi)';
+    if (pct > 0) return 'var(--up-tile)';
+    if (pct <= -2) return 'var(--down-tile-hi)';
+    return 'var(--down-tile)';
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function renderFoldTicker() {
+    var el = document.getElementById('foldTicker');
+    var picks = ['usINX', 'usIXIC', 'usDJI', 'sh600519', 'hk00700', 'usNVDA', 'usAAPL', 'BTCUSDT', 'ETHUSDT', 'SOLUSDT'];
+    var bySym = {};
+    state.quotes.forEach(function (q) { bySym[q.symbol] = q; });
+    var list = picks.map(function (s) { return bySym[s]; }).filter(Boolean);
+    if (!list.length) list = state.quotes.slice(0, 10);
+    el.innerHTML = list.map(function (q) {
+      var cls = q.changePct > 0 ? 'up' : (q.changePct < 0 ? 'down' : '');
+      return '<a class="ft-item" href="index.html#sym=' + encodeURIComponent(q.symbol) + '">' +
+        '<span class="ft-name">' + esc(q.name) + '</span>' +
+        '<span class="ft-price num">' + fmtPrice(q.price) + '</span>' +
+        '<span class="ft-pct num ' + cls + '">' + fmtPct(q.changePct) + '</span>' +
+      '</a>';
+    }).join('');
+  }
+
+  /* Clean recursive binary treemap layout (zero deps, deterministic 0px rectangles) */
+  function layoutTreemap(items, x, y, w, h, out) {
+    if (!items.length || w <= 1 || h <= 1) return;
+    if (items.length === 1) {
+      out.push({ item: items[0], x: x, y: y, w: w, h: h });
+      return;
+    }
+    var total = items.reduce(function (s, it) { return s + it._w; }, 0);
+    var acc = 0, split = 0;
+    for (var i = 0; i < items.length - 1; i++) {
+      acc += items[i]._w;
+      split = i + 1;
+      if (acc >= total * 0.5) break;
+    }
+    var left = items.slice(0, split);
+    var right = items.slice(split);
+    var ratio = acc / (total || 1);
+    if (w >= h) {
+      var lw = w * ratio;
+      layoutTreemap(left, x, y, lw, h, out);
+      layoutTreemap(right, x + lw, y, w - lw, h, out);
+    } else {
+      var lh = h * ratio;
+      layoutTreemap(left, x, y, w, lh, out);
+      layoutTreemap(right, x, y + lh, w, h - lh, out);
+    }
+  }
+
+  function renderMarketCanvas() {
+    var mkt = state.mkt;
+    var rows = state.quotes.filter(function (q) { return q.market === mkt && q.price != null; });
+    rows.sort(function (a, b) { return Math.abs(b.changePct || 0) - Math.abs(a.changePct || 0); });
+    var top = rows.slice(0, 14).map(function (q, idx) {
+      return Object.assign({}, q, { _w: Math.max(1.2, 5.2 - idx * 0.28 + Math.min(3, Math.abs(q.changePct || 0))) });
+    });
+
+    var stage = document.getElementById('treemapStage');
+    var rects = [];
+    layoutTreemap(top, 0, 0, 100, 100, rects);
+    stage.innerHTML = rects.map(function (r) {
+      var small = (r.w < 19 || r.h < 19) ? ' sm' : '';
+      return '<a class="tm-tile' + small + '" href="index.html#sym=' + encodeURIComponent(r.item.symbol) + '" ' +
+        'style="left:' + r.x.toFixed(2) + '%;top:' + r.y.toFixed(2) + '%;width:' + r.w.toFixed(2) + '%;height:' + r.h.toFixed(2) + '%;background:' + tileColor(r.item.changePct) + ';">' +
+        '<span class="tm-name">' + esc(r.item.name) + '</span>' +
+        '<span class="tm-pct num">' + fmtPct(r.item.changePct) + '</span>' +
+      '</a>';
+    }).join('');
+
+    document.getElementById('tmCount').textContent = rows.length + ' 只标的 · 仓库实时快照';
+    document.getElementById('openMktLink').href = 'index.html#tab=' + encodeURIComponent(mkt);
+
+    var desk = document.getElementById('deskList');
+    desk.innerHTML = rows.slice(0, 8).map(function (q) {
+      var cls = q.changePct > 0 ? 'up' : (q.changePct < 0 ? 'down' : '');
+      return '<a class="desk-row" href="index.html#sym=' + encodeURIComponent(q.symbol) + '">' +
+        '<span class="dr-main"><span class="dr-name">' + esc(q.name) + '</span><span class="dr-sym">' + esc(q.symbol) + '</span></span>' +
+        '<span class="dr-price num">' + fmtPrice(q.price) + '</span>' +
+        '<span class="dr-pct num ' + cls + '">' + fmtPct(q.changePct) + '</span>' +
+      '</a>';
+    }).join('');
+  }
+
+  document.getElementById('mktTabs').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-mkt]');
+    if (!btn) return;
+    state.mkt = btn.dataset.mkt;
+    this.querySelectorAll('[data-mkt]').forEach(function (b) {
+      b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+    });
+    renderMarketCanvas();
+  });
+
+  fetch('api/v1/quotes/latest.json')
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      state.quotes = (j && j.data && Array.isArray(j.data.quotes)) ? j.data.quotes : [];
+      state.asof = (j && j.meta && j.meta.asof) ? j.meta.asof.slice(0, 16).replace('T', ' ') + ' UTC' : '';
+      document.getElementById('snapMeta').textContent = state.asof ? ('快照时间 ' + state.asof) : '静态快照就绪';
+      renderFoldTicker();
+      renderMarketCanvas();
+    })
+    .catch(function () {
+      document.getElementById('snapMeta').textContent = '离线模式 · 打开终端直连行情';
+      document.getElementById('foldTicker').innerHTML =
+        '<a class="ft-item" href="index.html"><span class="ft-name">直连实时行情请进入完整终端 ›</span></a>';
+    });
+
+  /* ---------------- 4. AI Agent Code Switcher & Copy ---------------- */
+  var SNIPPETS = {
+    mcp: {
+      raw: '{\n  "mcpServers": {\n    "openfinlens": {\n      "command": "node",\n      "args": ["/path/to/openfinlens/mcp/server.mjs"]\n    }\n  }\n}',
+      html: '<span class="tok-com">// 写入 Claude Code / Cursor / Windsurf 的 MCP 配置（零依赖，无需 npm install）</span>\n' +
+        '{\n' +
+        '  <span class="tok-key">"mcpServers"</span>: {\n' +
+        '    <span class="tok-key">"openfinlens"</span>: {\n' +
+        '      <span class="tok-key">"command"</span>: <span class="tok-str">"node"</span>,\n' +
+        '      <span class="tok-key">"args"</span>: [<span class="tok-str">"/path/to/openfinlens/mcp/server.mjs"</span>]\n' +
+        '    }\n' +
+        '  }\n' +
+        '}\n\n' +
+        '<span class="tok-com">// 零依赖 stdio MCP 服务 · 11 只读数据工具\n// get_quotes · get_klines · get_events …</span>'
+    },
+    rest: {
+      raw: 'curl -s https://5777-wq.github.io/openfinlens/api/v1/quotes/latest.json | jq ".meta"',
+      html: '<span class="tok-com"># 零认证、CORS 全开放的静态 REST API（OpenAPI 3.1）</span>\n' +
+        '<span class="tok-key">curl</span> -s <span class="tok-str">https://5777-wq.github.io/openfinlens/api/v1/quotes/latest.json</span>\n\n' +
+        '<span class="tok-com">// 统一返回信封：永远显式暴露时间口径与新鲜度</span>\n' +
+        '{\n' +
+        '  <span class="tok-key">"ok"</span>: <span class="tok-num">true</span>,\n' +
+        '  <span class="tok-key">"meta"</span>: { <span class="tok-key">"asof"</span>: <span class="tok-str">"2026-11-10T02:58:08Z"</span>, <span class="tok-key">"stale"</span>: <span class="tok-num">false</span> },\n' +
+        '  <span class="tok-key">"data"</span>: { <span class="tok-key">"count"</span>: <span class="tok-num">165</span>, <span class="tok-key">"quotes"</span>: [ … ] }\n' +
+        '}'
+    }
+  };
+  var activeCode = 'mcp';
+  var codeBlock = document.getElementById('codeBlock');
+  var copyBtn = document.getElementById('copyCodeBtn');
+
+  function renderCode() { codeBlock.innerHTML = SNIPPETS[activeCode].html; }
+  document.getElementById('codeTabs').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-code]');
+    if (!btn) return;
+    activeCode = btn.dataset.code;
+    this.querySelectorAll('[data-code]').forEach(function (b) {
+      b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+    });
+    renderCode();
+  });
+  copyBtn.addEventListener('click', function () {
+    var text = SNIPPETS[activeCode].raw;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        copyBtn.textContent = '已复制 ✓';
+        setTimeout(function () { copyBtn.textContent = '复制命令'; }, 1600);
+      });
+    }
+  });
+  renderCode();
+})();
+</script>
+</body>
+</html>

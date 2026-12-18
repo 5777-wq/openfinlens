@@ -1,68 +1,41 @@
 <!DOCTYPE html>
-<!-- UI v2：一套语言两个模式。首帧静态写 nexus（深空，默认），JS 起来后按存量设置修正；
-     存量里可能是旧皮肤名（swiss/dark/…/random），app.js 的 applyTheme 会 sanitize 到 nexus。 -->
-<html lang="zh-CN" data-theme="daylight">
+<html lang="zh-CN" data-theme="nexus">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
 <title>OpenFinLens · 全球金融看板</title>
-<meta name="description" content="全球金融情报终端：A股/港股/美股/加密/外汇/指数/大宗商品/宏观利率，3D 全球事件地图、热力图、K线事件标记、龙虎榜资金动向、新闻流与产业链。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%2335e1ff'/%3E%3C/svg%3E">
-<!-- PWA：手机浏览器"添加到主屏幕"后以独立窗口+品牌图标运行（个人主体上不了小程序 web-view 的替代体验） -->
+<meta name="description" content="纯前端开源全球金融终端：A股/港股/美股/加密/外汇/商品/宏观利率、全市场热力图、K线与技术指标、预测市场、龙虎榜、产业链，自带静态 REST API 与零依赖 MCP Server。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230D0D0D'/%3E%3Cpolygon points='6,44 14.8,44 18.825,32.5 10.025,32.5' fill='%237A7A7A'/%3E%3Cpolygon points='16.8,48 25.6,48 33.65,25 24.85,25' fill='%23F0F0F0'/%3E%3Cpolygon points='29,48 37.8,48 49,16 40.2,16' fill='%23F0F0F0'/%3E%3Cpolygon points='44.35,39 53.15,39 58.05,25 49.25,25' fill='%23F0A500'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<meta name="theme-color" content="#ffffff">
-<!-- 设计语言四件套字体：Inter (瑞士) / Jost (包豪斯) / Newsreader + Instrument Sans (纸感) / Righteous (孟菲斯)。
-     系统回退栈已在 CSS 内补全，Google Fonts 加载失败时也不会塌。
-     字体 CSS 非阻塞加载（preload + media 切换）：跨境链路慢时不再阻塞首屏渲染，
-     display=swap 保证字体到达前后都有字；禁 JS 时由 noscript 回退为阻塞加载 -->
-<!-- v3.3 首屏提速：行情源预连接（DNS+TLS 握手提前做，首屏 fetch 少 1~2 个 RTT）。
-     只挑首屏真正会打的四个域名，多了反而抢连接。 -->
+<meta name="theme-color" content="#0D0D0D">
 <link rel="preconnect" href="https://qt.gtimg.cn">
-<link rel="preconnect" href="https://web.ifzq.gtimg.cn">
-<link rel="preconnect" href="https://push2.eastmoney.com">
-<link rel="preconnect" href="https://push2his.eastmoney.com">
-<link rel="dns-prefetch" href="//qt.gtimg.cn">
-<link rel="dns-prefetch" href="//push2.eastmoney.com">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style"
-  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" media="print" onload="this.media='all'"
-  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<noscript>
-<link rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-</noscript>
+<link rel="preconnect" href="https://push2delay.eastmoney.com" crossorigin>
+<link rel="preconnect" href="https://push2.eastmoney.com" crossorigin>
+<link rel="preconnect" href="https://data-api.binance.vision" crossorigin>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OpenFinLens">
-<!-- 开屏（splash）于 2026-09-15 移除：进度条 + "正在连接行情源…" 是落地页语法，
-     对数据终端来说只是把数据推迟 0.6~2.6s 才显示。现在首屏骨架（.sk）直接可见。 -->
-<!-- v3.4 首屏提速：5 个 CSS 层合成 1 个（css/bundle.css）。
-     原来是 5 个渲染阻塞请求、合计 88KB(gzip)，最后一个文件把 FCP 卡在 1.1s（TTFB 才 0.5s）；
-     合成 1 个、再去注释压空白后 ≈34KB。层叠顺序不变（style → shell → market → panels → motion），
-     源码仍分层放 css/ 与 css/ui/，改完样式跑 `node _scripts/build-css.mjs`。 -->
-<link rel="stylesheet" href="css/bundle.css?v=20261217a">
+<script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='daylight'){document.documentElement.dataset.theme='daylight';document.documentElement.style.colorScheme='light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#F4F4F2';}}catch(e){}})();</script>
+<link rel="stylesheet" href="css/bundle.css?v=20261218a">
 </head>
 <body data-updown="red">
+<a class="skip-link" href="#main">跳到主内容</a>
 
-<!-- 顶栏（UI v2）：左品牌 → 中一级入口（滑动胶囊指示器）→ 右命令/状态/设置。
-     一级入口：12 旧 key → 6 一级（ussig 为第 6 个，见 js/ui/navmap.js），
-     内部 state.tab 仍是旧 12 个 key（由 js/ui/navmap.js 做纯函数映射），深链与既有模块不受影响。 -->
 <header class="topbar">
   <a class="logo" id="brandHome" href="#tab=market&amp;sub=all" title="OpenFinLens · 回到市场总览">
     <span class="logo-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4"
-           stroke-linecap="round" stroke-linejoin="round"><path d="M5 16.5 L10 11 L13.6 14 L19 7.6"/></svg>
+      <svg viewBox="0 0 64 64" fill="none">
+        <polygon class="lm-dim" points="6,44 14.8,44 18.825,32.5 10.025,32.5"/>
+        <polygon class="lm-top" points="16.8,48 25.6,48 33.65,25 24.85,25"/>
+        <polygon class="lm-top" points="29,48 37.8,48 49,16 40.2,16"/>
+        <polygon class="lm-acc" points="44.35,39 53.15,39 58.05,25 49.25,25"/>
+      </svg>
     </span>
     <span class="logo-word">OpenFinLens</span>
   </a>
-  <!-- 一级栏用 role=tablist + roving tabindex（同一时刻只有一个在 Tab 序里，方向键横向移动）。
-       .nav-ink 是那枚滑动的胶囊高亮：app.js 用 transform/width 把它定位到当前一级，
-       动效交给 css/ui/04-motion.css（motion 层会接管已存在的 .nav-ink，不重复创建）。 -->
   <div class="primary-nav" id="primaryNav" role="tablist" aria-label="一级板块">
     <span class="nav-ink" id="navInk" aria-hidden="true"></span>
     <button class="nav-primary active" id="pnav-market" data-primary="market" role="tab" aria-controls="view-market" aria-selected="true" tabindex="0">市场</button>
@@ -73,20 +46,18 @@
     <button class="nav-primary" id="pnav-ussig" data-primary="ussig" role="tab" aria-controls="view-ussig" aria-selected="false" tabindex="-1">美股信号</button>
   </div>
   <div class="topbar-actions">
+    <a class="topbar-link" id="landingLink" href="landing.html"
+       title="OpenFinLens 产品官网与 AI Agent 概览">官网</a>
     <a class="topbar-link" id="academyLink" href="academy/" target="_blank" rel="noopener"
        title="白话金融 OpenFin Academy · 给小白和家庭的金融说明书">白话金融 ↗</a>
     <a class="topbar-link" href="desktop.html" title="轻量桌面版：多栏自选盘 + K线 + 新闻 + 美股信号">桌面版</a>
     <div class="search-wrap">
       <span class="search-icon" aria-hidden="true">⌕</span>
-      <!-- role=combobox：searchbox 角色不支持 aria-expanded / aria-autocomplete，
-           不加 combobox 的话读屏不知道这是个可展开的候选框。
-           ↑↓ 用 aria-activedescendant 指向当前选中项（焦点始终留在输入框）。 -->
       <input id="searchInput" class="search-input" type="search" placeholder="搜索代码 / 名称"
              autocomplete="off" aria-label="搜索行情" role="combobox" aria-expanded="false"
              aria-controls="searchResults" aria-autocomplete="list" aria-activedescendant="">
       <div id="searchResults" class="search-results" role="listbox" aria-label="搜索结果"></div>
     </div>
-    <!-- 命令面板入口：按钮只是可见入口，⌘K / Ctrl+K 由 js/ui/command.js 全局绑定 -->
     <button id="cmdOpen" class="cmd-btn" type="button" title="命令面板（⌘K / Ctrl+K）" aria-keyshortcuts="Control+K Meta+K"
             aria-haspopup="dialog" aria-controls="cmdPalette" aria-expanded="false">
       <span class="cmd-btn-key" aria-hidden="true">⌘K</span>
@@ -106,20 +77,14 @@
       <div id="alertList" class="al-list"></div>
       <p class="al-hint" id="alertHint"></p>
     </div>
+    <button id="themeToggle" class="icon-btn theme-btn" type="button" title="切换到日光模式" aria-label="切换到日光模式" aria-pressed="true">☀</button>
     <button id="settingsBtn" class="icon-btn" title="设置" aria-label="设置">设置</button>
   </div>
 </header>
 
-<!-- 二级 segmented control：只在当前一级有 ≥2 个子项时出现（市场/资产），
-     单子项的一级（事件/基金/洞察）不为了"有导航"而造导航。
-     12 个按钮仍是 state.tab 的唯一控制器（id/data-tab/aria 与旧版完全一致），
-     显隐与顺序由 app.js 按 Navmap.childrenOf(当前一级) ∩ tabscope 配置落地。 -->
 <div class="subbar" id="subbar" hidden>
   <div class="subbar-inner">
     <nav class="tabs subnav-tabs" id="tabs" role="tablist" aria-label="二级板块">
-      <!-- 每个 tab 有自己的 id：面板用 aria-labelledby 指向**当前**那个 tab，
-           六个市场 tab 共用一个面板时读屏才不会一直念"全球市场"。
-           tabindex 由 app.js 的 roving tabindex 维护（同一时刻只有一个在 Tab 序里）。 -->
       <button class="tab active" id="tab-all" data-tab="all" role="tab" aria-selected="true" aria-controls="view-market" tabindex="0">全部</button>
       <button class="tab" id="tab-cn" data-tab="cn" role="tab" aria-selected="false" aria-controls="view-market" tabindex="-1">A股</button>
       <button class="tab" id="tab-hk" data-tab="hk" role="tab" aria-selected="false" aria-controls="view-market" tabindex="-1">港股</button>
@@ -136,8 +101,6 @@
   </div>
 </div>
 
-<!-- 吸顶全球指数跑马条（TradingView ticker tape 的终端版）：数据零额外请求，
-     全部来自已轮询的 universe 指数；点击任一格进该指数详情。窄屏隐藏（顶栏已两行）。 -->
 <div class="tape" id="tape" role="group" aria-label="全球指数速览"></div>
 
 <noscript>
@@ -155,30 +118,14 @@
       <h1 class="page-title" id="marketTitle">全球市场</h1>
       <p class="page-sub" id="marketSub">加载中…</p>
     </div>
-    <!-- 全球总览（大指数 + 全球指数条）只在「全部」出现；A股/港股/美股/宏观只看各自的分区 -->
     <div id="globalOverview">
-      <!-- 市场简报：首屏先给答案（全球几涨几跌 + A股全市场什么温度），再给详情。
-           仪表条语言（终端顶部的 annunciator panel）：左标签 / 中间连续分布条 / 右数字。
-           零新增请求：全球指数用已加载的指数行情，A股用宽度调度器已算好的结果。 -->
-      <!-- v3（2026-11-09）：市场简报带已删除。它把「全球指数几涨几跌」和「A股宽度」
-           用两条长条再讲一遍，与下方指数卡完全重复；用户原话「这个玩意啥用都没有」。
-           市场宽度仍在「市场 → 情绪」分区里完整保留。 -->
       <div class="hero-cap" id="heroCap" hidden></div>
-      <!-- v3.3：骨架写进静态 HTML。JS 执行前（慢网下可能 1~2s）先给位置和呼吸感，
-           否则首屏是一块空白，看起来像页面坏了。数据一到由 renderHero 整块替换。 -->
       <div class="hero" id="heroStrip" role="group" aria-label="关键指数"><div class="hero-cell"><div class="sk sk-hero-a"></div><div class="sk sk-hero-b"></div><div class="sk sk-hero-c"></div></div><div class="hero-cell"><div class="sk sk-hero-a"></div><div class="sk sk-hero-b"></div><div class="sk sk-hero-c"></div></div><div class="hero-cell"><div class="sk sk-hero-a"></div><div class="sk sk-hero-b"></div><div class="sk sk-hero-c"></div></div><div class="hero-cell"><div class="sk sk-hero-a"></div><div class="sk sk-hero-b"></div><div class="sk sk-hero-c"></div></div></div>
       <div class="globe-grid" id="globeBar" aria-label="全球指数"><span class="gcell gcell-sk"><i class="sk"></i><i class="sk"></i></span><span class="gcell gcell-sk"><i class="sk"></i><i class="sk"></i></span><span class="gcell gcell-sk"><i class="sk"></i><i class="sk"></i></span><span class="gcell gcell-sk"><i class="sk"></i><i class="sk"></i></span><span class="gcell gcell-sk"><i class="sk"></i><i class="sk"></i></span><span class="gcell gcell-sk"><i class="sk"></i><i class="sk"></i></span></div>
     </div>
 
-    <!-- ===== 分区导航：一级 tab → 二级分区 =====
-         原来 view-market 里十来个板块纵向平铺，滚三四屏才能看完，信息熵过高。
-         现在把"结论层"（简报带 + 关键指数 + 全球指数条）留在上面常驻，
-         下面的重内容收成分区：概览 / 焦点 / 热力图 / 情绪 / 披露。
-         分区按钮按当前 tab 实际有内容的分区动态生成（app.js 的 syncZones），
-         只有一个分区时整条栏隐藏——不为了"有导航"而造导航。 -->
     <nav class="zone-bar" id="zoneBar" role="tablist" aria-label="市场分区切换" hidden></nav>
 
-    <!-- ===== 我的自选（首屏下方独立板块：用户要求"先指数、再自选"）===== -->
     <div class="section" id="watchSection" data-zone="overview" hidden>
       <div class="section-head">
         <h2 class="section-title">我的自选</h2>
@@ -191,9 +138,6 @@
 
     <div id="cardWall" data-zone="overview"></div>
 
-    <!-- ===== Movers 三榜（涨幅榜 / 跌幅榜 / 成交额榜）：TradingView 式"零配置预设"，
-         数据复用热力图的全市场行（state.heatItems），不新增任何网络请求。
-         只在 A股/港股/美股 tab 显示（全部/加密/宏观无全市场行）。 ===== -->
     <div class="section" id="moversSection" data-zone="focus" hidden data-fold>
       <div class="section-head">
         <h2 class="section-title" id="moversTitle">市场焦点</h2>
@@ -209,22 +153,13 @@
         <span class="section-sub" id="heatSub">—</span>
       </div>
       <div class="heat-toolbar">
-        <!-- 市场切换组：只在「全部」页出现（一级 tab 已经定死市场时再给一套是矛盾的，
-             见 js/marketscope.js）。app.js 按 tab 显隐这组按钮。
-             用 chip 而非 pill：它和事件页的类型筛选是同一语义（从一组里选一个），
-             而旁边的「面积/范围」是参数切换（.pill）——两种语义不能长得一样。 -->
         <span class="heat-mkt-switch" id="heatMktSwitch">
           <button class="chip active" data-heat="cn">A股全市场</button>
           <button class="chip" data-heat="hk">港股全市场</button>
           <button class="chip" data-heat="us">美股全市场</button>
           <button class="chip crypto-only" data-heat="crypto">加密市值</button>
         </span>
-        <!-- 市场标签：具体市场页显示它，说明"这张图是谁的"。
-             两个元素互斥出现（见 js/marketscope.js 的 showsMarketSwitcher）。 -->
         <span class="heat-mkt-tag" id="heatMktTag" hidden></span>
-        <!-- 指数成分筛选（Coinglass 式）：只属于美股模式，app.js 按 heatMode 显隐。
-             语义与左侧市场切换相同（从一组里选一个），同样用 chip。
-             清单在 js/data/us-indexes.js，季度级手工刷新。 -->
         <span class="heat-mkt-switch" id="heatIdxSwitch" hidden>
           <button class="chip active" data-usidx="all">市值 Top500</button>
           <button class="chip" data-usidx="sp500">标普500</button>
@@ -241,9 +176,6 @@
       </div>
       <div class="heat-wrap" id="heatWrap">
         <div class="sk heat-sk" id="heatSk" aria-hidden="true"></div>
-        <!-- 热力图是本站核心视图，canvas 对读屏和纯键盘用户等于不存在：
-             给它 tabindex + 键盘操作（←→↑↓ 移动游标、+/- 缩放、Home 复位），
-             游标所在格由下面的 aria-live 播报。表格视图是它的等价替代。 -->
         <canvas id="heatCanvas" role="img" tabindex="0"
                 aria-label="市场涨跌热力图。方向键移动游标，加号减号缩放，Home 复位；也可以切换到表格视图。"
                 aria-describedby="heatHint"></canvas>
@@ -251,13 +183,10 @@
         <div class="heat-hint" id="heatHint">缩放：滚轮 / + - 键 · 平移：拖拽 / 方向键 · 复位：右键 / Home 键 · 也可切「表格视图」</div>
         <div class="heat-tip" id="heatTip"></div>
       </div>
-      <!-- 键盘/读屏用户读热力图的等价入口：Top 涨/跌榜的表格（数据同源，零新增请求） -->
       <div id="heatTable" class="heat-table" hidden></div>
-      <!-- 游标播报区：只播当前选中格（名称 + 涨跌幅 + 方向） -->
       <div id="heatCursorLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     </div>
 
-    <!-- ========== 情绪与市场宽度（原独立「情绪」tab 并入 A股板块底部） ========== -->
     <div class="section" id="moodPanel" data-zone="sentiment" hidden data-fold>
       <div class="section-head">
         <h2 class="section-title">情绪与市场宽度</h2>
@@ -290,19 +219,14 @@
       </div>
     </div>
 
-    <!-- ===== 加密宽度：只在 加密 tab 显示（原挂在 A股 的"情绪与市场宽度"里，与 A股 无关）===== -->
     <div id="cryptoMoodPanel" data-zone="sentiment" hidden style="margin-bottom:var(--sp-32)">
       <div class="mood-crypto crypto-only" id="moodCrypto"></div>
     </div>
 
-    <!-- ===== 美股宽度：只在 美股 tab 显示（同上）===== -->
     <div id="usMoodPanel" data-zone="sentiment" hidden style="margin-bottom:var(--sp-32)">
       <div class="mood-crypto" id="moodUS"></div>
     </div>
 
-    <!-- ===== A股披露类：席位动向 / 今日龙虎榜 / 基金持仓（原"聪明钱"tab，按市场归位）=====
-         三块竖排会让这一屏越滚越长，所以用子页按钮切换（用户要求"别都堆在一起"）。
-         按钮 data-fundssub="<key>" ↔ 内容 data-fundspane="<key>"，由 app.js 统一切换。 -->
     <div id="aFundsPanel" data-zone="disclosure" hidden>
       <div class="heat-toolbar" id="aFundsBar" role="tablist" aria-label="A股披露数据切换">
         <button class="pill active" data-fundssub="seat" role="tab" aria-selected="true">席位动向</button>
@@ -348,8 +272,6 @@
       </div>
     </div>
 
-    <!-- ===== 美股披露类：机构 13F / 因子 ETF 持仓（原"聪明钱"tab，仅 美股 tab 显示）
-         两块数据性质不同（季度 SEC 披露 vs 日更官方持仓），竖排堆一屏会乱——分子页 ===== -->
     <div id="usFundsPanel" data-zone="disclosure" hidden>
       <div class="heat-toolbar" id="usFundsBar" role="tablist" aria-label="美股披露数据切换">
         <button class="pill active" data-fundssub="13f" role="tab" aria-selected="true">机构 13F</button>
@@ -397,9 +319,6 @@
       </div>
     </div>
 
-    <!-- ===== 港股披露类：南向（港股通）持股，仅 港股 tab 显示 =====
-         注：港股没有美股 13F 那种可按机构拆分的免费结构化披露——HKEX 权益披露只有 HTML 交互，
-         CCASS 明细虽细但使用条款 2.3 明文禁止程序化访问。所以这一块是**通道合计**口径，如实标注。 -->
     <div id="hkFundsPanel" data-zone="disclosure" hidden>
       <div class="section" data-fold id="sbSection">
         <div class="section-head">
@@ -417,8 +336,6 @@
   <section class="view tab-panel" id="view-detail" role="tabpanel" tabindex="-1" aria-label="标的详情">
     <div class="detail-head">
       <button class="back-btn" id="detailBack">← 返回</button>
-      <!-- 页内最高层级用 h1 承载（视觉样式不变）：详情页原来直接跳到 h2，
-           读屏用户拿不到"这一页是什么"的第一层标题。 -->
       <h1 class="detail-name" id="detailName">—</h1>
       <span class="detail-code num" id="detailCode"></span>
       <span class="detail-price num" id="detailPrice">--</span>
@@ -440,12 +357,10 @@
         <span class="ma-wrap">
           <button class="pill active" id="maToggle" title="指标设置：主图叠加指标可增删，副图指标可增删排序（最多 3 个）">指标 ▾</button>
           <span class="ma-menu" id="maMenu" hidden>
-            <!-- 副图指标：成交量 / RSI / MACD（TradingView 的主图+副图模型） -->
             <div class="ma-sec">
               <div class="ma-sec-t">副图指标</div>
               <div class="ma-pane" id="maPaneBox"></div>
             </div>
-            <!-- 主图叠加指标：可增删（原来固定 6 槽，只能开关与改周期） -->
             <div class="ma-sec">
               <div class="ma-sec-t">主图指标</div>
               <div class="ma-lines" id="maLinesBox"></div>
@@ -454,7 +369,6 @@
             </div>
           </span>
         </span>
-        <!-- 价格标尺（普通/对数/百分比）：TradingView 同款三档；打开菜单时按当前档位回显 -->
         <span class="ma-wrap">
           <button class="pill" id="scaleToggle" title="价格标尺：普通/对数/百分比">标尺 ▾</button>
           <span class="ma-menu" id="scaleMenu" hidden>
@@ -463,7 +377,6 @@
             <label class="ma-pane-row" data-scale="pct"><input type="radio" name="kscale" value="pct"><span>百分比</span></label>
           </span>
         </span>
-        <!-- 图表类型（蜡烛/美式棒/线/面积/平均K）：TradingView 同款五档；打开菜单时按当前类型回显 -->
         <span class="ma-wrap">
           <button class="pill" id="ktypeToggle" title="图表类型：蜡烛/美式棒/线/面积/平均K">类型 ▾</button>
           <span class="ma-menu" id="ktypeMenu" hidden>
@@ -474,8 +387,6 @@
             <label class="ma-pane-row" data-ktype="ha"><input type="radio" name="ktype" value="ha"><span>平均K（HA）</span></label>
           </span>
         </span>
-        <!-- 多图布局（1×1/1×2/2×2）与跨图联动：菜单复用 .ma-pane-row 语言（scaleMenu 同款），
-             打开时按当前布局回显；「联动」是十字线/缩放范围同步的开关（aria-pressed 供读屏） -->
         <span class="ma-wrap">
           <button class="pill" id="layoutToggle" title="多图布局：单图 / 1×2 双图 / 2×2 四宫格">布局 ▾</button>
           <span class="ma-menu" id="layoutMenu" hidden>
@@ -485,7 +396,6 @@
           </span>
         </span>
         <button type="button" class="pill" id="syncToggle" title="十字线与缩放范围在多图间同步" aria-pressed="true">联动</button>
-        <!-- 对比叠加（compare overlay）：第二个标的重定基到主图价格单位，虚线共用右轴 -->
         <span class="ma-wrap">
           <button class="pill" id="kcmpToggle" title="叠加第二个标的的归一化走势到主图">对比</button>
           <span class="ma-menu kcmp-menu" id="kcmpMenu" hidden>
@@ -500,13 +410,8 @@
         </span>
         <button class="pill active" id="evtToggle" title="在K线上叠加事件标记（宏观/新闻/龙虎榜）">事件</button>
         <button class="pill" id="alertDetailBtn" title="为此标的设置到价提醒（价格线上画虚线）">提醒</button>
-        <!-- 移动端折叠：390px 下二十多个控件平铺会折成四五行，六件画线工具收进可展开组。
-             桌面端保持平铺、这个开关不显示；六个 [data-draw] 始终在 DOM 里（键盘与测试都找得到）。 -->
         <button type="button" class="pill k-toolbar-more" id="kToolbarMore" aria-expanded="false"
                 aria-controls="kDrawGroup" title="展开画线工具" aria-label="展开画线工具">画线 ▾</button>
-        <!-- 画线工具基础六件（吸附K线，按代码 localStorage 持久化；Esc 取消/退出）：
-             字形即工具语义，title/aria 全中文。入口白名单由 _test/charts.test.mjs
-             （data-draw ∈ Charts.DRAW_TOOLS）与 _test/tokens.test.mjs（6 个按钮不许被误删）双守卫 -->
         <span class="k-draw-group" id="kDrawGroup">
           <button class="pill draw-btn" data-draw="trend" title="趋势线（吸附K线，Esc退出）" aria-label="趋势线">╱</button>
           <button class="pill draw-btn" data-draw="hline" title="水平线（吸附K线，Esc退出）" aria-label="水平线">─</button>
@@ -515,13 +420,9 @@
           <button class="pill draw-btn" data-draw="fib" title="斐波那契回撤（吸附K线，Esc退出）" aria-label="斐波那契回撤">ƒ</button>
           <button class="pill draw-btn" data-draw="text" title="文字标注（吸附K线，Esc退出）" aria-label="文字标注">T</button>
         </span>
-        <!-- 「隐藏全部画线」：只藏不删（画线保留在 localStorage），不带 data-draw——
-             不进画线工具白名单（上面 charts.test.mjs 按 data-draw 属性计数守卫 6 件） -->
         <button type="button" class="pill draw-btn" id="drawHide" title="隐藏全部画线（画线保留，再次点击显示）" aria-label="隐藏全部画线" aria-pressed="false">◉</button>
       </div>
     <div class="chart-box" id="chartBox">
-      <!-- 主格包装：paneStack（副图 stack 挂在 #klineChart 的父层）落在这里面，
-           chartBox 的 grid 子元素才只有 .kcell（多图布局 1×2/2×2 的网格单元） -->
       <div class="kcell" id="kcellMain">
         <div id="klineChart"></div>
       </div>
@@ -559,12 +460,7 @@
   <!-- ========== 全球事件（3D 地球 + 事件流 + 快讯） ========== -->
   <section class="view tab-panel" id="view-events" role="tabpanel" tabindex="-1" aria-label="全球事件">
     <h1 class="page-title">全球事件</h1>
-    <!-- v3：「事件→新闻→资产→K线，四层联动」是实现口径，用户不需要在标题下读它。 -->
     <p class="page-sub" id="eventsSub" hidden></p>
-    <!-- 子视图切换用分段控件（.seg）：它是"去哪个视图"的导航，
-         与下方的筛选器行（.chip，带计数/色点）必须能一眼分开。
-         两者曾经都用 .pill，导致"平面地图"和"全部类型220"看起来是同一类东西。
-         顺序：市场预测排最前（用户 2026-10-20 要求：默认页是市场预测） -->
     <div class="heat-toolbar">
       <div class="seg seg-lg" role="tablist" aria-label="事件视图切换">
         <button data-evsub="pm" role="tab" aria-selected="false">市场预测</button>
@@ -586,9 +482,6 @@
     </div>
     <div id="evNewsPane" hidden>
       <p class="page-sub" id="newsSub">—</p>
-      <!-- 市场过滤与下面的板块过滤是**同级**筛选器（都在筛这一条列表），
-           所以用同一种 chip 视觉。之前一个用 .pill 一个用 .chip，
-           同一页两行筛选器长得不一样，层级读不出来。 -->
       <div class="heat-toolbar chipbar">
         <button class="chip active" data-newsmkt="all">全部</button>
         <button class="chip" data-newsmkt="cn">A股</button>
@@ -598,8 +491,6 @@
       <div class="heat-toolbar news-catbar chipbar" id="newsCatBar"></div>
       <div class="news-list" id="newsList"></div>
 
-      <!-- 公开言论（原"聪明钱"tab 第 4 块）：它本来就是"新闻流里出现了人名"，
-           与事件页同源同性质，放这里比单独占一个 tab 合理；口径照旧标注"发言 ≠ 交易" -->
       <div class="section" data-fold id="voicesSection" style="margin-top:var(--sp-32)">
         <div class="section-head">
           <h2 class="section-title">公开言论</h2>
@@ -610,10 +501,6 @@
         <div class="news-list" id="voicesList"></div>
       </div>
     </div>
-    <!-- 市场预测（公开预测市场隐含概率，只读展示）：合规口径——仅显示"事件发生概率"，
-         行数据不含任何链接，UI 不提供、不引导交易；类别只保留可能影响市场的
-         央行/宏观/贸易/地缘/选举/能源（过滤在 js/polymarket.js，采集与展示同一份定义）；
-         页面文案不出现数据源品牌（来源记录在数据文件与代码注释里） -->
     <div id="evPmPane" hidden>
       <p class="page-sub" id="pmSub">—</p>
       <div class="pm-overview" id="pmOverview"></div>
@@ -622,7 +509,6 @@
     </div>
   </section>
 
-  <!-- ========== 席位档案（Actor Profile，hash #actor= 深链） ========== -->
   <section class="view tab-panel" id="view-actor" role="tabpanel" tabindex="-1" aria-label="席位档案">
     <div class="detail-head">
       <button class="back-btn" id="actorBack">← 返回</button>
@@ -663,7 +549,6 @@
     <div id="chainList"></div>
   </section>
 
-  <!-- 期权（T型报价）：受 OPTIONS_ON 合规开关管辖；加密标的另受 CRYPTO_ON 管辖 -->
   <section class="view tab-panel" id="view-option" role="tabpanel" tabindex="-1" aria-label="期权">
     <h1 class="page-title">期权</h1>
     <p class="page-sub">期权为高风险衍生品 · 数据仅供学习参考 · 不构成投资建议</p>
@@ -695,14 +580,12 @@
     <div id="watchWall"></div>
   </section>
 
-  <!-- ========== 持仓跟踪（本机记账 + 实时盈亏；视图模块 portfolio.js 自持内部 DOM） ========== -->
   <section class="view tab-panel" id="view-portfolio" role="tabpanel" tabindex="-1" aria-label="持仓跟踪">
     <h1 class="page-title">持仓跟踪</h1>
     <p class="page-sub">记录数量与成本价，行情到位后实时算市值与盈亏 · 数据只存本机浏览器，不上传</p>
     <div id="portRoot"></div>
   </section>
 
-  <!-- ========== 基金（对比 + 画像两个子面板） ========== -->
   <section class="view tab-panel" id="view-compare" role="tabpanel" tabindex="-1" aria-label="基金对比">
     <div class="page-head">
       <h1 class="page-title">基金</h1>
@@ -806,13 +689,8 @@
     <div class="cmp-note" id="cmpNote"></div>
     </div><!-- /cmpComparePane -->
 
-    <!-- 画像子面板（fundprofile.js 自持内部 DOM）：档案/收益/净值/五维/规模/持有人/重仓股 -->
     <div id="fundProfilePane" hidden></div>
 
-    <!-- 投资风格测评 → 品类清单（fundquiz.js）：
-         6 道题测"能承受多少波动 + 更想要什么"，映射成一组公开可查的品类。
-         风险闸门是硬规则（保守用户绝不可能看到行业主题基金），每条都带"主要风险"，
-         点"看画像"进已有的基金画像面板看真实回撤/排名/规模/持仓。 -->
     <div id="fundQuizPane" hidden>
       <div class="fq-intro" id="fqIntro">
         <p class="fq-intro-t">6 道题，约 1 分钟</p>
@@ -827,13 +705,10 @@
     </div>
   </section>
 
-  <!-- ========== 宏观策略（曲线/矩阵/读数，macroview.js 自持 DOM）+ 世界经济仪表盘 ========== -->
   <div class="macro-wrap" id="macroStrategy" hidden></div>
   <div class="macro-wrap" id="macroBox" hidden></div>
 
   <footer class="footer">
-    <!-- 数据源状态：正常时整行不出现（"全部正常"是噪音，用户不需要知道），
-         只有真出问题时才显示一行提示。异常内容由 app.js 的 renderStatus 填。 -->
     <div class="status-line" id="sourceStatus" hidden></div>
     <details class="foot-src">
       <summary>数据来源与免责声明</summary>
@@ -859,7 +734,6 @@
 <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-label="设置">
   <div class="modal">
     <h2>设置</h2>
-    <!-- 模式（唯一一套设计语言的两个模式）：旧 8 套皮肤与随机换肤已删除 -->
     <div class="setting-row">
       <div>
         <div class="setting-label">模式</div>
@@ -905,9 +779,6 @@
       </div>
       <button class="switch on" id="swDegraded" role="switch" aria-checked="true" aria-label="降级角标"></button>
     </div>
-    <!-- 顶栏板块：顺序与显隐可自定义（用户 2026-10-20 要求）。
-         规则与合法性判定在 js/tabscope.js（纯函数、可单测），
-         这里只提供容器，内容由 app.js 的 renderTabCfg 填。 -->
     <div class="setting-row setting-row-block">
       <div>
         <div class="setting-label">顶栏板块</div>
@@ -915,7 +786,6 @@
       </div>
       <div class="tab-cfg" id="tabCfg"></div>
     </div>
-    <!-- 一键还原：模式/涨跌配色/刷新间隔/降级角标/科普入口/板块顺序全部回出厂值 -->
     <div class="setting-row">
       <div>
         <div class="setting-label">还原默认</div>
@@ -942,7 +812,6 @@
   </div>
 </div>
 
-<!-- ========== 分享卡片预览层（市场预测单条信息 → 可分享图片） ========== -->
 <div class="modal-overlay share-overlay" id="shareOverlay" role="dialog" aria-modal="true" aria-label="分享为图片">
   <div class="modal modal-share">
     <h2>分享为图片</h2>
@@ -956,7 +825,6 @@
   </div>
 </div>
 
-<!-- ========== 到价提醒：创建弹层（从详情页「提醒」按钮进入） ========== -->
 <div class="modal-overlay" id="alertModal" role="dialog" aria-modal="true" aria-label="设置到价提醒">
   <div class="modal">
     <h2>到价提醒</h2>
@@ -977,11 +845,6 @@
   </div>
 </div>
 
-<!-- ========== 命令面板（⌘K / Ctrl K） ==========
-     键盘全流程：↑↓ 选择 / Enter 执行 / Esc 关闭 / Tab 不逃逸（复用 js/focus-trap.js）。
-     数据源：①标的（本地词典 + 东财搜索，支持代码/中文名/拼音首字母）
-             ②功能命令（切一级/子项、开指标、切模式、导出快照、刷新）。
-     role=dialog + aria-modal + combobox/listbox 语义由 js/ui/command.js 维护。 -->
 <div class="cmd-host" id="cmdPalette" hidden>
   <div class="cmd-scrim" id="cmdScrim" aria-hidden="true"></div>
   <div class="cmd-panel" id="cmdPanel" role="dialog" aria-modal="true" aria-labelledby="cmdTitle">
@@ -992,7 +855,7 @@
              placeholder="搜索标的 / 跳转板块 / 切换模式…" aria-label="命令面板输入"
              role="combobox" aria-expanded="false" aria-controls="cmdList"
              aria-autocomplete="list" aria-activedescendant="">
-      <kbd class="cmd-kbd">ESC</kbd>
+      <button type="button" id="cmdClose" class="cmd-kbd cmd-close" aria-label="关闭命令面板">ESC</button>
     </div>
     <div class="cmd-scroll">
       <div id="cmdList" class="cmd-list" role="listbox" aria-label="命令与标的候选"></div>
@@ -1007,36 +870,6 @@
   </div>
 </div>
 
-<!-- 图表库本地化（v4.2.3 锁版）：原 unpkg latest 不锁版本，上游发版或 CDN 不可达时详情页全废。
-     v3.4 起不在首屏加载（50KB gzip，只有点开详情/K线才用得到）：
-     app.js 的 loadLazyBundle() 会在拉 bundle-lazy 的同时把它注入。 -->
-<!-- 平面地图的本地 vendor（topojson / d3-array / d3-geo）改为按需加载：
-     只有首次进入「事件 · 地图」才用得到，不再占首屏 3 个请求（约 21KB gzip）。
-     app.js 的 loadMapVendors() 负责带重试注入；禁止运行时海外 CDN（core/vendor/THIRD_PARTY.md）。 -->
-<!-- v3.3 首屏提速：69 个业务脚本打成一个包（js/bundle.js）。
-     慢网实测单个小文件要排队 ~1.9s，打包后只剩 1 个请求；源码仍在 js/ 下，
-     改完源码跑 `node _scripts/build-js-bundle.mjs` 重新生成（顺序见 _scripts/js-bundle.manifest.json）。 -->
-<script defer src="js/bundle.js?v=20261217a"></script>
-<!-- 弹层焦点工具：进焦点 / Tab 循环 / 退出还焦点。设置弹层、分享弹层、到价提醒弹层共用一套。 -->
-<!-- 期权数据源（window.OptionSource）：T 型报价的链数据/月份表，受 OPTIONS_ON 合规开关管辖 -->
-<!-- news-engine / event-engine / llm-provider 不在这里加载（2026-10-20 摘除）：
-     生产代码零引用——事件页走的是 js/sources/gdelt.js → Events.normalize 这条路，
-     聚类与 AI 闸门那两个模块只在 _test/engine.test.mjs 里用。
-     三个文件留在仓库里给测试 require，浏览器不必为 400 行死代码付首屏带宽。 -->
-<!-- 宏观策略：纯计算（macrocalc）+ 视图（macroview） -->
-<!-- 持仓跟踪：纯计算（portfoliomath）+ 视图（portfolio） -->
-<!-- 基金画像：纯解析（fundparse）+ 视图（fundprofile） -->
-<!-- 市场预测：模型（polymarket）/ 图形（pmcharts）/ 视图（pmview）
-     分享卡片：二维码（qr，自实现零依赖）+ 卡片绘制与导出（pmshare） -->
-<!-- 二级分区：判定逻辑是纯函数（js/zones.js），app.js 只负责把结论落到 DOM -->
-<!-- 顶栏板块的顺序与显隐（js/tabscope.js，纯函数、可单测） -->
-<!-- 副图指标计算（js/panes.js，纯函数、可单测） -->
-<!-- 副图指标窗绘制（js/paneview.js，纯几何、可单测） -->
-<!-- 市场维度归属：市场只由一级 tab 表达，下层不再重复表达（js/marketscope.js） -->
-<!-- UI v2 外壳：一级↔二级映射（纯函数，含深链解析）+ 命令面板。
-     必须在 app.js 之前：app.js 初始化时要消费 Navmap，command.js 执行动作时要消费 window.AppNav。 -->
-<!-- 动效层最后加载：只做委托/观察，不改业务逻辑（js/ui/motion.js 由 motion 层维护） -->
-<!-- PWA：SW 注册（data/api Network-First、静态 SWR，见 sw.js 头注） -->
-<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
+<script defer src="js/bundle.js?v=20261218a"></script>
 </body>
 </html>

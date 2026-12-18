@@ -9,53 +9,44 @@
      层，manifest notLoaded 登记、不进两个 bundle——移动用户零字节负担）。
      安卓壳/PWA/小程序仍指向根 URL，互不影响。
      首帧主题：静态 daylight，下面的内联脚本按 gfd_settings 存量修正（与 index.html 同约定）。 -->
-<html lang="zh-CN" data-theme="daylight">
+<html lang="zh-CN" data-theme="nexus">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>OpenFinLens 桌面版 · 全球金融看板</title>
 <meta name="description" content="OpenFinLens 桌面版：自选实时盘、K线详情、新闻流与美股信号，应用壳多面板布局。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%2335e1ff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230D0D0D'/%3E%3Cpolygon points='6,44 14.8,44 18.825,32.5 10.025,32.5' fill='%237A7A7A'/%3E%3Cpolygon points='16.8,48 25.6,48 33.65,25 24.85,25' fill='%23F0F0F0'/%3E%3Cpolygon points='29,48 37.8,48 49,16 40.2,16' fill='%23F0F0F0'/%3E%3Cpolygon points='44.35,39 53.15,39 58.05,25 49.25,25' fill='%23F0A500'/%3E%3C/svg%3E">
 <link rel="manifest" href="desktop.webmanifest">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0D0D0D">
 <script>
 /* 首帧主题（防闪）：与 index.html 同一份存量（gfd_settings.theme），脏值落 daylight */
 (function () {
   try {
     var s = JSON.parse(localStorage.getItem('gfd_settings') || '{}');
     var t = s && s.theme;
-    if (t !== 'nexus' && t !== 'daylight') t = 'daylight';
+    if (t !== 'nexus' && t !== 'daylight') t = 'nexus';
     document.documentElement.dataset.theme = t;
     // 状态栏色与 style.css :root 的 --bg 对齐（nexus = #000000 纯黑，见 style.css 底色五层）。
     // 这里跑在 bundle.css 之前、读不到令牌，只能写与 style.css:30 同值的字面量：
     // 旧值 #0b0e14 是已废弃的蓝黑皮肤残留，与 nexus 纯黑底不一致（状态栏比页面亮一截）。
-    document.querySelector('meta[name="theme-color"]').content = t === 'nexus' ? '#000000' : '#ffffff';
+    document.querySelector('meta[name="theme-color"]').content = t === 'nexus' ? '#0D0D0D' : '#F4F4F2';
   } catch (e) { /* 隐私模式保持静态值 */ }
 })();
 </script>
-<link rel="stylesheet" href="css/bundle.css?v=20261217a">
-<link rel="stylesheet" href="css/desktop.css?v=20261217a">
+<link rel="stylesheet" href="css/bundle.css?v=20261218a">
+<link rel="stylesheet" href="css/desktop.css?v=20261218a">
 </head>
 <body>
 <div class="dt-app">
   <header class="dt-top">
     <a class="dt-brand" href="./index.html" aria-label="OpenFinLens 桌面版首页">
       <span class="dt-logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
-          <g stroke="#ffffff" stroke-width="1.6" stroke-linecap="round">
-            <line x1="6" y1="4" x2="6" y2="8"></line>
-            <line x1="12" y1="9" x2="12" y2="13"></line>
-            <line x1="18" y1="2" x2="18" y2="6"></line>
-            <line x1="6" y1="17" x2="6" y2="20"></line>
-            <line x1="12" y1="20" x2="12" y2="22"></line>
-            <line x1="18" y1="15" x2="18" y2="19"></line>
-          </g>
-          <g fill="#ffffff">
-            <rect x="3.6" y="8" width="4.8" height="9" rx="1.4"></rect>
-            <rect x="9.6" y="13" width="4.8" height="7" rx="1.4"></rect>
-            <rect x="15.6" y="6" width="4.8" height="9" rx="1.4"></rect>
-          </g>
+        <svg viewBox="0 0 64 64" fill="none">
+          <polygon class="lm-dim" points="6,44 14.8,44 18.825,32.5 10.025,32.5"/>
+          <polygon class="lm-top" points="16.8,48 25.6,48 33.65,25 24.85,25"/>
+          <polygon class="lm-top" points="29,48 37.8,48 49,16 40.2,16"/>
+          <polygon class="lm-acc" points="44.35,39 53.15,39 58.05,25 49.25,25"/>
         </svg>
       </span>OpenFinLens</a>
     <span class="dt-tag">桌面版</span>
@@ -139,10 +130,10 @@
 </div>
 
 <script src="core/vendor/lightweight-charts.standalone.production.js?v=4.2.3" defer></script>
-<script src="js/bundle.js?v=20261217a" defer></script>
+<script src="js/bundle.js?v=20261218a" defer></script>
 <!-- NewsSource 在懒加载包里，桌面版不载懒加载包，单独挂这一个源模块（window.U 依赖 → 必须在 bundle.js 之后） -->
-<script src="js/sources/news.js?v=20261217a" defer></script>
-<script src="js/desktop.js?v=20261217a" defer></script>
+<script src="js/sources/news.js?v=20261218a" defer></script>
+<script src="js/desktop.js?v=20261218a" defer></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
 </body>
 </html>

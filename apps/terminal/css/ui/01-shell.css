@@ -7,44 +7,60 @@
    不管什么：行情区（02-market.css）、面板区（03-panels.css）、动效曲线
              （04-motion.css）、令牌定义（css/style.css）。
 
-   纪律（docs/UI-V2-SPEC.md）：
+   纪律（AGENTS.md 宪法 & docs/UI-V2-SPEC.md §8）：
    · 只消费令牌，不写死 hex；间距只走 --sp-*，字号只走 --fs-*，圆角只走
-     --r-sm/md/lg/pill；深空禁阴影，海拔=1px 描边 + 极弱内高光 + 模糊光斑。
-   · 强调色只出现在「当前态 / 可交互高亮 / 焦点环 / 品牌」，不用红绿
+     --r-sm/md/lg（2/4/6px）；暗色禁阴影禁毛玻璃，海拔=1px 实线发丝线 + 纯中性灰阶差。
+   · 强调色（彭博琥珀黄）只出现在「当前态 / 可交互高亮 / 焦点环 / 品牌尾柱」，不用红绿
      （红绿只表示涨跌）。
-   · 只有一条当前态表达：一级栏 = 滑动胶囊指示器，二级栏 = 胶囊底。
-     不叠下划线（旧的 .tab.active::after 已在这里显式关掉）。
+   · 只有一条当前态表达：2px 底部琥珀指示条，不叠胶囊气泡。
    ============================================================ */
 
-/* ---------- 顶栏骨架 ---------- */
+/* ---------- 无障碍跳转链接（键盘 Tab 首项直达主内容） ---------- */
+.skip-link {
+  position: fixed;
+  top: -64px;
+  left: var(--sp-16);
+  z-index: 300;
+  padding: var(--sp-8) var(--sp-16);
+  background: var(--text);
+  color: var(--bg);
+  border-radius: var(--r-md);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  transition: top var(--dur-1) var(--ease-out);
+}
+.skip-link:focus { top: var(--sp-12); outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* ---------- 顶栏骨架（实底哑光盘面条，0 模糊 0 气泡） ---------- */
 .topbar {
-  gap: var(--sp-24);
+  gap: var(--sp-16);
   justify-content: flex-start;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.theme-btn {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-13);
+  line-height: 1;
 }
 
-/* 品牌：光点 + 等宽字距的 wordmark。光点用强调色（唯一允许出现的位置之一） */
 .logo { position: relative; }
-/* 品牌标：2026-11-21 升级为品牌青渐变圆角徽标（与桌面版 .dt-logo 同源同款）——
-   白色折线 + 品牌青渐变底 + 内高光，双主题恒定不随反相；hover 微浮起。
-   渐变仅限徽标本体（Gemini Wave 2 裁定口径），不外溢其他控件。 */
 .logo-mark {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 20px; height: 20px; flex: none;
-  border-radius: var(--r-md);
-  background: linear-gradient(135deg, #46e3ff 0%, #17b3e0 62%, #0e94c4 100%);
-  color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    var(--shadow-1);
-  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+  width: 26px; height: 26px; flex: none;
+  border-radius: 0;
+  background: transparent; color: var(--text);
 }
-.logo:hover .logo-mark {
-  transform: translateY(-1px) scale(1.04);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    var(--shadow-2);
-}
-.logo-mark svg { width: 13px; height: 13px; display: block; }
+.logo-mark svg { width: 26px; height: 26px; display: block; }
+.logo-mark .lm-top { fill: var(--text); }
+.logo-mark .lm-dim { fill: var(--text-faint); }
+.logo-mark .lm-acc { fill: var(--accent-signature); }
 
 /* 首屏 hero 的骨架：数据没到时先把四格的位置占住，避免"整块空白像坏了"。 */
 /* 静态骨架格（全球指数条）：JS 到位前也占住位置，不塌成一句"加载中"。
@@ -69,14 +85,18 @@
   box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.16), 0 0 14px rgba(var(--accent-rgb), 0.55);
   flex: 0 0 auto;
 }
-.logo .logo-word { letter-spacing: 0.18em; }
+.logo .logo-word {
+  font-family: var(--font-ui);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
 .logo:hover .logo-word { color: var(--text); }
-.logo:hover .logo-dot { box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.26), 0 0 20px rgba(var(--accent-rgb), 0.65); }
+.logo:hover .logo-dot { opacity: 1; }
 
-/* ---------- 一级导航：6 个等宽胶囊 + 一枚滑动高亮 ----------
-   列数必须与 index.html 的 data-primary 按钮数一致：Phase 4 加第 6 个一级
-   「美股信号」时网格模板没跟着改（仍 repeat(5)），第 6 项被 auto-placement
-   掉进第二行、被容器固定高裁成半截（2026-11-21 用户实测抓包）。 */
+/* ---------- 一级导航：Bloomberg / TradingView 式平铺页签 + 2px 底部琥珀指示条 ---------- */
 .primary-nav {
   position: relative;
   display: grid;
@@ -87,20 +107,13 @@
   grid-template-columns: repeat(6, minmax(auto, 1fr));
   align-items: stretch;
   flex: 0 1 auto;
-  /* 容器不许缩到内容以下：min-width:0 会让 topbar 把 nav 压扁、四字按钮
-     文字溢出盒外（700~1100px 中间档实测）。nav 的 min-content ≈ 360px，
-     960 以下搜索已隐藏、动作区可压，topbar 放得下；≤640 横滚分支另行
-     恢复 min-width:0（横滚必须允许容器小于内容）。 */
-  min-width: max-content;
-  height: 34px;
-  margin: 0 auto;                 /* 品牌与动作区之间居中 */
-  padding: 3px;
-  /* 井底槽 + 浮起选中片（与桌面版 .dt-seg 同款语言，2026-11-21 用户对大胶囊
-     套小胶囊的「圆不圆方不方」观感反馈重做）：槽用 --bg-sunken + --r-md，
-     选中片与按钮同用小圆角，弧线层级单一。 */
-  background: var(--bg-sunken);
-  border: 1px solid var(--border-soft, var(--border));
-  border-radius: var(--r-md);
+  min-width: 0;
+  height: 100%;
+  margin: 0 var(--sp-8);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   isolation: isolate;
 }
 
@@ -111,111 +124,120 @@
   align-items: center;
   justify-content: center;
   padding: 0 var(--sp-16);
-  /* 与槽体 --r-md 内缩 3px 同弧度的小圆角（hover 悬停底色跟 ink 同形） */
-  border-radius: var(--r-sm);
+  border-radius: 0;
   font-size: var(--fs-12);
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: var(--text-tertiary);
   white-space: nowrap;
-  transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+  transition: color var(--dur-1) var(--ease-out);
 }
-.nav-primary:hover { color: var(--text-secondary); background: var(--bg-hover); }
-.nav-primary.active { color: var(--bg); }
-.nav-primary:hover { color: var(--text-secondary); }
-.nav-primary.active { color: var(--bg); }
-/* 按压反馈：进快出慢（进 = 无过渡，出 = 默认过渡） */
-.nav-primary:active { transform: scale(0.98); transition: none; }
-.nav-primary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.nav-primary:hover { color: var(--text); }
+.nav-primary.active { color: var(--text); font-weight: 600; }
+.nav-primary:active { opacity: 0.8; transition: none; }
+.nav-primary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 
-/* 滑动高亮：静态兜底只用 transform（合成层，不触发布局）。
-   motion 层接管时会给同一枚元素写内联 transform / width（内联优先），
-   两者的数学各自独立，不会互相覆盖出硬跳。 */
 .nav-ink {
   position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  height: auto;
-  z-index: 0;
-  width: calc((100% - 6px) / var(--ink-n, 6));
-  /* 浮起选中片：小圆角与槽内缩同弧度 + 浮起阴影（.dt-seg-btn.on 同款语言；
-     内描边省略——tokens 阴影两档纪律，浮片靠墨色+阴影已足够分离）。
-     实心墨色：深空=白、日光=黑——选中项文字反色（.active 用 --bg）。 */
-  border-radius: var(--r-sm);
-  background: var(--text);
-  box-shadow: var(--shadow-1);
+  top: auto;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  z-index: 2;
+  width: calc(100% / var(--ink-n, 5));
+  border-radius: 0;
+  background: var(--accent-signature);
+  box-shadow: none;
   transform: translateX(calc(var(--ink-i, 0) * 100%));
   transform-origin: 0 50%;
-  transition: transform var(--dur-3) var(--ease-signature);
+  transition: transform var(--dur-2) var(--ease-out);
   pointer-events: none;
 }
 
-/* ---------- 顶栏右侧动作 ---------- */
-.topbar-actions { margin-left: auto; gap: var(--sp-12); flex: 0 0 auto; }
-.topbar-link { font-size: var(--fs-12); }
+/* ---------- 顶栏右侧动作（硬朗直角平铺，无套框气泡） ---------- */
+.topbar-actions { margin-left: auto; gap: var(--sp-4); flex: 0 0 auto; }
+.topbar-link {
+  font-size: var(--fs-12);
+  border-color: transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out),
+              border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.topbar-link:hover { background: var(--bg-hover); border-color: var(--border-soft); }
+.topbar-link:active { transform: scale(0.97); transition: none; }
+.topbar .icon-btn {
+  height: 28px;
+  padding: 0 var(--sp-8);
+  border-color: transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out),
+              border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.topbar .icon-btn:hover { background: var(--bg-hover); border-color: var(--border-soft); }
+.topbar .icon-btn:active { transform: scale(0.97); transition: none; }
 
-/* 命令按钮：顶栏里最"可发现"的入口，做成带描边的小胶囊 */
 .cmd-btn {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-8);
-  height: 30px;
-  padding: 0 var(--sp-8) 0 var(--sp-8);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
+  height: 28px;
+  padding: 0 var(--sp-8);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
   color: var(--text-secondary);
   font-size: var(--fs-12);
   white-space: nowrap;
-  transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out),
-              background-color var(--dur-2) var(--ease-out);
+  transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out),
+              background-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
 .cmd-btn:hover { color: var(--text); border-color: var(--border-hover); background: var(--bg-hover); }
+.cmd-btn:active { transform: scale(0.97); transition: none; }
 .cmd-btn-key {
   font-family: var(--font-mono);
   font-size: var(--fs-12);
   letter-spacing: 0.02em;
   color: var(--text-tertiary);
-  padding: 2px var(--sp-4);
+  padding: 0 var(--sp-4);
   border: 1px solid var(--border-soft);
   border-radius: var(--r-sm);
-  background: var(--bg-sunken);
+  background: var(--bg-card);
 }
-.cmd-btn:hover .cmd-btn-key { color: var(--text-secondary); border-color: var(--border); }
-.cmd-btn[aria-expanded="true"] { color: var(--text); border-color: rgba(var(--accent-rgb), 0.5); }
+.cmd-btn:hover .cmd-btn-key { color: var(--text); border-color: var(--border); }
+.cmd-btn[aria-expanded="true"] { color: var(--text); border-color: var(--accent-signature); }
 
-/* 实时状态：一盏呼吸灯 + 当前轮询间隔（刷新节奏改了要立刻看得见） */
 .live-stat {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-8);
-  height: 30px;
+  gap: var(--sp-4);
+  height: 28px;
   padding: 0 var(--sp-8);
   color: var(--text-tertiary);
   font-size: var(--fs-12);
 }
 .live-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--accent-signature);
-  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.12);
-  animation: shellLive 2.6s var(--ease-in-out) infinite;
 }
-.live-label { color: var(--text-tertiary); font-size: var(--fs-12); letter-spacing: 0.04em; }
-@keyframes shellLive {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.55; transform: scale(0.86); }
-}
+.live-label { color: var(--text-tertiary); font-size: var(--fs-12); letter-spacing: 0.02em; }
 
-/* 顶栏搜索：比 v1 收窄，把中间让给一级栏 */
-.topbar .search-input { width: 176px; height: 30px; padding: 0 var(--sp-8) 0 var(--sp-24); }
+/* 顶栏搜索：内凹硬边黑槽（interface-design: inputs slightly darker than surroundings） */
+.topbar .search-input {
+  width: 172px; height: 28px;
+  padding: 0 var(--sp-8) 0 var(--sp-24);
+  background: var(--bg-sunken);
+  border-color: var(--border-soft);
+  border-radius: var(--r-sm);
+}
+.topbar .search-input:hover { border-color: var(--border-hover); }
 .topbar .search-icon { left: var(--sp-8); }
 
-/* ---------- 二级条（segmented control） ----------
-   高度做成外壳局部尺寸变量：布局留白要引用它（padding 家族里不许出现 px 字面量），
-   它不是设计令牌，只是这一层的尺寸事实。 */
-:root { --shell-subbar-h: 44px; }
+/* ---------- 二级条（32px 紧致实底筛选条，纯文字+硬底选中，0 胶囊 0 模糊） ---------- */
+:root { --shell-subbar-h: 32px; }
 .subbar {
   position: fixed;
   top: var(--shell-topbar-real, var(--topbar-h));
@@ -224,27 +246,33 @@
   z-index: 99;
   height: var(--shell-subbar-h);
   display: flex;
-  align-items: center;
-  padding: 0 var(--sp-32);
-  background: var(--topbar-bg);
-  border-bottom: 1px solid var(--border);
+  align-items: stretch;
+  padding: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-soft);
 }
 .subbar[hidden] { display: none; }
-.subbar-inner { display: flex; align-items: center; gap: var(--sp-12); max-width: 1180px; width: 100%; margin: 0 auto; min-width: 0; }
+.subbar-inner {
+  display: flex; align-items: stretch; gap: var(--sp-8);
+  max-width: 1180px; width: 100%; margin: 0 auto; min-width: 0;
+  padding: 0 var(--sp-32);
+}
+@media (min-width: 1280px) {
+  .subbar-inner { max-width: 1560px; }
+}
 
-/* 12 个旧按钮收成一条胶囊 segmented control（内容与 aria 完全沿用旧版） */
 .tabs.subnav-tabs {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--sp-4);
   flex: 0 1 auto;
   min-width: 0;
   max-width: 100%;
-  padding: 2px;
-  background: var(--bg-sunken);
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -252,33 +280,35 @@
 .tabs.subnav-tabs::-webkit-scrollbar { display: none; }
 .subnav-tabs .tab {
   position: relative;
-  padding: var(--sp-4) var(--sp-12);
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 var(--sp-12);
+  border-radius: 0;
   font-size: var(--fs-12);
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--text-tertiary);
   white-space: nowrap;
-  min-height: 0;   /* 旧版给 .tab 的 40px 触控高度在这里会把胶囊撑破 */
-  transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+  min-height: 0;
+  transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
 }
-/* 只有一条当前态：胶囊底。旧的下划线在这里显式关掉，避免两条指示器打架 */
 .tabs.subnav-tabs .tab::after,
 .tabs.subnav-tabs .tab.active::after { display: none; content: none; }
-/* 不属于当前一级的按钮用 hidden 收起：640px 媒体块里的 display:inline-flex 会盖掉
-   [hidden] 的默认 display:none，这里补一条更高权重的规则 */
 .subnav-tabs .tab[hidden] { display: none; }
-.subnav-tabs .tab:hover { color: var(--text-secondary); background: rgba(var(--accent-rgb), 0.06); }
+.subnav-tabs .tab:hover { color: var(--text); background: var(--bg-hover); }
 .subnav-tabs .tab.active {
   color: var(--text);
-  background: var(--bg-hover);
-  box-shadow: inset 0 0 0 1px var(--border-hover);
+  font-weight: 600;
+  background: var(--bg-card);
+  box-shadow: inset 0 -2px 0 var(--accent-signature);
 }
 .subnav-tabs .tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* 有二级条时：跑马条与内容整体下移同样的高度（保持"没有双滚动条、没有遮挡"） */
 body.has-subbar .tape { top: calc(var(--shell-topbar-real, var(--topbar-h)) + var(--shell-subbar-h)); }
 body.has-subbar .main {
-  padding-top: calc(var(--shell-topbar-real, var(--topbar-h)) + var(--tape-h) + var(--shell-subbar-h) + var(--sp-32));
+  padding-top: calc(var(--shell-topbar-real, var(--topbar-h)) + var(--tape-h) + var(--shell-subbar-h) + var(--sp-16));
 }
 
 /* ---------- 小节头：标题绝不被长副标题挤成竖排 ----------
@@ -317,15 +347,14 @@ body.has-subbar .main {
   .chain-table .crow { min-width: 640px; }
 }
 
-/* ---------- 页头：小节头（不是报纸头版） ---------- */
 .page-head {
   align-items: center;
   padding-bottom: var(--sp-8);
-  border-bottom: 1px solid var(--border-soft);
-  margin-bottom: var(--sp-24);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--sp-12);
 }
-.page-head .page-title { letter-spacing: 0.18em; }
-.page-sub { letter-spacing: 0.02em; }
+.page-head .page-title { letter-spacing: 0.02em; }
+.page-sub { letter-spacing: 0.01em; }
 
 /* ---------- 命令面板 ---------- */
 .cmd-host {
@@ -407,6 +436,12 @@ body.has-subbar .main {
   background: var(--bg-sunken);
   white-space: nowrap;
 }
+.cmd-close {
+  cursor: pointer;
+  padding: var(--sp-4) var(--sp-8);
+  transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+.cmd-close:hover { color: var(--text); border-color: var(--border-hover); }
 
 .cmd-scroll { overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-8); }
 .cmd-list { display: flex; flex-direction: column; gap: 2px; }
@@ -468,8 +503,8 @@ body.has-subbar .main {
 .cmd-hint { display: inline-flex; align-items: center; gap: var(--sp-4); font-size: var(--fs-12); color: var(--text-tertiary); }
 .cmd-hint-end { margin-left: auto; color: var(--text-faint); }
 
-/* ---------- 设置弹层 ---------- */
-.modal-overlay { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+/* ---------- 设置弹层（哑光暗幕，零全屏毛玻璃重绘） ---------- */
+.modal-overlay { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .modal {
   border: 1px solid var(--border-hover);
   border-radius: var(--r-lg);
@@ -516,6 +551,7 @@ body.has-subbar .main {
 .ofl-toast {
   position: fixed;
   left: 50%;
+  right: auto;
   bottom: var(--sp-32);
   transform: translate(-50%, 8px);
   z-index: 260;
@@ -564,7 +600,8 @@ html { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; 
 @media (max-width: 960px) {
   .topbar .search-wrap { display: none; }   /* 搜索仍有 ⌘K 面板这条入口，不丢功能 */
   .topbar { gap: var(--sp-16); padding: 0 var(--sp-16); }
-  .subbar { padding: 0 var(--sp-16); }
+  .subbar { padding: 0; }
+  .subbar-inner { padding: 0 var(--sp-16); }
   .primary-nav { height: 32px; }
   .nav-primary { padding: 0 var(--sp-12); }
 }
@@ -579,7 +616,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; 
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: max-content;
-    height: 34px;
+    height: 32px;
     margin: var(--sp-4) 0 0;
     overflow-x: auto;
     overflow-y: hidden;
@@ -592,6 +629,11 @@ html { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; 
   .live-stat { display: none; }
   .topbar-actions { margin-left: auto; gap: var(--sp-8); }
   .subbar { top: var(--shell-topbar-real, var(--topbar-h)); }
+  .subnav-tabs .tab { padding: var(--sp-4) var(--sp-8); }
+  .tabs.subnav-tabs {
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 92%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 92%, transparent 100%);
+  }
   body.has-subbar .tape { top: calc(var(--shell-topbar-real, var(--topbar-h)) + var(--shell-subbar-h)); }
   body.has-subbar .main {
     padding-top: calc(var(--shell-topbar-real, var(--topbar-h)) + var(--tape-h) + var(--shell-subbar-h) + var(--sp-24));
@@ -681,9 +723,9 @@ html { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; 
    数量为 0 时也一直显示。 */
 .alert-badge {
   display: inline-block; min-width: 16px; height: 16px; margin-left: var(--sp-4);
-  padding: 0 var(--sp-4); border-radius: var(--r-pill);
-  background: var(--text); color: var(--bg);
-  font-size: var(--fs-12); line-height: 16px; text-align: center; vertical-align: 1px;
+  padding: 0 var(--sp-4); border-radius: var(--r-sm);
+  background: var(--accent-signature); color: #0D0D0D;
+  font-size: var(--fs-12); font-weight: 700; line-height: 16px; text-align: center; vertical-align: 1px;
 }
 .alert-badge[hidden] { display: none; }
 

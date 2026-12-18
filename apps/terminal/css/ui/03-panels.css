@@ -150,17 +150,16 @@
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--bg-card);
-  box-shadow:;
   overflow: hidden;
 }
 .map-layers { left: var(--sp-8); top: var(--sp-8); gap: var(--sp-8); }
-/* 浮在画布上的控件一律走玻璃面：画布是深色位图，实心卡片压上去会像贴纸 */
-.map-btn {
+/* 地图画布底色恒为深海（#0a0c0f）：浮在海面上的按钮/图例/提示在深空与日光下统一深色磨砂，避免日光白贴纸违和 */
+.globe-stage .map-btn {
   padding: 3px var(--sp-8);
   font-size: var(--fs-12);
-  color: var(--text-secondary);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
+  color: rgba(255, 255, 255, 0.76);
+  background: rgba(12, 14, 20, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--r-sm);
   white-space: nowrap;
   cursor: pointer;
@@ -168,29 +167,29 @@
     border-color var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out);
 }
-.map-btn:hover { color: var(--text); border-color: var(--border-hover); }
-.map-btn.active { color: var(--text); background: var(--bg-elevated); border-color: var(--border-strong); }
+.globe-stage .map-btn:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.36); }
+.globe-stage .map-btn.active { color: #ffffff; background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.5); }
 .globe-legend {
   left: var(--sp-12);
   top: 40px;
   gap: var(--sp-8) var(--sp-12);
   padding: 3px var(--sp-12);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
+  background: rgba(12, 14, 20, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
 }
-.gl-item { font-size: var(--fs-12); color: var(--text-secondary); font-family: var(--font-mono); }
+.gl-item { font-size: var(--fs-12); color: rgba(255, 255, 255, 0.82); font-family: var(--font-mono); }
 .globe-hint {
   right: var(--sp-12);
   bottom: var(--sp-12);
   padding: 3px var(--sp-12);
   font-size: var(--fs-12);
-  color: var(--text-tertiary);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
+  color: rgba(255, 255, 255, 0.72);
+  background: rgba(12, 14, 20, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
 }
-.globe-hint #mapStatusPts { color: var(--text-secondary); }
+.globe-hint #mapStatusPts { color: rgba(255, 255, 255, 0.92); }
 
 /* ---- 事件详情卡（选中事件 / 聚合点清单共用）----
    旧版靠 2px 左侧竖条分辨"这是被选中的卡"，v2 禁止彩色左竖条；
@@ -199,7 +198,6 @@
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--bg-card);
-  box-shadow:;
   padding: var(--sp-16);
 }
 .evd-head { border-left: 0; padding-left: 0; align-items: baseline; gap: var(--sp-8) var(--sp-12); flex-wrap: wrap; }
@@ -330,7 +328,6 @@ html[data-theme="daylight"] .event-detail { box-shadow: var(--shadow-1); }
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--bg-card);
-  box-shadow:;
   margin-bottom: var(--sp-24);
 }
 .pm-ov-it { font-size: var(--fs-12); color: var(--text-secondary); gap: var(--sp-8); }
@@ -345,7 +342,6 @@ html[data-theme="daylight"] .event-detail { box-shadow: var(--shadow-1); }
   border-left: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--bg-card);
-  box-shadow:;
   padding: var(--sp-16);
   gap: var(--sp-12);
   transition: border-color var(--dur-fast) var(--ease-out);
@@ -597,7 +593,6 @@ html[data-theme="daylight"] .pm-overview { box-shadow: var(--shadow-1); }
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--bg-card);
-  box-shadow:;
 }
 .pstat-label {
   font-size: var(--fs-12);
@@ -676,7 +671,6 @@ html[data-theme="daylight"] .pm-overview { box-shadow: var(--shadow-1); }
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--bg-card);
-  box-shadow:;
 }
 .fp-ret-label { font-size: var(--fs-12); letter-spacing: 0.08em; color: var(--text-tertiary); }
 .fp-ret-val {
@@ -768,7 +762,6 @@ html[data-theme="daylight"] .fp-ret { box-shadow: var(--shadow-1); }
   border-left: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--bg-card);
-  box-shadow:;
   padding: var(--sp-24);
   max-width: 760px;
 }
@@ -791,7 +784,6 @@ html[data-theme="daylight"] .fp-ret { box-shadow: var(--shadow-1); }
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--bg-card);
-  box-shadow:;
   padding: var(--sp-16);
 }
 .fq-q legend { font-size: var(--fs-13); font-weight: 600; gap: var(--sp-8); }
@@ -839,7 +831,6 @@ html[data-theme="daylight"] .fp-ret { box-shadow: var(--shadow-1); }
   border-left: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--bg-card);
-  box-shadow:;
   padding: var(--sp-16) var(--sp-24);
 }
 .fq-verdict-t { font-size: var(--fs-20); font-weight: 600; letter-spacing: -0.01em; }
@@ -876,7 +867,6 @@ html[data-theme="daylight"] .fp-ret { box-shadow: var(--shadow-1); }
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--bg-card);
-  box-shadow:;
   padding: var(--sp-16);
   gap: var(--sp-8);
   transition: border-color var(--dur-fast) var(--ease-out);
@@ -1200,7 +1190,6 @@ html[data-theme="daylight"] .fq-verdict { box-shadow: var(--shadow-1); }
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--bg-card);
-  box-shadow:;
 }
 .sig-card.inv { border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
 .sig-label { font-size: var(--fs-12); letter-spacing: 0.08em; color: var(--text-tertiary); margin-bottom: var(--sp-8); }
@@ -1273,6 +1262,7 @@ html[data-theme="daylight"] .sig-card { box-shadow: var(--shadow-1); }
     border-radius: var(--r-lg) var(--r-lg) 0 0;
     border-bottom: 0;
     padding: var(--sp-16);
+    padding-bottom: calc(var(--sp-16) + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -1464,7 +1454,30 @@ html[data-theme="daylight"] .sig-card { box-shadow: var(--shadow-1); }
    给标签 min-width:0 + 省略号，让轨道与百分比优先保宽度。 */
 .pm-out-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pm-out-bar { flex: 1 1 auto; min-width: 24px; }
-.pm-out .pm-chg, .pm-out .pm-pct { flex: none; }
+.pm-out .pm-chg, .pm-out .pm-out-p { flex: none; }
+
+/* 详情页技术面卡、事件卡与提醒下拉统一 v3 令牌质感 */
+.tech-summary {
+  border: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-sunken);
+}
+.tech-card {
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.tech-card:hover { border-color: var(--border-hover); }
+.alert-panel {
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+}
+.lrow-head {
+  background: var(--bg-sunken);
+  padding: var(--sp-8) var(--sp-4);
+}
+.lrow { padding: var(--sp-12) var(--sp-4); }
 
 /* v3 修正③：整条链路的 min-width 兜底。
    390px 下预测市场里有一个 387px 的不可收缩行把布局视口撑到 421（整页被缩小），

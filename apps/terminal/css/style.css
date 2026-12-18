@@ -1,151 +1,133 @@
 /* ============================================================
-   GLOBAL FIN · 编辑部级终端设计（第六轮重构）
+   OpenFinLens · 令牌单一事实源（v4 机构炭灰盘面宪法 · 详见 AGENTS.md）
    ------------------------------------------------------------
-   语言要点（去 AI 模板感，来源：Linear/Vercel/Stripe/finviz 实测研究）：
-   · hairline 分隔代替卡片盒子，信息裸排在页面上
-   · 字号极端对比：10px 大写宽字距标签 ↔ 32px mono 主数字
-   · 全部数字 mono + tabular，右对齐，小数位恒定，显式 +/-
-   · 圆角三档 --r-sm/md/lg（4/8/14px）+ 999px 胶囊条；方角(0)/圆(50%)是身份层
-   · 间距七档 --sp-4…48（4/8/12/16/24/32/48）
-   · 字号五档 --fs-12/13/15/20/32（12/13/15/20/32px）
-   · 交互强调色 --accent-signature：tab 下划线 / 聚焦环 / 星标 / 开关 / 时间轴等交互态，
-     不参与涨跌编码。改色时必须同步改 --accent-rgb（alpha 合成用），两者是一对
-   · 留白不对称：区间 56 / 组间 24 / 组内 8
-   ============================================================ *//* ============================================================
-   OpenFinLens · 设计语言 v2「NEXUS 深空终端」（2026-11 推倒重来）
-   ------------------------------------------------------------
-   一套语言，两个模式（data-theme="nexus" 深空 / data-theme="daylight" 日光）。
-   旧 8 套皮肤（dark/aurora/oled/paper/swiss/bauhaus/clay/memphis）已删除。
+   一套语言，两个模式：
+   · data-theme="nexus"（默认暗色）：严格无色相纯中性炭灰黑（R=G=B，0 蓝紫调）
+   · data-theme="daylight"（日光）：中性哑光案头纸面（#F4F4F2 / #FFFFFF）
+   旧 8 套皮肤与 v2 青蓝玻璃风已永久废止。
 
-   语言要点
-   · 画布优先：数据裸排，卡片是「光面」不是盒子——1px 冷光描边 + 极弱内高光 + 玻璃底
-   · 唯一强调：青蓝渐变只出现在「可交互 / 当前状态 / 品牌」，涨跌红绿只表示涨跌
-   · 数字是第一公民：等宽 tabular，主数字 32/20，标签 12 大写字距
-   · 刻度感：极弱网格 + 边缘渐隐，制造仪表盘纵深，不抢数据
-   · 动效来自 Telegram-iOS 实测参数（见 docs/UI-V2-SPEC.md 与 css/ui/motion.css）
+   宪法要点（由 _test/tokens.test.mjs 自动化强守卫）：
+   · 唯一强调色：彭博终端琥珀黄（暗 #F0A500 / 浅 #9F4807），必须与 --accent-rgb 同值；
+     红绿只表示涨跌，绝不外溢到导航、徽标或装饰。
+   · 工业锐角三档：--r-sm 2px / --r-md 4px / --r-lg 6px（+ --r-pill 999px），暗色禁阴影禁毛玻璃。
+   · 间距七档 --sp-4…48（4/8/12/16/24/32/48），字号五档 --fs-12/13/15/20/32（Floor=12px）。
+   · 全部数字走 .num（tabular-nums lining-nums），列对齐不跳动。
+   · 动效仅限 transform/opacity/color/background-color，尊重 prefers-reduced-motion。
    ============================================================ */
 
 :root {
-  /* ---------- 底色五层（2026-11 v3 减法：纯黑 + 中性灰，不再有蓝调） ---------- */
-  --bg: #000000;
-  --bg-elevated: #0a0a0a;
-  --bg-card: #0b0b0b;
-  --bg-hover: #171717;
-  --bg-sunken: #060606;
-  --bg-zebra: #101010;
-  --heat-neutral: #141414;
-  --bg-glass: rgba(0,0,0,0.86);
+  /* ---------- 底色阶梯（纯中性炭灰黑 R=G=B，0 蓝紫调 — Bloomberg / TradingView / Finviz 盘面） ---------- */
+  --bg: #0D0D0D;
+  --bg-elevated: #1A1A1A;
+  --bg-card: #131313;
+  --bg-hover: #202020;
+  --bg-sunken: #080808;
+  --bg-zebra: #111111;
+  --heat-neutral: #323232;
+  --bg-glass: #111111;
 
-  /* ---------- 文字四级（纯中性灰，对最差表面均 ≥4.5:1） ---------- */
-  --text: #f2f2f2;
-  --text-secondary: #a8a8a8;
-  --text-tertiary: #8a8a8a;
-  --text-faint: #858585;
+  /* ---------- 文字四级（纯中性灰阶，对全部四表面均 ≥5.0:1） ---------- */
+  --text: #ECECEC;
+  --text-secondary: #B8B8B8;
+  --text-tertiary: #9A9A9A;
+  --text-faint: #8F8F8F;
 
-  /* ---------- 描边三级：结构线 / 悬停 / 强调 ---------- */
+  /* ---------- 描边三级（纯中性 1px 硬边发丝线） ---------- */
   --border: rgba(255,255,255,0.14);
   --border-hover: rgba(255,255,255,0.28);
-  --border-soft: rgba(255,255,255,0.07);
-  --border-strong: rgba(255,255,255,0.40);
+  --border-soft: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.42);
 
-  /* ---------- 唯一强调色（青）与副色（蓝），两者只用于渐变与图表次强调 ----------
+  /* ---------- 唯一终端信号色（彭博琥珀黄，0 蓝紫调；仅用于当前态/聚焦环/品牌标） ----------
      --accent-signature 与 --accent-rgb 必须同值（tokens.test 卡）；改色时同步。 */
-  --accent-signature: #ffffff;
-  --accent-rgb: 255,255,255;
-  --accent-2: #d4d4d4;
-  --accent-2-rgb: 212,212,212;
-  --accent-soft: rgba(255,255,255,0.10);
-  --accent-line: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.85) 18%, rgba(255,255,255,0.85) 78%, rgba(255,255,255,0));
+  --accent-signature: #F0A500;
+  --accent-rgb: 240,165,0;
+  --accent-2: #D49200;
+  --accent-2-rgb: 212,146,0;
+  --accent-soft: rgba(240,165,0,0.12);
+  --accent-line: linear-gradient(90deg, rgba(240,165,0,0), rgba(240,165,0,0.85) 18%, rgba(240,165,0,0.85) 78%, rgba(240,165,0,0));
 
-  /* ---------- 刻度网格与光晕 ---------- */
+  /* ---------- 刻度与实底顶栏（零毛玻璃模糊） ---------- */
   --grid-line: rgba(255,255,255,0.04);
-  --glow-1: 255,255,255;
-  --glow-2: 255,255,255;
-  --topbar-bg: rgba(0,0,0,0.86);
-  --tape-bg: rgba(0,0,0,0.82);
+  --glow-1: 240,165,0;
+  --glow-2: 240,165,0;
+  --topbar-bg: #111111;
+  --tape-bg: #0A0A0A;
 
-  /* ---------- 均线调色板：槽位固定，charts.js 与指标菜单都读这里 ----------
-     选色约束（CIEDE2000 实测）：两两 ΔE ≥ 15；与涨跌色 ΔE ≥ 15。
-     本套最小色距 16.3（--ma-3 紫 vs --ma-4 粉），与涨跌色最小 17.9。 */
-  --ma-0: #ffffff;
-  --ma-1: #5b8def;
-  --ma-2: #b06ad4;
-  --ma-3: #f0a03c;
-  --ma-4: #e0559b;
-  --ma-5: #aab82e;
+  /* ---------- 均线调色板：CIEDE2000 两两最小 ΔE 18.3 ≥ 15，与涨跌最小 ΔE 23.9 ≥ 15 ---------- */
+  --ma-0: #F0A500;
+  --ma-1: #38BDF8;
+  --ma-2: #C084FC;
+  --ma-3: #E5E5E5;
+  --ma-4: #F472B6;
+  --ma-5: #A3E635;
 
-  /* ---------- 涨跌语义（红涨绿跌为默认；body[data-updown="green"] 反转） ---------- */
-  --up: #ff4d5e;
-  --down: #16c784;
-  --up-bg: rgba(255,77,94,0.10);
-  --down-bg: rgba(22,199,132,0.10);
-  --text-rise: #ff6b7a;
-  --text-fall: #2ad695;
+  /* ---------- 涨跌语义（哑光盘面红/绿，告别荧光粉与廉价霓虹） ---------- */
+  --up: #C92A37;
+  --down: #18965E;
+  --up-bg: rgba(201,42,55,0.12);
+  --down-bg: rgba(24,150,94,0.12);
+  --text-rise: #F25C66;
+  --text-fall: #26C281;
   --up-text: var(--text-rise);
   --down-text: var(--text-fall);
-  --up-rgb: 255,77,94;
-  --down-rgb: 22,199,132;
+  --up-rgb: 201,42,55;
+  --down-rgb: 24,150,94;
 
   /* ---------- 焦点环 / 警示 ---------- */
   --focus-ring: var(--accent-signature);
-  --warn: #ffab2e;
+  --warn: #F59E0B;
 
-  /* ---------- 图表（canvas 不吃 CSS 变量，charts.js 读这些再传进库） ---------- */
-  --chart-text: #8a8a8a;
+  /* ---------- 图表（canvas 读这些变量） ---------- */
+  --chart-text: #9A9A9A;
   --chart-grid: rgba(255,255,255,0.06);
-  --chart-border: rgba(255,255,255,0.12);
+  --chart-border: rgba(255,255,255,0.14);
 
-  /* ---------- 形状：圆角三档 + 胶囊；方角/全圆是图形层身份 ---------- */
-  --r-sm: 4px; --r-md: 8px; --r-lg: 14px;
+  /* ---------- 形状：硬核工业锐角三档（2/4/6px，彻底告别 14px 气泡卡片） ---------- */
+  --r-sm: 2px; --r-md: 4px; --r-lg: 6px;
   --r-pill: 999px;
 
-  /* ---------- 海拔：深空禁黑影（黑叠黑不可见），边界交给描边 + 内高光 ---------- */
+  /* ---------- 海拔：纯暗色禁阴影，层级完全靠 1px 实线网格与中性灰阶差 ---------- */
   --shadow-1: none;
   --shadow-2: none;
-  --ring-glow: 0 0 0 1px rgba(var(--accent-rgb),0.35);
+  --ring-glow: 0 0 0 1px rgba(var(--accent-rgb),0.45);
 
-  /* ---------- 间距七档（4/8/12/16/24/32/48，8px 骨架） ---------- */
+  /* ---------- 间距七档（4/8/12/16/24/32/48） ---------- */
   --sp-4: 4px; --sp-8: 8px; --sp-12: 12px; --sp-16: 16px; --sp-24: 24px; --sp-32: 32px; --sp-48: 48px;
 
-  /* ---------- 字号五档（12/13/15/20/32，floor 12px） ---------- */
+  /* ---------- 字号五档（12/13/15/20/32） ---------- */
   --fs-12: 12px; --fs-13: 13px; --fs-15: 15px; --fs-20: 20px; --fs-32: 32px;
 
-  /* ---------- 动效：曲线与时长全部对齐 Telegram-iOS 实测（CAAnimationUtils） ----------
-     spring-small  d=88 阻尼比 0.66 / 6.5% 过冲  → 小元素弹入（复选、徽标、图标）
-     spring-panel  d=104 阻尼比 0.78 / 2.1% 过冲 → 弹层、菜单、抽屉出现
-     signature     0.38/0.7/0.125/1 招牌布局曲线 → 位移型过渡
-     exit          收起永远比出现快，且不用弹簧（ease-in） */
+  /* ---------- 动效（短促克制，不拖泥带水） ---------- */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
   --ease-panel: cubic-bezier(0.22, 1.12, 0.36, 1);
   --ease-signature: cubic-bezier(0.38, 0.7, 0.125, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
-  --dur-1: 0.12s;   /* 图标微动 / 数字滚动 */
-  --dur-2: 0.2s;    /* 高亮淡出 / 按压松开 */
-  --dur-3: 0.3s;    /* 收起 / 弹层 alpha */
-  --dur-4: 0.42s;   /* 弹层出现（弹簧位移） */
-  --dur-fast: 0.18s; --dur-med: 0.28s; --dur-slow: 0.45s;
-  /* Wave 2 S1 补充的"基准过渡"档（≈ --dur-2 的 ms 形态）：ussig / 信号卡 /
-     chips 等新切片的布局类过渡统一引用它，不再各写各的 0.15s/0.2s。
-     统一缓动沿用上面的 --ease-out（曲线是 Telegram-iOS 实测参数，不另造）。 */
+  --dur-1: 0.10s;
+  --dur-2: 0.16s;
+  --dur-3: 0.22s;
+  --dur-4: 0.30s;
+  --dur-fast: 0.14s; --dur-med: 0.22s; --dur-slow: 0.36s;
   --dur-base: 220ms;
 
-  /* ---------- 骨架尺寸 ---------- */
-  --topbar-h: 56px;
-  --tape-h: 34px;
+  /* ---------- 紧致盘面骨架高度 ---------- */
+  --topbar-h: 44px;
+  --tape-h: 28px;
 
-  /* ---------- 字体 ---------- */
-  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
-             "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  /* ---------- 字体：无衬线 UI + 紧凑等宽表格数字，等宽仅留给股票代码与快捷键 ---------- */
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+             "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-num: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI",
+              "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
 }
 
 body[data-updown="green"] {
-  --up: #2ebd85; --down: #ff5c5c;
-  --up-bg: rgba(46,189,133,0.08); --down-bg: rgba(255,92,92,0.08);
-  --up-rgb: 46,189,133; --down-rgb: 255,92,92;
-  /* 绿涨红跌：文字色跟着换（亮色本身是图形色，文字色另有一组） */
+  --up: #18965E; --down: #C92A37;
+  --up-bg: rgba(24,150,94,0.12); --down-bg: rgba(201,42,55,0.12);
+  --up-rgb: 24,150,94; --down-rgb: 201,42,55;
   --up-text: var(--text-fall); --down-text: var(--text-rise);
 }
 
@@ -160,17 +142,19 @@ html { -webkit-text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: r
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-size: var(--fs-13);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   min-height: 100vh;
 }
 body.modal-open { overflow: hidden; }
 
-a { color: inherit; text-decoration: none; }
-button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+a { color: inherit; text-decoration: none; touch-action: manipulation; }
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+h1, h2, .section-title { text-wrap: balance; }
 /* 焦点环：2px（WCAG 2.2 SC 2.4.11 要求焦点指示周长 ≥2px，原来 1px 不达标）。
    outline-offset 2px 让环与元素分开，深浅底色上都看得见。 */
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -179,8 +163,13 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
-/* 全站数字：等宽 + 表格数字。凡带 .num 的即是数字 */
-.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+/* 全站数字：现代无衬线 + 等宽表格数字（告别 Windows Consolas 臃肿等宽感，列对齐不跳动） */
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  letter-spacing: -0.015em;
+}
 .up { color: var(--up-text); }
 .down { color: var(--down-text); }
 .flat { color: var(--text-secondary); }
@@ -188,10 +177,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 /* ============================================================ 顶栏 */
 .topbar {
   position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h);
-  display: flex; align-items: center; gap: var(--sp-32);
+  display: flex; align-items: center; gap: var(--sp-24);
   padding: 0 var(--sp-32);
   background: var(--topbar-bg);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
   z-index: 100;
 }
@@ -259,8 +247,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 /* 页头降级（P0★ 病灶二）：巨型标题是报纸头版语言，与终端数据密度打架。
    h1 语义保留（读屏仍是页标题），视觉降为小节头——12px 大写字距标签，
    元数据走 .page-sub（标的数·刷新·抓取时间），省出的高度还给数据。 */
-h1.page-title { font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.14em;
-  text-transform: uppercase; line-height: 1.2; color: var(--text); }
+h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01em;
+  line-height: 1.25; color: var(--text); }
 .page-head { display: flex; align-items: baseline; justify-content: space-between;
   gap: var(--sp-16); flex-wrap: wrap; margin-bottom: var(--sp-16); }
 .page-sub { font-size: var(--fs-12); color: var(--text-tertiary); font-family: var(--font-mono); }
@@ -649,9 +637,7 @@ h1.page-title { font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.14e
 .spark-range { font-size: var(--fs-12); color: var(--text-tertiary); font-family: var(--font-mono); }
 .spark-range b { font-weight: 600; }
 .spark-svg { display: block; width: 100%; height: 64px; }
-/* 基准虚线原来是写死 8% 白——日光白底上不可见。换 --grid-line（刻度网格令牌，
-   两主题各自有值：深空 4% 白、日光 4% 黑），保持"极弱刻度"的本意。 */
-.spark-mid { stroke: var(--grid-line); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.spark-mid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
 .spark-empty { font-size: var(--fs-12); color: var(--text-tertiary); padding: var(--sp-8) 0; font-family: var(--font-mono); }
 
 /* ============================================================ 产业链 */
@@ -752,15 +738,14 @@ h1.page-title { font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.14e
   letter-spacing: 0.1em; color: var(--text-secondary);
   transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
 .modal-close:hover { color: var(--text); border-color: var(--border-hover); }
-/* 开关未选中轨道原来是写死 10% 白——日光白底上整个开关只剩一枚旋钮。换 --border
-   （描边档，深空 14% 白 ≈ 原值，日光 14% 黑：轨道看得见且不抢选中态的强调底）。 */
 .switch { width: 36px; height: 20px; border-radius: var(--r-sm); background: var(--border);
   position: relative; transition: background var(--dur-fast) var(--ease-out); flex-shrink: 0; }
 .switch.on { background: rgba(var(--accent-rgb),0.35); }
 .switch::after { content: ''; position: absolute; top: 3px; left: 3px;
-  width: 14px; height: 14px; border-radius: var(--r-sm); background: var(--text-secondary);
+  width: 14px; height: 14px; border-radius: var(--r-sm); background: var(--bg-elevated);
+  border: 1px solid var(--border-hover);
   transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
-.switch.on::after { transform: translateX(16px); background: var(--accent-signature); }
+.switch.on::after { transform: translateX(16px); background: var(--accent-signature); border-color: var(--accent-signature); }
 
 /* ============================================================ 页脚 / 自检 */
 .footer { border-top: 1px solid var(--border); margin-top: var(--sp-48); padding-top: var(--sp-24);
@@ -909,7 +894,6 @@ h1.page-title { font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.14e
   background: transparent; color: var(--text-secondary);
   cursor: pointer; transition: background var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out); }
-/* 悬停描边原来是写死 16% 白——日光白底上边框消失。换 --border-hover（悬停档令牌）。 */
 .bchip:hover { background: var(--bg-hover); border-color: var(--border-hover); }
 .bchip.open { border-color: var(--accent-signature); background: var(--bg-hover); }
 /* 概念条（产业链页）的焦点环：原来 outline:none + 白色描边，
@@ -933,7 +917,7 @@ h1.page-title { font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.14e
   cursor: pointer; transition: background var(--dur-fast) var(--ease-out); }
 .bs-row:last-child { border-bottom: 0; }
 .bs-row:hover { background: var(--bg-hover); }
-.bs-row:focus-visible { outline: none; background: var(--bg-hover); }
+.bs-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; background: var(--bg-hover); }
 .bs-name { font-size: var(--fs-12); font-weight: 500; color: var(--text); }
 .bs-code { font-size: var(--fs-12); color: var(--text-faint); }
 .bs-pct { margin-left: auto; font-size: var(--fs-12); font-weight: 600; }
@@ -952,7 +936,7 @@ h1.page-title { font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.14e
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease-out); }
 .crow:hover, .crow.open { background: var(--bg-hover); }
-.crow:focus-visible { outline: none; background: var(--bg-hover); }
+.crow:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; background: var(--bg-hover); }
 .cr-no { font-size: var(--fs-12); color: var(--text-faint); }
 .cr-name { font-size: var(--fs-13); font-weight: 600; }
 .cr-mix { font-size: var(--fs-12); color: var(--text-tertiary); }
@@ -1282,7 +1266,7 @@ h1.page-title { font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.14e
 .lr-tag { font-size: var(--fs-12); color: var(--text-tertiary); min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 860px) {
-  .lrow-head, .lrow { grid-template-columns: 26px minmax(100px, 1.4fr) 64px 92px 62px; }
+  .lrow-head, .lrow { grid-template-columns: 26px minmax(100px, 1.4fr) 64px 92px; }
   .lrow-head span:nth-child(n+6), .lrow .lr-deal, .lrow .lr-d, .lrow .lr-tag,
   .lrow-head span:nth-child(5) { display: none; }
 }
@@ -1915,80 +1899,57 @@ body.no-crypto .crypto-only { display: none !important; }
 }
 .ofl-toast.on { opacity: 1; transform: translateY(0); visibility: visible; }
 
-/* ==================== 界面皮肤（html[data-theme]）+ 环境光 + 动效（2026-09-20） ====================
-   保留终端排版与 hairline 语言，只整组换变量不动结构。--glow-1/2 是环境光 rgb 三元组
-   （同 --up-rgb 契约）；--chart-* 给 lightweight-charts（canvas 不吃 CSS 变量，
-   charts.js 在创建/retheme 时现读）。默认终端黑 = :root，无需覆盖块。 */
-   /* 2026-11-21（Wave 2 S1）：这里曾有一个第二个 :root 把 --chart-text 覆写成蓝灰
-      #7e90a6、--chart-grid/border 覆写成蓝调 rgba(146,176,214,·)——与本文件头部
-      「纯黑 + 中性灰，不再有蓝调」的裁定矛盾，且让深空图表文字带一层冷蓝。
-      整块删除：三个令牌回落 L94-96 的中性值（#8a8a8a / 4% 白 / 12% 白），
-      日光模式有自己的覆盖（#666 / 7% 黑 / 14% 黑），不受影响。 */
-
-/* 环境光：极淡双色辉光铺在底色上（缓慢漂移，减动效用户看到的是静态光晕） *//* ==================== 日光模式（data-theme="daylight"）====================
-   同一套设计语言的第二模式：结构与动效完全一致，只换明度关系。
-   浅色下"光面"改用真实投影承接海拔（深空禁黑影，日光必须有影，否则卡片浮不起来）。
-   强调色在浅底上压深一档到 #0091ad，保证焦点环与链接文字对白底 ≥4.5:1。 */
+/* ==================== 日光模式（data-theme="daylight"：中性浅灰案头 + 锐利黑字盘面，0 蓝紫调）==================== */
 html[data-theme="daylight"] {
-  --bg: #ffffff;
-  --bg-elevated: #ffffff;
-  --bg-card: #ffffff;
-  --bg-hover: #f2f2f2;
-  --bg-sunken: #f7f7f7;
-  --bg-zebra: #fafafa;
-  --heat-neutral: #e4e4e4;
-  --bg-glass: rgba(255,255,255,0.86);
-  --text: #111111;
-  --text-secondary: #4d4d4d;
-  --text-tertiary: #666666;
-  --text-faint: #737373;
-  --border: rgba(0,0,0,0.14);
-  --border-hover: rgba(0,0,0,0.28);
+  --bg: #F4F4F2;
+  --bg-elevated: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-hover: #EAEAE6;
+  --bg-sunken: #E6E6E2;
+  --bg-zebra: #F9F9F7;
+  --heat-neutral: #323232;
+  --bg-glass: #FFFFFF;
+  --text: #141414;
+  --text-secondary: #3F3F3F;
+  --text-tertiary: #555555;
+  --text-faint: #636363;
+  --border: rgba(0,0,0,0.13);
+  --border-hover: rgba(0,0,0,0.26);
   --border-soft: rgba(0,0,0,0.07);
   --border-strong: rgba(0,0,0,0.38);
-  --accent-signature: #000000;
-  --accent-rgb: 0,0,0;
-  --accent-2: #333333;
-  --accent-2-rgb: 51,51,51;
-  --accent-soft: rgba(0,0,0,0.08);
+  --accent-signature: #9F4807;
+  --accent-rgb: 159,72,7;
+  --accent-2: #B45309;
+  --accent-2-rgb: 180,83,9;
+  --accent-soft: rgba(159,72,7,0.09);
   --grid-line: rgba(0,0,0,0.04);
-  --glow-1: 0,0,0;
-  --glow-2: 0,0,0;
-  --topbar-bg: rgba(255,255,255,0.88);
-  --tape-bg: rgba(255,255,255,0.84);
-  --text-rise: #d61f34;
-  --text-fall: #0a7a52;
-  --up: #e5344a;
-  --down: #10a06a;
-  --up-bg: rgba(229,52,74,0.08);
-  --down-bg: rgba(16,160,106,0.08);
-  --up-rgb: 229,52,74;
-  --down-rgb: 16,160,106;
-  --focus-ring: #000000;
-  --warn: #b45309;
-  --chart-text: #666666;
-  --chart-grid: rgba(0,0,0,0.07);
-  --chart-border: rgba(0,0,0,0.14);
-  --shadow-1: 0 1px 2px rgba(0,0,0,0.05), 0 8px 24px -14px rgba(0,0,0,0.16);
-  --shadow-2: 0 2px 8px rgba(0,0,0,0.06), 0 24px 60px -26px rgba(0,0,0,0.22);
+  --glow-1: 159,72,7;
+  --glow-2: 180,83,9;
+  --topbar-bg: #FFFFFF;
+  --tape-bg: #EFEFED;
+  --ma-0: #9F4807;
+  --ma-1: #0369A1;
+  --ma-2: #7E22CE;
+  --ma-3: #1F2937;
+  --ma-4: #A21CAF;
+  --ma-5: #4D7C0F;
+  --text-rise: #C41E30;
+  --text-fall: #0A6B43;
+  --up: #C92A37;
+  --down: #18965E;
+  --up-bg: rgba(201,42,55,0.08);
+  --down-bg: rgba(24,150,94,0.08);
+  --up-rgb: 201,42,55;
+  --down-rgb: 24,150,94;
+  --focus-ring: #9F4807;
+  --warn: #9A3412;
+  --chart-text: #555555;
+  --chart-grid: rgba(0,0,0,0.06);
+  --chart-border: rgba(0,0,0,0.13);
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-2: 0 4px 12px rgba(0,0,0,0.10);
   --ring-glow: 0 0 0 1px rgba(var(--accent-rgb),0.35);
 }
-
-/* v3：画布环境光（网格 + 光斑）已删除——纯黑/纯白底上叠氛围只会显脏。 */
-
-/* —— 极光：深蓝黑底 + 靛蓝紫强调（阶跃/Kimi 气质） —— */
-
-/* —— 纯黑：OLED 极致对比，强调色与终端黑一致 —— */
-
-/* —— 纸白：暖纸灰底 + 深琥珀强调，浅色下的终端感 —— */
-
-/* —— 瑞士国际主义：冷白底 + 瑞士红 1 强调，4/8 步长 + 0 圆角 + 1px hairline + Inter 几何无衬线 —— */
-
-/* —— 包豪斯：三原色红/黄/蓝 + 米白纸底，Jost 几何无衬线 + 0 圆角 + 粗黑规则线 —— */
-
-/* —— 纸感编辑部(Anthropic 风)：象牙白三阶 + clay 橙 1 强调 + Newsreader 衬线 + clay 灰阶 —— */
-
-/* —— 孟菲斯：奶白底 + 4 色高饱和点缀（黄/粉/蓝/黑）+ Righteous display + 0 圆角（数据屏仍克制，只换大字/边角） —— */
 
 /* —— 动效：全部包在 no-preference 里，减动效用户零打扰 —— */
 @media (prefers-reduced-motion: no-preference) {
@@ -2001,75 +1962,11 @@ html[data-theme="daylight"] {
     transition: opacity .55s var(--ease-out), transform .55s var(--ease-out); }
   .rv.rv-in { opacity: 1; transform: none; }
 
-  /* 市场预测卡片：入场 stagger + 概率条从 0 充满 + 悬停轻浮起 */
-  .pm-cards > .pm-card { animation: tileIn .4s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 55ms);
-    transition: transform .2s var(--ease-out), border-color .2s var(--ease-out), box-shadow .2s var(--ease-out); }
-  .pm-cards > .pm-card:nth-child(2) { --i: 1; }
-  .pm-cards > .pm-card:nth-child(3) { --i: 2; }
-  .pm-cards > .pm-card:nth-child(4) { --i: 3; }
-  .pm-cards > .pm-card:nth-child(5) { --i: 4; }
-  .pm-cards > .pm-card:nth-child(6) { --i: 5; }
-  .pm-card:hover { transform: translateY(-2px); border-color: var(--border-hover);
-    box-shadow: var(--shadow-1); }
+  /* 概率条展开动画 */
   .pm-out-bar > i { transform-origin: left center; animation: pmBarIn .6s var(--ease-out) .15s both; }
-
-  /* 快讯/事件行整批轻淡入：60s 轮询重渲染时的"刷新感"，不抢注意力 */
-  .news-item { animation: rowIn .25s var(--ease-out) both; }
-
-  html { scroll-behavior: smooth; }
 }
-@keyframes tileIn { from { opacity: 0; transform: translateY(10px); } }
 @keyframes pmBarIn { from { transform: scaleX(0); } }
-@keyframes rowIn { from { opacity: 0; } }
 #segTheme button { white-space: nowrap; padding-inline: var(--sp-12); }
-
-/* ==================== 皮肤 · 设计语言层（二轮：从"换色"升级为"换风格"） ====================
-   四套皮肤各自是完整的设计语言：
-   · 终端黑（默认）= hairline 密排、6/3px 圆角、琥珀强调（原版不动）
-   · 极光 = 玻璃拟态：半透明面板 + backdrop blur + 14px 大圆角 + 渐变标题 + 辉光
-   · 纯黑 = 硬核终端：全站 mono、方角、扫描线纹理、双线重分隔、磷光青
-   · 纸白 = 纸上编辑部：衬线标题、报头双线、方角无影、墨蓝强调
-   全部走"后置同/高特异性覆盖"，不改动上方任何既有规则。 */
-
-/* ---------- 极光 · 玻璃拟态 ---------- */
-
-/* ---------- 纯黑 · 硬核终端 ---------- */
-
-/* ---------- 纸白 · 纸上编辑部 ---------- */
-
-/* ==================== 皮肤 · 设计语言层 · 二轮修正（pm-sec 覆盖 + 布局差异） ==================== */
-
-/* 极光：整个分类区块成为玻璃面板，头部融入面板 */
-/* 玻璃卡片：底色是半透明的，环图分隔线必须跟着它走，否则环图与卡片"脱层" */
-/* 总览面板与分类区块同一套玻璃质感（原来是实心盒子，浮在玻璃页面上很突兀） */
-
-/* 硬核终端：单列密排行式布局（不是卡片墙），整块灰底行 + 方角 */
-/* 总览：终端里不要浮起的卡片，整块贴底 */
-
-/* 纸上编辑部：分类区块报头细线，行内分隔用细黑线 */
-
-/* ==================== 皮肤 · 第三轮（设计语言四件套：swiss/bauhaus/clay/memphis） ====================
-   各自只换气质语言层（字体/标题/分隔/卡片边框/几何点缀），所有数据屏的栅格、mono 数字、
-   涨跌语义色都保持原样——金融数据不该被装饰吃掉。 */
-
-/* 共享：四套都用 --font-sans 接管非数字字体（var(--font-sans) 在 :root 已是系统栈，主题内已覆盖） */
-
-/* ---------- 瑞士国际主义：网格 + hairline + 0 圆角 + 0 投影 ---------- */
-/* 通配的 0 圆角是为了"瑞士网格"的硬朗感，但圆点是语义标记不是容器——
-   被压成方块后事件类型的前置色点就失去了"这是一个点"的读感（用户反馈 tag 难看）。
-   这里给真正的圆点形状开豁免。 */
-/* 这四套皮肤给 .pill 套了边框，就必须自带内边距：
-   基础 .pill 的 padding 是给"下划线型"设计的（左右几乎为 0），
-   套上边框后文字会直接压在框线上——这就是"tag 逼仄"的来源。 */
-/* 选中态不做实心色块：accent 实心在设置弹层里是"小而确定"的选择，
-   但同一行里常有 4~8 个 pill，实心块会连成一片刺眼的色墙（用户反馈"逼仄"）。
-   改成浅底 + 强调色边框 + 强调色文字：选中同样明确，视觉重量降一档。 */   /* 有边框了就不该再有下划线，两者是两套语言 */   /* 关掉默认环境光（瑞士要冷静） */
-
-/* ---------- 包豪斯：细规则线 + 全大写宽字距标签 + Jost 几何 + 0 圆角 ---------- */
-
-/* ---------- 纸感(Anthropic 风)：象牙白三阶 + Newsreader 衬线标题 + clay 点缀，保留终端感但更书卷气 ---------- */
-
-/* ---------- 孟菲斯：奶白底 + 高饱和点缀 + 0 圆角 + 倾斜 display，仅气质点缀不破坏数据屏 ---------- */
 
 
 /* ==================== 宏观策略面板（macroview.js） ==================== */
@@ -2077,12 +1974,12 @@ html[data-theme="daylight"] {
 .mac-col-title { font-size: var(--fs-12); color: var(--text-tertiary); margin: 0 0 var(--sp-12); font-weight: 600; letter-spacing: 0.04em; }
 .mac-curve-row { display: grid; grid-template-columns: 42px 1fr 76px 76px; align-items: center; gap: var(--sp-12); padding: var(--sp-4) 0; }
 .mac-clabel { font-size: var(--fs-12); color: var(--text-secondary); }
-.mac-cbar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
+.mac-cbar { height: 8px; border-radius: 999px; background: var(--bg-sunken); overflow: hidden; }
 .mac-cbar i { display: block; height: 100%; border-radius: 999px; background: var(--accent-signature); opacity: 0.75; transition: width 0.4s ease; }
 .mac-cval { font-size: var(--fs-13); text-align: right; }
 .mac-cchg { font-size: var(--fs-12); text-align: right; }
 .mac-spreads { display: flex; flex-wrap: wrap; gap: var(--sp-12); margin-top: var(--sp-16); }
-.mac-spread { display: inline-flex; align-items: center; gap: var(--sp-8); padding: var(--sp-8) var(--sp-12); border: 1px solid rgba(255,255,255,0.10); border-radius: var(--r-md); font-size: var(--fs-12); color: var(--text-secondary); }
+.mac-spread { display: inline-flex; align-items: center; gap: var(--sp-8); padding: var(--sp-8) var(--sp-12); background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-md); font-size: var(--fs-12); color: var(--text-secondary); }
 .mac-spread b { font-weight: 600; color: var(--text); }
 .mac-spread i { font-style: normal; padding: 1px var(--sp-8); border-radius: var(--r-sm); font-size: var(--fs-12); background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
 .mac-spread.inv { border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
@@ -2239,13 +2136,13 @@ html[data-theme="daylight"] {
 .fq-chain { margin: var(--sp-16) 0; border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-12) var(--sp-16); }
 .fq-chain > summary { cursor: pointer; font-size: var(--fs-12); color: var(--text-secondary); list-style: none; }
 .fq-chain > summary::-webkit-details-marker { display: none; }
-.fq-chain > summary::after { content: ' ▾'; color: var(--text-faint); }
-.fq-chain[open] > summary::after { content: ' ▸'; }
+.fq-chain > summary::after { content: ' ▸'; color: var(--text-faint); }
+.fq-chain[open] > summary::after { content: ' ▾'; }
 .fq-chain-list { margin: var(--sp-12) 0 0; padding: 0; list-style: none; display: grid; gap: var(--sp-4); }
 .fq-chain-row { display: flex; align-items: baseline; gap: var(--sp-12); font-size: var(--fs-12); }
 .fq-chain-q { flex: 1 1 auto; min-width: 0; color: var(--text); }
 .fq-chain-q i { display: inline-block; width: 16px; height: 16px; line-height: 16px; text-align: center;
-  margin-right: var(--sp-8); border-radius: var(--r-sm); background: rgba(255,255,255,0.06); color: var(--text-tertiary);
+  margin-right: var(--sp-8); border-radius: var(--r-sm); background: var(--bg-sunken); color: var(--text-tertiary);
   font-size: var(--fs-12); font-style: normal; font-family: var(--font-mono); }
 .fq-chain-e { flex: 0 0 auto; color: var(--text-tertiary); font-size: var(--fs-12); }
 .fq-chain-sum { margin: var(--sp-12) 0 0; padding-top: var(--sp-12); border-top: 1px solid var(--border);
@@ -2292,10 +2189,8 @@ html[data-theme="daylight"] {
 .seg-lg button.active,
 html[data-theme] .seg-lg button.active {
   background: rgba(var(--accent-rgb), 0.10);
-  /* 强调色往文字色混 15%：浅色皮肤里纯强调色文字压浅底只有 3.8:1（AA 要 4.5:1），
-     深色皮肤里混完仍然亮，两边都过。 */
   color: color-mix(in srgb, var(--accent-signature) 85%, var(--text));
-  box-shadow: inset 0 -2px 0 var(--accent-signature); }
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.45); }
 /* ============================================================
    悬停「这是什么」浮层 + 科普站入口
    ------------------------------------------------------------
@@ -2360,14 +2255,16 @@ body[data-academy="off"] [data-gloss] { cursor: default; }
    也会跟"点行进详情"抢点击。问号小、明确、键盘也够得着。
    ============================================================ */
 .ask {
-  position: relative;            /* 给下面那块"扩大的可点区"做定位基准 */
+  position: relative;
   flex: none; width: 15px; height: 15px; padding: 0;
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--border); border-radius: 50%;
-  background: none; color: var(--text-tertiary);   /* --text-faint 在浅色皮肤上对比度只有约 2.1:1 */
+  background: none; color: var(--text-tertiary);
   font-family: var(--font-mono); font-size: var(--fs-12); line-height: 1;
-  cursor: help; transition: color var(--dur-fast), border-color var(--dur-fast);
+  opacity: 0.48;
+  cursor: help; transition: opacity var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
 }
+.hero-cell:hover .ask, .qrow:hover .ask, .mv-row:hover .ask, .ask:hover, .ask:focus-visible { opacity: 1; }
 /* 可点区撑到 24×24：这个问号是**唯一**的解释入口（整行悬停是刻意不做的），
    15px 在桌面端要精确命中才点得到。视觉圆圈不变（还是那个 15px 的圈），
    只是命中区向左、上下各扩一截——扩到左边是因为右边是数字列，不能盖住。 */

@@ -11,7 +11,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v7';                 // ← 发版时修改这个版本号（20261217a 稳定性修复：懒加载重试 + 首屏减 3 个 vendor 请求）
+const CACHE = 'ofl-v8';                 // ← 发版时修改这个版本号（20261218a v4 视觉移植：炭灰/琥珀盘面 + 四柱 Logo + landing）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

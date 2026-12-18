@@ -171,8 +171,8 @@
     'moodSub', 'moodScore', 'moodBand', 'moodFill', 'breadthGrid', 'distWrap', 'distSub', 'moodSpark', 'heroStrip', 'moodCrypto', 'moodUS',
     'searchInput', 'searchResults', 'settingsBtn', 'settingsModal', 'settingsClose',
     'segUpdown', 'segRefresh', 'segTheme', 'swDegraded', 'swAcademy', 'academyLink', 'sourceStatus', 'updatedLine', 'tabCfg',
-    // UI v2 外壳：一级栏 + 滑动指示器 + 二级条宿主 + 顶栏实时状态 + 命令面板入口 + 一键还原
-    'primaryNav', 'navInk', 'subbar', 'liveLabel', 'cmdOpen', 'settingsReset',
+    // UI v2 外壳：一级栏 + 滑动指示器 + 二级条宿主 + 顶栏实时状态 + 命令面板入口 + 主题直切 + 一键还原
+    'primaryNav', 'navInk', 'subbar', 'liveLabel', 'cmdOpen', 'themeToggle', 'settingsReset',
     'detailName', 'detailCode', 'detailPrice', 'detailChg', 'detailStar', 'detailStats', 'detailGloss',
     'detailBack', 'klineChart', 'chartBox', 'detailInsight', 'maToggle', 'intradaySeg',
     'maMenu', 'maLinesBox', 'maPaneBox', 'maAdd', 'maReset', 'drawHide',
@@ -6066,14 +6066,13 @@
   /* ==================== 界面模式（UI v2：一套语言、两个模式） ====================
      旧 8 套皮肤（dark/aurora/oled/paper/swiss/bauhaus/clay/memphis）与「随机换肤」
      已按 docs/UI-V2-SPEC.md §1 删除：nexus = 深空 / daylight = 日光。
-     2026-11-09 起 **daylight 是默认**（用户要求默认白底），DEFAULT_THEME 常量是唯一出处。
+     NEXUS v4 起 **nexus 是默认**（机构炭灰盘面），DEFAULT_THEME 常量是唯一出处；
+     顶栏 themeToggle 一键切到日光（daylight），老用户已存设置原样保留。
      存量 localStorage 里可能是旧皮肤名（含 'random'、空值、脏值）——
      applyTheme 一律 sanitize 到 nexus；css/style.css 里已经没有那些主题块，
      停在旧值上会得到一块没有令牌可用的页面（老用户白屏/发灰）。 */
   const THEMES = ['nexus', 'daylight'];
-  /* 2026-11-09：默认模式改为日光（白底）。用户明确要求「默认换成白色背景」；
-     深空仍在设置里一键可切，老用户 localStorage 里存的 nexus 不受影响。 */
-  const DEFAULT_THEME = 'daylight';
+  const DEFAULT_THEME = 'nexus';
   let themeTimer = 0;
 
   // 外围同步：原生控件明暗 + 移动端状态栏色。与换肤同值早退时也要跑
@@ -6081,6 +6080,14 @@
     const root = document.documentElement;
     // 明暗归属跟模式走：表单控件/滚动条的原生渲染要和底色一致
     root.style.colorScheme = t === 'daylight' ? 'light' : 'dark';
+    // 顶栏一键明暗切换按钮同步图标与读屏标签
+    if (el.themeToggle) {
+      const isLight = t === 'daylight';
+      el.themeToggle.textContent = isLight ? '☾' : '☀';
+      el.themeToggle.title = isLight ? '切换到深空模式' : '切换到日光模式';
+      el.themeToggle.setAttribute('aria-label', isLight ? '切换到深空模式' : '切换到日光模式');
+      el.themeToggle.setAttribute('aria-pressed', String(!isLight));
+    }
     // 移动端状态栏/标题栏颜色跟随模式。等 450ms 换肤过渡走完再读底色，
     // 否则 rAF 时刻读到的是过渡前的旧色（实测滞后一步）
     setTimeout(() => {
@@ -7659,6 +7666,12 @@
       window.Store.settings.set({ theme: b.dataset.theme });   // 只有 nexus / daylight
       applySettings();
     });
+    // 顶栏一键明暗模式切换
+    if (el.themeToggle) {
+      el.themeToggle.addEventListener('click', () => {
+        if (window.AppNav && window.AppNav.toggleTheme) window.AppNav.toggleTheme();
+      });
+    }
     // 一键还原：模式/涨跌/刷新/降级/科普/板块顺序一起回出厂值（用户不用逐项找回来）
     if (el.settingsReset) {
       el.settingsReset.addEventListener('click', () => {

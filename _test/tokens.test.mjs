@@ -8,7 +8,7 @@
  *   · 测试里若用自造的假 CSS 值，就永远测不出上面两件事（历史缺口）。
  * 因此这里直接读真实源文件，把"不可能漂"变成"漂了就红"。
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..', 'apps', 'terminal');
@@ -781,13 +781,11 @@ test('页头是小节头：所有皮肤的 h1.page-title 都不得回到巨型�
     const body = r.slice(r.indexOf('{'));
     assert.ok(!/clamp\(/.test(body), '页头又用了响应式巨型字号（clamp）：' + sel);
     const fs = /font-size:\s*([\d.]+)px/.exec(body);
-    if (fs) assert.ok(parseFloat(fs[1]) <= 13,
-      `${sel} 的字号 ${fs[1]}px 超过小节头上限 13px（页头降级不许回退）`);
+    if (fs) assert.ok(parseFloat(fs[1]) <= 15,
+      `${sel} 的字号 ${fs[1]}px 超过紧凑页头上限 15px（页头不得回到巨型报头字号）`);
   });
-  // ③c 字号接线后 12px 以 var(--fs-12) 落地（令牌值恰 12px，由字号五档组钉死），
-  // 两种形态同义接受——断言语义不变：基础页头必须落在 12px 小节头档。
-  const small = hits.some(r => /font-size:\s*(12px|var\(--fs-12\))/.test(r.slice(r.indexOf('{'))));
-  assert.ok(small, '基础 h1.page-title 应是 12px 小节头标签（一行元数据语言）');
+  const compact = hits.some(r => /font-size:\s*(1[235]px|var\(--fs-1[235]\))/.test(r.slice(r.indexOf('{'))));
+  assert.ok(compact, '基础 h1.page-title 应落在紧凑页头档（12–15px / var(--fs-12..15)）');
 });
 
 test('水平分隔线家族统一 1px（.section/.pm-sec/.pm-overview/.sec-line/.topbar）', () => {
@@ -835,7 +833,7 @@ test('水平分隔线家族统一 1px（.section/.pm-sec/.pm-overview/.sec-line/
 /* 六形态 + var(--r-pill)：胶囊档既有令牌（--r-pill: 999px），写令牌比写字面量更该被鼓励 */
 const RADIUS_OK = new Set(['var(--r-sm)', 'var(--r-md)', 'var(--r-lg)', 'var(--r-pill)', '0', '50%', '999px']);
 
-test('radius 三档令牌：全站 border-radius 收敛六形态 + --r-sm/md/lg 恰为 4/8/14px', () => {
+test('radius 三档令牌：全站 border-radius 收敛六形态 + --r-sm/md/lg 恰为 2/4/6px', () => {
   // 先扫违规（红的时候给出完整清单），再卡令牌定义本身。
   const rules = CSS_NC.match(/[^{}]+\{[^{}]*\}/g) || [];
   assert.ok(rules.length > 300, '规则切分数异常，选择器可能失效');
@@ -855,9 +853,9 @@ test('radius 三档令牌：全站 border-radius 收敛六形态 + --r-sm/md/lg 
   assert.equal(bad.length, 0,
     'border-radius 出现六形态之外的档位（大卡 r-lg / 标准卡 r-md / 迷你件 r-sm）：\n    ' +
     [...new Set(bad)].join('\n    '));
-  assert.equal(cssVar('r-sm'), '4px', '--r-sm 应恰为 4px');
-  assert.equal(cssVar('r-md'), '8px', '--r-md 应恰为 8px');
-  assert.equal(cssVar('r-lg'), '14px', '--r-lg 应恰为 14px');
+  assert.equal(cssVar('r-sm'), '2px', '--r-sm 应恰为 2px');
+  assert.equal(cssVar('r-md'), '4px', '--r-md 应恰为 4px');
+  assert.equal(cssVar('r-lg'), '6px', '--r-lg 应恰为 6px');
 });
 
 test('阴影两档令牌：全站 box-shadow 收敛 + 暗色禁阴影(none) + 浅色亮影覆盖', () => {
@@ -1217,6 +1215,64 @@ test('font-size 收敛五档·终（12 档白名单清空、font 简写清零、
   const used = (CSS_NC.match(/var\(--fs-/g) || []).length;
   assert.ok(used >= 340, `var(--fs-) 消费只有 ${used} 处（应 ≥340，防令牌摆设化）`);
 });
+
+test('CSS 源码不得出现空值 box-shadow:; 且日光模式必须定义可读 --ma-0..5', () => {
+  const emptyShadow = CSS_NC.match(/box-shadow\s*:\s*;/g) || [];
+  assert.equal(emptyShadow.length, 0, '发现空值 box-shadow:; 声明 ' + emptyShadow.length + ' 处');
+  const dlBlock = CSS_NC.match(/html\[data-theme="daylight"\]\s*\{([^}]+)\}/);
+  assert.ok(dlBlock, '缺少 html[data-theme="daylight"] 块');
+  for (let i = 0; i < 6; i++) {
+    const m = dlBlock[1].match(new RegExp('--ma-' + i + '\\s*:\\s*(#[0-9a-f]{6})', 'i'));
+    assert.ok(m, 'daylight 缺少 --ma-' + i + ' 定义');
+    assert.ok(m[1].toLowerCase() !== '#ffffff', 'daylight --ma-' + i + ' 不能是白底白线 #ffffff');
+  }
+});
+
+/* ============================================================
+   项目宪法自动化守卫（AGENTS.md · 2026-12 v4）
+   ------------------------------------------------------------
+   防止后续 Agent 漂移回蓝紫 AI 模板色、14px 气泡圆角、毛玻璃顶栏，
+   或擅自篡改官方「量化盘口斜切四柱」Logo 与宪法文档入口。
+   ============================================================ */
+
+test('宪法守卫：暗色盘面七阶底色必须严格无色相纯中性（R=G=B，0 蓝紫 AI 调）', () => {
+  const rootMatch = CSS_NC.match(/:root\s*\{([^}]+)\}/);
+  assert.ok(rootMatch, '缺少 :root 令牌块');
+  const root = rootMatch[1];
+  ['bg', 'bg-card', 'bg-elevated', 'bg-hover', 'bg-sunken', 'topbar-bg', 'tape-bg'].forEach(name => {
+    const hex = cssVar(name, root);
+    assert.ok(hex, `:root 缺少 --${name}`);
+    const [r, g, b] = hex2rgb(hex);
+    assert.ok(r === g && g === b, `--${name}=${hex} 偏色（暗色表面必须 R=G=B 纯中性炭灰，见 AGENTS.md §2.1）`);
+  });
+});
+
+test('宪法守卫：工业锐角三档（2/4/6px）且顶栏禁毛玻璃 blur', () => {
+  assert.equal(cssVar('r-sm'), '2px', '--r-sm 必须为 2px（AGENTS.md §2.3）');
+  assert.equal(cssVar('r-md'), '4px', '--r-md 必须为 4px（AGENTS.md §2.3）');
+  assert.equal(cssVar('r-lg'), '6px', '--r-lg 必须为 6px（AGENTS.md §2.3）');
+  const shellCss = readFileSync(path.join(CSS_DIR, 'ui/01-shell.css'), 'utf8');
+  assert.ok(!/backdrop-filter\s*:\s*blur\(/i.test(shellCss), '01-shell.css 不得重新引入 backdrop-filter: blur()');
+});
+
+test('宪法守卫：官方品牌 Logo「量化盘口斜切四柱」资产与几何完整无篡改', () => {
+  ['assets/logo.svg', 'assets/logo-light.svg', 'assets/logo.png', 'assets/logo-light.png',
+   'assets/icons/icon-512.png', 'assets/icons/icon-192.png', 'assets/icons/apple-touch-icon.png'].forEach(rel => {
+    const fp = path.join(ROOT, rel);
+    assert.ok(existsSync(fp) && statSync(fp).size > 200, `缺失或异常的品牌资产：${rel}`);
+  });
+  const markers = ['6,44', '16.8,48', '29,48', '44.35,39'];
+  ['assets/logo.svg', 'assets/logo-light.svg'].forEach(rel => {
+    const svg = readFileSync(path.join(ROOT, rel), 'utf8');
+    markers.forEach(pt => assert.ok(svg.includes(pt), `${rel} 缺少官方斜切四柱几何坐标 ${pt}`));
+  });
+  const logoMarkMatch = HTML.match(/<span class="logo-mark"[\s\S]*?<\/span>/);
+  assert.ok(logoMarkMatch, 'index.html 缺少 .logo-mark 品牌容器');
+  markers.forEach(pt => assert.ok(logoMarkMatch[0].includes(pt), `index.html .logo-mark 缺少官方斜切四柱坐标 ${pt}`));
+});
+
+/* 注：v4 原测试还断言 AGENTS.md / CLAUDE.md / .github/copilot-instructions.md 三份 Agent 宪法文档；
+   本轮只移植页面与视觉，这三份文档随第二批（Agent 文档 / MCP v2.0）迁入后再恢复该断言。 */
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

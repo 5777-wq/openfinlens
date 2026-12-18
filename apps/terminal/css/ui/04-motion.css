@@ -50,12 +50,12 @@ html[data-theme="daylight"] {
 
    白名单而不是全站 *：全站缩一遍会变成"到处弹"，数据密集区必须克制。
    排除：输入类、拖拽分隔条（charts 的地盘）、[data-no-press]、draggable。 */
-body :is(button, [role="button"], .pressable, .tab, .pill, .chip, .bchip,
+/* 用 :where() 保持零特异性，避免覆盖行悬停 120ms、.heat-band 或 .switch 的专属过渡 */
+:where(body :is(button, [role="button"], .pressable, .tab, .pill, .chip, .bchip,
     .qrow, .crow, .srow, .row, .sr-item, .icon-btn, .ask, .seg button,
-    .ma-menu label, .opt-row, .prow, .gcard, .link-node, .av-cell, .pm-tab):not([disabled]):not([data-no-press]):not([draggable="true"]):not(.k-pane-div) {
+    .ma-menu label, .opt-row, .prow, .gcard, .link-node, .av-cell, .pm-tab):not([disabled]):not([data-no-press]):not([draggable="true"]):not(.k-pane-div):not(.heat-band):not(.switch)) {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  /* 只配"松开"方向：0.2s 回弹。按下方向由下面的 :active 用 transition:none 掐掉。 */
   transition:
     background-color var(--dur-2) var(--ease-out),
     border-color var(--dur-2) var(--ease-out),
@@ -119,10 +119,9 @@ body :is(.pm-card, .wcard, .event-item):not([data-no-press]):is(:active, .is-pre
   animation: moPanelOut var(--dur-2) var(--ease-exit) both;
 }
 
-/* ② 下拉菜单（hidden 开关）：出现即播，不需要 transition */
+/* ② 下拉菜单（hidden 开关）：出现即播，不需要 transition（.cmp-search 是行内搜索框，不参与弹层动效） */
 .ma-menu:not([hidden]),
-.board-drawer:not([hidden]),
-.cmp-search:not([hidden]) {
+.board-drawer:not([hidden]) {
   transform-origin: var(--mo-origin, 0 0);
   animation:
     moPanelIn var(--dur-4) var(--ease-panel),
@@ -248,6 +247,7 @@ body :is(.pm-card, .wcard, .event-item):not([data-no-press]):is(:active, .is-pre
 
 @keyframes moRise {
   from { opacity: 0; transform: translateY(var(--mo-rise-y)); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* ============================================================ 5. 滚动进入（once）
@@ -280,6 +280,7 @@ body :is(.pm-card, .wcard, .event-item):not([data-no-press]):is(:active, .is-pre
 
 @keyframes moReveal {
   from { opacity: 0; transform: translateY(var(--mo-reveal-y)); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* ============================================================ 6. 一级 tab 指示器
@@ -344,6 +345,7 @@ body .view.active.mo-vt-skip { animation: none; }
 
 @keyframes moPageIn {
   from { opacity: 0; transform: translateY(var(--mo-page-y)); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* View Transitions 的兜底样式：只有在 JS 真的调 startViewTransition 时才生效 */
@@ -366,7 +368,6 @@ body .view.active.mo-vt-skip { animation: none; }
   body .view.active { animation: none; }
   .ma-menu:not([hidden]),
   .board-drawer:not([hidden]),
-  .cmp-search:not([hidden]),
   .gloss-tip { animation: none; }
   .modal-overlay.is-closing,
   .modal-overlay.is-closing .modal { animation: none; }
@@ -390,8 +391,7 @@ body .view.active.mo-vt-skip { animation: none; }
    ② 同面板换二级（全部↔A股…）：旧版零过渡 = 硬切。补 160ms 淡入 + 4px 上浮。
    ③ 内容入场：4px/180ms 提到 8px/200ms，位移看得出来但不飘。 */
 
-/* ① 命名过渡：只有内容区参与 */
-.main { view-transition-name: appview; }
+/* ① View Transition 规则保留在 USE_VT=true 时按需开启；默认不给 .main 挂独立合成根层 */
 .topbar, .subbar, .tape, .cmd-host, .modal-overlay { view-transition-name: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-old(root) { opacity: 0; }          /* 根快照里只剩没变化的顶栏，直接隐掉即可 */
