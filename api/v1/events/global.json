@@ -1,28 +1,32 @@
 {
   "ok": true,
   "data": {
-    "count": 55,
+    "count": 59,
     "windowHours": 6,
     "categories": [
       {
         "id": "central_bank",
-        "count": 24
+        "count": 26
       },
       {
         "id": "market",
-        "count": 20
+        "count": 15
       },
       {
         "id": "macro",
-        "count": 7
-      },
-      {
-        "id": "geopolitics",
-        "count": 2
+        "count": 10
       },
       {
         "id": "conflict",
-        "count": 2
+        "count": 4
+      },
+      {
+        "id": "geopolitics",
+        "count": 3
+      },
+      {
+        "id": "trade",
+        "count": 1
       }
     ],
     "countries": [
@@ -31,23 +35,27 @@
         "count": 29
       },
       {
-        "name": "美国",
-        "count": 5
-      },
-      {
         "name": "中国",
         "count": 4
+      },
+      {
+        "name": "美国",
+        "count": 4
+      },
+      {
+        "name": "印度",
+        "count": 3
+      },
+      {
+        "name": "印度尼西亚",
+        "count": 3
       },
       {
         "name": "伊朗",
         "count": 3
       },
       {
-        "name": "澳大利亚",
-        "count": 2
-      },
-      {
-        "name": "印度尼西亚",
+        "name": "俄罗斯",
         "count": 2
       },
       {
@@ -55,27 +63,211 @@
         "count": 2
       },
       {
-        "name": "欧元区",
-        "count": 2
-      },
-      {
-        "name": "香港",
+        "name": "新加坡",
         "count": 1
       },
       {
-        "name": "俄罗斯",
+        "name": "马来西亚",
         "count": 1
       },
       {
-        "name": "越南",
+        "name": "英国",
         "count": 1
       },
       {
         "name": "菲律宾",
         "count": 1
+      },
+      {
+        "name": "澳大利亚",
+        "count": 1
+      },
+      {
+        "name": "香港",
+        "count": 1
       }
     ],
     "events": [
+      {
+        "id": "媒体 若满足特定条件 新加坡或可获得美国关税减免 据 商业时报 business times 报道 新加坡总理黄循财周四在渥太华告诉记者 美国可能会减免对新加坡加征的额外关税||1797568447000",
+        "category": "trade",
+        "title": "【媒体：若满足特定条件，新加坡或可获得美国关税减免】据《商业时报》（Business Times）报道，新加坡总理黄循财周四在渥太华告诉记者，美国可能会减免对新加坡加征的额外关税，但前提是“必须采取某些措施”。黄循财对记者表示：“他们表示这是有可能的，前提是新加坡落实某些措施。当然，我们将不得不考虑这些措施的具体内容。”他表示，在二十国集团（G20）峰会期间，他曾就关税和芯片问题与美国官员进行了“简短的交流”，但并未深入探讨细节。新加坡部长和官员将在“未来几周和几个月内”继续与美国同行进行沟通。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-18T04:34:07.000Z",
+        "country": "新加坡",
+        "lat": 1.35,
+        "lng": 103.82,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "在2026年12月18日主持审查西孟加拉邦奇纳库里 chinakuri 3号煤矿爆炸救援进展的高级别会议上 印度总理莫迪明确要求对此次矿难展开彻底调查 以防止类似致命矿井事故再次发生||1797567270000",
+        "category": "conflict",
+        "title": "在2026年12月18日主持审查西孟加拉邦奇纳库里（Chinakuri）3号煤矿爆炸救援进展的高级别会议上，印度总理莫迪明确要求对此次矿难展开彻底调查，以防止类似致命矿井事故再次发生。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-18T04:14:30.000Z",
+        "country": "印度",
+        "lat": 28.61,
+        "lng": 77.21,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "印度总理莫迪主持奇纳库里 chinakuri 3号煤矿爆炸事故的救援行动会议||1797567210000",
+        "category": "conflict",
+        "title": "印度总理莫迪主持奇纳库里（Chinakuri）3号煤矿爆炸事故的救援行动会议。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-18T04:13:30.000Z",
+        "country": "印度",
+        "lat": 28.61,
+        "lng": 77.21,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "印尼国家石油公司pertamina将向印尼新航运集团移交52艘船舶 印尼国有企业管理局周四表示 印尼国家石油公司 pertamina 将把52艘船舶的所有权移交给国有航运和物流控股公司armada niaga nusantara arnantara 该局在一份声明中指出 在总计52艘船舶中||1797567021000",
+        "category": "macro",
+        "title": "【印尼国家石油公司Pertamina将向印尼新航运集团移交52艘船舶】印尼国有企业管理局周四表示，印尼国家石油公司（Pertamina）将把52艘船舶的所有权移交给国有航运和物流控股公司Armada Niaga Nusantara（Arnantara）。该局在一份声明中指出，在总计52艘船舶中，子公司Pertamina国际航运公司的29艘船舶和零售部门Pertamina Patra Niaga的1艘船舶已准备好在本周进行移交；其余船舶将在完成行政程序、维修及其他事项后陆续移交。该局负责人Dony Oskaria表示，此次通过实物资本注入方式进行的所有权转移不会改变船舶的运营方式，这些船舶仍将由Pertamina国际航运公司继续管理。政府的目标是整合共计176艘国有船舶，整合进程计划于2月份进入下游阶段。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-18T04:10:21.000Z",
+        "country": "印度尼西亚",
+        "lat": -6.21,
+        "lng": 106.85,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "印尼国家石油公司 pertamina 将向印尼新成立的航运集团转让52艘船舶||1797566950000",
+        "category": "macro",
+        "title": "印尼国家石油公司（Pertamina）将向印尼新成立的航运集团转让52艘船舶。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-18T04:09:10.000Z",
+        "country": "印度尼西亚",
+        "lat": -6.21,
+        "lng": 106.85,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "古特雷斯本月底卸任 当地时间12月17日 联合国安理会一致通过向即将卸任的联合国秘书长古特雷斯致敬的决议草案 成为第2843号决议 古特雷斯致辞表示 他向安理会所有成员表示感谢 肯定他们通过建设性谈判为和平作出努力 他强调 国际人道法必须得到切实遵守 平民必须得到保护||1797566687000",
+        "category": "geopolitics",
+        "title": "【古特雷斯本月底卸任】当地时间12月17日，联合国安理会一致通过向即将卸任的联合国秘书长古特雷斯致敬的决议草案，成为第2843号决议。古特雷斯致辞表示，他向安理会所有成员表示感谢，肯定他们通过建设性谈判为和平作出努力。他强调，国际人道法必须得到切实遵守，平民必须得到保护，医院和学校绝不能成为攻击目标，绝不能将饥饿作为战争武器。 古特雷斯2017年1月上任，2021年获得连任，任期至今年12月31日。古特雷斯即将离任之际，他的继任者尚未产生。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-18T04:04:47.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "美国地质调查局 usgs 报告称 俄罗斯奥索拉东北偏东52公里处发生5 2级地震||1797566540000",
+        "category": "market",
+        "title": "美国地质调查局（USGS）报告称，俄罗斯奥索拉东北偏东52公里处发生5.2级地震。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-18T04:02:20.000Z",
+        "country": "俄罗斯",
+        "lat": 55.76,
+        "lng": 37.62,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "中国与巴基斯坦第六轮海上合作对话 2026年12月17日 第六轮中巴海上合作对话在伊斯兰堡举行 中国外交部边界与海洋事务司司长侯艳琪与巴基斯坦外交部亚太事务辅秘费萨尔共同主持对话 双方回顾并积极评价第五轮对话以来取得的合作进展 围绕海上安全 港口建设 油气资源 海洋科技 防灾减灾||1797566459000",
+        "category": "geopolitics",
+        "title": "【中国与巴基斯坦第六轮海上合作对话】2026年12月17日，第六轮中巴海上合作对话在伊斯兰堡举行。中国外交部边界与海洋事务司司长侯艳琪与巴基斯坦外交部亚太事务辅秘费萨尔共同主持对话。双方回顾并积极评价第五轮对话以来取得的合作进展，围绕海上安全、港口建设、油气资源、海洋科技、防灾减灾、海洋渔业等领域合作进行积极、富有成效的沟通，在多个领域达成共识。双方就全球海洋热点问题及印度洋地区局势深入交换意见，同意加强海洋政策协调与沟通，加强中巴海上合作，共同建设中巴海洋命运共同体，为地区稳定与经济繁荣做出贡献。双方同意明年在中国举行第七轮海上合作对话。在巴期间，中方代表团还拜会了巴代理外秘穆尼尔大使。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-18T04:00:59.000Z",
+        "country": "印度",
+        "lat": 28.61,
+        "lng": 77.21,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "马来西亚11月出口较上年同期增长75 4 预期增长67 6 马来西亚11月进口较上年同期增长51 3 预期增长48 8|3,4,6,8|1797566427000",
+        "category": "market",
+        "title": "马来西亚11月出口较上年同期增长75.4%；预期增长67.6%。马来西亚11月进口较上年同期增长51.3%；预期增长48.8%。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-18T04:00:27.000Z",
+        "country": "马来西亚",
+        "lat": 3.14,
+        "lng": 101.69,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "东南网架 目前化纤业务总产能是50万吨 未来不会继续扩产 东南网架12月17日接受机构调研时表示 化纤业务自2026年以来 受地缘政治局势动荡等多重因素影响 原油基准价格抬升 带动石化 聚酯等主流产品价格上行 长丝产品加工价差有所修复|94|1797566403000",
+        "category": "macro",
+        "title": "【东南网架：目前化纤业务总产能是50万吨，未来不会继续扩产】东南网架12月17日接受机构调研时表示，化纤业务自2026年以来，受地缘政治局势动荡等多重因素影响，原油基准价格抬升，带动石化、聚酯等主流产品价格上行，长丝产品加工价差有所修复，行业整体景气稳步回升。前三季度，化纤业务累计销量30.76万吨，营业收入22.19亿元，业务毛利率4.94%。目前该业务总产能是50万吨，未来不会继续扩产。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-18T04:00:03.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "高盛预计英国央行将在2027年2月加息25个基点 此前预测为利率维持不变||1797566233000",
+        "category": "central_bank",
+        "title": "高盛预计英国央行将在2027年2月加息25个基点，此前预测为利率维持不变。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-18T03:57:13.000Z",
+        "country": "英国",
+        "lat": 51.51,
+        "lng": -0.13,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "菲律宾央行 2026年11月国际收支顺差为42亿美元||1797566015000",
+        "category": "central_bank",
+        "title": "菲律宾央行：2026年11月国际收支顺差为42亿美元。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-18T03:53:35.000Z",
+        "country": "菲律宾",
+        "lat": 14.6,
+        "lng": 120.98,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
       {
         "id": "日本堀场mfc供应短缺 三星 sk海力士紧急寻求替代方案 据the elec消息 日本堀场 horiba 生产的半导体设备质量流量控制器 mfc 出现供应短缺||1797565269000",
         "category": "market",
@@ -784,133 +976,13 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "抗流感概念持续走强 海南海药 康芝药业双双涨停 抗流感概念持续走强 海南海药 康芝药业双双涨停 st万邦 st诺泰 悦康药业 汉商集团||1797559335000",
-        "category": "geopolitics",
-        "title": "【抗流感概念持续走强，海南海药、康芝药业双双涨停】抗流感概念持续走强，海南海药、康芝药业双双涨停，ST万邦、ST诺泰、悦康药业、汉商集团、华神科技、新赣江等跟涨。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-18T02:02:15.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "王沪宁将访问越南 柬埔寨 中共中央对外联络部发言人宣布 应越南共产党 柬埔寨人民党邀请 中共中央政治局常委 全国政协主席王沪宁将于12月20日至23日率中共代表团对越南 柬埔寨进行正式友好访问 新华社||1797559234000",
-        "category": "market",
-        "title": "【王沪宁将访问越南、柬埔寨】中共中央对外联络部发言人宣布：应越南共产党、柬埔寨人民党邀请，中共中央政治局常委、全国政协主席王沪宁将于12月20日至23日率中共代表团对越南、柬埔寨进行正式友好访问。（新华社）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-18T02:00:34.000Z",
-        "country": "越南",
-        "lat": 21.03,
-        "lng": 105.85,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "现货黄金突破3710美元 盎司 日内涨0 45|45|1797558345000",
-        "category": "market",
-        "title": "现货黄金突破3710美元/盎司，日内涨0.45%。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-18T01:45:45.000Z",
-        "country": "美国",
-        "lat": 38.895,
-        "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "美国农业部 欧盟的森林砍伐规则威胁价值75亿美元的美国农产品出口||1797558287000",
-        "category": "market",
-        "title": "美国农业部：欧盟的森林砍伐规则威胁价值75亿美元的美国农产品出口。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-18T01:44:47.000Z",
-        "country": "欧元区",
-        "lat": 50.11,
-        "lng": 8.68,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "菲律宾股市指数上涨1 报5618 30点||1797558279000",
-        "category": "market",
-        "title": "菲律宾股市指数上涨1%，报5618.30点。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-18T01:44:39.000Z",
-        "country": "菲律宾",
-        "lat": 14.6,
-        "lng": 120.98,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "美国农业部发布关于欧盟对美国农业贸易壁垒的报告||1797558248000",
-        "category": "market",
-        "title": "美国农业部发布关于欧盟对美国农业贸易壁垒的报告。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-18T01:44:08.000Z",
-        "country": "欧元区",
-        "lat": 50.11,
-        "lng": 8.68,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印尼棕榈油协会 10月份包括精炼棕榈油在内的棕榈油出口量为256万公吨||1797558116000",
-        "category": "market",
-        "title": "印尼棕榈油协会：10月份包括精炼棕榈油在内的棕榈油出口量为256万公吨。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-18T01:41:56.000Z",
-        "country": "印度尼西亚",
-        "lat": -6.21,
-        "lng": 106.85,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "澳大利亚竞争与消费者委员会 accc 一家生鲜农产品供应商因操纵aldi超市蔬菜价格 将支付1200万澳元罚款||1797557902000",
-        "category": "market",
-        "title": "澳大利亚竞争与消费者委员会（ACCC）：一家生鲜农产品供应商因操纵Aldi超市蔬菜价格，将支付1200万澳元罚款。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-18T01:38:22.000Z",
-        "country": "澳大利亚",
-        "lat": -35.28,
-        "lng": 149.13,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
       }
     ]
   },
   "meta": {
     "dataset": "events.global",
-    "asof": "2026-12-18T03:48:42.561Z",
-    "generatedAt": "2026-12-18T03:50:22.158Z",
+    "asof": "2026-12-18T04:37:23.625Z",
+    "generatedAt": "2026-12-18T04:37:41.429Z",
     "source": "新浪财经7x24",
     "stale": false,
     "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
