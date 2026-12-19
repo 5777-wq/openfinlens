@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-19T13:40:55.382Z",
+          "generatedAt": "2026-12-19T17:22:02.837Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-19T13:40:55.382Z",
+        "asof": "2026-12-19T17:22:02.837Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-19T13:40:55.382Z",
+          "generatedAt": "2026-12-19T17:22:02.837Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-19T13:40:55.382Z",
+        "asof": "2026-12-19T17:22:02.837Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-19T13:40:55.382Z",
+        "asof": "2026-12-19T17:22:02.837Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,10 +314,10 @@
           "change": 0.07,
           "changePct": 1.25,
           "quoteAt": 1797581693000,
-          "updatedAt": 1797687656818,
+          "updatedAt": 1797700924255,
           "source": "tencent"
         },
-        "asof": "2026-12-19T13:40:57.858Z",
+        "asof": "2026-12-19T17:22:05.103Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,25 +559,23 @@
           }
         ],
         "sample": {
-          "id": "2026 year in review 10 major us visa and immigration|10,2026|1797669000000",
-          "category": "macro",
-          "title": "2026 Year in Review : 10 Major US Visa and Immigration Changes Impacting Indians",
-          "source": "siliconindia.com",
-          "sourceUrl": "https://www.siliconindia.com/article/2026-year-in-review-10-major-us-visa-and-immigration-changes-impacting-indians-nid-243529-cid-106.html",
-          "publishedAt": "2026-12-19T08:30:00.000Z",
-          "country": "印度",
-          "lat": 28.61,
-          "lng": 77.21,
+          "id": "市场资讯 美国据称将塞尔维亚工厂爆炸归咎于俄罗斯间谍||1797700537000",
+          "category": "conflict",
+          "title": "市场资讯：美国据称将塞尔维亚工厂爆炸归咎于俄罗斯间谍。",
+          "source": "新浪财经7x24",
+          "sourceUrl": "https://finance.sina.com.cn/7x24/",
+          "publishedAt": "2026-12-19T17:15:37.000Z",
+          "country": "俄罗斯",
+          "lat": 55.76,
+          "lng": 37.62,
           "severity": 30,
           "importance": "low",
-          "relatedSymbols": [
-            "usINX"
-          ],
+          "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-19T13:40:43.423Z",
+        "asof": "2026-12-19T17:21:35.987Z",
         "stale": false,
-        "count": 4,
+        "count": 49,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -650,57 +648,64 @@
           }
         ],
         "sample": {
-          "id": "ev:770451",
-          "title": "Fed Decision in January?",
-          "titleZh": "美联储1月份的决定？",
-          "category": "central_bank",
+          "id": "ev:31552",
+          "title": "Presidential Election Winner 2028",
+          "titleZh": "2028年总统选举获胜者",
+          "category": "election",
           "partition": true,
-          "endDate": 1801112340000,
-          "updatedAt": 1797687395119,
-          "outcomeCount": 5,
+          "endDate": 1857272340000,
+          "updatedAt": 1797700714585,
+          "outcomeCount": 61,
           "outcomes": [
             {
-              "id": "pm:3215013",
-              "label": "25 bps increase",
-              "labelZh": "增加25个基点",
-              "probability": 0.825,
-              "change24h": 1
+              "id": "pm:561261",
+              "label": "Jon Ossoff",
+              "labelZh": "乔恩·奥索夫",
+              "probability": 0.147,
+              "change24h": 0.2
             },
             {
-              "id": "pm:3215012",
-              "label": "No change",
-              "labelZh": "不变",
-              "probability": 0.155,
-              "change24h": -1
+              "id": "pm:561234",
+              "label": "Marco Rubio",
+              "labelZh": "马可·鲁比奥",
+              "probability": 0.094,
+              "change24h": 0.1
             },
             {
-              "id": "pm:3215014",
-              "label": "50+ bps increase",
-              "labelZh": "增加50 +个基点",
-              "probability": 0.012,
-              "change24h": -0.2
-            },
-            {
-              "id": "pm:3215010",
-              "label": "50+ bps decrease",
-              "labelZh": "降低50 +个基点",
-              "probability": 0.007,
+              "id": "pm:561229",
+              "label": "JD Vance",
+              "labelZh": "JD万斯",
+              "probability": 0.084,
               "change24h": null
             },
             {
-              "id": "pm:3215011",
-              "label": "25 bps decrease",
-              "labelZh": "下降25个基点",
-              "probability": 0.004,
+              "id": "pm:561230",
+              "label": "Gavin Newsom",
+              "labelZh": "加文·纽森",
+              "probability": 0.082,
+              "change24h": 0.1
+            },
+            {
+              "id": "pm:561246",
+              "label": "Ron DeSantis",
+              "labelZh": "荣·德桑提斯：",
+              "probability": 0.072,
+              "change24h": null
+            },
+            {
+              "id": "pm:561232",
+              "label": "Pete Buttigieg",
+              "labelZh": "皮特·布蒂吉格",
+              "probability": 0.051,
               "change24h": null
             }
           ],
           "rest": {
-            "probability": 0,
-            "count": 0
+            "probability": 0.4,
+            "count": 55
           }
         },
-        "asof": "2026-12-19T13:40:54.948Z",
+        "asof": "2026-12-19T17:21:50.297Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -739,7 +744,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-19T07:51:30.937Z",
+          "asOf": "2026-12-19T17:22:02.057Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -809,7 +814,7 @@
             ]
           }
         },
-        "asof": "2026-12-19T07:51:30.937Z",
+        "asof": "2026-12-19T17:22:02.057Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -932,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-19T13:40:55.382Z",
+          "generatedAt": "2026-12-19T17:22:02.837Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-19T13:40:55.382Z",
+              "lastBuilt": "2026-12-19T17:22:02.837Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-19T13:40:55.382Z",
+        "asof": "2026-12-19T17:22:02.837Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -954,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-19T13:40:55.382Z",
-    "generatedAt": "2026-12-19T13:40:55.382Z",
+    "asof": "2026-12-19T17:22:02.837Z",
+    "generatedAt": "2026-12-19T17:22:02.837Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
