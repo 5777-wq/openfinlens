@@ -11,7 +11,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v21';                // ← 发版时修改这个版本号（20261218n Round17：verifier 第 3 轮验收修复 2 项：币对候选提示文案（.sr-hint）/ 无图表(含预存多图+K线失败)时联动钮禁用）
+const CACHE = 'ofl-v22';                // ← 发版时修改这个版本号（20261218o Round18：主站 index.html 注册 Service Worker（与 desktop.html 对齐），离线壳对主站生效）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

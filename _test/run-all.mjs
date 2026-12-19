@@ -84,6 +84,7 @@ const groups = [
   { file: 'round15.test.mjs', net: false },      // Round 15：MCP 第 17 工具 get_earnings_calendar（A 股财报预约披露日历 + 静态快照回退）
   { file: 'round16.test.mjs', net: false },      // Round 16：get_stock_brief 补全公告/财报披露安排分项（复用 get_announcements / get_earnings_calendar）
   { file: 'round17.test.mjs', net: false },      // Round 17：verifier 第 3 轮验收修复（币对候选提示 .sr-hint / 无图表含预存多图+K线失败时联动钮禁用）
+  { file: 'round18.test.mjs', net: false },      // Round 18：主站 index.html 注册 Service Worker（与 desktop.html 对齐，D4）+ 版本 o/v22
   { file: 'breadth.test.mjs', net: true },  // 结构断言为主，但取数需联网
   { file: 'detail.test.mjs', net: true },
   // 降级链拆两组：离线组（静态 JSON 源 + 缓存 + 诚实空态，零外网）进 CI；
