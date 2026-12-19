@@ -2797,6 +2797,7 @@
     if (!host) return;
     const rec = data && data.symbols ? data.symbols[key] : null;
     host.innerHTML = rec ? financialBlockHTML(rec.name || t.name || key, rec) : '';   // 快照中文名优先于深链占位代码
+    void loadDetailValuation(t);        // 独立估值区块（仅 A 股；快照无该标的则安静留空）
     void loadDetailAnnouncements(t);   // 独立公告区块（仅 A 股；快照无该标的则安静留空）
     // KPI 渲染完后的空闲时预取三表快照（约 100KB）：用户点「利润表/资产负债表/现金流量表」时通常已到手；
     // 预取失败静默，点页签时 switchFinTab 会再拉一次并给出提示。
@@ -2852,6 +2853,64 @@
     host.innerHTML = rec ? announcementBlockHTML(rec.name || t.name || key, rec) : '';
   }
 
+  /* ---- 详情页「估值快照」区块（Round 12）：data/valuation.json 轻量视图（28 只 A 股），
+     仅 A 股按需懒加载；复用 finKeyOf(t) 快照键与 finKpi 读数格；失败/无快照安静留空。 ---- */
+  let valViewCache = null;
+  let valViewPromise = null;
+  function ensureValView() {
+    if (valViewCache) return Promise.resolve(valViewCache);
+    if (!valViewPromise) {
+      valViewPromise = fetch('data/valuation.json', { cache: 'no-store' })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(j => {
+          if (!j || j.schemaVersion !== 1 || !j.symbols) throw new Error('估值视图格式不符');
+          valViewCache = j;
+          return j;
+        })
+        .catch(() => { valViewPromise = null; return null; });
+    }
+    return valViewPromise;
+  }
+  function valuationBlockHTML(name, rec) {
+    if (!rec) return '';
+    const num = (v) => (typeof v === 'number' && isFinite(v)) ? v : null;
+    const fields = ['totalMarketCap', 'floatMarketCap', 'peDynamic', 'peStatic', 'peTtm', 'pb', 'turnoverPct', 'roe'];
+    if (fields.every(k => num(rec[k]) === null)) return '';
+    const yi = (v) => { const n = num(v); if (n === null) return '--'; return Math.abs(n) >= 1e12 ? (n / 1e12).toFixed(2) + ' 万亿' : (n / 1e8).toFixed(2) + ' 亿'; };
+    const fx = (v) => { const n = num(v); return n === null ? '--' : n.toFixed(2); };
+    const pct = (v) => { const n = num(v); return n === null ? '--' : n.toFixed(2) + '%'; };
+    const peT = num(rec.peTtm);
+    const peCell = peT === null ? '--' : (peT < 0 ? '亏损' : peT.toFixed(2));
+    const peSub = peT !== null && peT < 0
+      ? '亏损期 PE 为负 · 动态\u00A0' + fx(rec.peDynamic) + ' · 静态\u00A0' + fx(rec.peStatic)
+      : '动态\u00A0' + fx(rec.peDynamic) + ' · 静态\u00A0' + fx(rec.peStatic);
+    const cells = [
+      finKpi('总市值', yi(rec.totalMarketCap), '全部股份口径'),
+      finKpi('流通市值', yi(rec.floatMarketCap), '流通股口径'),
+      finKpi('市盈率（TTM）', peCell, peSub),
+      finKpi('市净率', fx(rec.pb), '最近报告期'),
+      finKpi('净资产收益率', pct(rec.roe), 'ROE · 报告期累计'),
+      finKpi('换手率', pct(rec.turnoverPct), '当日换手'),
+    ].join('');
+    return '<section class="val-block" aria-label="估值快照">'
+      + '<div class="section-head"><h2 class="section-title">估值快照 · 「' + escapeHTML(name || rec.name || '') + '」</h2>'
+      + '<span class="section-sub">公开行情快照 · 只陈述事实，不判断贵贱</span></div>'
+      + '<div class="breadth-grid tech-kpi">' + cells + '</div>'
+      + '</section>';
+  }
+  async function loadDetailValuation(t) {
+    if (!t) return;
+    const key = finKeyOf(t);
+    if (!key) return;                             // 仅 A 股：其它市场不拉、不占位
+    const host = document.getElementById('detailVal');
+    if (!host) return;
+    const data = await ensureValView();
+    if (state.detail !== t) return;              // 等待期间已换标的：丢弃
+    if (!host.isConnected) return;
+    const rec = data && data.symbols ? data.symbols[key] : null;
+    host.innerHTML = rec ? valuationBlockHTML(rec.name || t.name || key, rec) : '';
+  }
+
   // 打开详情时与图表并行取一次日K → Technical.analyze → 渲染指标卡
   async function loadTechnical() {
     if (!window.Explain) return;   // 懒加载包未到（详情入口已门控，这里兜底）
@@ -2888,7 +2947,7 @@
       box.innerHTML = `${sigCard}<div class="section-head">
           <h2 class="section-title">关键读数 · 「${escapeHTML(t.name || t.code || '')}」</h2>
           <span class="section-sub">日K 数据不足（需要 60 根以上），指标暂无法计算</span>
-        </div><div id="detailFin"></div><div id="detailAnn"></div>${what}`;
+        </div><div id="detailFin"></div><div id="detailVal"></div><div id="detailAnn"></div>${what}`;
       void loadDetailFinancials(t);   // 日K 不足不挡财报摘要（两者数据源独立）
       return;
     }
@@ -2942,7 +3001,7 @@
       </div>
       <div class="breadth-grid tech-kpi">${kpiHtml}</div>
       <p class="tech-hint">完整技术指标（MACD / RSI / KDJ / BOLL / ATR 等）已收进上方「指标」菜单，可按需叠加到图表。</p>
-      <div id="detailFin"></div><div id="detailAnn"></div>
+      <div id="detailFin"></div><div id="detailVal"></div><div id="detailAnn"></div>
       ${what}`;
     void loadDetailFinancials(t);   // 财报摘要异步补进 #detailFin：不阻塞关键读数，失败安静留空
   }
@@ -3166,6 +3225,7 @@
     // 财报快照与报价/K线并行起步（仅 A 股）：不再等日K 解析完才发请求，KPI 到手即渲染
     if (finKeyOf(target) && !finViewCache) void ensureFinView();
     if (finKeyOf(target) && !annViewCache) void ensureAnnView();   // 公告视图与报价/K线并行起步
+    if (finKeyOf(target) && !valViewCache) void ensureValView();   // 估值视图同样并行起步
     // 报价不依赖懒加载包/图表库，立即发；图表与关键读数由各 surface 在库就绪后填充
     await Promise.allSettled([
       refreshDetailQuote(),

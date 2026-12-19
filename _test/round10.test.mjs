@@ -55,7 +55,7 @@ await test('详情页公告区块接线：ensureAnnView + announcementBlockHTML 
   const fn = appJs.slice(appJs.indexOf('function announcementBlockHTML'), appJs.indexOf('async function loadDetailAnnouncements'));
   assert.ok(fn.includes('最新公告 · 「') && fn.includes('公开披露标题索引 · 只陈述事实'), '公告区块标题/副标题缺失');
   assert.ok(fn.includes('ann-date') && fn.includes('ann-type') && fn.includes('ann-title'), '三列元素类名缺失');
-  assert.equal(appJs.split('<div id="detailFin"></div><div id="detailAnn"></div>').length - 1, 2, '两处详情骨架（正常/日K不足）都要挂 #detailAnn');
+  assert.equal(appJs.split('<div id="detailVal"></div><div id="detailAnn"></div>').length - 1, 2, '两处详情骨架（正常/日K不足）都要挂 #detailAnn（位于财报与估值之后）');
   const ld = appJs.slice(appJs.indexOf('async function loadDetailAnnouncements'), appJs.indexOf('async function loadDetailAnnouncements') + 1400);
   assert.ok(ld.includes('const key = finKeyOf(t)') && ld.includes('if (!key) return;'), '公告区块仅 A 股且复用 finKeyOf（EM 搜索直达）');
   assert.ok(ld.includes('state.detail !== t') && ld.includes('host.isConnected'), '需换标的/离页竞态守卫');

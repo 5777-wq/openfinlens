@@ -2090,3 +2090,9 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
   .ann-type { grid-area: type; }
   .ann-title { grid-area: title; }
 }
+
+/* ---- 详情页「估值快照」区块（Round 12）：6 格读数复用 .breadth-grid.tech-kpi（桌面 3×2 / 窄屏 2×3），
+   与财报摘要/公告同用 .section-head 与 24px 段间距；数据来自 data/valuation.json 轻量视图。 ---- */
+.val-block { margin-top: var(--sp-24); }
+.val-block > .breadth-grid { margin-top: var(--sp-12); }
+.val-block .bd-sub { word-break: keep-all; }   /* 副文案只在空格处换行：动态 22.05 · 静态 23.03 不会把「静态」拆成两个字 */
