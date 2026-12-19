@@ -78,7 +78,7 @@
 - [ ] 图表触摸手势：双指捏合缩放/平移与桌面滚轮同源同档位，长按唤起十字线
 - [ ] 移动端信息架构：底部抽屉导航重构，保留分区卡片+折叠习惯
 - [ ] 触控达标：触控目标 ≥44px、滚动跟手、安卓 WebView（android/ 壳）实测清单过一遍
-- [ ] PWA 离线壳：核心 UI 可离线打开，数据层走现有降级链缓存
+- [x] PWA 离线壳（2026-12-19 Round 18/20 完成）：主站 `index.html` + `desktop.html` 注册 Service Worker；核心壳预缓存（index/manifest/css/js/lazy/vendor，`Promise.allSettled` 逐项容错）+ 静态 cache-first（`ignoreSearch`，适配 `?v=`）+ 数据 network-first（离线 503 JSON），缓存写入 await 落盘；线上实测清 HTTP 缓存断网与冷启动第二进程离线均可渲染
 
 ## P4 企业级打磨
 
