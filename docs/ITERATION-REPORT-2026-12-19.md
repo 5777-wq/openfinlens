@@ -7,15 +7,15 @@
 
 ## 一、今天做成了什么（硬指标）
 
-| 指标 | 早上起点（Round 4 前） | 收尾（Round 22） |
+| 指标 | 本轮起点（Round 4 前，13:05） | 收尾（Round 22） |
 | --- | --- | --- |
-| MCP 工具 | 13 个 | **17 个**（+ get_stock_brief / get_money_flow / get_announcements / get_valuation / get_earnings_calendar） |
-| 自动化测试 | 62 组（离线 58 绿 / 实网 4 跳过） | **82 组（离线 76 绿 / 实网 6 跳过）** |
+| MCP 工具 | 12 个 | **17 个**（+ get_stock_brief / get_money_flow / get_announcements / get_valuation / get_earnings_calendar） |
+| 自动化测试 | 63 组（离线 57 绿 / 实网 6 跳过） | **82 组（离线 76 绿 / 实网 6 跳过）** |
 | 终端 A 股详情页 | 行情 + K线 + 关键读数 + 财报摘要（6 格 KPI） | 关键读数 → **财报摘要（5 页签：关键指标/利润表/资产负债表/现金流量表/资金流）** → **估值快照（6 格读数）** → **最新公告（6 条）** |
 | 终端静态数据视图 | data/financials.json | + financials-statements.json（102KB）、moneyflow.json（40KB）、announcements.json（25KB）、valuation.json（6.4KB） |
 | MCP 离线快照 | financials-snapshot.json | + moneyflow-snapshot.json（142KB）、announcements-snapshot.json（39KB）、valuation-snapshot.json（10KB）、earnings-snapshot.json（52KB） |
-| GitHub Pages 部署 | — | 今日 27 次全部 success（Round 4 起 20 次，见第四节择要） |
-| 提交 | — | 今日 35 个提交（含报告/路线图收尾）；相对 Round 3 末（6266160）累计 86 files changed, 8459 insertions(+), 927 deletions(-)（含文档） |
+| GitHub Pages 部署 | — | 本轮（Round 4 起）20 次全部 success；今日自然日 27 次全部 success（见第四节择要） |
+| 提交 | — | 本轮 36 个提交（Round 4→22，含报告口径修正与收尾文档）；相对本轮起点 `159f2f8` 为 66 files changed, 5323 insertions(+), 416 deletions(-) |
 
 ## 二、逐轮主线（Round 4 → Round 22）
 
