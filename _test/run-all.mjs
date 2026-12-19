@@ -88,6 +88,7 @@ const groups = [
   { file: 'round19.test.mjs', net: false },      // Round 19：D3 子集（移动端一级导航 + 持仓加仓条触控高度 36px）+ 版本 p/v23
   { file: 'round20.test.mjs', net: false },      // Round 20：离线壳加固（预缓存 css/js/lazy/vendor + 静态 cache-first/ignoreSearch + 写入 await）+ 版本 q/v24
   { file: 'round21.test.mjs', net: false },      // Round 21：D3 第二批移动触控（chip/事件页签/热力 pill/对比页控件 36px + ?/分享命中区）+ 版本 r/v25
+  { file: 'round22.test.mjs', net: false },      // Round 22：verifier 第 8 轮修复 #cmpAdd 粗指针 40→36px（与对比条同高）+ 版本 s/v26
   { file: 'breadth.test.mjs', net: true },  // 结构断言为主，但取数需联网
   { file: 'detail.test.mjs', net: true },
   // 降级链拆两组：离线组（静态 JSON 源 + 缓存 + 诚实空态，零外网）进 CI；
