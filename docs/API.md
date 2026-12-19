@@ -428,7 +428,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 | `get_macro_series` | 世界银行年度宏观序列 + FRED 目录 | `series_id?`、`country?`、`indicator?`、`from?`、`to?`、`limit?` |
 | `get_fund_profile` | 公募基金画像：费率、收益、净值、规模、持有人、配置、经理、重仓股 | `code`（必填，5~6 位数字） |
 | `get_financials` | A 股财报：`statement` 选择主要指标（营收/净利/ROE/毛利率/负债率/EPS 等）或利润表 / 资产负债表 / 现金流量表核心科目；实时失败或离线自动回退静态快照 | `symbol`（必填，A 股）、`statement?`、`periods?` |
-| `get_stock_brief` | 个股一页纸事实简报（研究模板）：组合行情、近 N 日 K 线统计、A 股最新一期财报指标与相关全球事件；各分项自带 `via/stale` | `symbol`（必填）、`days?` |
+| `get_stock_brief` | 个股一页纸事实简报（研究模板）：组合行情、近 N 日 K 线统计、A 股最新一期财报指标、A 股估值快照（市值/PE 动·静·TTM/PB/ROE）与相关全球事件；各分项自带 `via/stale` | `symbol`（必填）、`days?` |
 | `get_money_flow` | A 股个股资金流日线：主力/超大单/大单/中单/小单净流入（元）与净占比（%）、区间合计与极值日；实时失败或离线自动回退静态快照 | `symbol`（必填，A 股）、`days?` |
 | `get_announcements` | A 股公告检索：最近 N 条公告的披露日期、标题与分类（按披露日期倒序，可按起始日期过滤）；实时失败或离线自动回退静态快照 | `symbol`（必填，A 股）、`limit?`、`since?` |
 | `get_valuation` | A 股估值快照：总/流通市值、市盈率（动态/静态/TTM）、市净率、换手率、ROE、毛利率/净利率/资产负债率、营收/净利同比；实时失败或离线自动回退静态快照 | `symbol`（必填，A 股） |
@@ -440,7 +440,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 - **since**：ISO 时间字符串或毫秒时间戳；用于事件的时间下界。
 - **quarter**：支持 `2026-06-30` 与 `2026Q2` 两种写法。
 - **indicator**：`gdp` / `growth` / `cpi` / `unemp` / `debt` / `cab`。
-- **stock brief（get_stock_brief）**：`days` 默认 60（范围 20~250），只取日 K；返回 `quote`、`kline`（区间涨跌 `returnPct` / 最大回撤 `maxDrawdownPct` / 年化波动 `volatilityAnnualPct` / 区间高低）、`financials`（仅 A 股，最新一期主要指标）、`events`（`relatedSymbols` 命中或标题含标的名的全球事件，最多 5 条）。组合调用现有工具与静态快照，不新增外部数据源；任何分项失败只进 `errors` 并置 `meta.stale=true`，缺失保持 `null`。
+- **stock brief（get_stock_brief）**：`days` 默认 60（范围 20~250），只取日 K；返回 `quote`、`kline`（区间涨跌 `returnPct` / 最大回撤 `maxDrawdownPct` / 年化波动 `volatilityAnnualPct` / 区间高低）、`financials`（仅 A 股，最新一期主要指标）、`valuation`（仅 A 股，估值快照：`totalMarketCap` / `floatMarketCap` 及 `*Yi` 亿元、`peDynamic` / `peStatic` / `peTtm`、`pb`、`turnoverPct`、`roe`，分项自带 `via` / `stale`）、`events`（`relatedSymbols` 命中或标题含标的名的全球事件，最多 5 条）。组合调用现有工具与静态快照，不新增外部数据源；任何分项失败只进 `errors` 并置 `meta.stale=true`，缺失保持 `null`。
 - **statement / periods**：`get_financials` 的 `statement` 默认 `indicators`（主要指标，最多 12 期），可选 `income` / `balance` / `cashflow`（三大报表，最多 8 期）；`periods` 默认 4。目前仅支持沪深京 A 股（`sh/sz/bj` 或 6 位代码）；实时失败或 `--offline` 自动回退 `mcp/financials-snapshot.json`（覆盖 universe 内 28 只 A 股，`via=static`、`meta.stale=true`）；银行/保险部分报表通用口径缺失时保持空/null。
 - **money flow（get_money_flow）**：`days` 默认 20（范围 5~120），按日期升序返回最近 N 个交易日：`date`、`close`、`changePct`、`mainNet` / `superLargeNet` / `largeNet` / `mediumNet` / `smallNet`（净流入，单位人民币元，正=净流入、负=净流出）及各自 `*Pct` 净占比（%）；`summary` 给区间 `mainNetSum`（及 `mainNetSumYi` 亿元）、`positiveDays` / `negativeDays`、`maxInflowDay` / `maxOutflowDay`。目前仅支持 A 股（`sh/sz/bj` + 6 位或中文名/拼音）；实时失败或 `--offline` 自动回退 `mcp/moneyflow-snapshot.json`（universe 内 28 只 A 股 × 最近 20 个交易日，`via=static`、`meta.stale=true`）。资金流为行情软件按成交单金额的分类统计，不代表真实交易者身份。
 - **announcement search（get_announcements）**：`limit` 默认 10（范围 1~20），按披露日期倒序返回 `noticeDate` / `title` / `type`；`since`（`YYYY-MM-DD`）只保留披露日期不早于该日的条目（先过滤再按 `limit` 截取；实时带 `since` 会把抓取窗口扩到最多 20 条，静态快照仅覆盖最近 10 条）。`summary` 给 `count` / `latestDate` / `latestTitle` / `earliestDate` / `typeCount` / `byType`。目前仅支持 A 股（`sh/sz/bj` + 6 位或中文名/拼音）；实时失败或 `--offline` 自动回退 `mcp/announcements-snapshot.json`（universe 内 28 只 A 股各最近 10 条，`via=static`、`meta.stale=true`）。仅收录公告标题索引（披露日期/标题/分类），不含正文与链接；公告标题为原始披露文本的事实性摘录，不构成投资建议。
@@ -522,7 +522,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 | "美国最近通胀多少？" | `get_macro_series({country:"美国",indicator:"cpi"})`；年度数据，说明年份 |
 | "这只基金怎么样？" | `get_fund_profile({code:"005827"})`；历史业绩不代表未来 |
 | "API 现在新鲜吗？" | `get_health()` → 看 `status` 与 `staleDatasets` |
-| "帮我快速看一下贵州茅台 / 宁德时代" | `get_stock_brief({symbol:"sh600519", days:60})`：行情 + 区间涨跌/回撤/波动 + 最新一期财报指标 + 相关事件，一页纸事实简报 |
+| "帮我快速看一下贵州茅台 / 宁德时代" | `get_stock_brief({symbol:"sh600519", days:60})`：行情 + 区间涨跌/回撤/波动 + 最新一期财报指标 + 估值快照（市值/PE/PB）+ 相关事件，一页纸事实简报 |
 | "贵州茅台最近一期财报怎么样？" | `get_financials({symbol:"sh600519", statement:"indicators", periods:4})`（三表用 `income/balance/cashflow`） |
 | "贵州茅台最近主力资金是流入还是流出？" | `get_money_flow({symbol:"sh600519", days:20})`：看 `summary.mainNetSumYi`、`positiveDays` 与逐日 `rows[].mainNet`，只报数不下结论 |
 | "贵州茅台最近发了哪些公告？" | `get_announcements({symbol:"sh600519", limit:10})`：按披露日期倒序列出 `rows[].noticeDate` / `title` / `type`，只列事实不解读 |

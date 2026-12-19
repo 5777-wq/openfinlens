@@ -31,7 +31,7 @@
 - 上游字符串拼进 HTML/属性前必须转义（XSS 防线）。
 
 ## 5. MCP / Skill（Agent 统一入口）
-- 当前 MCP 工具 16 个：`list_datasets`、`get_manifest`、`get_health`、`search_symbols`、`get_quotes`、`get_klines`、`get_events`、`get_prediction_markets`、`get_institution_holdings`、`get_macro_series`、`get_fund_profile`、`get_financials`（A 股主要财务指标，实时优先/快照回退）、`get_stock_brief`（个股一页纸事实简报：行情+K线统计+A股财报+相关事件）、`get_money_flow`（A 股个股资金流日线：主力/超大单/大单/中单/小单净流入与占比，离线回退快照）、`get_announcements`（A 股公告检索：最近 N 条公告的披露日期/标题/分类，可按起始日期过滤，离线回退快照）、`get_valuation`（A 股估值快照：总/流通市值、PE 动/静/TTM、PB、换手率、ROE、毛利率/净利率/负债率、营收/净利同比，离线回退快照）。
+- 当前 MCP 工具 16 个：`list_datasets`、`get_manifest`、`get_health`、`search_symbols`、`get_quotes`、`get_klines`、`get_events`、`get_prediction_markets`、`get_institution_holdings`、`get_macro_series`、`get_fund_profile`、`get_financials`（A 股主要财务指标，实时优先/快照回退）、`get_stock_brief`（个股一页纸事实简报：行情+K线统计+A股财报+A股估值快照+相关事件）、`get_money_flow`（A 股个股资金流日线：主力/超大单/大单/中单/小单净流入与占比，离线回退快照）、`get_announcements`（A 股公告检索：最近 N 条公告的披露日期/标题/分类，可按起始日期过滤，离线回退快照）、`get_valuation`（A 股估值快照：总/流通市值、PE 动/静/TTM、PB、换手率、ROE、毛利率/净利率/负债率、营收/净利同比，离线回退快照）。
 - 新增/修改工具必须同步：`mcp/lib/tools.mjs`、`mcp/lib/live-sources.mjs`（如需实时源）、`docs/API.md` 工具表与参数说明、`skills/openfinlens/SKILL.md`、`mcp/README.md` 计数、`_test/api.test.mjs`（工具表 1:1）与专项单测。
 - Agent 使用说明见 `skills/openfinlens/SKILL.md`；静态 API 回退见 `docs/API.md`。
 

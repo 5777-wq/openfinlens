@@ -770,6 +770,22 @@ async function tGetStockBrief(args, ctx) {
     } catch (e) { errors.push('financials: ' + (e && e.message || e)); }
   }
 
+  let valuation = null;
+  if (entry.market === 'cn') {
+    try {
+      const vr = await tGetValuation({ symbol: entry.symbol }, ctx);
+      const valStale = !!(vr && vr.meta && vr.meta.stale);
+      if (valStale) staleParts.push('valuation');
+      valuation = {
+        totalMarketCap: vr.totalMarketCap, floatMarketCap: vr.floatMarketCap,
+        totalMarketCapYi: vr.totalMarketCapYi, floatMarketCapYi: vr.floatMarketCapYi,
+        peDynamic: vr.peDynamic, peStatic: vr.peStatic, peTtm: vr.peTtm, pb: vr.pb,
+        turnoverPct: vr.turnoverPct, roe: vr.roe,
+        via: vr.via || null, stale: valStale,
+      };
+    } catch (e) { errors.push('valuation: ' + (e && e.message || e)); }
+  }
+
   let events = [];
   let eventsAsOf = null;
   let eventsStale = false;
@@ -792,7 +808,7 @@ async function tGetStockBrief(args, ctx) {
       }));
   } catch (e) { errors.push('events: ' + (e && e.message || e)); }
 
-  if (!quote && !kline && !financials && !events.length) {
+  if (!quote && !kline && !financials && !valuation && !events.length) {
     throw new Error('该标的没有任何可用数据：' + entry.symbol + (errors.length ? '（' + errors.join('；') + '）' : ''));
   }
   const asof = (quote && quote.quoteAt ? iso(quote.quoteAt) : null)
@@ -804,10 +820,10 @@ async function tGetStockBrief(args, ctx) {
       dataset: 'stock.brief',
       asof,
       generatedAt: nowIso(),
-      source: '组合：get_quotes + get_klines + get_financials + api/v1/events/global.json',
+      source: '组合：get_quotes + get_klines + get_financials + get_valuation + api/v1/events/global.json',
       stale,
       license: '公开行情、K 线与财报披露的客观摘要，仅用于信息展示与研究；不构成投资建议。',
-      note: '一页纸事实摘要：行情 + 近 ' + days + ' 个交易日 K 线统计 + A 股最新一期主要指标 + 相关全球事件（最多 5 条）。各分项自带 via/stale；缺失为 null，不补造。'
+      note: '一页纸事实摘要：行情 + 近 ' + days + ' 个交易日 K 线统计 + A 股最新一期主要指标 + A 股估值快照（市值 / PE 动·静·TTM / PB / 换手率 / ROE）+ 相关全球事件（最多 5 条）。各分项自带 via/stale；缺失为 null，不补造，不判断贵贱。'
         + (staleParts.length ? ' 滞后分项：' + staleParts.join('、') + '。' : '')
         + (errors.length ? ' 部分分项不可用：' + errors.join('；') + '。' : ''),
     },
@@ -818,6 +834,7 @@ async function tGetStockBrief(args, ctx) {
     quote: quote ? { ...quote, via: quoteVia, stale: quoteStale } : null,
     kline: kline ? { ...kline, via: klineVia, stale: klineStale } : null,
     financials,
+    valuation,
     events,
     errors,
   };
@@ -1218,7 +1235,7 @@ export const TOOLS = [
   },
   {
     name: 'get_stock_brief',
-    description: '个股一页纸事实简报（研究模板）：一次返回行情快照、近 N 个交易日 K 线统计（区间涨跌/最大回撤/年化波动/区间高低）、A 股最新一期财报主要指标与相关全球事件；各分项标注 via/stale，缺失为 null。',
+    description: '个股一页纸事实简报（研究模板）：一次返回行情快照、近 N 个交易日 K 线统计（区间涨跌/最大回撤/年化波动/区间高低）、A 股最新一期财报主要指标、A 股估值快照（市值 / PE 动·静·TTM / PB / 换手率 / ROE）与相关全球事件；各分项标注 via/stale，缺失为 null。',
     inputSchema: {
       type: 'object',
       properties: {
