@@ -750,3 +750,76 @@ export function staticAnnouncements(rawSymbol, limit = 10, since = null) {
 }
 
 
+/* ---------------- A 股估值快照（东财公开行情接口 push2 stock/get：市值 / PE 动·静·TTM / PB / 盈利指标） ----------------
+   字段来自 push2.eastmoney.com/api/qt/stock/get（fltt=2 已是两位小数）。口径经 data/financials.json 反推核对
+   （sh600519：f162 动态 22.05 = 前三季年化 859.6 亿 / f163 静态 23.03 = 2025 年报 823.2 亿 / f164 TTM 23.07 = 821.6 亿；
+    sh601398 同样吻合）：f162 动态 PE（最新报告期年化）、f163 静态 PE（最近年报）、f164 PE(TTM，最近四个季度）、
+   f167 市净率、f116/f117 总/流通市值（元）、f168 换手率、f173 ROE、f184/f185 营收/净利同比、f186/f187/f188 毛利率/净利率/负债率。 */
+export function parseValuation(json, symbol = '') {
+  const d = json && json.data;
+  if (!d) return null;
+  // 东财缺失用 '-' 或空串：一律归一 null（不补 0）；亏损股 PE 为负数时原样保留
+  const num = (v) => {
+    if (v === null || v === undefined || v === '' || v === '-') return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
+  return {
+    symbol,
+    code: String(d.f57 || ''),
+    name: String(d.f58 || ''),
+    price: num(d.f43),
+    totalMarketCap: num(d.f116),
+    floatMarketCap: num(d.f117),
+    peDynamic: num(d.f162),
+    peStatic: num(d.f163),
+    peTtm: num(d.f164),
+    pb: num(d.f167),
+    turnoverPct: num(d.f168),
+    roe: num(d.f173),
+    revenueYoY: num(d.f184),
+    netProfitYoY: num(d.f185),
+    grossMargin: num(d.f186),
+    netMargin: num(d.f187),
+    debtRatio: num(d.f188),
+  };
+}
+
+export async function fetchValuation(rawSymbol, { timeoutMs = 12000 } = {}) {
+  const target = cnFlowTarget(rawSymbol);
+  if (!target) throw new Error('get_valuation 目前只支持 A 股（sh/sz/bj + 6 位数字，或纯 6 位数字）');
+  const url = 'https://push2.eastmoney.com/api/qt/stock/get?secid=' + target.secid +
+    '&fields=f43,f57,f58,f116,f117,f162,f163,f164,f167,f168,f173,f184,f185,f186,f187,f188&invt=2&fltt=2';
+  const json = await fetchJsonTimed(url, { label: '估值', referer: 'https://quote.eastmoney.com/', timeoutMs });
+  const val = parseValuation(json, target.symbol);
+  if (!val || (val.price === null && val.totalMarketCap === null)) throw new Error('该标的暂无估值数据：' + target.symbol);
+  return { ...val, market: 'cn', via: 'live:eastmoney', fetchedAt: Date.now() };
+}
+
+let _valSnapshot = null;
+
+export function loadValuationSnapshot() {
+  if (_valSnapshot) return _valSnapshot;
+  try {
+    const fp = fileURLToPath(new URL('../valuation-snapshot.json', import.meta.url));
+    _valSnapshot = JSON.parse(readFileSync(fp, 'utf8'));
+  } catch {
+    return null;
+  }
+  return _valSnapshot;
+}
+
+export function staticValuation(rawSymbol) {
+  const target = cnFlowTarget(rawSymbol);
+  if (!target) return null;
+  const snap = loadValuationSnapshot();
+  const entry = snap && snap.symbols && snap.symbols[target.symbol];
+  if (!entry) return null;
+  return {
+    ...entry,
+    symbol: target.symbol,
+    code: entry.code || target.code,
+    via: 'static',
+    generatedAt: snap.generatedAt || null,
+  };
+}

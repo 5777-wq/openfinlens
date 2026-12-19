@@ -91,7 +91,7 @@
 ## P0★ Agent 数据链路（2026-11，已完成）
 
 - [x] 静态 REST：`api/v1/**` 11 个端点 + `api/openapi.json`，统一信封 + `stale` 诚实标注
-- [x] MCP server（stdio，零依赖）：15 个工具，实时优先、失败回退静态快照
+- [x] MCP server（stdio，零依赖）：16 个工具，实时优先、失败回退静态快照
 - [x] 构建接进采集流水线 + 语义守卫（无变化不提交）
 - [x] `docs/API.md` / `mcp/README.md` / `_test/api.test.mjs`（23 项）
 

@@ -1,13 +1,13 @@
 ---
 name: openfinlens
-description: Query OpenFinLens financial market data through its zero-dependency MCP server or static REST snapshots — quotes, OHLC klines, one-page stock briefs, global events, prediction-market probabilities, 13F/factor-ETF/fund holdings, World Bank macro series, Chinese mutual fund profiles, A-share financial reports (key indicators, income statement, balance sheet, cash flow), A-share money flow, and A-share company announcements (dates/titles/types). Use when a user asks about market data, A/HK/US/crypto prices, a single-stock fact summary, technical context, macro data, filings/holdings, fund profiles, A-share financial reports, or company announcements.
+description: Query OpenFinLens financial market data through its zero-dependency MCP server or static REST snapshots — quotes, OHLC klines, one-page stock briefs, global events, prediction-market probabilities, 13F/factor-ETF/fund holdings, World Bank macro series, Chinese mutual fund profiles, A-share financial reports (key indicators, income statement, balance sheet, cash flow), A-share money flow, A-share valuation multiples (market cap / PE / PB / ROE), and A-share company announcements (dates/titles/types). Use when a user asks about market data, A/HK/US/crypto prices, a single-stock fact summary, technical context, macro data, filings/holdings, fund profiles, A-share financial reports, company announcements, or valuation multiples.
 ---
 
 # OpenFinLens Financial Data Skill
 
 Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, zero third-party dependencies, read-only.
 
-## MCP tools (15)
+## MCP tools (16)
 
 | User question | MCP tool | Key arguments |
 | --- | --- | --- |
@@ -25,6 +25,7 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 | One-page fact brief for a single stock/asset (quote + kline stats + financials + related events) | `get_stock_brief` | `symbol` (required), `days?` (20–250, default 60) |
 | A-share daily money flow (main / super-large / large / medium / small net inflow in CNY + net ratios, window summary) | `get_money_flow` | `symbol` (required, A-share), `days?` (5–120, default 20) |
 | A-share company announcements (disclosure date, title, category) | `get_announcements` | `symbol` (required, A-share), `limit?` (1–20, default 10), `since?` (YYYY-MM-DD) |
+| A-share valuation snapshot (market cap, PE dynamic/static/TTM, PB, turnover, ROE, margins, debt ratio, YoY) | `get_valuation` | `symbol` (required, A-share) |
 
 ### Financial reports (`get_financials`)
 - Covers **A-shares only**: `sh600519`, `600519`, `sz000001`, `bj...`, or Chinese name / pinyin resolved via the symbol universe.
@@ -52,6 +53,13 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 - Each row: `noticeDate` (YYYY-MM-DD), `title` (filing title with the leading "short-name:" prefix stripped), `type` (announcement category, empty string when unknown).
 - Optional `since` (`YYYY-MM-DD`) keeps rows with `noticeDate >= since` (filtering happens before `limit`; live fetches a wider window of up to 20 rows, the static snapshot only holds the latest 10). `summary`: `count`, `latestDate`, `latestTitle`, `earliestDate`, `typeCount`, `byType`.
 - Live public Eastmoney announcement index; offline or on failure falls back to the bundled `mcp/announcements-snapshot.json` (28 A-shares × latest 10 announcements, `via=static`, `meta.stale=true`). Only dates, titles and categories are returned — no full text, no links. Report facts only, never give buy/sell advice.
+
+### Valuation (`get_valuation`)
+- A-shares only (`sh600519`, `600519`, `sz300750`, Chinese name / pinyin resolved via the universe).
+- Returns `price`, `totalMarketCap` / `floatMarketCap` (CNY, plus `totalMarketCapYi` / `floatMarketCapYi` in 100M CNY), `peDynamic` (annualized latest period), `peStatic` (latest annual report), `peTtm` (trailing four quarters), `pb`, `turnoverPct`, `roe`, `grossMargin`, `netMargin`, `debtRatio`, `revenueYoY`, `netProfitYoY` (percent numbers, e.g. 24.47 = 24.47%).
+- Loss-making companies may have negative or null PE; missing values are null (never fabricated, never zero-filled).
+- Live public Eastmoney quote endpoint (`push2.eastmoney.com/api/qt/stock/get`); offline or on failure falls back to the bundled `mcp/valuation-snapshot.json` (28 A-shares from the universe, `via=static`, `meta.stale=true`).
+- Report the multiples as facts only; never call a stock cheap or expensive, never give buy/sell advice.
 
 ## Running the MCP server
 

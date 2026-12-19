@@ -14,7 +14,7 @@ import {
   readEnvelope, slimMeta, universeSymbols,
   searchSymbols, resolveSymbol,
 } from './api-store.mjs';
-import { fetchQuotes, fetchKlines, fetchFundProfile, fetchFinancials, staticFinancials, fetchMoneyFlow, staticMoneyFlow, fetchAnnouncements, staticAnnouncements, selectAnnouncements, cnFlowTarget } from './live-sources.mjs';
+import { fetchQuotes, fetchKlines, fetchFundProfile, fetchFinancials, staticFinancials, fetchMoneyFlow, staticMoneyFlow, fetchAnnouncements, staticAnnouncements, selectAnnouncements, fetchValuation, staticValuation, cnFlowTarget } from './live-sources.mjs';
 
 const CN_NUM = {
   type: 'integer',
@@ -989,6 +989,62 @@ async function tGetAnnouncements(args, ctx) {
   };
 }
 
+/* ---------------- A 股估值快照（东财公开行情接口）；实时失败/离线回退静态快照 ---------------- */
+const VALUATION_KEYS = ['price', 'totalMarketCap', 'floatMarketCap', 'peDynamic', 'peStatic', 'peTtm', 'pb', 'turnoverPct', 'roe', 'revenueYoY', 'netProfitYoY', 'grossMargin', 'netMargin', 'debtRatio'];
+
+async function tGetValuation(args, ctx) {
+  const rawSymbol = asStr(args.symbol);
+  if (!rawSymbol) throw new Error('symbol 不能为空，例如 sh600519 / 600519 / 贵州茅台');
+  const entry = resolveSymbol(rawSymbol);
+  const target = entry && entry.market === 'cn' ? entry.symbol : rawSymbol;
+  if (!cnFlowTarget(target)) throw new Error('get_valuation 目前只支持 A 股（sh/sz/bj + 6 位数字，或中文名 / 拼音首字母）');
+  let got = null;
+  let liveErr = '';
+  const liveAllowed = !ctx.offline && asBool(args.live, true);
+  if (liveAllowed) {
+    try {
+      got = await fetchValuation(target, { timeoutMs: ctx.timeoutMs });
+    } catch (e) {
+      liveErr = String(e && e.message || e);
+      if (liveErr.includes('只支持 A 股')) throw new Error(liveErr);
+    }
+  } else {
+    liveErr = ctx.offline ? '离线模式：跳过实时抓取' : 'live=false：跳过实时抓取';
+  }
+  let fromStatic = false;
+  if (!got) {
+    const st = staticValuation(target);
+    if (st) { got = st; fromStatic = true; }
+    else throw new Error((liveErr || '实时估值接口不可用') + '；且该标的没有估值静态快照（离线快照仅覆盖 universe 内部分 A 股）');
+  }
+  const metrics = {};
+  for (const k of VALUATION_KEYS) metrics[k] = got[k] === undefined ? null : got[k];
+  const yi = (v) => (typeof v === 'number' && Number.isFinite(v)) ? roundTo(v / 1e8, 2) : null;
+  return {
+    ok: true,
+    meta: {
+      dataset: 'valuation.stock',
+      asof: fromStatic ? (got.generatedAt || null) : nowIso(),
+      generatedAt: nowIso(),
+      source: fromStatic
+        ? 'OpenFinLens 估值静态快照（东方财富公开行情接口离线副本）'
+        : '东方财富公开行情接口（push2 stock/get 估值字段）',
+      stale: fromStatic,
+      license: '公开行情与财务估值指标，仅用于信息展示与研究；不构成投资建议。',
+      note: 'A 股个股估值快照：总/流通市值（元，另给 *Yi 亿元）、市盈率（peDynamic 最新报告期年化 / peStatic 最近年报 / peTtm 最近四个季度）、市净率、换手率、ROE、毛利率/净利率/资产负债率、营收/净利同比（百分比）。亏损股的市盈率可能为负数或 null，缺失值为 null（不补 0）；估值倍数仅为公开行情事实转述，不判断贵贱，不构成投资建议。'
+        + (fromStatic ? ' 实时接口不可用' + (liveErr ? '（' + liveErr + '）' : '') + '，已回退静态快照。' : (liveErr ? ' 实时抓取异常：' + liveErr : '')),
+    },
+    symbol: got.symbol,
+    code: got.code || (entry && entry.code) || '',
+    name: got.name || (entry && entry.name) || '',
+    market: 'cn',
+    via: fromStatic ? 'static' : 'live:eastmoney',
+    totalMarketCapYi: yi(got.totalMarketCap),
+    floatMarketCapYi: yi(got.floatMarketCap),
+    ...metrics,
+  };
+}
+
 /* ---------------- 工具清单（顺序即 tools/list 返回顺序） ---------------- */
 
 export const TOOLS = [
@@ -1202,6 +1258,19 @@ export const TOOLS = [
       additionalProperties: false,
     },
     handler: tGetAnnouncements,
+  },
+  {
+    name: 'get_valuation',
+    description: '查询 A 股个股估值快照：总/流通市值、市盈率（动态/静态/TTM）、市净率、换手率、ROE、毛利率/净利率/资产负债率、营收/净利同比；实时失败或离线自动回退静态快照。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        symbol: { type: 'string', description: 'A 股标的：sh600519 / 600519 / 贵州茅台 / gzmt' },
+      },
+      required: ['symbol'],
+      additionalProperties: false,
+    },
+    handler: tGetValuation,
   },
 ];
 

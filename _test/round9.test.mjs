@@ -107,7 +107,7 @@ await test('staticAnnouncements：limit 截断 / since 过滤 / 未知与非 A �
 });
 
 await test('MCP get_announcements：离线回退静态快照 + summary 自洽 + 合规口径', async () => {
-  assert.equal(toolsMod.TOOLS.length, 15);
+  assert.equal(toolsMod.TOOLS.length, 16);
   const toolsSrc = read('mcp/lib/tools.mjs');
   assert.ok(toolsSrc.includes('since ? Math.max(limit, 20) : limit'), '带 since 时实时需扩大抓取窗口');
   assert.ok(toolsSrc.includes('selectAnnouncements(got.rows, since, limit)'), '过滤截取应走 selectAnnouncements（先过滤后 limit）');
@@ -165,12 +165,12 @@ await test('契约同步：15 工具文档 / Skill / AGENTS / 包清单 / 采集
   const skill = read('skills/openfinlens/SKILL.md');
   const agents = read('AGENTS.md');
   assert.ok(docs.includes('| `get_announcements` |') && docs.includes('announcement search（get_announcements）'));
-  assert.ok(readme.includes('15 个工具') && readme.includes('`get_announcements`'));
-  assert.ok(skill.includes('## MCP tools (15)') && skill.includes('### Announcements (`get_announcements`)'));
-  assert.ok(agents.includes('当前 MCP 工具 15 个') && agents.includes('get_announcements'));
-  assert.ok(read('README.md').includes('15 个 MCP 工具'));
-  assert.ok(read('docs/ARCHITECTURE.md').includes('15 个工具'));
-  assert.ok(read('docs/TV-ROADMAP.md').includes('15 个工具'));
+  assert.ok(readme.includes('16 个工具') && readme.includes('`get_announcements`'));
+  assert.ok(skill.includes('## MCP tools (16)') && skill.includes('### Announcements (`get_announcements`)'));
+  assert.ok(agents.includes('当前 MCP 工具 16 个') && agents.includes('get_announcements'));
+  assert.ok(read('README.md').includes('16 个 MCP 工具'));
+  assert.ok(read('docs/ARCHITECTURE.md').includes('16 个工具'));
+  assert.ok(read('docs/TV-ROADMAP.md').includes('16 个工具'));
   const pkg = JSON.parse(read('mcp/package.json'));
   assert.ok(pkg.files.includes('announcements-snapshot.json'), 'mcp/package.json 未收录公告快照');
   assert.ok(collectSrc.includes('fetchAnnouncements') && collectSrc.includes('announcements-snapshot.json'));

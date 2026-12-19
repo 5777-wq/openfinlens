@@ -116,7 +116,7 @@ _scripts/minify-js.mjs / minify-css.mjs  词法感知压缩（只删注释与冗
 - **静态 REST**：`_scripts/build-api.mjs` 把 `data/**`、`js/data/*.js` 与实时源编译成 `api/v1/**`
   （11 个端点 + `api/openapi.json`），统一信封 `{ok,data,meta}`，`meta.stale` 诚实标注新鲜度。
   产物随采集一起提交，GitHub Pages 直接分发，无密钥、无 CORS 配置。
-- **MCP server**：`mcp/server.mjs`（stdio + JSON-RPC 2.0，零依赖）把同一批数据暴露成 15 个工具；
+- **MCP server**：`mcp/server.mjs`（stdio + JSON-RPC 2.0，零依赖）把同一批数据暴露成 16 个工具；
   实时抓取的 URL 与解析复用 `js/sources/*.js` 的口径（通过 vm + 假 window 加载），
   抓不到就回退静态快照并标 `stale`，`isError` 用中文错误体而不是抛栈。
 - **构建卫生**：`_scripts/api-commit-guard.mjs` 在提交前把「语义无变化」的产物还原回 HEAD
