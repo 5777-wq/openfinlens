@@ -57,7 +57,7 @@ claude mcp add openfinlens -- node "/absolute/path/to/openfinlens/mcp/server.mjs
 Windows PowerShell / CMD（`\` 在 shell 里原样写，**不要**写成 `\\`；只有 JSON 配置里才需要 `\\` 转义）：
 
 ```bash
-claude mcp add openfinlens -- node "D:\57的vibe coding内容\global-fin-dashboard\mcp\server.mjs"
+claude mcp add openfinlens -- node "D:\57的vibe coding内容\openfin\openfinlens\mcp\server.mjs"
 ```
 
 离线注册（只读静态快照）：
@@ -93,7 +93,7 @@ claude mcp remove openfinlens
 }
 ```
 
-Windows 的 `args` 写绝对路径并保留反斜杠转义，例如 `"D:\\57的vibe coding内容\\global-fin-dashboard\\mcp\\server.mjs"`。
+Windows 的 `args` 写绝对路径并保留反斜杠转义，例如 `"D:\\57的vibe coding内容\\openfin\\openfinlens\\mcp\\server.mjs"`。
 
 ## Claude Desktop / 其他客户端
 
