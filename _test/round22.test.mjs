@@ -28,15 +28,26 @@ await test('对比条移动规则显式 height:36px，压过 pointer:coarse 的 
   assert.ok(rule.includes('.cmp-bar .icon-btn') && rule.includes('height: 36px'), '需用更高特异性 .cmp-bar .icon-btn 显式压回 36px');
 });
 
-await test('发版版本：20261218s / ofl-v26（index/desktop/sw 一致，残留 r 清零）', () => {
+await test('发版版本：20261218t / ofl-v27（index/desktop/sw 一致，残留 r 清零）', () => {
   for (const f of ['index.html', 'desktop.html']) {
     const h = read('apps/terminal/' + f);
-    assert.ok(h.includes('20261218s'), f + ' 未 bump 到 20261218s');
+    assert.ok(h.includes('20261218t'), f + ' 未 bump 到 20261218t');
     assert.ok(!h.includes('20261218r'), f + ' 仍有旧版本 r');
   }
   const sw = read('apps/terminal/sw.js');
-  assert.ok(sw.includes("const CACHE = 'ofl-v26';") && sw.includes('20261218s'), 'sw.js 需 bump 到 ofl-v26 并注明 20261218s');
+  assert.ok(sw.includes("const CACHE = 'ofl-v27';") && sw.includes('20261218t'), 'sw.js 需 bump 到 ofl-v27 并注明 20261218t');
   assert.ok(!sw.includes('ofl-v25'), 'sw.js 不应残留 ofl-v25');
+});
+
+await test('Round 23 补修：移动 .cmp-chip-x 36×36 不收缩（flex: 0 0 36px + min-width: 36px，防 4 字母代码被 flex 压到 34.9px）', () => {
+  const rule = '.cmp-chip-x { flex: 0 0 36px; width: 36px; min-width: 36px; height: 36px; min-height: 36px; }';
+  const iRule = panels.indexOf(rule);
+  assert.ok(iRule >= 0, '缺 .cmp-chip-x 不收缩规则');
+  const iOpen = panels.lastIndexOf('@media (max-width: 640px)', iRule);
+  assert.ok(iOpen >= 0, '规则应在 ≤640 断点内');
+  const seg = panels.slice(iOpen, iRule);
+  const depth = (seg.match(/\{/g) || []).length - (seg.match(/\}/g) || []).length;
+  assert.ok(depth >= 1, '规则应在 ≤640 断点块内');
 });
 
 console.log(pass + ' passed, ' + fail + ' failed');

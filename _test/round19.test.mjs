@@ -36,14 +36,14 @@ await test('移动端持仓加仓条输入/按钮 36px（≤640 断点内）', (
   assert.ok(panels.includes('.port-addbar .pill { height: 32px; min-height: 32px; box-sizing: border-box; }'), '桌面 32px 规则应保留');
 });
 
-await test('发版版本：20261218s / ofl-v26（index/desktop/sw 一致，不再残留 p）', () => {
+await test('发版版本：20261218t / ofl-v27（index/desktop/sw 一致，不再残留 p）', () => {
   for (const f of ['index.html', 'desktop.html']) {
     const h = read('apps/terminal/' + f);
-    assert.ok(h.includes('20261218s'), f + ' 未 bump 到 20261218s');
+    assert.ok(h.includes('20261218t'), f + ' 未 bump 到 20261218t');
     assert.ok(!h.includes('20261218p'), f + ' 仍有旧版本 p');
   }
   const sw = read('apps/terminal/sw.js');
-  assert.ok(sw.includes("const CACHE = 'ofl-v26';") && sw.includes('20261218s'), 'sw.js 需 bump 到 ofl-v26 并注明 20261218s');
+  assert.ok(sw.includes("const CACHE = 'ofl-v27';") && sw.includes('20261218t'), 'sw.js 需 bump 到 ofl-v27 并注明 20261218t');
 });
 
 console.log(pass + ' passed, ' + fail + ' failed');

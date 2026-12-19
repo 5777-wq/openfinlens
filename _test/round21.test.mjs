@@ -38,7 +38,7 @@ await test('移动端 chip / 事件页签 / 热力工具 pill 36px（≤640 内�
 
 await test('移动端对比页输入/添加/重试/删芯片 36px（≤640 内），主输入与添加按钮同高', () => {
   inMobileBlock(panels, '.cmp-bar .search-input, .cmp-bar .icon-btn, .cmp-bar .cmp-retry { height: 36px; min-height: 36px; }');
-  inMobileBlock(panels, '.cmp-chip-x { width: 36px; height: 36px; min-height: 36px; }');
+  inMobileBlock(panels, '.cmp-chip-x { flex: 0 0 36px; width: 36px; min-width: 36px; height: 36px; min-height: 36px; }');
   assert.ok(panels.includes('.cmp-chip { min-height: 44px; padding: var(--sp-8) var(--sp-12); }'), '对比标的胶囊 44px 规则应保留');
 });
 
@@ -48,14 +48,14 @@ await test('行情「?」透明命中区扩到 36×36（视觉 26×26 不变）'
   assert.ok(style.includes('.ask::before {\n    content: \'?\'; position: absolute; left: 5px; top: 5px;'), '问号视觉圆圈定位应保留');
 });
 
-await test('发版版本：20261218s / ofl-v26（index/desktop/sw 一致，且不再残留 q）', () => {
+await test('发版版本：20261218t / ofl-v27（index/desktop/sw 一致，且不再残留 q）', () => {
   for (const f of ['index.html', 'desktop.html']) {
     const h = read('apps/terminal/' + f);
-    assert.ok(h.includes('20261218s'), f + ' 未 bump 到 20261218s');
+    assert.ok(h.includes('20261218t'), f + ' 未 bump 到 20261218t');
     assert.ok(!h.includes('20261218q'), f + ' 仍有旧版本 q');
   }
   const sw = read('apps/terminal/sw.js');
-  assert.ok(sw.includes("const CACHE = 'ofl-v26';") && sw.includes('20261218s'), 'sw.js 需 bump 到 ofl-v26 并注明 20261218s');
+  assert.ok(sw.includes("const CACHE = 'ofl-v27';") && sw.includes('20261218t'), 'sw.js 需 bump 到 ofl-v27 并注明 20261218t');
 });
 
 console.log(pass + ' passed, ' + fail + ' failed');
