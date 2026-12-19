@@ -7,7 +7,7 @@ description: Query OpenFinLens financial market data through its zero-dependency
 
 Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, zero third-party dependencies, read-only.
 
-## MCP tools (13)
+## MCP tools (14)
 
 | User question | MCP tool | Key arguments |
 | --- | --- | --- |
@@ -23,6 +23,7 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 | Chinese mutual fund profile & top holdings | `get_fund_profile` | `code` (required, 5–6 digits) |
 | A-share financial reports (indicators / income / balance / cashflow) | `get_financials` | `symbol` (required, A-share), `statement?`, `periods?` |
 | One-page fact brief for a single stock/asset (quote + kline stats + financials + related events) | `get_stock_brief` | `symbol` (required), `days?` (20–250, default 60) |
+| A-share daily money flow (main / super-large / large / medium / small net inflow in CNY + net ratios, window summary) | `get_money_flow` | `symbol` (required, A-share), `days?` (5–120, default 20) |
 
 ### Financial reports (`get_financials`)
 - Covers **A-shares only**: `sh600519`, `600519`, `sz000001`, `bj...`, or Chinese name / pinyin resolved via the symbol universe.
@@ -38,6 +39,12 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 - Composes existing tools and static snapshots only (no extra external endpoint): quote (live first, static fallback), daily kline facts over `days` (`returnPct`, `maxDrawdownPct`, `volatilityAnnualPct`, `high`, `low`), latest A-share `financials` (for `market=cn` only), and up to 5 related global `events`.
 - Each part carries its own `via` / `stale`; a failed part is listed in `errors` and forces `meta.stale=true` while missing values stay `null`. Use this when the user asks "give me the full picture for X" before drilling into any single dataset.
 - The terminal detail page uses the same bundled A-share snapshot (`data/financials.json`) to render a compact "财报摘要" block for A-shares.
+
+### Money flow (`get_money_flow`)
+- A-shares only (`sh600519`, `600519`, `sz300750`, Chinese name / pinyin resolved via the universe). `days` defaults to 20 (5–120), rows sorted ascending by date.
+- Each row: `date`, `close`, `changePct`, `mainNet`, `superLargeNet`, `largeNet`, `mediumNet`, `smallNet` (net inflow in CNY yuan; positive = inflow, negative = outflow) and `mainPct` / `superLargePct` / `largePct` / `mediumPct` / `smallPct` (net ratios in percent).
+- `summary`: `days`, `latestDate`, `latestMainNet`, `latestMainPct`, `mainNetSum` (`mainNetSumYi` in 100M CNY), component sums, `positiveDays` / `negativeDays`, `maxInflowDay`, `maxOutflowDay`.
+- Live public Eastmoney money-flow endpoint; offline or on failure falls back to the bundled `mcp/moneyflow-snapshot.json` (28 A-shares × latest 20 trading days, `via=static`, `meta.stale=true`). Money flow is a transaction-size classification by market software — it does not identify real traders. Report facts, never give buy/sell advice.
 
 ## Running the MCP server
 

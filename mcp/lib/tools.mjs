@@ -14,7 +14,7 @@ import {
   readEnvelope, slimMeta, universeSymbols,
   searchSymbols, resolveSymbol,
 } from './api-store.mjs';
-import { fetchQuotes, fetchKlines, fetchFundProfile, fetchFinancials, staticFinancials } from './live-sources.mjs';
+import { fetchQuotes, fetchKlines, fetchFundProfile, fetchFinancials, staticFinancials, fetchMoneyFlow, staticMoneyFlow, cnFlowTarget } from './live-sources.mjs';
 
 const CN_NUM = {
   type: 'integer',
@@ -823,6 +823,86 @@ async function tGetStockBrief(args, ctx) {
   };
 }
 
+/* ---------------- 个股资金流（A 股，东财公开资金流日线；实时失败/离线回退静态快照） ---------------- */
+function moneyFlowFacts(rows) {
+  if (!Array.isArray(rows) || !rows.length) return null;
+  const sum = (k) => roundTo(rows.reduce((s, r) => s + (typeof r[k] === 'number' ? r[k] : 0), 0), 2);
+  const mainNetSum = sum('mainNet');
+  const latest = rows[rows.length - 1];
+  const positives = rows.filter((r) => typeof r.mainNet === 'number' && r.mainNet > 0).length;
+  let maxIn = null, maxOut = null;
+  rows.forEach((r) => {
+    if (typeof r.mainNet !== 'number') return;
+    if (!maxIn || r.mainNet > maxIn.mainNet) maxIn = { date: r.date, mainNet: r.mainNet };
+    if (!maxOut || r.mainNet < maxOut.mainNet) maxOut = { date: r.date, mainNet: r.mainNet };
+  });
+  return {
+    days: rows.length,
+    latestDate: latest.date,
+    latestMainNet: latest.mainNet, latestMainPct: latest.mainPct,
+    mainNetSum,
+    mainNetSumYi: roundTo(mainNetSum / 1e8, 2),
+    superLargeNetSum: sum('superLargeNet'), largeNetSum: sum('largeNet'),
+    mediumNetSum: sum('mediumNet'), smallNetSum: sum('smallNet'),
+    positiveDays: positives, negativeDays: rows.length - positives,
+    maxInflowDay: maxIn, maxOutflowDay: maxOut,
+  };
+}
+
+async function tGetMoneyFlow(args, ctx) {
+  const rawSymbol = asStr(args.symbol);
+  if (!rawSymbol) throw new Error('symbol 不能为空，例如 sh600519 / 600519 / 贵州茅台');
+  const entry = resolveSymbol(rawSymbol);
+  const target = entry && entry.market === 'cn' ? entry.symbol : rawSymbol;
+  if (!cnFlowTarget(target)) throw new Error('get_money_flow 目前只支持 A 股（sh/sz/bj + 6 位数字，或中文名 / 拼音首字母）');
+  const days = asInt(args.days, 20, 5, 120);
+  let got = null;
+  let liveErr = '';
+  const liveAllowed = !ctx.offline && asBool(args.live, true);
+  if (liveAllowed) {
+    try {
+      got = await fetchMoneyFlow(target, { timeoutMs: ctx.timeoutMs });
+    } catch (e) {
+      liveErr = String(e && e.message || e);
+      if (liveErr.includes('只支持 A 股')) throw new Error(liveErr);
+    }
+  } else {
+    liveErr = ctx.offline ? '离线模式：跳过实时抓取' : 'live=false：跳过实时抓取';
+  }
+  let fromStatic = false;
+  if (!got) {
+    const st = staticMoneyFlow(target, days);
+    if (st) { got = st; fromStatic = true; }
+    else throw new Error((liveErr || '实时资金流接口不可用') + '；且该标的没有资金流静态快照（离线快照仅覆盖 universe 内部分 A 股）');
+  }
+  const rows = got.rows.slice(-days);
+  const facts = moneyFlowFacts(rows);
+  return {
+    ok: true,
+    meta: {
+      dataset: 'money.flow',
+      asof: facts ? facts.latestDate : null,
+      generatedAt: nowIso(),
+      source: fromStatic
+        ? 'OpenFinLens 资金流静态快照（东方财富公开个股资金流离线副本）'
+        : '东方财富公开个股资金流接口（日线）',
+      stale: fromStatic,
+      license: '公开行情资金流向统计，仅用于信息展示与研究；不构成投资建议。',
+      note: 'A 股个股资金流日线（最近 ' + days + ' 个交易日，按日期升序）：主力/超大单/大单/中单/小单净流入（金额单位：元，正=净流入、负=净流出）与净占比（百分比）；summary 给出区间合计、正负天数与极值日。资金流按成交单金额分类统计，不代表真实交易者身份，不构成投资建议。'
+        + (fromStatic ? ' 实时接口不可用' + (liveErr ? '（' + liveErr + '）' : '') + '，已回退静态快照。' : (liveErr ? ' 实时抓取异常：' + liveErr : '')),
+    },
+    symbol: got.symbol,
+    code: got.code,
+    name: got.name || (entry && entry.name) || '',
+    market: 'cn',
+    via: fromStatic ? 'static' : 'live:eastmoney',
+    days,
+    count: rows.length,
+    summary: facts,
+    rows,
+  };
+}
+
 /* ---------------- 工具清单（顺序即 tools/list 返回顺序） ---------------- */
 
 export const TOOLS = [
@@ -1007,6 +1087,20 @@ export const TOOLS = [
       additionalProperties: false,
     },
     handler: tGetStockBrief,
+  },
+  {
+    name: 'get_money_flow',
+    description: '查询 A 股个股资金流日线（最近 N 个交易日，默认 20，范围 5~120）：主力/超大单/大单/中单/小单净流入（元）与净占比（%），并给出区间合计、正负天数与极值日；实时失败或离线自动回退静态快照。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        symbol: { type: 'string', description: 'A 股标的：sh600519 / 600519 / 贵州茅台 / gzmt' },
+        days: { type: 'integer', minimum: 5, maximum: 120, default: 20, description: '返回最近多少个交易日，默认 20，范围 5~120' },
+      },
+      required: ['symbol'],
+      additionalProperties: false,
+    },
+    handler: tGetMoneyFlow,
   },
 ];
 

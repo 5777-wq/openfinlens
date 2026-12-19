@@ -205,9 +205,9 @@ await test('详情页财报摘要接线：ensureFinView / financialBlockHTML / l
 });
 
 /* ---- 4. MCP get_stock_brief ---- */
-await test('MCP get_stock_brief：13 工具注册 + 离线 A 股简报（行情/K线统计/财报/事件）', async () => {
+await test('MCP get_stock_brief：14 工具注册 + 离线 A 股简报（行情/K线统计/财报/事件）', async () => {
   const { TOOLS, callTool } = await import(pathToFileURL(path.join(ROOT, 'mcp/lib/tools.mjs')).href);
-  assert.equal(TOOLS.length, 13);
+  assert.equal(TOOLS.length, 14);
   const def = TOOLS.find(t => t.name === 'get_stock_brief');
   assert.ok(def && def.inputSchema.required.includes('symbol'));
   assert.equal(def.inputSchema.properties.days.maximum, 250);
@@ -244,7 +244,7 @@ await test('MCP get_stock_brief：非 A 股 financials=null；未知标的与缺
   assert.equal(miss.isError, true);
 });
 
-await test('契约同步：13 工具文档/AGENTS/README/Skill 与测试根说明', () => {
+await test('契约同步：14 工具文档/AGENTS/README/Skill 与测试根说明', () => {
   const docs = read('docs/API.md');
   const agents = read('AGENTS.md');
   const readme = read('mcp/README.md');
@@ -252,9 +252,9 @@ await test('契约同步：13 工具文档/AGENTS/README/Skill 与测试根说�
   assert.ok(docs.includes('| `get_stock_brief` |') && docs.includes('### 5.1 参数细节'));
   assert.ok(docs.includes('逐标的合并') && docs.includes('13F / 因子 ETF / 基金合计 任一块源缺失'));
   assert.ok(docs.includes('BUILD_API_ROOT') && docs.includes('data/financials.json'));
-  assert.ok(agents.includes('当前 MCP 工具 13 个') && agents.includes('get_stock_brief'));
-  assert.ok(readme.includes('13 个工具') && readme.includes('`get_stock_brief`'));
-  assert.ok(skill.includes('## MCP tools (13)') && skill.includes('`get_stock_brief`'));
+  assert.ok(agents.includes('当前 MCP 工具 14 个') && agents.includes('get_stock_brief') && agents.includes('get_money_flow'));
+  assert.ok(readme.includes('14 个工具') && readme.includes('`get_stock_brief`') && readme.includes('`get_money_flow`'));
+  assert.ok(skill.includes('## MCP tools (14)') && skill.includes('`get_stock_brief`') && skill.includes('`get_money_flow`'));
   assert.ok(!existsSync(path.join(ROOT, '_scripts/repoint-frontend-tests.mjs')), '一次性迁移脚本应已删除');
   assert.ok(read('_scripts/build-api.mjs').includes('BUILD_API_ROOT') && read('_scripts/build-api.mjs').includes('function reusePrevEnvelope'));
 });

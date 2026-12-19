@@ -507,6 +507,24 @@ export function normalizeFinancialStatement(payload, statement, periods = 4) {
   });
 }
 
+/* 带超时的 JSON 抓取（fetchFinancials / fetchMoneyFlow 共用）：统一 UA/Referer 与错误话术 */
+async function fetchJsonTimed(url, { label = '数据', referer = 'https://data.eastmoney.com/', timeoutMs = 12000 } = {}) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), Math.max(3000, timeoutMs));
+  try {
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OpenFinLens-MCP/1.0)', 'Referer': referer },
+      signal: ctl.signal,
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } catch (e) {
+    throw new Error(label + '接口不可达：' + String(e && e.message || e));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /* 实时抓取：statement=indicators 走 F10 主要指标；income/balance/cashflow 走数据中心报表。
    失败抛错（由 tools.mjs 决定回退静态快照或把错误抛给调用方）。 */
 export async function fetchFinancials(rawSymbol, { statement = 'indicators', periods = 4, timeoutMs = 12000 } = {}) {
@@ -521,24 +539,7 @@ export async function fetchFinancials(rawSymbol, { statement = 'indicators', per
     : 'https://datacenter.eastmoney.com/securities/api/data/v1/get?reportName=' + FIN_REPORTS[st] +
       '&columns=ALL&filter=' + encodeURIComponent('(SECUCODE="' + info.code + '.' + exch + '")') +
       '&pageNumber=1&pageSize=' + maxP + '&sortTypes=-1&sortColumns=REPORT_DATE';
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), Math.max(3000, timeoutMs));
-  let json;
-  try {
-    const res = await fetch(url, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; OpenFinLens-MCP/1.0)',
-        'Referer': 'https://data.eastmoney.com/',
-      },
-      signal: ctl.signal,
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    json = await res.json();
-  } catch (e) {
-    throw new Error('财务接口不可达：' + String(e && e.message || e));
-  } finally {
-    clearTimeout(timer);
-  }
+  const json = await fetchJsonTimed(url, { label: '财务', timeoutMs });
   const parsed = st === 'indicators'
     ? normalizeFinancialIndicators(json, maxP)
     : normalizeFinancialStatement(json, st, maxP);
@@ -580,3 +581,90 @@ export function staticFinancials(rawSymbol, statement = 'indicators', periods = 
     statement: st, rows, via: 'static', generatedAt: snap.generatedAt || null,
   };
 }
+
+
+/* ---------------- 个股资金流（主力 / 超大单 / 大单 / 中单 / 小单 净流入，日线） ----------------
+   东方财富公开资金流接口 push2his（lmt=0 取最近约 120 个交易日）：
+     f51 日期, f52 主力净流入, f53 小单净流入, f54 中单净流入, f55 大单净流入, f56 超大单净流入,
+     f57..f61 各自净占比(%), f62 收盘价, f63 涨跌幅(%)。金额单位：元（正=净流入，负=净流出）。 */
+export function parseMoneyFlowKlines(klines, name = '', code = '') {
+  const rows = [];
+  const numAt = (p, i) => {
+    const raw = p[i];
+    if (raw === '' || raw === undefined || raw === null) return null;
+    const v = Number(raw);
+    return isFinite(v) ? v : null;
+  };
+  for (const line of Array.isArray(klines) ? klines : []) {
+    const p = String(line || '');
+    if (!p) continue;
+    const parts = p.split(',');
+    if (parts.length < 13) continue;
+    const date = String(parts[0] || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    // 真实日历校验：2026-13-99 这类格式合法但不存在的日期直接剔除（避免污染快照与日序）
+    const dt = new Date(date + 'T00:00:00Z');
+    if (isNaN(dt.getTime()) || dt.toISOString().slice(0, 10) !== date) continue;
+    rows.push({
+      date,
+      close: numAt(parts, 11), changePct: numAt(parts, 12),
+      mainNet: numAt(parts, 1), mainPct: numAt(parts, 6),
+      superLargeNet: numAt(parts, 5), superLargePct: numAt(parts, 10),
+      largeNet: numAt(parts, 4), largePct: numAt(parts, 9),
+      mediumNet: numAt(parts, 3), mediumPct: numAt(parts, 8),
+      smallNet: numAt(parts, 2), smallPct: numAt(parts, 7),
+    });
+  }
+  rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  return { name, code, rows };
+}
+
+/* A 股资金流目标归一：sh/sz/bj + 6 位 → 东财 secid（沪市 1.，深市/北交所 0.）。非 A 股返回 null。 */
+export function cnFlowTarget(rawSymbol) {
+  const info = cnFinancialCode(rawSymbol);
+  if (!info) return null;
+  return { symbol: info.symbol, code: info.code, secid: (info.prefix === 'sh' ? '1.' : '0.') + info.code };
+}
+
+export async function fetchMoneyFlow(rawSymbol, { timeoutMs = 12000 } = {}) {
+  const target = cnFlowTarget(rawSymbol);
+  if (!target) throw new Error('get_money_flow 目前只支持 A 股（sh/sz/bj + 6 位数字，或纯 6 位数字）');
+  const url = 'https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=0&klt=101&secid=' + target.secid +
+    '&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61,f62,f63,f64,f65';
+  const json = await fetchJsonTimed(url, { label: '资金流', timeoutMs });
+  const data = (json && json.data) || {};
+  const parsed = parseMoneyFlowKlines(data.klines, data.name || '', String(data.code || target.code));
+  if (!parsed.rows.length) throw new Error('该标的暂无公开资金流数据：' + target.symbol);
+  return {
+    symbol: target.symbol, code: parsed.code || target.code, name: parsed.name || '',
+    rows: parsed.rows, fetchedAt: Date.now(), via: 'live:eastmoney',
+  };
+}
+
+let _mfSnapshot = null;
+
+/* 只缓存读取成功的结果：首次缺失/损坏不钉死 null，文件恢复后下一次调用自动读到。 */
+export function loadMoneyFlowSnapshot() {
+  if (_mfSnapshot) return _mfSnapshot;
+  try {
+    const fp = fileURLToPath(new URL('../moneyflow-snapshot.json', import.meta.url));
+    _mfSnapshot = JSON.parse(readFileSync(fp, 'utf8'));
+  } catch {
+    return null;
+  }
+  return _mfSnapshot;
+}
+
+export function staticMoneyFlow(rawSymbol, days = 20) {
+  const target = cnFlowTarget(rawSymbol);
+  if (!target) return null;
+  const snap = loadMoneyFlowSnapshot();
+  const entry = snap && snap.symbols && snap.symbols[target.symbol];
+  if (!entry || !Array.isArray(entry.rows) || !entry.rows.length) return null;
+  const cap = Math.max(1, Math.min(120, Number(days) || 20));
+  return {
+    symbol: target.symbol, code: target.code, name: entry.name || '',
+    rows: entry.rows.slice(-cap), via: 'static', generatedAt: snap.generatedAt || null,
+  };
+}
+

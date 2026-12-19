@@ -69,7 +69,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/v1/manifest.json   # 有哪些
 claude mcp add openfinlens -- node "/绝对路径/openfinlens/mcp/server.mjs"
 ```
 
-11 个静态 REST 端点（统一 `{ ok, data, meta }` 信封，OpenAPI 3.1 见 `api/openapi.json`）+ 13 个 MCP 工具（stdio，零依赖，抓不到实时就回退静态快照并标 `stale`）。详见 [docs/API.md](docs/API.md) 与 [mcp/README.md](mcp/README.md)。
+11 个静态 REST 端点（统一 `{ ok, data, meta }` 信封，OpenAPI 3.1 见 `api/openapi.json`）+ 14 个 MCP 工具（stdio，零依赖，抓不到实时就回退静态快照并标 `stale`）。详见 [docs/API.md](docs/API.md) 与 [mcp/README.md](mcp/README.md)。
 
 ## 数据怎么来的
 
