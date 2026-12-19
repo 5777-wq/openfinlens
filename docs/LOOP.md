@@ -73,5 +73,6 @@
 - **新增（MCP）**：第 13 个工具 `get_stock_brief`（个股一页纸事实简报）：行情 + 近 N 日日 K 统计（区间涨跌/最大回撤/年化波动/高低）/ A 股最新一期财报指标 / 相关全球事件；组合现有工具与静态快照、不新增外部源，分项自带 `via/stale`，失败进 `errors` 并置 `meta.stale=true`；同步 `docs/API.md`、`AGENTS.md`、`mcp/README.md`、`skills/openfinlens/SKILL.md`（13 工具）与在线实测。
 - **新增（UI）**：A 股详情页新增「财报摘要」区块（`data/financials.json`，28 只 A 股、约 33KB：最新一期 6 格 KPI + 近 4 期营收同比），仅 A 股按需加载、成功缓存一次、换标的竞态守卫、失败/无快照安静留空；`collect-financials.mjs` 同步产出轻量视图；顺修详情页深链显示快照中文名与主题切换后图表不重绘。
 - **验证**：`node _test/run-all.mjs --offline` → 共 64 组（离线 58 全绿 / 实网 6 跳过）；`round4.test.mjs` 11 项通过（含临时夹具实跑 build-api 缺源/无旧快照/13F 缺失 ETF 更新、manifest/health 自洽）；在线 `get_stock_brief` 实测 `sh600519`（live 行情/K线/财报，0 errors）与 `usAAPL`（financials=null）；无头 Edge 实测 A 股详情显示财报摘要（6 格、标题「贵州茅台」）、日光下图表正确重绘（浅色底）、美股详情无该区块、移动 390 无横向溢出、0 JS 异常；截图 `_qa/round4-*.png`。
-- **下一轮候选**：M1.3 公告/财报日历；M2 估值与资金流（PE/PB 分位/北向/主力）；财报摘要扩展三表切换；观察 data 分支真实失败场景下的 build-api 合并表现。
+- **发布与线上核验**：提交 `5bdd428` → `deploy-pages` run `50446886529` 成功；线上 HTTP 版本 `20261218f` / `ofl-v13`，bundle 含 `loadDetailFinancials`/`fin-block`/`retheme` 包装修复，`data/financials.json` 可直接读取（32,156 bytes）且 data 分支产物未覆盖它；线上无头 Edge 实测 `#symbol=sh600519` 出现「财报摘要 · 「贵州茅台」」6 格 + 三季报日期 + 近 4 期营收同比，日光模式下图表正确切成浅色底，`#symbol=usAAPL` 无该区块，0 JS 异常、无横向溢出；截图 `_qa/round4-live-*.png`。
+- **下一轮候选**：M1.3 公告/财报日历；M2 估值与资金流（PE/PB 分位/北向/主力）；财报摘要扩展三表切换 + 提前到 openDetail 并行渲染（不依赖 K 线取数完成）；观察 data 分支真实失败场景下的 build-api 合并表现。
 
