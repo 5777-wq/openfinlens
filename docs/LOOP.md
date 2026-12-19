@@ -206,3 +206,10 @@
 - **发布**：提交 `b67f5b6` → `deploy-pages` run `50471367223` 成功。
 - **verifier 第 5 轮快速验收（o/v22，SW + 核心回归）**：**PASS**（版本 `20261218o` / `ofl-v22`）：主站 SW 注册 scope=`/openfinlens/`、`ready.active=sw.js`、`caches=['ofl-v22']`、刷新后 `controller=sw.js`，首屏与刷新渲染正常；核心回归——详情三区块 fin→val→ann（公告 6 行 / 估值 6 格）、0 横向溢出、1×1 联动禁用；持仓 BTCUSDT 提示「币安币对（按回车选中）」+ 候选 + 回车选中（桌面+移动）；移动顶栏 36×36 / 47.5×36 / 42×36 / 36×36 / 42×36、0 溢出；0 站内 JS/console 异常、0 同源 4xx（仅上游 push2delay 空响应）；证据 `_qa/verify-r8-result.json` 与 8 张 `verify-r8-*.png`。
 - **说明**：D3（移动端顶栏/页签之外密集控件高度 22–34px）未在本轮改动——它会改变信息密集工具条的密度与换行，需专项视觉评审；已记入 backlog。
+
+### Round 19 — 2026-12-19（D3 子集：移动端一级导航与持仓加仓条触控高度 36px + 版本 p/v23）
+- **背景**：verifier 第 3 轮 D3 观察——移动端顶栏/二级页签之外多类控件高度 22–34px。本轮先做低风险、独立行的两处：一级导航 `.primary-nav` 32→36px、持仓加仓条 `#portInput/#portShares/#portCost/#portSave` 32→36px（其余密集 chip/分享等控件仍留 backlog，需专项评审密度与换行）。
+- **改动**：`01-shell.css` ≤640 断点 `.primary-nav { height: 36px }`；`03-panels.css` ≤640 断点新增 `.port-addbar` 控件 36px 规则（桌面 32px 规则保留）；版本 bump `20261218p` / `ofl-v23`（index/desktop/sw）；新增 `_test/round19.test.mjs` 3 项，round10/12/14/17/18 版本断言同步 p/v23。
+- **验证**：`node _test/run-all.mjs --offline` → 共 79 组（离线 73 全绿 / 实网 6 跳过）；本地+线上无头 Edge 390 实测：`.primary-nav` 36px（`.nav-primary` 40×36）、`.topbar` 高度 93px（`--shell-topbar-real: 93px` 动态量测）、`.subbar` 顶边 93 = topbar 底边（无重叠）、二级页签 40×36；持仓 `#portInput 358×36 / #portShares 140×36 / #portCost 140×36 / #portSave 62×36`；0 横向溢出、0 JS 异常；版本 p/v23。
+- **发布**：提交 `48c3d73` → `deploy-pages` run `50472628038` 成功。
+- **verifier 第 6 轮快速验收（p/v23，移动触控 + 回归）**：**PASS**（版本 `20261218p` / `ofl-v23`）：移动 390 首页 `.primary-nav` 36px、6 个 `.nav-primary` 均 36px、`.topbar` 93px 无裁切、`.subbar` top=93 与 topbar 底齐平、二级页签 36px、0 溢出；持仓 `#portInput/#portShares/#portCost/#portSave` 高度均 36px、无重叠、中心可点命中、0 溢出；桌面 1440 详情三区块 fin→val→ann（top 1183/1523/1788）、公告 6 行、估值 6 格、1×1 下 `#syncToggle` disabled/aria=false/无 active；0 站内 JS/console 异常、0 同源 4xx（仅上游 push2delay 9 次空响应）；无旧 SW 缓存；证据 `_qa/verify-r9-audit.json` 与 `verify-r9-*.png`。（首跑因 verifier 自身脚本漏查 1×1 布局选中态误报，修正脚本重跑后 overallPass=true）
