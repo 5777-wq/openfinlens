@@ -686,6 +686,7 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
 #view-detail .heat-toolbar .draw-btn,
 .k-toolbar .draw-btn {
   padding: 0; width: 32px; min-width: 32px;
+  border: 1px solid var(--border-soft);   /* 纯字形按钮（╱ ─ │ ƒ T）需要一圈静止描边才像按钮组，不再像散落字符 */
   font-family: var(--font-mono); font-size: var(--fs-15); line-height: 1;
   color: var(--text-tertiary);
 }
@@ -1058,5 +1059,10 @@ html[data-theme="daylight"] #globeBar .gcard { box-shadow: none; }
      副标题整段落到第二行——否则箭头会被 100% 宽的副标题挤到第三行孤零零挂着。 */
   [data-fold] > .section-head::after { order: 1; }
   [data-fold] > .section-head .section-sub { order: 2; flex: 1 1 100%; }
+  /* 热力图工具条：成对的筛选/视图按钮各占半行，行行铺到右缘（旧版「全屏」「表格视图」末行落单） */
+  .heat-toolbar > #heatSizeToggle,
+  .heat-toolbar > #heatTopToggle,
+  .heat-toolbar > #heatTableToggle,
+  .heat-toolbar > #heatFull { flex: 1 1 calc(50% - var(--sp-4)); justify-content: center; }
 }
 

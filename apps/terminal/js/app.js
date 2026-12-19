@@ -2548,6 +2548,92 @@
     }
     return finViewPromise;
   }
+  /* 三表快照（约 100KB）：只在用户点开「利润表 / 资产负债表 / 现金流量表」页签时才拉，成功一次内存缓存；
+     失败返回 null（页签内安静提示，不占位、不编造）。 */
+  let finStmtsCache = null;
+  let finStmtsPromise = null;
+  function ensureFinStatements() {
+    if (finStmtsCache) return Promise.resolve(finStmtsCache);
+    if (!finStmtsPromise) {
+      finStmtsPromise = fetch('data/financials-statements.json', { cache: 'no-store' })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(j => {
+          if (!j || j.schemaVersion !== 1 || !j.symbols) throw new Error('三表快照格式不符');
+          finStmtsCache = j;
+          return j;
+        })
+        .catch(() => { finStmtsPromise = null; return null; });
+    }
+    return finStmtsPromise;
+  }
+  /* 三表展示白名单（与 _scripts/collect-financials.mjs 的 STATEMENT_LINES 对齐，round6.test 双向核对）：
+     [字段, 中文名, 单位]。单位只决定格式化：money=元→亿/万，pct=百分比，eps=每股元。 */
+  const FIN_STMT_LINES = {
+    income: [
+      ['totalRevenue', '营业总收入', 'money'],
+      ['revenue', '营业收入', 'money'],
+      ['operatingCost', '营业成本', 'money'],
+      ['sellingExpense', '销售费用', 'money'],
+      ['adminExpense', '管理费用', 'money'],
+      ['researchExpense', '研发费用', 'money'],
+      ['financeExpense', '财务费用', 'money'],
+      ['operatingProfit', '营业利润', 'money'],
+      ['totalProfit', '利润总额', 'money'],
+      ['netProfit', '净利润', 'money'],
+      ['parentNetProfit', '归母净利润', 'money'],
+      ['deductedNetProfit', '扣非净利润', 'money'],
+      ['basicEps', '基本每股收益', 'eps'],
+    ],
+    balance: [
+      ['totalAssets', '资产总计', 'money'],
+      ['totalLiabilities', '负债合计', 'money'],
+      ['totalEquity', '所有者权益合计', 'money'],
+      ['parentEquity', '归母股东权益', 'money'],
+      ['currentAssets', '流动资产合计', 'money'],
+      ['currentLiabilities', '流动负债合计', 'money'],
+      ['cash', '货币资金', 'money'],
+      ['accountsReceivable', '应收账款', 'money'],
+      ['inventory', '存货', 'money'],
+      ['fixedAssets', '固定资产', 'money'],
+      ['goodwill', '商誉', 'money'],
+      ['debtRatio', '资产负债率', 'pct'],
+    ],
+    cashflow: [
+      ['salesCash', '销售商品收到的现金', 'money'],
+      ['operatingNetCash', '经营活动现金流净额', 'money'],
+      ['investingNetCash', '投资活动现金流净额', 'money'],
+      ['financingNetCash', '筹资活动现金流净额', 'money'],
+      ['capex', '购建固定资产等支付', 'money'],
+      ['freeCashFlow', '自由现金流', 'money'],
+      ['cashNetIncrease', '现金及等价物净增加', 'money'],
+      ['cashEnd', '期末现金及等价物', 'money'],
+    ],
+  };
+  const FIN_STMT_TITLE = { income: '利润表', balance: '资产负债表', cashflow: '现金流量表' };
+  function finStmtFmt(v, kind) {
+    if (v === null || v === undefined || !isFinite(v)) return '--';
+    const n = Number(v);
+    if (kind === 'pct') return n.toFixed(2) + '%';
+    if (kind === 'eps') return Math.abs(n) >= 10 ? n.toFixed(2) : n.toFixed(3);
+    const abs = Math.abs(n);
+    if (abs >= 1e8) return (n / 1e8).toFixed(2) + ' 亿';
+    if (abs >= 1e4) return (n / 1e4).toFixed(0) + ' 万';
+    return n.toFixed(2);
+  }
+  function finStatementPaneHTML(key, data, which) {
+    const rec = data && data.symbols ? data.symbols[key] : null;
+    const periods = rec && Array.isArray(rec.periods) ? rec.periods.slice(0, 4) : [];
+    const title = FIN_STMT_TITLE[which] || '三表';
+    if (!periods.length) return '<div class="fin-wait">该标的暂无' + title + '快照。</div>';
+    const lines = FIN_STMT_LINES[which] || [];
+    const head = '<thead><tr><th scope="col">科目</th>'
+      + periods.map(p => '<th scope="col">' + escapeHTML(p.reportName || String(p.reportDate || '').slice(0, 7)) + '</th>').join('')
+      + '</tr></thead>';
+    const body = lines.map(([field, label, kind]) => '<tr><th scope="row">' + escapeHTML(label) + '</th>'
+      + periods.map(p => '<td>' + finStmtFmt(p[which] ? p[which][field] : null, kind) + '</td>').join('') + '</tr>').join('');
+    return '<div class="fin-table-wrap"><table class="fin-table">' + head + '<tbody>' + body + '</tbody></table></div>'
+      + '<p class="tech-hint">' + escapeHTML(periods[0].reportName || '') + ' 为报告期累计口径 · 公开披露静态快照 · 金额折亿/万 · 缺失为 --</p>';
+  }
   const finYi = (v) => (v === null || v === undefined || !isFinite(v)) ? '--'
     : (Math.abs(v) >= 1e8 ? (v / 1e8).toFixed(2) + ' 亿' : (v / 1e4).toFixed(0) + ' 万');
   const finPct = (v) => (v === null || v === undefined || !isFinite(v)) ? '--'
@@ -2574,17 +2660,76 @@
       ? '<p class="tech-hint">近 ' + hist.length + ' 期营收同比：' + hist.map(h =>
         escapeHTML(String(h.reportDate).slice(0, 7) + ' ' + finPct(h.revenueYoY))).join(' · ') + '</p>'
       : '';
+    const tabs = [['kpi', '关键指标']].concat(Object.keys(FIN_STMT_TITLE).map(k => [k, FIN_STMT_TITLE[k]]))
+      .map(([k, label], i) => '<button type="button" class="pill' + (i === 0 ? ' active' : '') + '" role="tab" data-fintab="' + k
+        + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' + label + '</button>').join('');
+    const stmtPanes = Object.keys(FIN_STMT_TITLE).map(k =>
+      '<div class="fin-pane" data-finpane="' + k + '" role="tabpanel" hidden></div>').join('');
     return '<section class="fin-block" aria-label="财报摘要">'
       + '<div class="section-head"><h2 class="section-title">财报摘要 · 「' + escapeHTML(name || rec.name || '') + '」</h2>'
       + '<span class="section-sub">' + escapeHTML(m.reportDate + (m.reportName ? ' · ' + m.reportName : '')) + ' · 公开披露静态快照 · 只陈述事实</span></div>'
+      + '<div class="fin-tabs" role="tablist" aria-label="财报口径切换">' + tabs + '</div>'
+      + '<div class="fin-pane" data-finpane="kpi" role="tabpanel">'
       + '<div class="breadth-grid tech-kpi">' + kpis + '</div>'
       + histTxt
+      + '</div>'
+      + stmtPanes
       + '</section>';
+  }
+  /* 三表页签切换：关键指标默认已在 DOM 里；首次点开某张表时才去拉 statements 快照（约 100KB）。 */
+  async function switchFinTab(btn) {
+    const host = btn.closest ? btn.closest('.fin-block') : null;
+    if (!host) return;
+    const which = btn.getAttribute('data-fintab') || 'kpi';
+    host.querySelectorAll('[data-fintab]').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    host.querySelectorAll('[data-finpane]').forEach(p => { p.hidden = p.getAttribute('data-finpane') !== which; });
+    if (which === 'kpi') return;
+    const pane = host.querySelector('[data-finpane="' + which + '"]');
+    if (!pane || pane.getAttribute('data-ready') === '1') return;
+    const t = state.detail;
+    const key = finKeyOf(t);
+    pane.innerHTML = '<div class="fin-wait">正在载入' + (FIN_STMT_TITLE[which] || '三表') + '快照…</div>';
+    const data = await ensureFinStatements();
+    if (!host.isConnected || state.detail !== t) return;   // 等待期间已换标的/离开详情：丢弃
+    if (!data) { pane.innerHTML = '<div class="fin-wait">三表快照暂不可用，稍后重试。</div>'; return; }
+    pane.innerHTML = finStatementPaneHTML(key, data, which);
+    pane.setAttribute('data-ready', '1');
+  }
+  let finTabsBound = false;
+  function bindFinTabs() {
+    if (finTabsBound) return;
+    const view = document.getElementById('view-detail');
+    if (!view || !view.addEventListener) return;
+    finTabsBound = true;
+    view.addEventListener('click', (e) => {
+      const tab = e.target && e.target.closest ? e.target.closest('[data-fintab]') : null;
+      if (tab) switchFinTab(tab);
+    });
+  }
+  /* 把详情目标归一成财报快照键（sh/sz/bj + 6 位）。搜索直达详情的 A 股目标用东财 secid 形态
+     （EM:1.600519 沪 / EM:0.000001 深），旧版只认 sh/sz/bj 前缀导致「搜茅台进详情看不到财报摘要」。
+     非 A 股返回 ''（不拉、不占位）。 */
+  function finKeyOf(t) {
+    if (!t) return '';
+    const k = String(t.symbol || '').toLowerCase();
+    if (/^(sh|sz|bj)\d{6}$/.test(k)) return k;
+    const m = /^em:([01])\.(\d{6})$/.exec(k);
+    if (m) return (m[1] === '1' ? 'sh' : 'sz') + m[2];
+    if (t.market === 'cn' && /^\d{6}$/.test(t.code || '')) {
+      const c = t.code;
+      return (/^[689]/.test(c) ? 'sh' : /^[48]/.test(c) ? 'bj' : 'sz') + c;
+    }
+    return '';
   }
   async function loadDetailFinancials(t) {
     if (!t) return;
-    const key = String(t.symbol || '').toLowerCase();
-    if (!/^(sh|sz|bj)\d{6}$/.test(key)) return;   // 仅 A 股：其它市场不拉、不占位
+    const key = finKeyOf(t);
+    if (!key) return;                             // 仅 A 股：其它市场不拉、不占位
+    bindFinTabs();
     const data = await ensureFinView();
     if (state.detail !== t) return;              // 等待期间已换标的：丢弃
     const host = document.getElementById('detailFin');
@@ -2904,6 +3049,8 @@
       if (el.detailInsight) el.detailInsight.innerHTML = '<div class="detail-wait">正在载入关键读数…</div>';
     }
     showChartLoading();
+    // 财报快照与报价/K线并行起步（仅 A 股）：不再等日K 解析完才发请求，KPI 到手即渲染
+    if (finKeyOf(target) && !finViewCache) void ensureFinView();
     // 报价不依赖懒加载包/图表库，立即发；图表与关键读数由各 surface 在库就绪后填充
     await Promise.allSettled([
       refreshDetailQuote(),

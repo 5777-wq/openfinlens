@@ -1599,6 +1599,57 @@ html[data-theme="daylight"] .sig-card { box-shadow: var(--shadow-1); }
 /* 详情页财报摘要（A 股轻量快照）：复用关键读数网格，只控制与上一段的间距 */
 .fin-block { margin-top: var(--sp-24); }
 .fin-block .tech-hint { margin-top: var(--sp-8); }
+/* 财报摘要口径页签（关键指标 / 利润表 / 资产负债表 / 现金流量表）：
+   与详情工具条同款描边小钮（选中 = 强调色描边 + 8% 强调底）；三表按需懒加载后渲染成网格表。 */
+.fin-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-16); }
+.fin-tabs .pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 32px; padding: var(--sp-4) var(--sp-12);
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--bg-card); color: var(--text-secondary);
+  font-size: var(--fs-12); line-height: 1.2; white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+.fin-tabs .pill::after { display: none; }
+.fin-tabs .pill:hover { color: var(--text); border-color: var(--border-hover); background: var(--bg-hover); }
+.fin-tabs .pill.active { color: var(--text); border-color: var(--accent-signature); background: rgba(var(--accent-rgb), 0.08); }
+.fin-tabs .pill:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.fin-pane[hidden] { display: none; }
+.fin-pane > .breadth-grid { margin-top: var(--sp-12); }
+.fin-wait {
+  margin-top: var(--sp-12); padding: var(--sp-16);
+  border: 1px solid var(--border-soft); border-radius: var(--r-md);
+  background: var(--bg-card); color: var(--text-tertiary); font-size: var(--fs-12);
+}
+.fin-table-wrap {
+  margin-top: var(--sp-12); overflow-x: auto; scrollbar-width: thin;
+  border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-card);
+}
+/* separate + border-spacing 0：首列 sticky 在 border-collapse:collapse 下不跟手 */
+.fin-table { width: 100%; min-width: 520px; border-collapse: separate; border-spacing: 0; font-size: var(--fs-12); }
+.fin-table thead th {
+  padding: var(--sp-8) var(--sp-12); text-align: right; white-space: nowrap;
+  background: var(--bg-sunken); color: var(--text-tertiary);
+  font-weight: 500; letter-spacing: 0.08em; border-bottom: 1px solid var(--border);
+}
+.fin-table thead th:first-child, .fin-table tbody th { text-align: left; }
+.fin-table tbody th {
+  position: sticky; left: 0; z-index: 1; background: var(--bg-card);
+  padding: var(--sp-8) var(--sp-12); font-weight: 500; color: var(--text-secondary);
+  white-space: nowrap; border-bottom: 1px solid var(--border-soft);
+}
+.fin-table tbody td {
+  padding: var(--sp-8) var(--sp-12); text-align: right; white-space: nowrap;
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text);
+  border-bottom: 1px solid var(--border-soft);
+}
+.fin-table tbody tr:last-child th, .fin-table tbody tr:last-child td { border-bottom: 0; }
+html[data-theme="daylight"] .fin-table-wrap { box-shadow: var(--shadow-1); }
+@media (max-width: 640px) {
+  .fin-tabs .pill { flex: 1 1 0; min-width: 0; min-height: 40px; padding-left: var(--sp-4); padding-right: var(--sp-4); }
+  .fin-table { min-width: 460px; }
+}
 @media (max-width: 860px) {
   .tech-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tech-kpi .bd-cell { border-left: 1px solid var(--border-soft); border-top: 0; }

@@ -348,7 +348,7 @@ window.PortfolioView = (() => {
       els.curveEmpty.hidden = false;
       els.curveEmpty.textContent = hist.length === 1
         ? `已有 1 个快照（${hist[0].d}）。明天再打开一次，这里就会开始连线。`
-        : '记录持仓后，每个自然日会落一个总市值快照，两天起连线。';
+        : '每个自然日记录一次总市值快照，两天起连线。';
       return;
     }
     cv.hidden = false;

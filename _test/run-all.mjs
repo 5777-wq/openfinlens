@@ -72,6 +72,7 @@ const groups = [
   { file: 'round3.test.mjs', net: false },       // Round 3：删 Vegas Tunnel / 详情即时反馈 / 导航点哪里显示哪里
   { file: 'round4.test.mjs', net: false },       // Round 4：build-api 部分失败合并/stale + 详情页财报摘要 + MCP get_stock_brief
   { file: 'round5.test.mjs', net: false },       // Round 5：UI 排版对称性整修（详情头/财报格/对比控件/持仓/信号表/图表轴）
+  { file: 'round6.test.mjs', net: false },       // Round 6：详情页财报三表页签（静态三表快照 + 懒加载 + 并行预取）
   { file: 'breadth.test.mjs', net: true },  // 结构断言为主，但取数需联网
   { file: 'detail.test.mjs', net: true },
   // 降级链拆两组：离线组（静态 JSON 源 + 缓存 + 诚实空态，零外网）进 CI；

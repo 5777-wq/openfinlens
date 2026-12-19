@@ -17,6 +17,7 @@ import { fetchFinancials, FINANCIAL_STATEMENTS as STATEMENTS } from '../mcp/lib/
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SNAP_OUT = path.join(ROOT, 'mcp', 'financials-snapshot.json');
 const VIEW_OUT = path.join(ROOT, 'data', 'financials.json');
+const STMTS_OUT = path.join(ROOT, 'data', 'financials-statements.json');
 const PERIODS = 4;
 const CONCURRENCY = 4;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -67,6 +68,80 @@ export function compactFinancials(snapshot) {
     generatedAt: (snapshot && snapshot.generatedAt) || null,
     source: (snapshot && snapshot.source) || '',
     note: 'A 股主要财务指标静态快照（由 mcp/financials-snapshot.json 压缩生成）；金额单位为元，比率/同比为百分比，缺失值为 null。仅陈述公开披露事实，不构成投资建议。',
+    symbols,
+  };
+}
+
+/* 前端「财报摘要」三表页签用的核心科目白名单（顺序即展示顺序；每项 [字段, 中文名, 单位]）。
+   只收公开披露的事实科目：金额→元（前端折亿/万）、比率→百分比、每股→元。 */
+export const STATEMENT_LINES = {
+  income: [
+    ['totalRevenue', '营业总收入', 'money'],
+    ['revenue', '营业收入', 'money'],
+    ['operatingCost', '营业成本', 'money'],
+    ['sellingExpense', '销售费用', 'money'],
+    ['adminExpense', '管理费用', 'money'],
+    ['researchExpense', '研发费用', 'money'],
+    ['financeExpense', '财务费用', 'money'],
+    ['operatingProfit', '营业利润', 'money'],
+    ['totalProfit', '利润总额', 'money'],
+    ['netProfit', '净利润', 'money'],
+    ['parentNetProfit', '归母净利润', 'money'],
+    ['deductedNetProfit', '扣非净利润', 'money'],
+    ['basicEps', '基本每股收益', 'eps'],
+  ],
+  balance: [
+    ['totalAssets', '资产总计', 'money'],
+    ['totalLiabilities', '负债合计', 'money'],
+    ['totalEquity', '所有者权益合计', 'money'],
+    ['parentEquity', '归母股东权益', 'money'],
+    ['currentAssets', '流动资产合计', 'money'],
+    ['currentLiabilities', '流动负债合计', 'money'],
+    ['cash', '货币资金', 'money'],
+    ['accountsReceivable', '应收账款', 'money'],
+    ['inventory', '存货', 'money'],
+    ['fixedAssets', '固定资产', 'money'],
+    ['goodwill', '商誉', 'money'],
+    ['debtRatio', '资产负债率', 'pct'],
+  ],
+  cashflow: [
+    ['salesCash', '销售商品收到的现金', 'money'],
+    ['operatingNetCash', '经营活动现金流净额', 'money'],
+    ['investingNetCash', '投资活动现金流净额', 'money'],
+    ['financingNetCash', '筹资活动现金流净额', 'money'],
+    ['capex', '购建固定资产等支付', 'money'],
+    ['freeCashFlow', '自由现金流', 'money'],
+    ['cashNetIncrease', '现金及等价物净增加', 'money'],
+    ['cashEnd', '期末现金及等价物', 'money'],
+  ],
+};
+
+/* 压缩三表快照（前端按需懒加载）：每只 A 股最多 4 期 × 三个口径 × 白名单科目。
+   字段缺失一律 null（不补 0、不重算）；纯函数，可被单测直接调用。 */
+export function compactStatements(snapshot) {
+  const src = (snapshot && snapshot.symbols) || {};
+  const symbols = {};
+  for (const sym of Object.keys(src)) {
+    const entry = src[sym] || {};
+    const out = { name: entry.name || '', code: entry.code || '', periods: [] };
+    for (const which of Object.keys(STATEMENT_LINES)) {
+      const rows = Array.isArray(entry[which]) ? entry[which].filter((r) => r && r.reportDate) : [];
+      rows.slice(0, PERIODS).forEach((r, i) => {
+        if (!out.periods[i]) out.periods[i] = { reportDate: r.reportDate || null, reportName: r.reportName || '' };
+        const vals = {};
+        for (const [field] of STATEMENT_LINES[which]) vals[field] = r[field] ?? null;
+        out.periods[i][which] = vals;
+      });
+    }
+    // 去掉某一期三表全空的空洞（只有空对象不算有效期）
+    out.periods = out.periods.filter((p) => p && (p.income || p.balance || p.cashflow));
+    if (out.periods.length) symbols[sym] = out;
+  }
+  return {
+    schemaVersion: 1,
+    generatedAt: (snapshot && snapshot.generatedAt) || null,
+    source: (snapshot && snapshot.source) || '',
+    note: 'A 股三大报表核心科目静态快照（由 mcp/financials-snapshot.json 压缩生成）；金额单位为元，比率为百分比，每股为元，缺失值为 null。仅陈述公开披露事实，不构成投资建议。',
     symbols,
   };
 }
@@ -144,12 +219,15 @@ async function main() {
 
   const compact = compactFinancials(snapshot);
   mkdirSync(path.dirname(VIEW_OUT), { recursive: true });
+  const stmts = compactStatements(snapshot);
   writeFileSync(SNAP_OUT, JSON.stringify(snapshot) + '\n', 'utf8');
   writeFileSync(VIEW_OUT, JSON.stringify(compact) + '\n', 'utf8');
+  writeFileSync(STMTS_OUT, JSON.stringify(stmts) + '\n', 'utf8');
   const complete = symbols.filter((s) => STATEMENTS.every((st) => snapshot.symbols[s.symbol][st].length > 0)).length;
   console.log('已写出 mcp/financials-snapshot.json · ' + Buffer.byteLength(JSON.stringify(snapshot)) + ' bytes · 四类齐全 ' + complete + '/' + symbols.length +
     (snapshot.mergedFromPrevious ? ' · 沿用上轮 ' + snapshot.mergedFromPrevious + ' 条' : ''));
   console.log('已写出 data/financials.json · ' + Buffer.byteLength(JSON.stringify(compact)) + ' bytes · ' + Object.keys(compact.symbols).length + ' 只 A 股');
+  console.log('已写出 data/financials-statements.json · ' + Buffer.byteLength(JSON.stringify(stmts)) + ' bytes · ' + Object.keys(stmts.symbols).length + ' 只 A 股');
 }
 
 const SELF = fileURLToPath(import.meta.url);

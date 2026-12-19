@@ -11,7 +11,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v14';                // ← 发版时修改这个版本号（20261218g Round5 排版对称性整修：详情头/财报格/对比控件/持仓/宏观/信号表/图表轴）
+const CACHE = 'ofl-v15';                // ← 发版时修改这个版本号（20261218h Round6 详情财报三表页签 + 5.5 复审补丁：热力工具条/画线钮描边/状态文案）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [
