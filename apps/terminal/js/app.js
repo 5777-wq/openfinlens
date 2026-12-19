@@ -3140,7 +3140,7 @@
     if (state.detail !== t) return;
     await ensureDetailLibs();
     if (state.detail !== t) return;
-    if (!window.LightweightCharts) { setChartStatus(chartRetryHtml('图表库加载失败，请检查网络后重试。')); return; }
+    if (!window.LightweightCharts) { setChartStatus(chartRetryHtml('图表库加载失败，请检查网络后重试。')); syncToggleNoChart(); return; }
     try { await loadDetailChart(); }
     catch (e) { if (state.detail === t) setChartStatus(chartRetryHtml('图表加载失败，请稍后重试。')); return; }
     if (state.detail === t) setChartStatus('');
@@ -3390,7 +3390,17 @@
     applyMultiLayoutUi();
   }
 
-  // 布局菜单 radio 回显 + 联动按钮三态（active/aria-pressed/disabled=布局为 1x1）
+  // 联动按钮统一「无图表可用」收敛（K 线源失败 / 数据为空 / 图表库缺失）：
+  // 即使历史保存了 1×2 / 2×2 布局，没有图可联动时也保持 disabled + 未选中，避免看起来能点却同步不了（verifier 第 3 轮 D1）。
+  function syncToggleNoChart() {
+    if (!el.syncToggle) return;
+    el.syncToggle.disabled = true;
+    el.syncToggle.classList.remove('active');
+    el.syncToggle.setAttribute('aria-pressed', 'false');
+    el.syncToggle.title = '联动：K 线数据未加载，暂不可用';
+  }
+
+  // 布局菜单 radio 回显 + 联动按钮三态（active/aria-pressed/disabled=布局为 1x1 或图区已收起）
   function applyMultiLayoutUi() {
     document.querySelectorAll('#layoutMenu [data-layout]').forEach(row => {
       const on = row.dataset.layout === state.multiLayout;
@@ -3399,6 +3409,7 @@
       if (radio) radio.checked = on;
     });
     if (el.syncToggle) {
+      if (el.chartBox && el.chartBox.classList && el.chartBox.classList.contains('off')) { syncToggleNoChart(); return; }
       const off = state.multiLayout === '1x1';
       const on = !!state.multiSync && !off;
       el.syncToggle.disabled = off;
@@ -3623,6 +3634,7 @@
       // 该周期真的没数据：整块收起，不留占位文案（用户明确要求）
       disposeChart();
       el.chartBox.classList.add('off');
+      syncToggleNoChart();   // 图区收起后联动钮同步禁用（预存 1×2 布局也不残留 enabled/active）
       return;
     }
 

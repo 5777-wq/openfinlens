@@ -136,7 +136,7 @@ window.PortfolioView = (() => {
     // 直接输 BTCUSDT / ETHUSDT 这类币对：本地就能确定标的，不必等搜索接口
     if (/^[A-Z0-9]{3,11}USDT$/i.test(kw)) {   // 前缀至少 3 位：BTCUSDT / ETHUSDT 也能本地直达（此前 {4,11} 让 3 字币种落到远端搜索）
       searchItems = [{ symbol: kw.toUpperCase(), name: kw.toUpperCase(), market: 'crypto', raw: true }];
-      paintResults('币安币对（按回车选中）');
+      paintResults('', '币安币对（按回车选中）');   // 第二个参数才是候选提示（非空分支渲染）
       return;
     }
     const gen = ++searchGen;
@@ -146,17 +146,19 @@ window.PortfolioView = (() => {
     paintResults(list.length ? '' : '没有匹配的标的');
   }
 
-  function paintResults(emptyMsg) {
+  function paintResults(emptyMsg, hintMsg) {
     if (!searchItems.length) {
-      els.results.innerHTML = emptyMsg ? `<div class="sr-empty">${escapeHTML(emptyMsg)}</div>` : '';
+      els.results.innerHTML = emptyMsg ? '<div class="sr-empty">' + escapeHTML(emptyMsg) + '</div>' : '';
       els.results.classList.add('active');
       return;
     }
-    els.results.innerHTML = searchItems.map((x, i) => `<div class="sr-item" data-idx="${i}" role="option">
-      <span class="sr-name">${escapeHTML(x.name)}</span>
-      <span class="sr-code num">${escapeHTML(x.code || x.symbol)}</span>
-      <span class="sr-mkt">${escapeHTML(x.marketName || '')}</span>
-    </div>`).join('');
+    // hintMsg：候选非空时的说明行（例如币对本地直达「币安币对（按回车选中）」）——旧版只在空结果分支渲染，
+    // 导致 BTCUSDT/ETHUSDT 出候选却看不到回车提示（verifier 第 3 轮 D2）。
+    els.results.innerHTML = (hintMsg ? '<div class="sr-hint">' + escapeHTML(hintMsg) + '</div>' : '') + searchItems.map((x, i) => '<div class="sr-item" data-idx="' + i + '" role="option">' +
+      '<span class="sr-name">' + escapeHTML(x.name) + '</span>' +
+      '<span class="sr-code num">' + escapeHTML(x.code || x.symbol) + '</span>' +
+      '<span class="sr-mkt">' + escapeHTML(x.marketName || '') + '</span>' +
+    '</div>').join('');
     els.results.classList.add('active');
   }
 

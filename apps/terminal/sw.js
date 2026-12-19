@@ -11,7 +11,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v20';                // ← 发版时修改这个版本号（20261218m Round14：verifier 复测修复 5 项：独立问句尾行对齐/币对正则/联动初始禁用/布局菜单收起/移动触控目标）
+const CACHE = 'ofl-v21';                // ← 发版时修改这个版本号（20261218n Round17：verifier 第 3 轮验收修复 2 项：币对候选提示文案（.sr-hint）/ 无图表(含预存多图+K线失败)时联动钮禁用）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

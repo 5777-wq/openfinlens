@@ -232,6 +232,7 @@ h1, h2, .section-title { text-wrap: balance; }
 .sr-code { font-size: var(--fs-12); color: var(--text-tertiary); }
 .sr-mkt { font-size: var(--fs-12); color: var(--text-faint); letter-spacing: 0.06em; }
 .sr-empty { padding: var(--sp-16); text-align: center; color: var(--text-tertiary); font-size: var(--fs-12); }
+.sr-hint { padding: var(--sp-8) var(--sp-12) var(--sp-4); color: var(--text-tertiary); font-size: var(--fs-12); }   /* 候选非空时的说明行（如币对回车提示；Round 17） */
 
 .icon-btn { height: 30px; padding: 0 var(--sp-12); border: 1px solid var(--border); border-radius: var(--r-sm);
   display: inline-flex; align-items: center; color: var(--text-secondary); font-size: var(--fs-12);

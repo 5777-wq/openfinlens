@@ -180,8 +180,20 @@
 - **验证**：`node _test/run-all.mjs --offline` → 共 75 组（离线 69 全绿 / 实网 6 跳过）；新增 `round15.test.mjs` 6 项（parseEarningsRows 映射/去重/非法日期/已披露口径、快照结构与体积、staticEarningsSymbol/Calendar 截断与升序、MCP 离线个股+区间+symbol 叠加区间、错误语义、17 工具文档/包清单/骨架复用契约），round4/7/9/11 工具数同步 17；在线实测：默认窗口（2026-12-19 ~ 2027-03-19）返回 1 条「奥精医疗 2026-12-31 2026年三季报 未披露」；离线 `symbol=贵州茅台 limit=4` 返回 4 期（首条 2026-09-30 三季报 预约/实际披露 2026-10-31）；AAPL / 坏日期 / from>to / 无快照标的均 `isError` 可读中文。
 - **同步文档**：`docs/API.md` 工具表/参数/示例、`mcp/README.md`（17 工具）、`skills/openfinlens/SKILL.md`（`## MCP tools (17)` + Earnings calendar 段 + 描述）、`AGENTS.md`、`README.md`、`docs/ARCHITECTURE.md`、`docs/TV-ROADMAP.md`、`mcp/package.json`（收录 `earnings-snapshot.json`）。
 - **下一轮候选**：公告与事件时间线（终端）；行业估值对比；verifier 第 3 轮报告修复。
+- **发布**：提交 `e5480a6` → `deploy-pages` run `50465997090` 与 CI 均成功（站点仍 m/v20，MCP/文档随 main 生效）。
 
 ### Round 16 — 2026-12-19（get_stock_brief 补全公告与财报披露安排分项）
 - **精简/复用**：新增两个分项直接调用已有 `tGetAnnouncements` / `tGetEarningsCalendar`（实时优先 / 离线回退静态快照 / 分项自带 `via`/`stale`），不新增请求与解析逻辑；非 A 股保持 `null`。
 - **增强（MCP）**：`get_stock_brief` 新增 `announcements`（最近 5 条公告：`noticeDate`/`title`/`type` + `count`/`latestDate`）与 `earnings`（最近 4 期财报披露安排：`reportDate`/`reportName`/`appointDate`/`actualPublishDate`/`published` + `latestReportDate`/`latestReportName`）分项；离线/静态走 `staleParts` 记入 `meta.stale`，失败进 `errors` 不阻断其它分项；`meta.source` 补 `get_announcements + get_earnings_calendar`，note 说明分项口径。
 - **验证**：`node _test/run-all.mjs --offline` → 共 76 组（离线 70 全绿 / 实网 6 跳过；中途一次 insight.test 加密 K 线用例并行抖动，单跑与重跑均绿）；新增 `round16.test.mjs` 4 项（公告 5 条与快照一致、披露安排 4 期与快照一致、非 A 股全 null + 合规、文档契约），`round4.test.mjs` 11 项补断言；同步 `docs/API.md` 工具表/参数/示例、`mcp/README.md`、`skills/openfinlens/SKILL.md`、`AGENTS.md`。
+- **发布**：提交 `007ce14` / `77bd000` → `deploy-pages` run `50467017506` 与 CI 均成功。
+
+### Round 17 — 2026-12-19（verifier 第 3 轮线上验收报告修复：币对提示 + 无图表时联动钮禁用）
+- **verifier 第 3 轮结论（线上 m/v20，桌面 1440 + 移动 390，真实点击流 + 全站探索）**：11 项验收 9 项通过——预测独立问句尾行对齐（真实 3 张独立问句卡 7 行右缘差均 0px；合成 DOM 差 0px）、布局菜单选完自动收起（1×2/2×2/单图后 hidden=true、原菜单中心命中 canvas）、移动顶栏/二级页签触控（36×36 / 47.5×36 / 42×36 / 36×36 / 42×36；页签 36px；首页与详情 0 横向溢出）、详情三区块与估值快照（顺序 fin→val→ann；6 格：总市值 1.90 万亿 / 流通 1.90 万亿 / PE TTM 23.07（动态 22.05 · 静态 23.03）/ PB 7.92 / ROE 24.47% / 换手 0.27%；桌面 3×2、移动 2×3、PE 副文案不拆字）、公告 6 行（日期倒序、桌面左缘 32/136/252、移动两行 grid-areas）、亏损股隆基「亏损」+ 负 PE 副文案、美股无区块 + EM 直达三区块、暗/日光对比度与分隔线正常、MCP 离线冒烟（get_valuation / get_announcements / get_stock_brief 含 valuation）通过；0 站内 JS 异常 / 0 console.error / 0 同源 4xx（网络错误全为上游源 CORS/空响应，页面诚实占位）。
+- **未通过 2 项（中）与修复**：
+  1. 持仓币对候选缺「币安币对（按回车选中）」提示：`runSearch` 把提示当 `emptyMsg` 传给 `paintResults()`，非空候选分支不渲染 → `paintResults(emptyMsg, hintMsg)` 双参，非空分支在列表前渲染 `.sr-hint`（`style.css` 全令牌样式）；本地实测 BTCUSDT/ETHUSDT 下拉含提示且回车可选（「已选 BTCUSDT，填数量后记账」）。
+  2. 预存多图布局（`gfd_multiLayoutV1="1x2"`）+ K 线源失败时联动钮仍 enabled/active：`applyMultiLayoutUi` 只看布局是否 1x1，失败分支直接 return → 新增 `syncToggleNoChart()`（disabled + 去 active + aria-pressed=false + title「联动：K 线数据未加载，暂不可用」）；`applyMultiLayoutUi` 检测 `chartBox.off` 走该函数；K 线无数据分支与图表库加载失败分支均调用；本地实测（阻断 web.ifzq.gtimg.cn / push2his）chartBox `chart-box off`、无 canvas、联动钮 disabled/pressed=false/无 active、title 正确，布局 radio 仍回显 1x2。
+- **同步**：`_test/round17.test.mjs` 3 项；round10/12/14 版本断言同步 `20261218n` / `ofl-v21`。
+- **遗留低级观察（记入 backlog，不阻塞）**：D3 移动端顶栏/二级页签之外部分密集控件高度 22–34px（一级导航 32px、筛选 chip 26–28px、输入框 32px、分享 22px 等）；D4 主站 `index.html` 未注册 Service Worker（离线壳仅 desktop.html 注册，TV-ROADMAP PWA 离线壳仍为未勾选待办）。
+- **验证**：`node _test/run-all.mjs --offline` → 共 77 组（离线 71 全绿 / 实网 6 跳过）。
+- **发布**：版本 bump `20261218n` / `ofl-v21`；【R17_DEPLOY】
