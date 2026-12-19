@@ -622,7 +622,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; 
     /* 6 枚一级项按内容宽排在 100% 宽的栅格轨里：space-between 把余量均摊到项间，
        末项贴到右缘，不再左重右空（项数多到溢出时仍由 overflow-x 横滚 + mask 接管）。 */
     justify-content: space-between;
-    height: 32px;
+    height: 36px;   /* Round 19：一级导航触控高度 32→36（D3 子集） */
     margin: var(--sp-4) 0 0;
     overflow-x: auto;
     overflow-y: hidden;

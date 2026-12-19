@@ -11,7 +11,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v22';                // ← 发版时修改这个版本号（20261218o Round18：主站 index.html 注册 Service Worker（与 desktop.html 对齐），离线壳对主站生效）
+const CACHE = 'ofl-v23';                // ← 发版时修改这个版本号（20261218p Round19：移动端一级导航与持仓加仓条触控高度 36px（D3 子集））
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [
