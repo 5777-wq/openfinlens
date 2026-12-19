@@ -484,6 +484,24 @@ window.CompareView = (() => {
     }
     if (el.normHint) el.normHint.textContent = state.norm === 'index' ? '起点 = 100'
       : state.norm === 'pct' ? '起点 = 0%' : '起点 = 1 倍';
+    // 快捷区间选中态：按当前 start/end 反推命中的预设；手动改日期不命中任何预设 → 全部熄灭
+    if (el.quick) {
+      const endRef = state.end || todayISO();
+      const startFor = (y) => {
+        if (y === 0) return EARLIEST;
+        const d = new Date(endRef + 'T00:00:00Z');
+        d.setUTCFullYear(d.getUTCFullYear() - y);
+        return d.toISOString().slice(0, 10);
+      };
+      const btns = el.quick.querySelectorAll('[data-range]');
+      let hit = null;
+      btns.forEach(b => { if (hit === null && startFor(+b.dataset.range) === state.start) hit = b.dataset.range; });
+      btns.forEach(b => {
+        const on = b.dataset.range === hit;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
   }
 
   /* ---------------- 搜索建议（复用东财 searchapi，走系统搜索源） ---------------- */
@@ -611,6 +629,7 @@ window.CompareView = (() => {
           d.setUTCFullYear(d.getUTCFullYear() - y);
           state.start = d.toISOString().slice(0, 10);
         }
+        syncControls();   // 快捷区间按钮立刻点亮（不等待 refresh 返回）
         persist(); refresh();
       });
     }
@@ -754,7 +773,14 @@ window.CompareView = (() => {
     }
   }
 
+  /* 换肤钩子：app.js 的 applyTheme 会调 CompareView.retheme()，把对比图 canvas 的背景/文字/网格
+     一并切到新主题（此前漏了这条，日光主题下对比图仍画深色底）。 */
+  function retheme() {
+    if (!chart) return;
+    if (window.Charts && typeof window.Charts.retheme === 'function') window.Charts.retheme(chart);
+  }
+
   const api = { mount, onEnter, refresh, applyHash, hashFor,
-    state, addItem, removeItem, PRESETS, MAX_FUNDS };
+    state, addItem, removeItem, PRESETS, MAX_FUNDS, retheme };
   return api;
 })();

@@ -75,6 +75,7 @@ const groups = [
   { file: 'round6.test.mjs', net: false },       // Round 6：详情页财报三表页签（静态三表快照 + 懒加载 + 并行预取）
   { file: 'round7.test.mjs', net: false },       // Round 7：MCP get_money_flow（A 股资金流日线 + 静态快照回退）
   { file: 'round8.test.mjs', net: false },       // Round 8：详情页「资金流」页签（轻量视图 + 五页签 + 懒加载）
+  { file: 'round85.test.mjs', net: false },      // Round 8.5：verifier 实测 6 项缺陷二次修复（档位定宽/对比图换肤/联动三态/区间选中/持仓提示/统计副文案）
   { file: 'breadth.test.mjs', net: true },  // 结构断言为主，但取数需联网
   { file: 'detail.test.mjs', net: true },
   // 降级链拆两组：离线组（静态 JSON 源 + 缓存 + 诚实空态，零外网）进 CI；

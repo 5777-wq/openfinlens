@@ -236,23 +236,25 @@ window.PortfolioView = (() => {
     if (!(shares > 0)) { setStatus('数量要大于 0'); return; }
     if (cost !== null && !(cost >= 0)) { setStatus('成本价不能是负数'); return; }
     const list = window.Store.portfolio.all();
+    let okMsg = '';
     if (editId) {
       window.Store.portfolio.update(editId, { shares, cost, name: pending.name });
-      setStatus('已保存修改');
+      okMsg = '已保存修改';
     } else {
       const dup = list.find(x => x.symbol === pending.symbol);
       if (dup) {
         window.Store.portfolio.update(dup.id, { shares: dup.shares + shares, cost });
-        setStatus(`同一标的已存在，已合并数量（现 ${dup.shares + shares}）`);
+        okMsg = `同一标的已存在，已合并数量（现 ${dup.shares + shares}）`;
       } else {
         window.Store.portfolio.add({
           symbol: pending.symbol, name: pending.name, code: pending.code || '',
           market: pending.market || 'cn', secid: pending.secid || '', shares, cost,
         });
-        setStatus(`已记录 ${pending.name}`);
+        okMsg = `已记录 ${pending.name}`;
       }
     }
-    setEdit(null);
+    setEdit(null);          // 先重置表单/清空状态位……
+    setStatus(okMsg);       // ……再写成功提示，避免被 setEdit(null) 里的 setStatus('') 同步覆盖
     render();
     // 新标的可能在轮询全集之外，让 app 补抓一轮
     if (deps.onHoldingsChanged) deps.onHoldingsChanged();
@@ -283,7 +285,7 @@ window.PortfolioView = (() => {
     els.stats.innerHTML = `
       <div class="pstat"><div class="pstat-label">总市值（折合）</div>
         <div class="pstat-value num">${cny.converted ? '¥' + fmt(cny.value, 2) : '--'}</div>
-        <div class="pstat-sub">${byCur || '还没有记录'}</div></div>
+        <div class="pstat-sub">${byCur || (n > 0 ? '行情/汇率未到位，暂无法折算' : '还没有记录')}</div></div>
       <div class="pstat"><div class="pstat-label">持仓盈亏</div>
         <div class="pstat-value num ${pctCls(cny.pnl)}">${cny.converted && cny.pnl !== null ? '¥' + fmt(cny.pnl, 2) : '--'}</div>
         <div class="pstat-sub">按成本价与最新行情估算</div></div>

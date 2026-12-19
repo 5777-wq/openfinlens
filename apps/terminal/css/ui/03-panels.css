@@ -1585,7 +1585,12 @@ html[data-theme="daylight"] .sig-card { box-shadow: var(--shadow-1); }
    给标签 min-width:0 + 省略号，让轨道与百分比优先保宽度。 */
 .pm-out-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pm-out-bar { flex: 1 1 auto; min-width: 24px; }
-.pm-out .pm-chg, .pm-out .pm-out-p { flex: none; }
+/* 注意：这里曾写 `flex: none` 把上面 .pm-out-p(44px)/.pm-chg(48px) 的定宽覆盖回 auto，
+   导致带 24h 变化与不带变化的档位百分比右缘相差 34px（真实用户模拟实测抓到）。
+   两列必须保持定宽占位：百分比 44px / 变化 48px；「不可相加」按内容宽。 */
+.pm-out .pm-out-p { flex: 0 0 44px; }
+.pm-out .pm-chg { flex: 0 0 48px; }
+.pm-out .pm-out-na { flex: 0 0 auto; }
 
 /* 详情页关键读数：6 格事实摘要（桌面 3 列 × 2 行，≤860px 2 列 × 3 行）。
    必须写在 03-panels（晚于 02-market 的 .breadth-grid）才能压过它的 4 列规则。 */

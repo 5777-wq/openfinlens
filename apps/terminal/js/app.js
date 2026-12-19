@@ -3290,9 +3290,11 @@
     });
     if (el.syncToggle) {
       const off = state.multiLayout === '1x1';
+      const on = !!state.multiSync && !off;
       el.syncToggle.disabled = off;
-      el.syncToggle.classList.toggle('active', !!state.multiSync && !off);
-      el.syncToggle.setAttribute('aria-pressed', String(!!state.multiSync && !off));
+      el.syncToggle.classList.toggle('active', on);
+      el.syncToggle.setAttribute('aria-pressed', String(on));
+      el.syncToggle.title = off ? '联动：切到 1×2 / 2×2 多图布局后可用' : '十字线与缩放范围在多图间同步';
     }
   }
 
@@ -3590,7 +3592,15 @@
     // 布局/联动同样分时下无意义（副格同步按逻辑下标对齐 K 线，分时主图无线可对）：
     // 照上面三行同款诚实禁用 + 收弹层；分时分支副格一并清场
     if (el.layoutToggle) el.layoutToggle.disabled = kind === 'trend';
-    if (el.syncToggle) el.syncToggle.disabled = kind === 'trend' || state.multiLayout === '1x1';
+    if (el.syncToggle) {
+      // 禁用态不能残留「选中」外观：两处（本处按图表类型、applyMultiLayoutUi 按布局）保持同一套三态
+      const offSync = kind === 'trend' || state.multiLayout === '1x1';
+      const onSync = !offSync && !!state.multiSync;
+      el.syncToggle.disabled = offSync;
+      el.syncToggle.classList.toggle('active', onSync);
+      el.syncToggle.setAttribute('aria-pressed', String(onSync));
+      el.syncToggle.title = offSync ? '联动：切到 1×2 / 2×2 多图布局后可用（趋势图不支持）' : '十字线与缩放范围在多图间同步';
+    }
     if (kind === 'trend') {
       if (el.scaleMenu) el.scaleMenu.hidden = true;
       if (el.kcmpMenu) el.kcmpMenu.hidden = true;
@@ -6707,6 +6717,8 @@
     (state.multiCharts || []).forEach(c => {
       if (c && c.h && c.h !== state.chart) window.Charts.retheme(c.h);
     });
+    // 对比页图表由 CompareView 懒加载模块自持：换肤时也要重读主题（旧版漏了，日光下仍画深色底）
+    if (window.CompareView && typeof window.CompareView.retheme === 'function') window.CompareView.retheme();
   }
 
   /* 滚动显现（阶跃/Kimi/Apple 官网式）：区块进入视口才淡入上浮，hidden 面板在

@@ -113,3 +113,16 @@
 - **验证**：`node _test/run-all.mjs --offline` → 共 68 组（离线 62 全绿 / 实网 6 跳过）；新增 `round8.test.mjs` 4 项（compactMoneyFlow 白名单/NaN→null、落盘视图一致性与体积预算、五页签接线与 7 列/汇总/竞态/预取、样式契约）；本地 CDP 实测桌面/移动：五页签宽度正确（移动 117×3 + 177×2）、资金流 10 行 × 7 列、汇总「近 10 个交易日主力净流入合计 -9.34 亿 · 净流入 2 天 / 净流出 8 天 · 最新 12-18 -1.37 亿（净占比 -2.72%）」、0 溢出 0 异常；截图 `_qa/r8-d-flow.png`、`_qa/r8-m-flow.png`。
 - **下一轮候选**：M2 剩余（PE/PB 估值分位、北向资金）；M1.3 公告原文 / 财报日历；资金流折线/柱状迷你图与区间切换（5/10/20 日）；K 线共享底轴；继续子智能体真实用户模拟。
 
+### Round 8.5 — 2026-12-19（按 verifier 真实用户模拟验收报告二次迭代：6 项缺陷修复）
+- **背景**：`verifier` 子智能体用无头 Edge 对线上站做桌面 + 移动真实点击流（搜索/详情/财报页签/事件/宏观/对比/持仓/换肤），抓出 6 项可复现缺陷；本轮逐条根因修复并补回归测试。
+- **修复**：
+  1. 预测档位百分比列右缘不齐（实测相差 34px）：根因 `03-panels.css` 的 `.pm-out .pm-chg, .pm-out .pm-out-p { flex:none }` 后置覆盖了 Round 5 的 44/48px 定宽 → 改 `.pm-out .pm-out-p{flex:0 0 44px}` / `.pm-out .pm-chg{flex:0 0 48px}` / `.pm-out .pm-out-na{flex:0 0 auto}`。
+  2. 对比图不跟日光主题重绘（切日光后 canvas 仍深色底）：`applyTheme` 漏了 CompareView 自持图表 → `CompareView.retheme()` 导出 + `app.js applyTheme` 调用 + `createCompare.applyTheme` 重压 `rightPriceScale.scaleMargins {top:.10,bottom:.04}`。
+  3. 1×1 布局下「联动」按钮 disabled 却挂着 `aria-pressed="true"` + 琥珀选中态：`index.html` 初始改 `aria-pressed="false"` + title「切到 1×2 / 2×2 多图布局后可用」；`app.js` 两处（`applyMultiLayoutUi` 与图表类型切换）统一三态（disabled / active / aria-pressed / title）。
+  4. 对比页快捷区间按钮点击后无选中态：`syncControls()` 按 `state.start/end` 反推命中预设并同步 `.active` / `aria-pressed`（手动改日期全部熄灭），点击时先 `syncControls()` 再 `persist(); refresh()`。
+  5. 持仓保存成功提示被 `setEdit(null)` 里的 `setStatus('')` 同步覆盖：`save()` 先收集 `okMsg`，`setEdit(null)` 之后再 `setStatus(okMsg)`。
+  6. 有持仓但行情/汇率未到位时统计副文案仍写「还没有记录」：改三元式（`n>0` →「行情/汇率未到位，暂无法折算」）。
+- **测试**：新增 `_test/round85.test.mjs` 6 项（档位定宽 / 对比图换肤 / 联动三态 / 区间选中 / 持仓提示顺序 / 统计副文案）并登记 `run-all.mjs`；`node _test/run-all.mjs --offline` → 共 69 组（离线 63 全绿 / 实网 6 跳过）。
+- **发布**：版本 bump `20261218k` / `ofl-v18`（`index.html`、`desktop.html`、`sw.js`）。
+
+

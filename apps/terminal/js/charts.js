@@ -1826,7 +1826,11 @@ const Charts = (() => {
     return {
       chart, setSeries, setLog,
       setHover(fn) { hoverCb = fn; },
-      applyTheme() { const c = palette(); series.forEach((slot, i) => slot.s.applyOptions({ color: c[i % c.length] })); },
+      applyTheme() {
+        const c = palette(); series.forEach((slot, i) => slot.s.applyOptions({ color: c[i % c.length] }));
+        // retheme() 会先用 baseOptions() 覆盖价格轴配置；这里把对比图自己的上下边距再压回去
+        try { chart.applyOptions({ rightPriceScale: { scaleMargins: { top: 0.10, bottom: 0.04 } } }); } catch { /* ignore */ }
+      },
       fit() { chart.timeScale().fitContent(); },
       remove() { try { chart.remove(); } catch { /* ignore */ } },
     };
