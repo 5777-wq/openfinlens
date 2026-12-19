@@ -1,81 +1,219 @@
 {
   "ok": true,
   "data": {
-    "count": 42,
+    "count": 30,
     "windowHours": 6,
     "categories": [
       {
         "id": "market",
-        "count": 23
+        "count": 21
       },
       {
         "id": "conflict",
-        "count": 14
+        "count": 6
       },
       {
         "id": "geopolitics",
-        "count": 4
-      },
-      {
-        "id": "macro",
-        "count": 1
+        "count": 3
       }
     ],
     "countries": [
       {
-        "name": "以色列",
-        "count": 9
-      },
-      {
-        "name": "俄罗斯",
+        "name": "美国",
         "count": 6
       },
       {
-        "name": "伊朗",
+        "name": "土耳其",
         "count": 5
       },
       {
-        "name": "智利",
-        "count": 4
-      },
-      {
-        "name": "美国",
-        "count": 4
+        "name": "以色列",
+        "count": 5
       },
       {
         "name": "乌克兰",
-        "count": 4
+        "count": 3
       },
       {
         "name": "巴西",
         "count": 2
       },
       {
-        "name": "沙特",
+        "name": "俄罗斯",
         "count": 2
       },
       {
-        "name": "日本",
+        "name": "智利",
         "count": 2
+      },
+      {
+        "name": "伊朗",
+        "count": 2
+      },
+      {
+        "name": "意大利",
+        "count": 1
       },
       {
         "name": "法国",
         "count": 1
       },
       {
-        "name": "西班牙",
-        "count": 1
-      },
-      {
-        "name": "英国",
-        "count": 1
-      },
-      {
-        "name": "澳大利亚",
+        "name": "沙特",
         "count": 1
       }
     ],
     "events": [
+      {
+        "id": "土耳其环境部长 一场震级5 7级的地震袭击东部凡省马拉迪耶地区 救援队伍已进入待命状态||1797720123000",
+        "category": "conflict",
+        "title": "土耳其环境部长：一场震级5.7级的地震袭击东部凡省马拉迪耶地区，救援队伍已进入待命状态。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-19T22:42:03.000Z",
+        "country": "土耳其",
+        "lat": 39.93,
+        "lng": 32.86,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "土耳其内政部长 灾害管理局各小组及所有相关机构已在地震灾区展开实地勘测工作||1797720101000",
+        "category": "market",
+        "title": "土耳其内政部长：灾害管理局各小组及所有相关机构已在地震灾区展开实地勘测工作。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-19T22:41:41.000Z",
+        "country": "土耳其",
+        "lat": 39.93,
+        "lng": 32.86,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "土耳其内政部长 地震发生后迄今已记录26次余震 我们已收到27起报告||1797720090000",
+        "category": "market",
+        "title": "土耳其内政部长：地震发生后迄今已记录26次余震，我们已收到27起报告。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-19T22:41:30.000Z",
+        "country": "土耳其",
+        "lat": 39.93,
+        "lng": 32.86,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "意大利罗马一庄园多件艺术品遭破坏 预估损失超1100万欧元 当地时间12月19日 调查人员称 意大利首都罗马的阿尔巴尼 托尔洛尼亚庄园内多件雕塑及其他艺术品遭到人为破坏 初步估计损失超过1100万欧元 一名男性嫌疑人已被警方逮捕 据悉 该男子于18日晚进入庄园花园||1797718161000",
+        "category": "market",
+        "title": "【意大利罗马一庄园多件艺术品遭破坏 预估损失超1100万欧元】当地时间12月19日，调查人员称，意大利首都罗马的阿尔巴尼-托尔洛尼亚庄园内多件雕塑及其他艺术品遭到人为破坏，初步估计损失超过1100万欧元。一名男性嫌疑人已被警方逮捕。据悉，该男子于18日晚进入庄园花园，损毁并涂污多件雕塑，随后试图撬窗进入庄园建筑内部。其作案动机尚不明确。（央视新闻）",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-19T22:09:21.000Z",
+        "country": "意大利",
+        "lat": 41.9,
+        "lng": 12.5,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "中国地震台网正式测定 12月20日05时36分在土耳其 北纬38 95度 东经43 75度 发生5 5级地震 震源深度10千米||1797717964000",
+        "category": "market",
+        "title": "中国地震台网正式测定：12月20日05时36分在土耳其（北纬38.95度，东经43.75度）发生5.5级地震，震源深度10千米。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-19T22:06:04.000Z",
+        "country": "土耳其",
+        "lat": 39.93,
+        "lng": 32.86,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "内塔尼亚胡呼吁推翻艾森科特政府 特拉维夫抗议活动再次演变为暴力冲突 以色列前国家安全部长本 格维尔被一名女警察的水炮击倒在地||1797716009000",
+        "category": "market",
+        "title": "内塔尼亚胡呼吁推翻艾森科特政府，特拉维夫抗议活动再次演变为暴力冲突。以色列前国家安全部长本-格维尔被一名女警察的水炮击倒在地。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-19T21:33:29.000Z",
+        "country": "以色列",
+        "lat": 32.08,
+        "lng": 34.78,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "特朗普称白宫透明度工作组发现 极其敏感 文件 要求所罗门留任至2027年1月 美国总统特朗普表示 白宫政府透明度特别工作组持续揭露证据 证明情报与执法机构对他本人及其支持者实施了非法 武器化 并涉及对选举的威胁 新冠掩盖以及政府内部的浪费||1797713879000",
+        "category": "geopolitics",
+        "title": "【特朗普称白宫透明度工作组发现“极其敏感”文件，要求所罗门留任至2027年1月】美国总统特朗普表示，白宫政府透明度特别工作组持续揭露证据，证明情报与执法机构对他本人及其支持者实施了非法“武器化”，并涉及对选举的威胁、新冠掩盖以及政府内部的浪费、欺诈与滥用。他称，该工作组最近找到了一些极其敏感、必须公之于众的文件。特朗普还称，国家档案馆有一项重要请求待处理，涉及前总统奥巴马在“通俄门骗局”中的作用。他表示，由其法律团队负责人威尔·沙夫牵头的团队将在假期期间推进解密，争取在未来几周内准备发布。为此，特朗普称已要求约翰·所罗门及其团队留任至2027年1月28日，以妥善完成相关工作。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-19T20:57:59.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "美国总统特朗普 法律团队正努力争取公布 敏感 文件||1797713803000",
+        "category": "market",
+        "title": "美国总统特朗普：法律团队正努力争取公布“敏感”文件。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-19T20:56:43.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "特朗普 已要求约翰 所罗门及其团队留任至2027年1月28日||1797713737000",
+        "category": "market",
+        "title": "特朗普：已要求约翰·所罗门及其团队留任至2027年1月28日。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-19T20:55:37.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "土耳其外长 就欧盟 欧洲制造 规则 我们已表达立场 认为土耳其不应受到欧洲这些新保护主义法律法规的影响 这实际上可能引发地缘战略断裂||1797713513000",
+        "category": "market",
+        "title": "土耳其外长：（就欧盟“欧洲制造”规则）我们已表达立场，认为土耳其不应受到欧洲这些新保护主义法律法规的影响。这实际上可能引发地缘战略断裂。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-19T20:51:53.000Z",
+        "country": "土耳其",
+        "lat": 39.93,
+        "lng": 32.86,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
       {
         "id": "阿联酋总统祝贺艾森科特出任以色列新任总理||1797711575000",
         "category": "market",
@@ -375,343 +513,13 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "以军空袭加沙地带南部 致至少3人死亡 据加沙地带医疗部门当地时间19日消息 以色列军队当天傍晚空袭加沙地带南部汗尤尼斯马瓦西地区 造成至少3名巴勒斯坦人死亡 另有多人受伤 以色列方面对此暂无回应 央视新闻||1797700129000",
-        "category": "conflict",
-        "title": "【以军空袭加沙地带南部 致至少3人死亡】据加沙地带医疗部门当地时间19日消息，以色列军队当天傍晚空袭加沙地带南部汗尤尼斯马瓦西地区，造成至少3名巴勒斯坦人死亡、另有多人受伤。以色列方面对此暂无回应。（央视新闻）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T17:08:49.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "巴基斯坦外交部 外交部长在与伊朗外长阿拉格齐通话时强调 外交是实现持久和平的唯一途径||1797700068000",
-        "category": "geopolitics",
-        "title": "巴基斯坦外交部：外交部长在与伊朗外长阿拉格齐通话时强调，外交是实现持久和平的唯一途径。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T17:07:48.000Z",
-        "country": "伊朗",
-        "lat": 35.69,
-        "lng": 51.39,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "胡塞武装称 过去24小时内 沙特空军使用从哈米斯穆谢特和塔伊夫空军基地起飞的f 15和台风战机 对首都萨那以及焦夫省 塔伊兹省 萨达省 拉赫季省 哈杰省和荷台达省的民用目标实施了130次空袭 造成数十人死亡和受伤||1797699041000",
-        "category": "conflict",
-        "title": "胡塞武装称，过去24小时内，沙特空军使用从哈米斯穆谢特和塔伊夫空军基地起飞的F-15和台风战机，对首都萨那以及焦夫省、塔伊兹省、萨达省、拉赫季省、哈杰省和荷台达省的民用目标实施了130次空袭，造成数十人死亡和受伤，其中大多数是妇女和儿童。胡塞武装称，自针对也门的军事行动升级以来，沙特和美国发动的空袭和导弹袭击总数已达8430次。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T16:50:41.000Z",
-        "country": "沙特",
-        "lat": 24.71,
-        "lng": 46.68,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "伊朗外长阿拉格齐周六下午与巴基斯坦副总理兼外长穆罕默德 伊沙克 达尔通电话 讨论多项双边议题及地区最新局势||1797698323000",
-        "category": "market",
-        "title": "伊朗外长阿拉格齐周六下午与巴基斯坦副总理兼外长穆罕默德·伊沙克·达尔通电话，讨论多项双边议题及地区最新局势。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T16:38:43.000Z",
-        "country": "伊朗",
-        "lat": 35.69,
-        "lng": 51.39,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "西班牙 风暴黛安造成西班牙国家铁路运营受阻 并导致马德里与安达卢西亚之间的线路在恢复通车两天后再次停运||1797698265000",
-        "category": "market",
-        "title": "西班牙：风暴黛安造成西班牙国家铁路运营受阻，并导致马德里与安达卢西亚之间的线路在恢复通车两天后再次停运。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T16:37:45.000Z",
-        "country": "西班牙",
-        "lat": 40.42,
-        "lng": -3.7,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "市场资讯 美国欢迎日本通过修订后的三份战略文件 称赞赏日本在防务上承担更多责任||1797696583000",
-        "category": "market",
-        "title": "市场资讯：美国欢迎日本通过修订后的三份战略文件，称赞赏日本在防务上承担更多责任。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T16:09:43.000Z",
-        "country": "日本",
-        "lat": 35.68,
-        "lng": 139.69,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "智利勒令英美资源集团旗下铜矿停产10天 加剧全球铜供应担忧 英美资源集团旗下位于智利的los bronces铜矿在接连发生泄漏事故 导致首都圣地亚哥饮用水受到污染后 被勒令停产10天 该国环境监管机构此次下达的停产令进一步加剧了市场对全球铜供应的担忧 智利环境监管机构sma周六表示 位于圣地亚哥附近山区的los bronces铜矿最新发生的泄漏事故导致含有大量金属的酸性浸出液流入马波乔河的一条支流||1797696232000",
-        "category": "market",
-        "title": "【智利勒令英美资源集团旗下铜矿停产10天 加剧全球铜供应担忧】英美资源集团旗下位于智利的Los Bronces铜矿在接连发生泄漏事故、导致首都圣地亚哥饮用水受到污染后，被勒令停产10天。该国环境监管机构此次下达的停产令进一步加剧了市场对全球铜供应的担忧。智利环境监管机构SMA周六表示，位于圣地亚哥附近山区的Los Bronces铜矿最新发生的泄漏事故导致含有大量金属的酸性浸出液流入马波乔河的一条支流。总部位于英国的英美资源将这些事故归咎于厄尔尼诺天气现象期间安第斯山脉积雪异常迅速地融化，给其防泄漏系统带来了压力。英美资源和智利国家铜业公司正致力于通过整合Los Bronces铜矿与相邻的Andina铜矿来提高产量。Los Bronces去年的铜产量约为16.5万吨。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T16:03:52.000Z",
-        "country": "英国",
-        "lat": 51.51,
-        "lng": -0.13,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "特朗普政府拟向以色列出售近70亿美元武器||1797695760000",
-        "category": "market",
-        "title": "特朗普政府拟向以色列出售近70亿美元武器。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T15:56:00.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "伊朗称霍尔木兹海峡东部两艘 违规 油轮爆炸 涉事油轮增至四艘 伊朗革命卫队海军公共关系部表示 过去数小时内 两艘违规油轮在霍尔木兹海峡东部以船对船 sts 方式转运原油时发生爆炸并起火 包括这两艘船在内||1797695146000",
-        "category": "conflict",
-        "title": "【伊朗称霍尔木兹海峡东部两艘“违规”油轮爆炸，涉事油轮增至四艘】伊朗革命卫队海军公共关系部表示，过去数小时内，两艘违规油轮在霍尔木兹海峡东部以船对船（STS）方式转运原油时发生爆炸并起火。包括这两艘船在内，自当天上午以来在霍尔木兹海峡内发生爆炸的违规油轮已达四艘。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T15:45:46.000Z",
-        "country": "伊朗",
-        "lat": 35.69,
-        "lng": 51.39,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "英美资源集团的智利铜矿因再度泄漏污染饮用水被令停产10天||1797694741000",
-        "category": "market",
-        "title": "英美资源集团的智利铜矿因再度泄漏污染饮用水被令停产10天。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T15:39:01.000Z",
-        "country": "智利",
-        "lat": -33.45,
-        "lng": -70.67,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "智利政府表示 一处大型铜矿因污染泄漏暂停作业||1797694327000",
-        "category": "market",
-        "title": "智利政府表示，一处大型铜矿因污染泄漏暂停作业。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T15:32:07.000Z",
-        "country": "智利",
-        "lat": -33.45,
-        "lng": -70.67,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "美国国务院发言人 华盛顿对以色列安全的承诺坚定不移||1797693813000",
-        "category": "market",
-        "title": "美国国务院发言人：华盛顿对以色列安全的承诺坚定不移。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T15:23:33.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "罗马尼亚在黑海上空击落无人机 货船遇袭事件增多 罗马尼亚国防部已证实 一架f 16战斗机周六击落了一架进入该国黑海上空领空的无人机 此事发生之际 罗马尼亚领海内及附近作业的商船接连遭到袭击 安全担忧日益加剧 罗马尼亚总统将近期针对商船的袭击归咎于俄罗斯 引发外界对该地区海上安全威胁上升的担忧||1797693779000",
-        "category": "conflict",
-        "title": "【罗马尼亚在黑海上空击落无人机，货船遇袭事件增多】罗马尼亚国防部已证实，一架F-16战斗机周六击落了一架进入该国黑海上空领空的无人机。此事发生之际，罗马尼亚领海内及附近作业的商船接连遭到袭击，安全担忧日益加剧。罗马尼亚总统将近期针对商船的袭击归咎于俄罗斯，引发外界对该地区海上安全威胁上升的担忧。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T15:22:59.000Z",
-        "country": "俄罗斯",
-        "lat": 55.76,
-        "lng": 37.62,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "以色列媒体 以色列国防军今晚宣布约旦河西岸进入高度戒备状态 此前情报显示有人策划恐怖袭击||1797693466000",
-        "category": "conflict",
-        "title": "以色列媒体：以色列国防军今晚宣布约旦河西岸进入高度戒备状态，此前情报显示有人策划恐怖袭击。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T15:17:46.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "日本安保文件修订引发持续抗议 今天 12月19日 日本政府通过内阁会议修订 安保三文件 的第二天 大批日本民众聚集在东京国会附近 抗议日本政府加速 再军事化 日本国会参议院议员吉良佳子表示||1797693365000",
-        "category": "conflict",
-        "title": "【日本安保文件修订引发持续抗议】今天（12月19日），日本政府通过内阁会议修订“安保三文件”的第二天，大批日本民众聚集在东京国会附近，抗议日本政府加速“再军事化”。日本国会参议院议员吉良佳子表示，每一个人的声音都蕴含着力量，只有靠大家发声才能阻止政府荒唐的政治行径。（CCTV国际时讯）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T15:16:05.000Z",
-        "country": "日本",
-        "lat": 35.68,
-        "lng": 139.69,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "罗马尼亚总统 俄罗斯应对前一天在黑海针对三艘商船的无人机袭击负责||1797692780000",
-        "category": "conflict",
-        "title": "罗马尼亚总统：俄罗斯应对前一天在黑海针对三艘商船的无人机袭击负责。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T15:06:20.000Z",
-        "country": "俄罗斯",
-        "lat": 55.76,
-        "lng": 37.62,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "以色列总理艾森科特 以色列军队将在加沙保持强大存在 直到哈马斯的军事和治理能力被瓦解 战争的最初目标仍未实现 以军将在可预见的未来留在该地区||1797692574000",
-        "category": "conflict",
-        "title": "以色列总理艾森科特：以色列军队将在加沙保持强大存在，直到哈马斯的军事和治理能力被瓦解。战争的最初目标仍未实现，以军将在可预见的未来留在该地区。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T15:02:54.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "伊拉克以石油资源吸引埃克森美孚雪佛龙 与欧佩克关系趋冷 伊拉克正提供利润丰厚的新合同 以吸引美国石油公司重返其庞大的原油油田 伊拉克领导人称 此举将增加收入 并有助于为绕过霍尔木兹海峡的管道提供资金 这也可能加剧与欧佩克的紧张关系 近几周 与埃克森美孚控股公司和雪佛龙的谈判有所加快||1797692450000",
-        "category": "macro",
-        "title": "【伊拉克以石油资源吸引埃克森美孚雪佛龙，与欧佩克关系趋冷】伊拉克正提供利润丰厚的新合同，以吸引美国石油公司重返其庞大的原油油田。伊拉克领导人称，此举将增加收入，并有助于为绕过霍尔木兹海峡的管道提供资金。这也可能加剧与欧佩克的紧张关系。近几周，与埃克森美孚控股公司和雪佛龙的谈判有所加快，这让两家公司在离开伊拉克和库尔德地区不到三年后重返这个欧佩克第二大成员国的可能性上升。在特朗普政府的支持下，高管们认为，这些更为慷慨的合同是难得一遇的机会，他们多年来一直难以在伊拉克建立有利可图的业务。对巴格达而言，这是提高该国长期停滞的石油产量、同时争取在华盛顿具有重要影响力的公司投资的机会。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T15:00:50.000Z",
-        "country": "美国",
-        "lat": 38.895,
-        "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "欧盟外交与安全政策高级代表卡拉斯 俄罗斯最近在罗马尼亚水域袭击商船 进一步证明莫斯科无意结束战争 欧盟继续呼吁黑海停火 以保障粮食出口安全通行 俄罗斯袭击了对全球粮食安全至关重要的航运路线||1797692180000",
-        "category": "conflict",
-        "title": "欧盟外交与安全政策高级代表卡拉斯：俄罗斯最近在罗马尼亚水域袭击商船，进一步证明莫斯科无意结束战争。欧盟继续呼吁黑海停火，以保障粮食出口安全通行。俄罗斯袭击了对全球粮食安全至关重要的航运路线。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T14:56:20.000Z",
-        "country": "俄罗斯",
-        "lat": 55.76,
-        "lng": 37.62,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "俄罗斯国防部称 俄军打击了扎波罗热的水电站大坝结构以及 悬索桥 和 拱桥 还打击了第聂伯罗彼得罗夫斯克州和沃伦州的两座变电站||1797691825000",
-        "category": "market",
-        "title": "俄罗斯国防部称，俄军打击了扎波罗热的水电站大坝结构以及“悬索桥”和“拱桥”，还打击了第聂伯罗彼得罗夫斯克州和沃伦州的两座变电站。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T14:50:25.000Z",
-        "country": "俄罗斯",
-        "lat": 55.76,
-        "lng": 37.62,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "乌克兰前武装部队总司令辞去驻英大使职务 或有意竞选总统 在辞去乌克兰驻英国大使职务后 扎卢日内正准备在条件允许时挑战乌克兰总统泽连斯基 这位深受欢迎的前乌军总司令于周五突然辞职 引发外界猜测 认为他希望在离开公众视野两年后提升自己的知名度 此举将向泽连斯基发出挑战 后者正面临美国总统特朗普要求举行选举的压力 而只要与俄罗斯的冲突还在持续||1797691584000",
-        "category": "geopolitics",
-        "title": "【乌克兰前武装部队总司令辞去驻英大使职务 或有意竞选总统】在辞去乌克兰驻英国大使职务后，扎卢日内正准备在条件允许时挑战乌克兰总统泽连斯基。这位深受欢迎的前乌军总司令于周五突然辞职，引发外界猜测，认为他希望在离开公众视野两年后提升自己的知名度。此举将向泽连斯基发出挑战，后者正面临美国总统特朗普要求举行选举的压力，而只要与俄罗斯的冲突还在持续，乌克兰就无法举行大选。扎卢日内尚未就自己的辞职决定发表评论，其与负责斡旋乌克兰和俄罗斯谈判的特朗普特使威特科夫保持着定期联系。两人的会谈是在华盛顿牵头希望找到乌克兰冲突解决方案的背景下进行的。扎卢日内于2024年出任驻英国大使，此前他与泽连斯基之间的矛盾导致其被解除武装部队总司令职务。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T14:46:24.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "星链 starlink mini 2正式走向国际市场 现已面向所有客户在英国 欧洲 澳大利亚和新西兰开放预订 mini 2支持电池供电或插电使用 机身小巧||1797691428000",
-        "category": "market",
-        "title": "星链（Starlink）：Mini 2正式走向国际市场，现已面向所有客户在英国、欧洲、澳大利亚和新西兰开放预订。Mini 2支持电池供电或插电使用，机身小巧，凡笔记本电脑可至之处皆可携带。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T14:43:48.000Z",
-        "country": "澳大利亚",
-        "lat": -35.28,
-        "lng": 149.13,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
       }
     ]
   },
   "meta": {
     "dataset": "events.global",
-    "asof": "2026-12-19T20:43:37.140Z",
-    "generatedAt": "2026-12-19T20:43:40.172Z",
+    "asof": "2026-12-19T23:13:19.745Z",
+    "generatedAt": "2026-12-19T23:13:42.313Z",
     "source": "新浪财经7x24",
     "stale": false,
     "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",

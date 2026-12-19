@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-19T20:43:40.172Z",
+          "generatedAt": "2026-12-19T23:13:42.313Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-19T20:43:40.172Z",
+        "asof": "2026-12-19T23:13:42.313Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-19T20:43:40.172Z",
+          "generatedAt": "2026-12-19T23:13:42.313Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-19T20:43:40.172Z",
+        "asof": "2026-12-19T23:13:42.313Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-19T20:43:40.172Z",
+        "asof": "2026-12-19T23:13:42.313Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,10 +314,10 @@
           "change": 0.07,
           "changePct": 1.25,
           "quoteAt": 1797581693000,
-          "updatedAt": 1797713021206,
+          "updatedAt": 1797722023150,
           "source": "tencent"
         },
-        "asof": "2026-12-19T20:43:41.444Z",
+        "asof": "2026-12-19T23:13:43.439Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "阿联酋总统祝贺艾森科特出任以色列新任总理||1797711575000",
-          "category": "market",
-          "title": "阿联酋总统祝贺艾森科特出任以色列新任总理。",
+          "id": "土耳其环境部长 一场震级5 7级的地震袭击东部凡省马拉迪耶地区 救援队伍已进入待命状态||1797720123000",
+          "category": "conflict",
+          "title": "土耳其环境部长：一场震级5.7级的地震袭击东部凡省马拉迪耶地区，救援队伍已进入待命状态。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-19T20:19:35.000Z",
-          "country": "以色列",
-          "lat": 32.08,
-          "lng": 34.78,
-          "severity": 30,
-          "importance": "low",
+          "publishedAt": "2026-12-19T22:42:03.000Z",
+          "country": "土耳其",
+          "lat": 39.93,
+          "lng": 32.86,
+          "severity": 55,
+          "importance": "med",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-19T20:43:37.140Z",
+        "asof": "2026-12-19T23:13:19.745Z",
         "stale": false,
-        "count": 42,
+        "count": 30,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -654,15 +654,15 @@
           "category": "election",
           "partition": true,
           "endDate": 1857272340000,
-          "updatedAt": 1797711637725,
+          "updatedAt": 1797721948777,
           "outcomeCount": 61,
           "outcomes": [
             {
               "id": "pm:561261",
               "label": "Jon Ossoff",
               "labelZh": "乔恩·奥索夫",
-              "probability": 0.151,
-              "change24h": 0.5
+              "probability": 0.161,
+              "change24h": 1.4
             },
             {
               "id": "pm:561234",
@@ -682,15 +682,15 @@
               "id": "pm:561230",
               "label": "Gavin Newsom",
               "labelZh": "加文·纽森",
-              "probability": 0.083,
-              "change24h": 0.2
+              "probability": 0.082,
+              "change24h": 0
             },
             {
               "id": "pm:561246",
               "label": "Ron DeSantis",
               "labelZh": "荣·德桑提斯：",
               "probability": 0.072,
-              "change24h": null
+              "change24h": -0.1
             },
             {
               "id": "pm:561232",
@@ -701,11 +701,11 @@
             }
           ],
           "rest": {
-            "probability": 0.4,
+            "probability": 0.398,
             "count": 55
           }
         },
-        "asof": "2026-12-19T20:22:37.550Z",
+        "asof": "2026-12-19T23:13:41.778Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -937,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-19T20:43:40.172Z",
+          "generatedAt": "2026-12-19T23:13:42.313Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-19T20:43:40.172Z",
+              "lastBuilt": "2026-12-19T23:13:42.313Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-19T20:43:40.172Z",
+        "asof": "2026-12-19T23:13:42.313Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -959,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-19T20:43:40.172Z",
-    "generatedAt": "2026-12-19T20:43:40.172Z",
+    "asof": "2026-12-19T23:13:42.313Z",
+    "generatedAt": "2026-12-19T23:13:42.313Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
