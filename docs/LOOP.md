@@ -228,3 +228,10 @@
 - **验证**：`node _test/run-all.mjs --offline` → 共 81 组（离线 75 全绿 / 实网 6 跳过）；`round21` 4 项、`bundle` 12 项（CSS 产物新鲜、首屏 CSS 预算）、`tokens` 70 项（含窄屏 ? 视觉 26×26 守卫）全绿；本地 + 线上 390 无头 Edge 实测：热力 chip 4×36、热力工具 pill 4×36、事件子页签 3×36、对比 `#cmpInput/#cmpAdd/#cmpRetry/.cmp-chip-x` 均 36、`.pm-share::after` 44×36、`.ask::after` 36×36（`.ask` 本体 26）、热力/事件/对比/详情 0 横向溢出、0 JS 异常。
 - **发布与线上核验**：提交 `b9545d6` → `deploy-pages` run `50476301931` 成功；线上 HTTP `index.html` = `20261218r`（无 q）、`sw.js` = `ofl-v25`、`bundle.css` 含移动 36px 规则；线上 390 实测同上并确认 `?v=20261218r`。
 - **下一轮候选**：D3 尾巴（热力图例色块 `.heat-band` 命中区 30×26、页脚/详情行内文字链 20–25px）；公告与事件时间线合并；财报日历终端视图；行业估值对比。
+
+### Round 22 — 2026-12-19（verifier 第 8 轮抓出 #cmpAdd 粗指针 40px → 显式压回 36px + 版本 s/v26）
+- **verifier 第 8 轮（线上 r/v25，快速复验）**：41 项断言 40 过 / 1 失败；HTTP r/v25、移动热力 chip/pill 4×36、事件页签 3×36、`.pm-share::after` 44×36、`.ask::after` 36×36、对比 `#cmpInput/#cmpRetry/.cmp-chip-x` 36、离线壳（`ofl-v25` 7 键、刷新 3 资源 fromSW、清 HTTP 缓存离线渲染、恢复在线）、桌面三区块（fin→val→ann、公告 6 行、估值 6 格）均通过；唯一失败 `#cmpAdd` 在 390 触屏粗指针下 40px（`@media (pointer: coarse) .icon-btn { height: 40px }` 压过 min-height）。证据 `_qa/verify-r11-result.json` 与 4 张截图。
+- **修复（`03-panels.css` ≤640）**：`.cmp-bar .search-input, .cmp-bar .icon-btn, .cmp-bar .cmp-retry { height: 36px; min-height: 36px; }`（更高特异性 `.cmp-bar .icon-btn` 显式压回 36，与输入/重试同高；桌面/其他 `.icon-btn` 粗指针 40px 不变）；版本 bump `20261218s` / `ofl-v26`；新增 `_test/round22.test.mjs` 2 项、round10/12/14/17/18/19/20/21 版本断言同步 s/v26；run-all 第 82 组。
+- **验证**：`node _test/run-all.mjs --offline` → 共 82 组（离线 76 全绿 / 实网 6 跳过）；round22 2 项、round21 4 项、bundle 12 项、tokens 70 项全绿；线上 HTTP `20261218s`（无 r）/ `ofl-v26`；线上 390 实测 `#cmpInput 36 / #cmpAdd 36 / #cmpRetry 36 / .cmp-chip-x 36`、事件页签 36、`.pm-share::after` 44×36、`.ask::after` 36×36、0 横向溢出、0 JS 异常。
+- **发布与线上核验**：提交 `59a5d28` → `deploy-pages` run `50477676312` 成功；线上实测同上并确认 `?v=20261218s`。离线壳版本 `ofl-v26` 沿用 Round 20 逻辑（本轮仅 CSS 单属性 + 版本串变更）。
+- **下一轮候选**：D3 尾巴（热力图例色块 `.heat-band` 命中区 30×26、页脚/详情行内文字链 20–25px）；公告与事件时间线合并；财报日历终端视图；行业估值对比。
