@@ -111,7 +111,7 @@ await test('样式契约：页签方钮选中态 / 面板 hidden / 三表 sticky
   assert.ok(/\.fin-pane\[hidden\]\s*\{\s*display:\s*none;\s*\}/.test(panelsCss), '面板 hidden 必须显式 display:none');
   assert.ok(/\.fin-table\s*\{[^}]*border-collapse:\s*separate/.test(panelsCss), '三表 sticky 首列需要 separate 边框模型');
   assert.ok(/\.fin-table tbody th\s*\{[^}]*position:\s*sticky;\s*left:\s*0/.test(panelsCss), '三表首列需冻结');
-  assert.ok(/\.fin-tabs \.pill\s*\{[^}]*flex:\s*1 1 0/.test(panelsCss), '窄屏四页签需等宽铺满');
+  assert.ok(/\.fin-tabs \.pill\s*\{[^}]*flex:\s*1 1 calc\(33\.333% - var\(--sp-4\)\)/.test(panelsCss), '窄屏页签需 3+2 两行铺满（Round 8 五页签）');
 });
 
 console.log(pass + ' passed, ' + fail + ' failed');

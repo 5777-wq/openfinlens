@@ -1645,10 +1645,15 @@ html[data-theme="daylight"] .sig-card { box-shadow: var(--shadow-1); }
   border-bottom: 1px solid var(--border-soft);
 }
 .fin-table tbody tr:last-child th, .fin-table tbody tr:last-child td { border-bottom: 0; }
+/* 资金流页签：7 列（日期/收盘/涨跌幅/主力净流入/占比/超大单/大单）+ 顶部汇总行 */
+.fin-flow-sum { margin-top: var(--sp-12); color: var(--text-secondary); }
+.fin-flow-table { min-width: 640px; }
 html[data-theme="daylight"] .fin-table-wrap { box-shadow: var(--shadow-1); }
 @media (max-width: 640px) {
-  .fin-tabs .pill { flex: 1 1 0; min-width: 0; min-height: 40px; padding-left: var(--sp-4); padding-right: var(--sp-4); }
+  /* 五个页签在 390px 折成 3 + 2 两行铺满：首行三等分、次行两枚对半分 */
+  .fin-tabs .pill { flex: 1 1 calc(33.333% - var(--sp-4)); min-width: 0; min-height: 40px; padding-left: var(--sp-4); padding-right: var(--sp-4); }
   .fin-table { min-width: 460px; }
+  .fin-flow-table { min-width: 560px; }
   /* 窄屏三表横向可滚：右缘渐隐提示"后面还有报告期"（与期权表/对比表同一语言） */
   .fin-table-wrap {
     -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%);

@@ -36,7 +36,7 @@
 - [x] **M1.2 财报扩展（三表 + 离线快照）**：`get_financials` 支持 `indicators/income/balance/cashflow`；28 只 A 股离线快照自动回退；银行/保险部分通用报表口径缺失时保持空/null。
 - [x] **M1.4 财报摘要三表页签（Round 6 完成）**：详情页「财报摘要」四页签（关键指标 / 利润表 / 资产负债表 / 现金流量表）；`data/financials-statements.json`（28 只 A 股 × 4 期 × 33 核心科目，100KB）空闲预取 + 首次点页签懒加载；`openDetail` 与报价/K 线并行预取 KPI 快照；`finKeyOf` 归一 `EM:1.600519` 搜索直达目标。
 - [ ] **M1.3 公告原文 / 财报日历**：公告检索与业绩日历（下一轮候选）。
-- [ ] **M2 估值与资金流**：PE/PB 分位、行业对比、主力/北向/龙虎榜查询工具与 Skill。（Round 7 已完成「资金流」：MCP `get_money_flow` + `mcp/moneyflow-snapshot.json` 离线回退；PE/PB 分位与北向仍待做）
+- [ ] **M2 估值与资金流**：PE/PB 分位、行业对比、主力/北向/龙虎榜查询工具与 Skill。（Round 7 已完成「资金流」MCP `get_money_flow` + 静态快照；Round 8 已接入终端详情页「资金流」页签 `data/moneyflow.json`；PE/PB 分位与北向仍待做）
 - [ ] **M3 事件/公告时间轴**：统一事件查询 + 图表事件浮层/筛选（本轮已完成图表交互改版）。
 - [ ] **M4 宏观与利率/汇率/商品**：扩展 MCP 与 Skill 配方。
 - [x] **M5 研究模板（个股一页纸，本轮完成）**：MCP `get_stock_brief`（行情 + 近 N 日日 K 统计 + A 股最新一期财报指标 + 相关全球事件，分项带 via/stale）+ 终端详情页「财报摘要」区块（`data/financials.json`，28 只 A 股轻量快照）。行业简报/筛选器仍待做。
@@ -106,4 +106,10 @@
 - **新增（MCP / Skill / 快照）**：第 14 个工具 `get_money_flow`（A 股个股资金流日线）：`symbol`（sh/sz/bj + 6 位 / 中文名 / 拼音经 universe 解析，非 A 股提前报「只支持 A 股」）+ `days`（默认 20，范围 5~120）。返回按日期升序的 `rows`：`date/close/changePct/mainNet/superLargeNet/largeNet/mediumNet/smallNet`（净流入，元，正=流入）与各自 `*Pct` 净占比（%）；`summary`：`days / latestDate / latestMainNet / latestMainPct / mainNetSum / mainNetSumYi / 各分项合计 / positiveDays / negativeDays / maxInflowDay / maxOutflowDay`。实时源为东财公开资金流接口（`push2his.eastmoney.com/.../fflow/daykline/get`，lmt=0 取约 120 个交易日）；`--offline` 或实时失败自动回退 `mcp/moneyflow-snapshot.json`（`_scripts/collect-moneyflow.mjs` 生成：universe 内 28 只 A 股 × 最近 20 个交易日，141,575 bytes，`via=static`、`meta.stale=true`）；`parseMoneyFlowKlines` 纯函数带真实日历校验（`2026-13-99` 之类剔除）、空值保持 null。同步 `docs/API.md` 工具表/参数细节/示例、`mcp/README.md`（14 工具）、`skills/openfinlens/SKILL.md`（`## MCP tools (14)` + Money flow 段落）、`AGENTS.md`、`README.md`、`docs/ARCHITECTURE.md`、`docs/TV-ROADMAP.md`、`mcp/package.json`（收录快照）、`_test/round4.test.mjs`（工具数 13→14）。
 - **验证**：`node _test/run-all.mjs --offline` → 共 67 组（离线 61 全绿 / 实网 6 跳过）；新增 `round7.test.mjs` 7 项（解析/归一等价/快照结构与体积/静态截尾/MCP 离线汇总自洽/错误语义/契约同步）；在线实测 `fetchMoneyFlow('sh600519')` 返回 120 日、最新 2026-12-18 主力净流入 -137,194,160 元；`callTool('get_money_flow',{symbol:'贵州茅台',days:6})` 在线返回 `via=live:eastmoney`、name=XD贵州茅；离线返回 `via=static`、`meta.stale=true`、rows=5 与自洽 summary；非 A 股/未知标的/缺参均 `isError` 可读中文。
 - **下一轮候选**：M2 剩余（PE/PB 估值分位、北向资金）；M1.3 公告原文 / 财报日历；把资金流接进终端详情页（近 N 日主力净流入迷你条）；继续子智能体真实用户模拟。
+
+### Round 8 — 2026-12-19（详情页「资金流」第五页签：把 MCP 资金流能力接到终端）
+- **新增（数据视图）**：`_scripts/collect-moneyflow.mjs` 增加 `compactMoneyFlow(snapshot, days=10)` 并写出 `data/moneyflow.json`（28 只 A 股 × 最近 10 个交易日 × 7 个展示字段：date / close / changePct / mainNet / mainPct / superLargeNet / largeNet；约 40KB；非有限值一律归一 null，不补 0）；采集脚本补主流程守卫（import 不再触发采集）。
+- **新增（UI 能力）**：详情页「财报摘要」升级为五页签——关键指标 / 利润表 / 资产负债表 / 现金流量表 / **资金流**。资金流页签显示：顶部汇总行（近 10 日主力净流入合计折亿、净流入/净流出天数、最新一日净流入与净占比）+ 7 列网格表（日期降序、收盘、涨跌幅、主力净流入、主力净占比、超大单净流入、大单净流入；金额折亿；首列 sticky；窄屏右缘渐隐可横滚）；`ensureMoneyFlow` 缓存 + 在飞去重 + 失败安静回退；沿用 `switchFinTab` 的 `state.detail`/`isConnected` 竞态守卫；KPI 渲染后 `requestIdleCallback` 同时预取三表与资金流；五页签在 390px 折成 3+2 两行铺满（首行三等分、次行两枚对半分）。净流入只显示带正负号数字（不借用涨跌色，遵守「涨跌色只表涨跌」）。
+- **验证**：`node _test/run-all.mjs --offline` → 共 68 组（离线 62 全绿 / 实网 6 跳过）；新增 `round8.test.mjs` 4 项（compactMoneyFlow 白名单/NaN→null、落盘视图一致性与体积预算、五页签接线与 7 列/汇总/竞态/预取、样式契约）；本地 CDP 实测桌面/移动：五页签宽度正确（移动 117×3 + 177×2）、资金流 10 行 × 7 列、汇总「近 10 个交易日主力净流入合计 -9.34 亿 · 净流入 2 天 / 净流出 8 天 · 最新 12-18 -1.37 亿（净占比 -2.72%）」、0 溢出 0 异常；截图 `_qa/r8-d-flow.png`、`_qa/r8-m-flow.png`。
+- **下一轮候选**：M2 剩余（PE/PB 估值分位、北向资金）；M1.3 公告原文 / 财报日历；资金流折线/柱状迷你图与区间切换（5/10/20 日）；K 线共享底轴；继续子智能体真实用户模拟。
 

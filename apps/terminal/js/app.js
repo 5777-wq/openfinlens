@@ -2610,6 +2610,49 @@
     ],
   };
   const FIN_STMT_TITLE = { income: '利润表', balance: '资产负债表', cashflow: '现金流量表' };
+  /* 资金流轻量视图（data/moneyflow.json，约 40KB，28 只 A 股 × 最近 10 个交易日）：
+     仅 A 股详情「资金流」页签按需/空闲预取；成功一次内存缓存，失败安静回退。 */
+  let moneyFlowCache = null;
+  let moneyFlowPromise = null;
+  function ensureMoneyFlow() {
+    if (moneyFlowCache) return Promise.resolve(moneyFlowCache);
+    if (!moneyFlowPromise) {
+      moneyFlowPromise = fetch('data/moneyflow.json', { cache: 'no-store' })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(j => {
+          if (!j || j.schemaVersion !== 1 || !j.symbols) throw new Error('资金流快照格式不符');
+          moneyFlowCache = j;
+          return j;
+        })
+        .catch(() => { moneyFlowPromise = null; return null; });
+    }
+    return moneyFlowPromise;
+  }
+  function finMoneyFlowPaneHTML(key, data) {
+    const rec = data && data.symbols ? data.symbols[key] : null;
+    const rows = rec && Array.isArray(rec.rows) ? rec.rows.filter(r => r && r.date) : [];
+    if (!rows.length) return '<div class="fin-wait">该标的暂无资金流快照。</div>';
+    const num = (v) => (v === null || v === undefined || !isFinite(v)) ? null : Number(v);
+    const netSum = rows.reduce((s, r) => s + (num(r.mainNet) || 0), 0);
+    const pos = rows.filter(r => (num(r.mainNet) || 0) > 0).length;
+    const latest = rows[rows.length - 1];
+    const yi = (v) => { const n = num(v); return n === null ? '--' : (n > 0 ? '+' : '') + (n / 1e8).toFixed(2) + ' 亿'; };
+    const pct = (v) => { const n = num(v); return n === null ? '--' : (n > 0 ? '+' : '') + n.toFixed(2) + '%'; };
+    const sumTxt = '近 ' + rows.length + ' 个交易日主力净流入合计 ' + yi(netSum)
+      + ' · 净流入 ' + pos + ' 天 / 净流出 ' + (rows.length - pos) + ' 天'
+      + ' · 最新 ' + String(latest.date || '').slice(5) + ' ' + yi(latest.mainNet) + '（净占比 ' + pct(latest.mainPct) + '）';
+    const head = '<thead><tr><th scope="col">日期</th><th scope="col">收盘</th><th scope="col">涨跌幅</th>'
+      + '<th scope="col">主力净流入</th><th scope="col">主力净占比</th><th scope="col">超大单净流入</th><th scope="col">大单净流入</th></tr></thead>';
+    const body = rows.slice().reverse().map(r =>
+      '<tr><th scope="row">' + escapeHTML(String(r.date || '').slice(5)) + '</th>'
+      + '<td>' + (num(r.close) === null ? '--' : num(r.close).toFixed(2)) + '</td>'
+      + '<td>' + finPct(num(r.changePct)) + '</td>'
+      + '<td>' + yi(r.mainNet) + '</td><td>' + pct(r.mainPct) + '</td>'
+      + '<td>' + yi(r.superLargeNet) + '</td><td>' + yi(r.largeNet) + '</td></tr>').join('');
+    return '<p class="tech-hint fin-flow-sum">' + escapeHTML(sumTxt) + '</p>'
+      + '<div class="fin-table-wrap"><table class="fin-table fin-flow-table">' + head + '<tbody>' + body + '</tbody></table></div>'
+      + '<p class="tech-hint">按成交单金额分类统计（正=净流入，负=净流出），不代表真实交易者身份 · 公开行情静态快照 · 只陈述事实，不构成投资建议</p>';
+  }
   function finStmtFmt(v, kind) {
     if (v === null || v === undefined || !isFinite(v)) return '--';
     const n = Number(v);
@@ -2660,11 +2703,11 @@
       ? '<p class="tech-hint">近 ' + hist.length + ' 期营收同比：' + hist.map(h =>
         escapeHTML(String(h.reportDate).slice(0, 7) + ' ' + finPct(h.revenueYoY))).join(' · ') + '</p>'
       : '';
-    const tabs = [['kpi', '关键指标']].concat(Object.keys(FIN_STMT_TITLE).map(k => [k, FIN_STMT_TITLE[k]]))
+    const tabs = [['kpi', '关键指标']].concat(Object.keys(FIN_STMT_TITLE).map(k => [k, FIN_STMT_TITLE[k]]), [['moneyflow', '资金流']])
       .map(([k, label], i) => '<button type="button" class="pill' + (i === 0 ? ' active' : '') + '" role="tab" id="fintab-' + k + '"'
         + ' aria-controls="finpane-' + k + '" data-fintab="' + k + '" tabindex="' + (i === 0 ? '0' : '-1')
         + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' + label + '</button>').join('');
-    const stmtPanes = Object.keys(FIN_STMT_TITLE).map(k =>
+    const stmtPanes = Object.keys(FIN_STMT_TITLE).concat(['moneyflow']).map(k =>
       '<div class="fin-pane" data-finpane="' + k + '" id="finpane-' + k + '" role="tabpanel" aria-labelledby="fintab-' + k + '" hidden></div>').join('');
     return '<section class="fin-block" aria-label="财报摘要">'
       + '<div class="section-head"><h2 class="section-title">财报摘要 · 「' + escapeHTML(name || rec.name || '') + '」</h2>'
@@ -2694,11 +2737,12 @@
     if (!pane || pane.getAttribute('data-ready') === '1') return;
     const t = state.detail;
     const key = finKeyOf(t);
-    pane.innerHTML = '<div class="fin-wait">正在载入' + (FIN_STMT_TITLE[which] || '三表') + '快照…</div>';
-    const data = await ensureFinStatements();
+    const label = which === 'moneyflow' ? '资金流' : (FIN_STMT_TITLE[which] || '三表');
+    pane.innerHTML = '<div class="fin-wait">正在载入' + label + '快照…</div>';
+    const data = which === 'moneyflow' ? await ensureMoneyFlow() : await ensureFinStatements();
     if (!host.isConnected || state.detail !== t) return;   // 等待期间已换标的/离开详情：丢弃
-    if (!data) { pane.innerHTML = '<div class="fin-wait">三表快照暂不可用，稍后重试。</div>'; return; }
-    pane.innerHTML = finStatementPaneHTML(key, data, which);
+    if (!data) { pane.innerHTML = '<div class="fin-wait">' + label + '快照暂不可用，稍后重试。</div>'; return; }
+    pane.innerHTML = which === 'moneyflow' ? finMoneyFlowPaneHTML(key, data) : finStatementPaneHTML(key, data, which);
     pane.setAttribute('data-ready', '1');
   }
   let finTabsBound = false;
@@ -2757,7 +2801,7 @@
     // 预取失败静默，点页签时 switchFinTab 会再拉一次并给出提示。
     if (rec) {
       const idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); };
-      idle(function () { void ensureFinStatements(); });
+      idle(function () { void ensureFinStatements(); void ensureMoneyFlow(); });
     }
   }
 

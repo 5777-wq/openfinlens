@@ -11,7 +11,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v16';                // ← 发版时修改这个版本号（20261218i Round6.5 三表加紧：空闲预取/aria+方向键/窄屏右缘渐隐/移动持仓读数格带标签）
+const CACHE = 'ofl-v17';                // ← 发版时修改这个版本号（20261218j Round8 详情页「资金流」第五页签：近10日主力净流入+占比表，复用 get_money_flow 轻量视图）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [
