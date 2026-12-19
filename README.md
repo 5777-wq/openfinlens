@@ -19,7 +19,11 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/5777-wq/openfinlens/ci.yml?style=flat-square&label=ci)](https://github.com/5777-wq/openfinlens/actions/workflows/ci.yml)
 [![deps](https://img.shields.io/badge/runtime%20deps-0-000?style=flat-square)](#怎么用)
 
-<img src="apps/terminal/assets/shot-overview.png" alt="OpenFinLens 首屏：全球市场" width="100%">
+<a href="docs/demo/openfinlens-demo.mp4">
+  <img src="docs/demo/openfinlens-demo.gif" alt="OpenFinLens 27 秒演示：全市场热力图、宁德时代详情与财报、全球事件地图、暗色/日光双主题" width="100%">
+</a>
+
+<sub><a href="docs/demo/openfinlens-demo.mp4">▶ 高清 MP4（1440×900 · 27 秒 · 含配乐）</a></sub>
 
 </div>
 
@@ -138,10 +142,6 @@ scripts/serve.mjs    本地静态服务；worker.js 是可选 Cloudflare 代理
 ## 免责声明
 
 本项目仅供学习、技术研究与个人看盘参考，**不构成投资建议**。数据来自第三方公开接口，可能延迟、缺失或出错；据此交易，后果自负。
-
-## Contributors
-
-[![5777-wq](https://avatars.githubusercontent.com/u/264733989?v=4&s=40)](https://github.com/5777-wq) **[5777-wq](https://github.com/5777-wq)** · 项目作者　·　[![Mavis](https://avatars.githubusercontent.com/u/194880281?v=4&s=40)](https://github.com/MiniMax-AI) **[Mavis](https://github.com/MiniMax-AI)** · MiniMax Code 的 AI 编程助手　·　[![zhipuai](https://avatars.githubusercontent.com/u/133244859?v=4&s=40)](https://github.com/zhipuai) **[智谱 AI · GLM](https://github.com/zhipuai)** · 模型与推理支持
 
 ## License
 
