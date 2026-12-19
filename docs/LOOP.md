@@ -133,3 +133,10 @@
 - **同步文档**：`docs/API.md` 工具表/5.1 参数/示例、`mcp/README.md`（15 工具）、`skills/openfinlens/SKILL.md`（`## MCP tools (15)` + Announcements 段 + 去掉「announcements 未覆盖」旧声明）、`AGENTS.md`、`README.md`、`docs/ARCHITECTURE.md`、`docs/TV-ROADMAP.md`、`mcp/package.json`（收录 `announcements-snapshot.json`）、LOOP backlog M1.3 更新。
 - **发布与核验**：提交 `e0f4254` → `deploy-pages` run `50460847918` 成功；随后按顾问复核补丁：带 `since` 时实时先扩窗到最多 20 条再过滤（此前先按 limit 截取会漏掉更早但符合条件的公告）+ 标题前缀仅当冒号前像证券简称（2~8 字且不含「关于/公告/报告/通知/批复/决议/说明/的/会」）才剥离；真实线上 180 条标题扫描：179 条冒号前缀均为证券简称、0 条异常，`round9.test.mjs` 7 项全绿。
 - **下一轮候选**：M2 估值（PE/PB 分位、北向资金）；把公告接进终端详情页（公告列表/时间线）；财报日历；继续子智能体真实用户模拟复测。
+
+### Round 10 — 2026-12-19（精简采集骨架 + 详情页「最新公告」区块：把 get_announcements 能力接进终端）
+- **精简**：把 `collect-moneyflow.mjs` 与 `collect-announcements.mjs` 重复的「读 universe A 股清单 → 并发抓取（单只重试一次）→ 部分失败沿用旧快照并记 mergedFromPrevious → 整轮无新数据不覆盖」抽成 `_scripts/lib/collect-universe.mjs`（`universeAShares` + `collectUniverse`）；两个采集脚本各自只保留 `compact*` 纯函数与 `main()`，不再各写一套重试/合并/旧快照回退。
+- **新增（数据视图）**：`collect-announcements.mjs` 增加 `compactAnnouncements(snapshot, limit=6)` 写出 `data/announcements.json`（28 只 A 股 × 最近 6 条 × 3 字段 `noticeDate/title/type`，约 25KB；缺失归一 null/空串，不补造）；重构后实测重跑成功（快照 38,933 bytes + 视图 24,986 bytes）。
+- **新增（UI 能力）**：详情页新增「最新公告」区块（`#detailAnn`，紧跟财报摘要之后，与 `#detailFin` 同级；正常/日K不足两处详情骨架都挂载）。`ensureAnnView` 缓存 + 在飞去重，`openDetail` 与报价/K线并行预取；复用 `finKeyOf(t)`（搜索直达 `EM:1.600519` 形态同样命中）；`loadDetailAnnouncements` 带 `state.detail !== t` 与 `host.isConnected` 竞态/离页守卫；仅 A 股，非 A 股不拉不占位，失败/无快照安静留空。每行三列（披露日期 / 分类 / 标题），无链接无正文；窄屏 ≤640 折两行（日期+分类一行、标题独占一行），标题 `text-wrap:pretty` + `overflow-wrap:anywhere` 兜底长标题；间距全部走 `--sp-*` 令牌。
+- **验证**：`node _test/run-all.mjs --offline` → 共 71 组（离线 65 全绿 / 实网 6 跳过）；新增 `round10.test.mjs` 6 项（compactAnnouncements 白名单/视图一致性与体积/详情区块接线与竞态守卫/样式契约/采集骨架抽取/版本 bump）；本地无头 Edge 实测桌面 1440：6 行三列对齐（日期 x=32/宽92、分类 x=136/宽104、标题 x=252/宽1156）、区块位于财报摘要之下、0 横向溢出 0 JS 异常；移动 390：两行布局（日期 16/2178/70、分类 94/2177/280、标题 16/2200/358，行高 64）、0 溢出；`#symbol=EM%3A1.600519` 正确显示「贵州茅台」公告、`#symbol=usAAPL` 无公告区块；截图 `_qa/r10-d-ann-dark.png`、`_qa/r10-d-ann-day.png`、`_qa/r10-m-ann.png`。
+- **下一轮候选**：M2 估值（PE/PB 分位、北向资金）；详情页公告与事件时间线合并；财报日历；继续子智能体真实用户模拟复测。

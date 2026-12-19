@@ -2064,4 +2064,29 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
   .pr-ops .pr-op { flex: 1 1 0; min-height: 36px; justify-content: center; padding: 0 var(--sp-12); }
 }
 
-
+/* ---- 详情页「最新公告」区块（Round 10）：桌面三列（日期 / 分类 / 标题），≤640 两行（日期+分类 / 标题）。
+   与财报摘要同用 .section-head；标题 text-wrap:pretty 避免孤字、overflow-wrap:anywhere 兜底长标题。 ---- */
+.ann-block { margin-top: var(--sp-24); }
+.ann-list { list-style: none; margin: var(--sp-12) 0 0; padding: 0; border-top: 1px solid var(--border-soft); }
+.ann-row {
+  display: grid;
+  grid-template-columns: 92px 104px minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--sp-12);
+  padding: var(--sp-12) 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.ann-date { font-family: var(--font-mono); font-size: var(--fs-12); font-variant-numeric: tabular-nums; color: var(--text-secondary); white-space: nowrap; }
+.ann-type { min-width: 0; font-size: var(--fs-12); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ann-title { min-width: 0; color: var(--text); line-height: 1.55; text-wrap: pretty; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .ann-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "date type" "title title";
+    gap: var(--sp-4) var(--sp-8);
+    padding: var(--sp-12) 0;
+  }
+  .ann-date { grid-area: date; }
+  .ann-type { grid-area: type; }
+  .ann-title { grid-area: title; }
+}

@@ -2797,12 +2797,59 @@
     if (!host) return;
     const rec = data && data.symbols ? data.symbols[key] : null;
     host.innerHTML = rec ? financialBlockHTML(rec.name || t.name || key, rec) : '';   // 快照中文名优先于深链占位代码
+    void loadDetailAnnouncements(t);   // 独立公告区块（仅 A 股；快照无该标的则安静留空）
     // KPI 渲染完后的空闲时预取三表快照（约 100KB）：用户点「利润表/资产负债表/现金流量表」时通常已到手；
     // 预取失败静默，点页签时 switchFinTab 会再拉一次并给出提示。
     if (rec) {
       const idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); };
       idle(function () { void ensureFinStatements(); void ensureMoneyFlow(); });
     }
+  }
+
+  /* ---- 详情页「最新公告」区块（Round 10）：data/announcements.json 静态视图（每只 A 股最近 6 条），
+     仅 A 股按需懒加载；快照键复用 finKeyOf(t)（含 EM:1.600519 搜索直达形态）；
+     失败/无快照安静留空，不占位。只展示披露日期 / 分类 / 标题（事实性摘录，不含正文与链接）。 ---- */
+  let annViewCache = null;
+  let annViewPromise = null;
+  function ensureAnnView() {
+    if (annViewCache) return Promise.resolve(annViewCache);
+    if (!annViewPromise) {
+      annViewPromise = fetch('data/announcements.json', { cache: 'no-store' })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(j => {
+          if (!j || j.schemaVersion !== 1 || !j.symbols) throw new Error('公告视图格式不符');
+          annViewCache = j;
+          return j;
+        })
+        .catch(() => { annViewPromise = null; return null; });
+    }
+    return annViewPromise;
+  }
+  function announcementBlockHTML(name, rec) {
+    const rows = rec && Array.isArray(rec.rows) ? rec.rows.filter(r => r && r.noticeDate && r.title) : [];
+    if (!rows.length) return '';
+    const items = rows.map(r => '<li class="ann-row">'
+      + '<time class="ann-date" datetime="' + escapeHTML(r.noticeDate) + '">' + escapeHTML(r.noticeDate) + '</time>'
+      + '<span class="ann-type">' + escapeHTML(r.type || '未分类') + '</span>'
+      + '<span class="ann-title">' + escapeHTML(r.title) + '</span>'
+      + '</li>').join('');
+    return '<section class="ann-block" aria-label="最新公告">'
+      + '<div class="section-head"><h2 class="section-title">最新公告 · 「' + escapeHTML(name || rec.name || '') + '」</h2>'
+      + '<span class="section-sub">最近 ' + rows.length + ' 条 · 最新披露 ' + escapeHTML(rows[0].noticeDate) + ' · 公开披露标题索引 · 只陈述事实</span></div>'
+      + '<ul class="ann-list">' + items + '</ul>'
+      + '</section>';
+  }
+  async function loadDetailAnnouncements(t) {
+    if (!t) return;
+    const key = finKeyOf(t);
+    if (!key) return;                             // 仅 A 股：其它市场不拉、不占位
+    const host = document.getElementById('detailAnn');
+    if (!host) return;
+    const data = await ensureAnnView();
+    if (state.detail !== t) return;              // 等待期间已换标的：丢弃
+    if (!host.isConnected) return;               // 已离开详情视图：不写孤立节点
+    const rec = data && data.symbols ? data.symbols[key] : null;
+    host.innerHTML = rec ? announcementBlockHTML(rec.name || t.name || key, rec) : '';
   }
 
   // 打开详情时与图表并行取一次日K → Technical.analyze → 渲染指标卡
@@ -2841,7 +2888,7 @@
       box.innerHTML = `${sigCard}<div class="section-head">
           <h2 class="section-title">关键读数 · 「${escapeHTML(t.name || t.code || '')}」</h2>
           <span class="section-sub">日K 数据不足（需要 60 根以上），指标暂无法计算</span>
-        </div><div id="detailFin"></div>${what}`;
+        </div><div id="detailFin"></div><div id="detailAnn"></div>${what}`;
       void loadDetailFinancials(t);   // 日K 不足不挡财报摘要（两者数据源独立）
       return;
     }
@@ -2895,7 +2942,7 @@
       </div>
       <div class="breadth-grid tech-kpi">${kpiHtml}</div>
       <p class="tech-hint">完整技术指标（MACD / RSI / KDJ / BOLL / ATR 等）已收进上方「指标」菜单，可按需叠加到图表。</p>
-      <div id="detailFin"></div>
+      <div id="detailFin"></div><div id="detailAnn"></div>
       ${what}`;
     void loadDetailFinancials(t);   // 财报摘要异步补进 #detailFin：不阻塞关键读数，失败安静留空
   }
@@ -3118,6 +3165,7 @@
     showChartLoading();
     // 财报快照与报价/K线并行起步（仅 A 股）：不再等日K 解析完才发请求，KPI 到手即渲染
     if (finKeyOf(target) && !finViewCache) void ensureFinView();
+    if (finKeyOf(target) && !annViewCache) void ensureAnnView();   // 公告视图与报价/K线并行起步
     // 报价不依赖懒加载包/图表库，立即发；图表与关键读数由各 surface 在库就绪后填充
     await Promise.allSettled([
       refreshDetailQuote(),
