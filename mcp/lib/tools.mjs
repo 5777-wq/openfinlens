@@ -14,7 +14,7 @@ import {
   readEnvelope, slimMeta, universeSymbols,
   searchSymbols, resolveSymbol,
 } from './api-store.mjs';
-import { fetchQuotes, fetchKlines, fetchFundProfile, fetchFinancials, staticFinancials, fetchMoneyFlow, staticMoneyFlow, fetchAnnouncements, staticAnnouncements, cnFlowTarget } from './live-sources.mjs';
+import { fetchQuotes, fetchKlines, fetchFundProfile, fetchFinancials, staticFinancials, fetchMoneyFlow, staticMoneyFlow, fetchAnnouncements, staticAnnouncements, selectAnnouncements, cnFlowTarget } from './live-sources.mjs';
 
 const CN_NUM = {
   type: 'integer',
@@ -943,7 +943,8 @@ async function tGetAnnouncements(args, ctx) {
   const liveAllowed = !ctx.offline && asBool(args.live, true);
   if (liveAllowed) {
     try {
-      got = await fetchAnnouncements(target, { limit, timeoutMs: ctx.timeoutMs });
+      // 带 since 时先多取一窗（最多 20 条）再过滤：否则 limit 条里恰好没有满足 since 的会漏掉更早但仍符合的公告
+      got = await fetchAnnouncements(target, { limit: since ? Math.max(limit, 20) : limit, timeoutMs: ctx.timeoutMs });
     } catch (e) {
       liveErr = String(e && e.message || e);
       if (liveErr.includes('只支持 A 股')) throw new Error(liveErr);
@@ -957,9 +958,7 @@ async function tGetAnnouncements(args, ctx) {
     if (st) { got = st; fromStatic = true; }
     else throw new Error((liveErr || '实时公告接口不可用') + '；且该标的没有公告静态快照（离线快照仅覆盖 universe 内部分 A 股）');
   }
-  let rows = Array.isArray(got.rows) ? got.rows.slice() : [];
-  if (since) rows = rows.filter((r) => r && r.noticeDate >= since);
-  rows = rows.slice(0, limit);
+  const rows = selectAnnouncements(got.rows, since, limit);
   const facts = announcementsFacts(rows);
   return {
     ok: true,
@@ -973,7 +972,7 @@ async function tGetAnnouncements(args, ctx) {
       stale: fromStatic,
       license: '公开披露公告索引（标题/日期/分类），仅用于信息展示与研究；不构成投资建议。',
       note: 'A 股公告检索（最近最多 ' + limit + ' 条，按披露日期倒序）：仅返回披露日期、标题与公告分类；不收录正文与链接'
-        + (since ? '；since=' + since + ' 只过滤本次抓取到的条目' : '')
+        + (since ? '；since=' + since + ' 在抓取窗口内先过滤再按 limit 截取（实时窗口最多 20 条，静态快照仅最近 10 条）' : '')
         + '。公告标题为原始披露文本的事实性摘录，不构成投资建议。'
         + (fromStatic ? ' 实时接口不可用' + (liveErr ? '（' + liveErr + '）' : '') + '，已回退静态快照。' : (liveErr ? ' 实时抓取异常：' + liveErr : '')),
     },

@@ -50,7 +50,7 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 ### Announcements (`get_announcements`)
 - A-shares only (`sh600519`, `600519`, `sz300750`, Chinese name / pinyin resolved via the universe). `limit` defaults to 10 (1–20); rows sorted by disclosure date descending.
 - Each row: `noticeDate` (YYYY-MM-DD), `title` (filing title with the leading "short-name:" prefix stripped), `type` (announcement category, empty string when unknown).
-- Optional `since` (`YYYY-MM-DD`) keeps rows with `noticeDate >= since` from the fetched page. `summary`: `count`, `latestDate`, `latestTitle`, `earliestDate`, `typeCount`, `byType`.
+- Optional `since` (`YYYY-MM-DD`) keeps rows with `noticeDate >= since` (filtering happens before `limit`; live fetches a wider window of up to 20 rows, the static snapshot only holds the latest 10). `summary`: `count`, `latestDate`, `latestTitle`, `earliestDate`, `typeCount`, `byType`.
 - Live public Eastmoney announcement index; offline or on failure falls back to the bundled `mcp/announcements-snapshot.json` (28 A-shares × latest 10 announcements, `via=static`, `meta.stale=true`). Only dates, titles and categories are returned — no full text, no links. Report facts only, never give buy/sell advice.
 
 ## Running the MCP server

@@ -684,8 +684,11 @@ export function parseAnnouncements(json, limit = 10) {
     // 真实日历校验：2026-13-99 之类格式合法但日期不存在的脏行一律剔除（与 parseMoneyFlowKlines 同口径）
     const day = new Date(dateRaw + 'T00:00:00Z');
     if (isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== dateRaw) continue;
-    // 「贵州茅台:贵州茅台2026年…」→ 去掉前缀的证券简称，只留公告本身标题
-    const title = rawTitle.replace(/^[^:：]{2,12}[:：]/, '').trim() || rawTitle;
+    // 「贵州茅台:贵州茅台2026年…」→ 仅当冒号前像证券简称（2~8 字、不含「关于/公告/报告/通知/批复/决议/说明/的/会」）才剥掉；
+    // 普通标题里自带的冒号（如「关于…：…」）原样保留，不误伤。
+    const pre = rawTitle.match(/^([^:：]{2,8})[:：]\s*(.+)$/);
+    const title = pre && !/[关于公告报告通知批复决议说明的会]/.test(pre[1]) && pre[2].trim().length >= 2
+      ? pre[2].trim() : rawTitle;
     const type = (Array.isArray(it.columns) && it.columns[0] && it.columns[0].column_name)
       ? String(it.columns[0].column_name) : '';
     const key = dateRaw + '|' + title;
@@ -724,17 +727,24 @@ export function loadAnnouncementsSnapshot() {
   return _annSnapshot;
 }
 
+/* 先按 since 过滤、再按 limit 截取：顺序反了（先截 limit 再过滤）会漏掉窗口内更早但符合条件的公告。
+export 以便单测与静态/实时两条路径共用同一口径。 */
+export function selectAnnouncements(rows, since = null, limit = 10) {
+  const cap = Math.max(1, Math.min(30, Number(limit) || 10));
+  let out = Array.isArray(rows) ? rows.slice() : [];
+  if (since) out = out.filter((r) => r && r.noticeDate >= since);
+  return out.slice(0, cap);
+}
+
 export function staticAnnouncements(rawSymbol, limit = 10, since = null) {
   const target = cnFlowTarget(rawSymbol);
   if (!target) return null;
   const snap = loadAnnouncementsSnapshot();
   const entry = snap && snap.symbols && snap.symbols[target.symbol];
   if (!entry || !Array.isArray(entry.rows) || !entry.rows.length) return null;
-  let rows = entry.rows.slice();
-  if (since) rows = rows.filter((r) => r && r.noticeDate >= since);
   return {
     symbol: target.symbol, code: target.code, name: entry.name || '',
-    rows: rows.slice(0, Math.max(1, Math.min(20, Number(limit) || 10))),
+    rows: selectAnnouncements(entry.rows, since, limit),
     via: 'static', generatedAt: snap.generatedAt || null,
   };
 }
