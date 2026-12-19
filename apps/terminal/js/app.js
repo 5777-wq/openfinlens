@@ -2528,6 +2528,69 @@
 
   /* ==================== 技术面板块（替换原"大师视角"） ==================== */
 
+  /* ---- 详情页财报摘要（A 股静态快照）：按需读 data/financials.json（约 33KB，成功一次后内存缓存）----
+     只在有快照的 A 股详情出现；数据缺失/请求失败时安静留空，不占位、不编造。 */
+  let finViewCache = null;
+  let finViewPromise = null;
+  function ensureFinView() {
+    if (finViewCache) return Promise.resolve(finViewCache);
+    if (!finViewPromise) {
+      finViewPromise = fetch('data/financials.json', { cache: 'no-store' })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(j => {
+          if (!j || j.schemaVersion !== 1 || !j.symbols) throw new Error('财报快照格式不符');
+          finViewCache = j;
+          return j;
+        })
+        .catch(() => { finViewPromise = null; return null; });
+    }
+    return finViewPromise;
+  }
+  const finYi = (v) => (v === null || v === undefined || !isFinite(v)) ? '--'
+    : (Math.abs(v) >= 1e8 ? (v / 1e8).toFixed(2) + ' 亿' : (v / 1e4).toFixed(0) + ' 万');
+  const finPct = (v) => (v === null || v === undefined || !isFinite(v)) ? '--'
+    : (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%';
+  const finRatio = (v) => (v === null || v === undefined || !isFinite(v)) ? '--' : Number(v).toFixed(2) + '%';
+  function finKpi(label, value, sub) {
+    return '<div class="bd-cell"><div class="bd-label">' + escapeHTML(label) + '</div>'
+      + '<div class="bd-value"><span>' + escapeHTML(value) + '</span></div>'
+      + '<div class="bd-sub">' + escapeHTML(sub || '') + '</div></div>';
+  }
+  function financialBlockHTML(name, rec) {
+    const m = rec && rec.latest;
+    if (!m || !m.reportDate) return '';
+    const kpis = [
+      finKpi('营业总收入', finYi(m.revenue), '同比 ' + finPct(m.revenueYoY)),
+      finKpi('归母净利润', finYi(m.netProfit), '同比 ' + finPct(m.netProfitYoY)),
+      finKpi('净资产收益率', finRatio(m.roe), 'ROE · 报告期累计'),
+      finKpi('毛利率', finRatio(m.grossMargin), '销售毛利率'),
+      finKpi('净利率', finRatio(m.netMargin), '销售净利率'),
+      finKpi('资产负债率', finRatio(m.debtRatio), '总负债 / 总资产'),
+    ].join('');
+    const hist = Array.isArray(rec.history) ? rec.history.filter(h => h && h.reportDate) : [];
+    const histTxt = hist.length > 1
+      ? '<p class="tech-hint">近 ' + hist.length + ' 期营收同比：' + hist.map(h =>
+        escapeHTML(String(h.reportDate).slice(0, 7) + ' ' + finPct(h.revenueYoY))).join(' · ') + '</p>'
+      : '';
+    return '<section class="fin-block" aria-label="财报摘要">'
+      + '<div class="section-head"><h2 class="section-title">财报摘要 · 「' + escapeHTML(name || rec.name || '') + '」</h2>'
+      + '<span class="section-sub">' + escapeHTML(m.reportDate + (m.reportName ? ' · ' + m.reportName : '')) + ' · 公开披露静态快照 · 只陈述事实</span></div>'
+      + '<div class="breadth-grid tech-kpi">' + kpis + '</div>'
+      + histTxt
+      + '</section>';
+  }
+  async function loadDetailFinancials(t) {
+    if (!t) return;
+    const key = String(t.symbol || '').toLowerCase();
+    if (!/^(sh|sz|bj)\d{6}$/.test(key)) return;   // 仅 A 股：其它市场不拉、不占位
+    const data = await ensureFinView();
+    if (state.detail !== t) return;              // 等待期间已换标的：丢弃
+    const host = document.getElementById('detailFin');
+    if (!host) return;
+    const rec = data && data.symbols ? data.symbols[key] : null;
+    host.innerHTML = rec ? financialBlockHTML(rec.name || t.name || key, rec) : '';   // 快照中文名优先于深链占位代码
+  }
+
   // 打开详情时与图表并行取一次日K → Technical.analyze → 渲染指标卡
   async function loadTechnical() {
     if (!window.Explain) return;   // 懒加载包未到（详情入口已门控，这里兜底）
@@ -2564,7 +2627,8 @@
       box.innerHTML = `${sigCard}<div class="section-head">
           <h2 class="section-title">关键读数 · 「${escapeHTML(t.name || t.code || '')}」</h2>
           <span class="section-sub">日K 数据不足（需要 60 根以上），指标暂无法计算</span>
-        </div>${what}`;
+        </div><div id="detailFin"></div>${what}`;
+      void loadDetailFinancials(t);   // 日K 不足不挡财报摘要（两者数据源独立）
       return;
     }
 
@@ -2616,8 +2680,10 @@
         <span class="section-sub">基于日K与公开行情的事实摘要 · 仅描述事实，不构成投资建议</span>
       </div>
       <div class="breadth-grid tech-kpi">${kpiHtml}</div>
-      ${what}
-      <p class="tech-hint">完整技术指标（MACD / RSI / KDJ / BOLL / ATR 等）已收进上方「指标」菜单，可按需叠加到图表。</p>`;
+      <p class="tech-hint">完整技术指标（MACD / RSI / KDJ / BOLL / ATR 等）已收进上方「指标」菜单，可按需叠加到图表。</p>
+      <div id="detailFin"></div>
+      ${what}`;
+    void loadDetailFinancials(t);   // 财报摘要异步补进 #detailFin：不阻塞关键读数，失败安静留空
   }
 
   /* ---- 详情页「一键加入对比」（S2）：动态按钮，插在 maToggle 前 ----

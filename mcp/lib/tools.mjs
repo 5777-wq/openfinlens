@@ -656,6 +656,173 @@ async function tGetFinancials(args, ctx) {
   };
 }
 
+/* ---------------- 个股一页纸事实简报（组合现有工具，不新增外部数据源） ---------------- */
+
+function roundTo(v, digits) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return null;
+  const p = Math.pow(10, digits);
+  return Math.round(n * p) / p;
+}
+
+/* 日 K 事实统计：区间涨跌 / 最大回撤 / 年化波动 / 区间高低（只读时间与 OHLC）。 */
+function klineFacts(rows) {
+  const clean = (Array.isArray(rows) ? rows : [])
+    .filter((r) => r && r.time !== undefined && r.time !== null && Number.isFinite(Number(r.close)))
+    .map((r) => ({ time: String(r.time), high: Number(r.high), low: Number(r.low), close: Number(r.close) }))
+    .sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
+  if (clean.length < 2) return null;
+  const closes = clean.map((r) => r.close);
+  let peak = closes[0];
+  let maxDD = 0;
+  for (const c of closes) {
+    if (c > peak) peak = c;
+    if (peak > 0) maxDD = Math.max(maxDD, (peak - c) / peak * 100);
+  }
+  const rets = [];
+  for (let i = 1; i < closes.length; i++) {
+    if (closes[i - 1] > 0) rets.push(closes[i] / closes[i - 1] - 1);
+  }
+  const mean = rets.length ? rets.reduce((a, b) => a + b, 0) / rets.length : 0;
+  const variance = rets.length > 1
+    ? rets.reduce((a, b) => a + (b - mean) * (b - mean), 0) / (rets.length - 1)
+    : 0;
+  const highs = clean.map((r) => (Number.isFinite(r.high) ? r.high : r.close));
+  const lows = clean.map((r) => (Number.isFinite(r.low) ? r.low : r.close));
+  const first = closes[0];
+  const last = closes[closes.length - 1];
+  return {
+    count: clean.length,
+    from: clean[0].time,
+    to: clean[clean.length - 1].time,
+    lastClose: roundTo(last, 4),
+    returnPct: roundTo((last / first - 1) * 100, 2),
+    maxDrawdownPct: roundTo(maxDD, 2),
+    high: roundTo(Math.max(...highs), 4),
+    low: roundTo(Math.min(...lows), 4),
+    volatilityAnnualPct: roundTo(Math.sqrt(Math.max(0, variance)) * Math.sqrt(252) * 100, 2),
+  };
+}
+
+async function tGetStockBrief(args, ctx) {
+  const rawSymbol = asStr(args.symbol);
+  if (!rawSymbol) throw new Error('symbol 不能为空，例如 sh600519 / 600519 / 贵州茅台 / AAPL');
+  const entry = resolveSymbol(rawSymbol);
+  if (!entry) throw new Error('无法识别标的：' + rawSymbol + '，请先用 search_symbols 查询。');
+  const days = asInt(args.days, 60, 20, 250);
+  const errors = [];
+  const staleParts = [];
+
+  let quote = null;
+  let quoteVia = null;
+  let quoteStale = false;
+  try {
+    const qr = await tGetQuotes({ symbols: [entry.symbol], live: true }, ctx);
+    const q0 = qr && Array.isArray(qr.quotes) ? qr.quotes[0] : null;
+    if (q0) {
+      quoteVia = qr.via || null;
+      quoteStale = qr.meta ? qr.meta.stale === true : false;
+      if (quoteStale) staleParts.push('quote');
+      quote = {
+        symbol: q0.symbol, name: q0.name || '', market: q0.market || entry.market, price: q0.price,
+        prevClose: q0.prevClose ?? null, open: q0.open ?? null, high: q0.high ?? null, low: q0.low ?? null,
+        change: q0.change ?? null, changePct: q0.changePct ?? null,
+        quoteAt: q0.quoteAt ?? null, updatedAt: q0.updatedAt ?? null,
+      };
+    } else {
+      errors.push('quote: 无行情');
+    }
+  } catch (e) { errors.push('quote: ' + (e && e.message || e)); }
+
+  let kline = null;
+  let klineVia = null;
+  let klineStale = false;
+  try {
+    const kr = await tGetKlines({ symbol: entry.symbol, period: 'day', limit: days, live: true }, ctx);
+    klineVia = kr.via || null;
+    klineStale = kr.meta ? kr.meta.stale === true : false;
+    if (klineStale) staleParts.push('kline');
+    const facts = klineFacts(kr.rows);
+    if (facts) kline = { period: 'day', ...facts };
+    else errors.push('kline: 日K 不足 2 根，无法计算区间统计');
+  } catch (e) { errors.push('kline: ' + (e && e.message || e)); }
+
+  let financials = null;
+  if (entry.market === 'cn') {
+    try {
+      const fr = await tGetFinancials({ symbol: entry.symbol, statement: 'indicators', periods: 1 }, ctx);
+      const r0 = fr && Array.isArray(fr.rows) ? fr.rows[0] : null;
+      const finStale = !!(fr && fr.meta && fr.meta.stale);
+      if (finStale) staleParts.push('financials');
+      if (r0) {
+        financials = {
+          reportDate: r0.reportDate || null,
+          reportName: r0.reportName || '',
+          revenue: r0.revenue ?? null, revenueYoY: r0.revenueYoY ?? null,
+          netProfit: r0.netProfit ?? null, netProfitYoY: r0.netProfitYoY ?? null,
+          deductedNetProfit: r0.deductedNetProfit ?? null,
+          roe: r0.roe ?? null, grossMargin: r0.grossMargin ?? null, netMargin: r0.netMargin ?? null,
+          debtRatio: r0.debtRatio ?? null, eps: r0.eps ?? null, bps: r0.bps ?? null,
+          operatingCashflowPerShare: r0.operatingCashflowPerShare ?? null,
+          via: fr.via || null, stale: finStale,
+        };
+      }
+    } catch (e) { errors.push('financials: ' + (e && e.message || e)); }
+  }
+
+  let events = [];
+  let eventsAsOf = null;
+  let eventsStale = false;
+  try {
+    const env = readEnvelope('api/v1/events/global.json');
+    eventsAsOf = env.meta ? env.meta.asof : null;
+    eventsStale = !!(env.meta && env.meta.stale);
+    if (eventsStale) staleParts.push('events');
+    const nm = entry.name || '';
+    events = (Array.isArray(env.data.events) ? env.data.events : [])
+      .filter((e) => {
+        if (!e) return false;
+        const rel = Array.isArray(e.relatedSymbols) ? e.relatedSymbols : [];
+        return rel.includes(entry.symbol) || (nm.length >= 2 && String(e.title || '').includes(nm));
+      })
+      .slice(0, 5)
+      .map((e) => ({
+        id: e.id, title: e.title, category: e.category || 'other',
+        publishedAt: e.publishedAt || null, severity: e.severity ?? null, source: e.source || null,
+      }));
+  } catch (e) { errors.push('events: ' + (e && e.message || e)); }
+
+  if (!quote && !kline && !financials && !events.length) {
+    throw new Error('该标的没有任何可用数据：' + entry.symbol + (errors.length ? '（' + errors.join('；') + '）' : ''));
+  }
+  const asof = (quote && quote.quoteAt ? iso(quote.quoteAt) : null)
+    || (kline ? kline.to : null) || (financials && financials.reportDate) || eventsAsOf || null;
+  const stale = staleParts.length > 0 || errors.length > 0;
+  return {
+    ok: true,
+    meta: {
+      dataset: 'stock.brief',
+      asof,
+      generatedAt: nowIso(),
+      source: '组合：get_quotes + get_klines + get_financials + api/v1/events/global.json',
+      stale,
+      license: '公开行情、K 线与财报披露的客观摘要，仅用于信息展示与研究；不构成投资建议。',
+      note: '一页纸事实摘要：行情 + 近 ' + days + ' 个交易日 K 线统计 + A 股最新一期主要指标 + 相关全球事件（最多 5 条）。各分项自带 via/stale；缺失为 null，不补造。'
+        + (staleParts.length ? ' 滞后分项：' + staleParts.join('、') + '。' : '')
+        + (errors.length ? ' 部分分项不可用：' + errors.join('；') + '。' : ''),
+    },
+    symbol: entry.symbol,
+    name: (quote && quote.name) || entry.name || entry.symbol,
+    market: entry.market || '',
+    code: entry.code || '',
+    quote: quote ? { ...quote, via: quoteVia, stale: quoteStale } : null,
+    kline: kline ? { ...kline, via: klineVia, stale: klineStale } : null,
+    financials,
+    events,
+    errors,
+  };
+}
+
 /* ---------------- 工具清单（顺序即 tools/list 返回顺序） ---------------- */
 
 export const TOOLS = [
@@ -826,6 +993,20 @@ export const TOOLS = [
       additionalProperties: false,
     },
     handler: tGetFinancials,
+  },
+  {
+    name: 'get_stock_brief',
+    description: '个股一页纸事实简报（研究模板）：一次返回行情快照、近 N 个交易日 K 线统计（区间涨跌/最大回撤/年化波动/区间高低）、A 股最新一期财报主要指标与相关全球事件；各分项标注 via/stale，缺失为 null。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        symbol: { type: 'string', description: '标的：sh600519 / 600519 / 贵州茅台 / gzmt / AAPL / BTC' },
+        days: { type: 'integer', minimum: 20, maximum: 250, default: 60, description: 'K 线统计窗口（交易日数），默认 60，范围 20~250' },
+      },
+      required: ['symbol'],
+      additionalProperties: false,
+    },
+    handler: tGetStockBrief,
   },
 ];
 

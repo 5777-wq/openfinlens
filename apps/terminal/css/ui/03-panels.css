@@ -1461,6 +1461,9 @@ html[data-theme="daylight"] .sig-card { box-shadow: var(--shadow-1); }
 .tech-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tech-kpi .bd-cell:nth-child(3n+1) { border-left: 0; }
 .tech-kpi .bd-cell:nth-child(n+4) { border-top: 1px solid var(--border-soft); }
+/* 详情页财报摘要（A 股轻量快照）：复用关键读数网格，只控制与上一段的间距 */
+.fin-block { margin-top: var(--sp-24); }
+.fin-block .tech-hint { margin-top: var(--sp-8); }
 @media (max-width: 860px) {
   .tech-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tech-kpi .bd-cell { border-left: 1px solid var(--border-soft); border-top: 0; }

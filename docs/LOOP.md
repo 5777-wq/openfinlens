@@ -38,7 +38,7 @@
 - [ ] **M2 估值与资金流**：PE/PB 分位、行业对比、主力/北向/龙虎榜查询工具与 Skill。
 - [ ] **M3 事件/公告时间轴**：统一事件查询 + 图表事件浮层/筛选（本轮已完成图表交互改版）。
 - [ ] **M4 宏观与利率/汇率/商品**：扩展 MCP 与 Skill 配方。
-- [ ] **M5 筛选器与研究模板 Skills**：一键生成个股/行业事实简报。
+- [x] **M5 研究模板（个股一页纸，本轮完成）**：MCP `get_stock_brief`（行情 + 近 N 日日 K 统计 + A 股最新一期财报指标 + 相关全球事件，分项带 via/stale）+ 终端详情页「财报摘要」区块（`data/financials.json`，28 只 A 股轻量快照）。行业简报/筛选器仍待做。
 - [ ] **M6 组合归因与风险**：组合风险/相关性/回撤分析工具。
 - [ ] **M7 持续精简与性能**：每轮保持可度量瘦身与 bundle 预算。
 
@@ -66,4 +66,12 @@
 - **验证**：`node _test/run-all.mjs --offline` → 共 63 组（离线 57 全绿 / 实网 6 跳过）；`round3.test.mjs` 9 项通过；无头 Edge 实测一级导航 6 枚逐一点击高亮/二级栏/视图一致、`#tab=ussig` 深链与返回正确、断网场景详情 100ms 进入并出现重试、菜单互斥/外部点击/Esc、术语徽标点击不跳详情、移动 390 无横向溢出；桌面 1440 / 移动 390、深色 / 日光截图存 `_qa/round3-*.png`。
 - **发布与线上核验**：提交 `dc21207` → `deploy-pages` run `50283616707` 成功；线上 HTTP 版本 `20261218e` / `ofl-v12`，bundle 含 `heatTargetOf`/`originTab` 且无 `setOverlays`/`vegasToggle`；线上无头 Edge 实测：点一级「美股信号」高亮/二级栏/视图一致，点行 **41ms** 进入详情骨架（加载占位）并异步补全 K 线与关键读数，0 JS 异常，返回后仍在美股信号。
 - **下一轮候选**：M1.3 公告/财报日历；或 build-api 部分失败合并旧快照与 stale 标注一致性修复（本轮审计发现，未动）。
+
+### Round 4 — 2026-12-18/19
+- **精简**：删除无引用的一次性迁移脚本 `_scripts/repoint-frontend-tests.mjs`（-54 行）；build-api 去掉死变量 `fetched` 与“旧信封原样透传”分支，统一为 `reusePrevEnvelope / mergeQuotesWithPrev / mergeSeriesWithPrev` 三个纯函数 + `BUILD_API_ROOT` 测试根；修复 `Charts.retheme` 只认底层实例的问题（换肤时包装 API 走 `applyTheme`，图表不再停在旧主题底色）。
+- **修复 build-api 部分源失败合并与 stale 语义**：quotes 逐标的实时优先、缺失用旧快照补齐（`via=mixed/snapshot`、`reusedFromSnapshot`、`stale=true`）；机构持仓三块独立判断——13F 缺失只沿用旧机构块，不再整块回退吞掉新鲜的 ETF/基金持仓；events/prediction 缺源沿用旧 data 时重写信封（新 `generatedAt`、`stale=true`、`note` 说明），无旧快照输出诚实空数组 + 合成 sample（manifest 字段↔sample 契约不断）；macro 按序列 id 用旧快照补缺并如实标注；空态数据集不再抛错中断整轮构建。
+- **新增（MCP）**：第 13 个工具 `get_stock_brief`（个股一页纸事实简报）：行情 + 近 N 日日 K 统计（区间涨跌/最大回撤/年化波动/高低）/ A 股最新一期财报指标 / 相关全球事件；组合现有工具与静态快照、不新增外部源，分项自带 `via/stale`，失败进 `errors` 并置 `meta.stale=true`；同步 `docs/API.md`、`AGENTS.md`、`mcp/README.md`、`skills/openfinlens/SKILL.md`（13 工具）与在线实测。
+- **新增（UI）**：A 股详情页新增「财报摘要」区块（`data/financials.json`，28 只 A 股、约 33KB：最新一期 6 格 KPI + 近 4 期营收同比），仅 A 股按需加载、成功缓存一次、换标的竞态守卫、失败/无快照安静留空；`collect-financials.mjs` 同步产出轻量视图；顺修详情页深链显示快照中文名与主题切换后图表不重绘。
+- **验证**：`node _test/run-all.mjs --offline` → 共 64 组（离线 58 全绿 / 实网 6 跳过）；`round4.test.mjs` 11 项通过（含临时夹具实跑 build-api 缺源/无旧快照/13F 缺失 ETF 更新、manifest/health 自洽）；在线 `get_stock_brief` 实测 `sh600519`（live 行情/K线/财报，0 errors）与 `usAAPL`（financials=null）；无头 Edge 实测 A 股详情显示财报摘要（6 格、标题「贵州茅台」）、日光下图表正确重绘（浅色底）、美股详情无该区块、移动 390 无横向溢出、0 JS 异常；截图 `_qa/round4-*.png`。
+- **下一轮候选**：M1.3 公告/财报日历；M2 估值与资金流（PE/PB 分位/北向/主力）；财报摘要扩展三表切换；观察 data 分支真实失败场景下的 build-api 合并表现。
 

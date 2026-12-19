@@ -11,7 +11,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v12';                // ← 发版时修改这个版本号（20261218e 删 Vegas 叠线 + 详情即时反馈 + 交互整修 + MCP 修复）
+const CACHE = 'ofl-v13';                // ← 发版时修改这个版本号（20261218f build-api 部分失败合并/stale + 详情页财报摘要 + MCP get_stock_brief）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

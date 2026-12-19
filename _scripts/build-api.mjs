@@ -22,7 +22,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadUniverse, loadWorldBankMeta, fetchQuotes, fetchKlines } from '../mcp/lib/live-sources.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// 默认仓库根 = _scripts/..；BUILD_API_ROOT 可指向临时夹具目录（测试用，读写都落在那里）
+const SCRIPT_FILE = fileURLToPath(import.meta.url);
+const ROOT = process.env.BUILD_API_ROOT ? path.resolve(process.env.BUILD_API_ROOT) : path.resolve(path.dirname(SCRIPT_FILE), '..');
 const API = path.join(ROOT, 'api');
 const V1 = path.join(API, 'v1');
 const OFFLINE = process.argv.includes('--offline') || process.env.BUILD_API_OFFLINE === '1';
@@ -85,6 +87,50 @@ function envelope(dataset, data, meta) {
       ...(meta.extra || {}),
     },
   };
+}
+
+/* 旧快照沿用：重新包一层新信封（generatedAt=本次构建，stale=true，note 追加原因），
+   而不是把旧信封原样透传导致 stale 仍为 false；旧 meta 的自定义字段原样保留。 */
+const ENVELOPE_META_KEYS = new Set(['dataset', 'asof', 'generatedAt', 'source', 'stale', 'license', 'note']);
+export function reusePrevEnvelope(prev, dataset, reason) {
+  if (!prev || !prev.data || !prev.meta) return null;
+  const extra = {};
+  for (const k of Object.keys(prev.meta)) {
+    if (!ENVELOPE_META_KEYS.has(k)) extra[k] = prev.meta[k];
+  }
+  return envelope(dataset, prev.data, {
+    asof: prev.meta.asof !== undefined ? prev.meta.asof : null,
+    source: prev.meta.source,
+    stale: true,
+    license: prev.meta.license,
+    note: (prev.meta.note ? prev.meta.note + ' ' : '') + reason,
+    extra,
+  });
+}
+
+/* 行情合并（纯函数，可单测）：逐标的优先实时，缺失用上一轮快照补齐。 */
+export function mergeQuotesWithPrev(universeRows, liveQuotes, prevQuotes) {
+  const liveBy = new Map((liveQuotes || []).map((q) => [q.symbol, q]));
+  const prevBy = new Map((prevQuotes || []).map((q) => [q.symbol, q]));
+  const rows = [];
+  let reused = 0;
+  for (const u of universeRows || []) {
+    const hit = liveBy.get(u.symbol) || prevBy.get(u.symbol);
+    if (!hit) continue;
+    if (!liveBy.has(u.symbol)) reused++;
+    rows.push(hit);
+  }
+  return { rows, reused, liveCount: rows.length - reused };
+}
+
+/* 世界银行序列合并（纯函数，可单测）：保留实时序列，缺失的序列 id 用旧快照补齐。 */
+export function mergeSeriesWithPrev(liveSeries, prevSeries) {
+  const live = Array.isArray(liveSeries) ? liveSeries : [];
+  const prev = Array.isArray(prevSeries) ? prevSeries : [];
+  if (!live.length) return { series: prev.slice(), reused: prev.length };
+  const have = new Set(live.map((s) => s && s.id));
+  const missing = prev.filter((s) => s && s.id && !have.has(s.id));
+  return { series: live.concat(missing), reused: missing.length };
 }
 
 const isStaleIso = (iso, minutes) => {
@@ -511,33 +557,32 @@ async function buildQuotes(universe) {
     live.errors.push({ source: 'network', message: '构建脚本处于离线模式' });
   }
 
-  let rows = attachUniverseMeta(live.quotes || [], universe.bySymbol);
-  let asof = maxIso(rows.map((q) => q.quoteAt || q.updatedAt));
+  const liveRows = attachUniverseMeta(live.quotes || [], universe.bySymbol);
+  const prevRows = prev && prev.data && Array.isArray(prev.data.quotes) ? prev.data.quotes : [];
+  // 逐标的合并 + 宇宙顺序（mergeQuotesWithPrev 按 universe.rows 顺序输出，重复构建稳定）
+  const merged = mergeQuotesWithPrev(universe.rows, liveRows, prevRows);
+  const rows = merged.rows;
+  const asof = maxIso(rows.map((q) => q.quoteAt || q.updatedAt));
   let stale = false;
   let note = '实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。';
   let via = live.via;
 
   if (!rows.length) {
-    if (prev && prev.data && Array.isArray(prev.data.quotes) && prev.data.quotes.length) {
-      rows = prev.data.quotes;
-      asof = prev.meta ? prev.meta.asof : asof;
-      stale = true;
-      note = '本轮构建未能获取实时行情，沿用上一次提交的快照；请结合 meta.asof 判断时效。';
-      via = 'snapshot';
-    } else {
-      stale = true;
-      note = '本轮构建未能获取实时行情，且没有历史快照；quotes 为空，不编造数字。';
-      via = 'empty';
-    }
+    stale = true;
+    via = 'empty';
+    note = '本轮构建未能获取实时行情，且没有历史快照；quotes 为空，不编造数字。';
+  } else if (merged.reused) {
+    stale = true;
+    via = merged.liveCount ? 'mixed' : 'snapshot';
+    note = '本轮构建有 ' + merged.reused + ' 个标的未取到实时行情，已沿用上一次提交的快照补齐'
+      + (merged.liveCount ? '；其余 ' + merged.liveCount + ' 个标的为本次实时抓取' : '')
+      + '。请结合各条 quoteAt 与 meta.asof 判断时效。';
   }
-
-  // 按宇宙顺序稳定排序，保证重复构建输出一致
-  const order = new Map(universe.rows.map((r, i) => [r.symbol, i]));
-  rows.sort((a, b) => (order.has(a.symbol) ? order.get(a.symbol) : 1e9) - (order.has(b.symbol) ? order.get(b.symbol) : 1e9));
 
   const env = envelope('quotes.latest', {
     count: rows.length,
     via,
+    reusedFromSnapshot: merged.reused,
     quotes: rows,
     errors: live.errors || [],
   }, {
@@ -565,13 +610,11 @@ async function buildKlines(universe) {
     const prev = readJsonIf('api/v1/klines/' + symbol + '.json');
     const prevBlock = prev && prev.data && prev.data.periods && prev.data.periods[period] ? prev.data.periods[period] : null;
     let rows = [];
-    let fetched = false;
     let error = null;
     if (!OFFLINE) {
       try {
         const live = await fetchKlines(symbol, period, KLINE_LIMITS[period], { offline: false });
         rows = live.rows || [];
-        fetched = rows.length > 0;
         if (live.error) error = live.error;
       } catch (e) {
         error = String(e && e.message || e);
@@ -584,7 +627,7 @@ async function buildKlines(universe) {
     } else if (!rows.length) {
       stale = true;
     }
-    return { symbol, period, rows, fetched, stale, error };
+    return { symbol, period, rows, stale, error };
   });
 
   const grouped = new Map();
@@ -685,8 +728,20 @@ async function buildEvents() {
   const src = readJsonIf('data/events/global-events.json');
   const prev = readJsonIf('api/v1/events/global.json');
   if (!src || !Array.isArray(src.events)) {
-    if (prev) return { env: prev, count: prev.data.count || 0, ms: Date.now() - started, stale: prev.meta.stale, asof: prev.meta.asof, reused: true };
-    throw new Error('缺少 data/events/global-events.json，且没有历史 API 快照');
+    const reusedEnv = reusePrevEnvelope(prev, 'events.global',
+      '本轮构建未读到有效的全球事件源（data/events/global-events.json），沿用上一次提交的快照。');
+    if (reusedEnv) {
+      writeJson('api/v1/events/global.json', reusedEnv);
+      return { env: reusedEnv, count: (reusedEnv.data && reusedEnv.data.count) || 0, ms: Date.now() - started, stale: true, asof: reusedEnv.meta.asof, reused: true };
+    }
+    const emptyEnv = envelope('events.global', { count: 0, windowHours: null, categories: [], countries: [], events: [] }, {
+      asof: null,
+      source: '公开新闻快讯（采集脚本产物）',
+      stale: true,
+      note: '本轮构建未读到有效的全球事件源，且没有历史快照；events 为空，不编造数据。',
+    });
+    writeJson('api/v1/events/global.json', emptyEnv);
+    return { env: emptyEnv, count: 0, ms: Date.now() - started, stale: true, asof: null };
   }
 
   const rawEvents = src.events.filter((e) => !mentionsBlockedBrand(e));
@@ -743,8 +798,21 @@ async function buildPrediction() {
   const src = readJsonIf('data/events/polymarket.json');
   const prev = readJsonIf('api/v1/prediction/markets.json');
   if (!src || !Array.isArray(src.events)) {
-    if (prev) return { env: prev, count: prev.data.count || 0, ms: Date.now() - started, stale: prev.meta.stale, asof: prev.meta.asof, reused: true };
-    throw new Error('缺少 data/events/polymarket.json，且没有历史 API 快照');
+    const reusedEnv = reusePrevEnvelope(prev, 'prediction.markets',
+      '本轮构建未读到有效的预测市场源（data/events/polymarket.json），沿用上一次提交的快照。');
+    if (reusedEnv) {
+      writeJson('api/v1/prediction/markets.json', reusedEnv);
+      return { env: reusedEnv, count: (reusedEnv.data && reusedEnv.data.count) || 0, ms: Date.now() - started, stale: true, asof: reusedEnv.meta.asof, reused: true };
+    }
+    const emptyEnv = envelope('prediction.markets', { count: 0, categories: [], events: [] }, {
+      asof: null,
+      source: '公开预测市场概率聚合（只读；不含平台标识与链接）',
+      stale: true,
+      license: '概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。',
+      note: '本轮构建未读到有效的预测市场源，且没有历史快照；events 为空，不编造数据。',
+    });
+    writeJson('api/v1/prediction/markets.json', emptyEnv);
+    return { env: emptyEnv, count: 0, ms: Date.now() - started, stale: true, asof: null };
   }
 
   const events = src.events.map((e) => ({
@@ -798,11 +866,13 @@ async function buildInstitutions() {
   const etf = readJsonIf('data/actors/etf.json');
   const fh = readJsonIf('data/actors/fundholds.json');
   const prev = readJsonIf('api/v1/institutions/holdings.json');
-  if ((!f13 || !Array.isArray(f13.institutions)) && prev) {
-    return { env: prev, count: prev.data.institutions ? prev.data.institutions.length : 0, ms: Date.now() - started, stale: prev.meta.stale, asof: prev.meta.asof, reused: true };
-  }
+  const prevData = prev && prev.data ? prev.data : null;
+  const reused = [];
+  const missing = [];
 
-  const institutions = (f13 && Array.isArray(f13.institutions) ? f13.institutions : []).map((x) => ({
+  // 三个来源各自独立判断：缺哪个就用旧快照的对应块补齐，不能因为 13F 缺失就把新鲜的 ETF/基金持仓一起丢掉
+  const f13Ok = !!(f13 && Array.isArray(f13.institutions));
+  const institutions = f13Ok ? f13.institutions.map((x) => ({
     slug: x.slug,
     name: x.name,
     cik: x.cik || null,
@@ -818,29 +888,48 @@ async function buildInstitutions() {
     optionRows: Number.isFinite(x.optionRows) ? x.optionRows : null,
     holdings: Array.isArray(x.holdings) ? x.holdings : [],
     exits: Array.isArray(x.exits) ? x.exits : [],
-  }));
+  })) : (prevData && Array.isArray(prevData.institutions) ? prevData.institutions : []);
+  if (!f13Ok) (institutions.length ? reused : missing).push('13F 机构持仓');
 
-  const etfBlock = etf ? {
-    asOf: etf.asOf || null,
-    published: etf.published || null,
-    lagDays: Number.isFinite(etf.lagDays) ? etf.lagDays : null,
-    funds: ApiSafe(etf.funds),
-    overlap: etf.overlap || null,
-  } : null;
+  let etfBlock = null;
+  if (etf) {
+    etfBlock = {
+      asOf: etf.asOf || null,
+      published: etf.published || null,
+      lagDays: Number.isFinite(etf.lagDays) ? etf.lagDays : null,
+      funds: ApiSafe(etf.funds),
+      overlap: etf.overlap || null,
+    };
+  } else if (prevData && prevData.etf) {
+    etfBlock = prevData.etf;
+    reused.push('因子 ETF 持仓');
+  } else missing.push('因子 ETF 持仓');
 
-  const fhBlock = fh ? {
-    reportDate: fh.reportDate || null,
-    reportDateName: fh.reportDateName || null,
-    lagDays: Number.isFinite(fh.lagDays) ? fh.lagDays : null,
-    partial: !!fh.partial,
-    disclosureScope: fh.disclosureScope || null,
-    fundsReporting: Number.isFinite(fh.fundsReporting) ? fh.fundsReporting : null,
-    topAdd: Array.isArray(fh.topAdd) ? fh.topAdd : [],
-    topTrim: Array.isArray(fh.topTrim) ? fh.topTrim : [],
-  } : null;
+  let fhBlock = null;
+  if (fh) {
+    fhBlock = {
+      reportDate: fh.reportDate || null,
+      reportDateName: fh.reportDateName || null,
+      lagDays: Number.isFinite(fh.lagDays) ? fh.lagDays : null,
+      partial: !!fh.partial,
+      disclosureScope: fh.disclosureScope || null,
+      fundsReporting: Number.isFinite(fh.fundsReporting) ? fh.fundsReporting : null,
+      topAdd: Array.isArray(fh.topAdd) ? fh.topAdd : [],
+      topTrim: Array.isArray(fh.topTrim) ? fh.topTrim : [],
+    };
+  } else if (prevData && prevData.fundHoldings) {
+    fhBlock = prevData.fundHoldings;
+    reused.push('基金合计持仓');
+  } else missing.push('基金合计持仓');
 
-  const asof = maxIso([f13 && f13.generatedAt, etf && etf.generatedAt, fh && fh.generatedAt]);
-  const stale = isStaleIso(asof, FRESHNESS_MINUTES['institutions.holdings']);
+  const asof = maxIso([
+    f13Ok ? f13.generatedAt : null,
+    etf ? etf.generatedAt : null,
+    fh ? fh.generatedAt : null,
+    reused.length && prev && prev.meta ? prev.meta.asof : null,
+  ]);
+  const ageStale = isStaleIso(asof, FRESHNESS_MINUTES['institutions.holdings']);
+  const stale = reused.length > 0 || missing.length > 0 || ageStale;
   const env = envelope('institutions.holdings', {
     asOf: asof,
     institutions,
@@ -852,7 +941,9 @@ async function buildInstitutions() {
     stale,
     license: '公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。',
     note: '13F 报告期末到提交日实测滞后 34~45 天，每家机构的 lagDays 已单列；ETF 是规则化因子产品的被动持仓，不是基金经理主观判断；基金合计持仓含被动申赎，加减仓不能读成主动判断。'
-      + (stale ? ' 本数据集已超过 10 天未更新。' : ''),
+      + (reused.length ? ' 本轮缺少源：' + reused.join('、') + ' 沿用上一次提交的快照。' : '')
+      + (missing.length ? ' 无历史快照可补：' + missing.join('、') + ' 为空。' : '')
+      + (ageStale ? ' 本数据集已超过 10 天未更新。' : ''),
   });
 
   writeJson('api/v1/institutions/holdings.json', env);
@@ -935,24 +1026,32 @@ async function buildMacro() {
   let stale = false;
   let note = '世界银行年度指标，最新非空年份为准；不同国家的发布滞后 1 年属正常。FRED 序列因前端不内置访问密钥默认未启用，只给出口径目录。';
 
+  let gotLive = false;
   if (!OFFLINE) {
     try {
       const got = await fetchWorldBankSeries();
       catalog = got.catalog;
       series = got.series;
+      gotLive = series.length > 0;
     } catch (e) {
       console.warn('[macro] 世界银行序列拉取失败：' + (e && e.message ? e.message : e));
     }
   }
 
-  if (!series.length && prev && prev.data && Array.isArray(prev.data.series) && prev.data.series.length) {
-    series = prev.data.series;
-    catalog = prev.data.catalog || catalog;
-    stale = true;
-    note = '本轮构建未能获取世界银行序列，沿用上一次提交的快照；请结合 meta.asof 判断时效。';
-  } else if (!series.length) {
+  const prevData = prev && prev.data ? prev.data : null;
+  const prevSeries = prevData && Array.isArray(prevData.series) ? prevData.series : [];
+  const merged = mergeSeriesWithPrev(series, prevSeries);
+  series = merged.series;
+  if (!catalog.length && prevData && Array.isArray(prevData.catalog)) catalog = prevData.catalog;
+  if (!series.length) {
     stale = true;
     note = '本轮构建未能获取世界银行序列，且没有历史快照；series 为空，不编造数字。';
+  } else if (!gotLive) {
+    stale = true;
+    note = '本轮构建未能获取世界银行序列，沿用上一次提交的快照（' + series.length + ' 条序列）；请结合 meta.asof 判断时效。';
+  } else if (merged.reused) {
+    stale = true;
+    note = '世界银行序列部分缺失，已用上一次提交的快照补齐 ' + merged.reused + ' 条；' + note;
   }
 
   const asof = maxIso(series.map((s) => (s.points && s.points.length ? s.points[s.points.length - 1].date : null)));
@@ -1032,7 +1131,12 @@ function buildManifest(stats) {
     const stat = stats[def.id] || {};
     const env = stat.env;
     const fields = FIELD_DEFS[def.id] || FIELD_DEFS[def.id.split('.')[0]] || [];
-    const sample = sampleOf(def.id, stats);
+    let sample = sampleOf(def.id, stats);
+    // 空态数据集（源缺失且无旧快照）：用字段清单合成全 null 样例，保持「字段 ↔ sample」契约不断
+    if ((!sample || typeof sample !== 'object') && fields.length) {
+      sample = {};
+      fields.forEach((f) => { sample[f.name] = null; });
+    }
     const ds = {
       id: def.id,
       title: def.title,
@@ -1289,7 +1393,11 @@ async function main() {
   if (OFFLINE) console.log('[build-api] 提示：离线模式不会更新实时行情/K 线/宏观，stale 会如实保留。');
 }
 
-main().catch((e) => {
-  console.error('[build-api] 失败：' + (e && e.stack ? e.stack : e));
-  process.exit(1);
-});
+// 仅直接运行脚本时执行 main；被单测 import 取纯函数时不自动构建
+const normPath = (p) => (process.platform === 'win32' ? path.resolve(p).toLowerCase() : path.resolve(p));
+if (process.argv[1] && normPath(process.argv[1]) === normPath(SCRIPT_FILE)) {
+  main().catch((e) => {
+    console.error('[build-api] 失败：' + (e && e.stack ? e.stack : e));
+    process.exit(1);
+  });
+}

@@ -1,13 +1,13 @@
 ---
 name: openfinlens
-description: Query OpenFinLens financial market data through its zero-dependency MCP server or static REST snapshots — quotes, OHLC klines, global events, prediction-market probabilities, 13F/factor-ETF/fund holdings, World Bank macro series, Chinese mutual fund profiles, and A-share financial reports (key indicators, income statement, balance sheet, cash flow). Use when a user asks about market data, A/HK/US/crypto prices, technical context, macro data, filings/holdings, fund profiles, or A-share financial reports.
+description: Query OpenFinLens financial market data through its zero-dependency MCP server or static REST snapshots — quotes, OHLC klines, one-page stock briefs, global events, prediction-market probabilities, 13F/factor-ETF/fund holdings, World Bank macro series, Chinese mutual fund profiles, and A-share financial reports (key indicators, income statement, balance sheet, cash flow). Use when a user asks about market data, A/HK/US/crypto prices, a single-stock fact summary, technical context, macro data, filings/holdings, fund profiles, or A-share financial reports.
 ---
 
 # OpenFinLens Financial Data Skill
 
 Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, zero third-party dependencies, read-only.
 
-## MCP tools (12)
+## MCP tools (13)
 
 | User question | MCP tool | Key arguments |
 | --- | --- | --- |
@@ -22,6 +22,7 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 | World Bank annual macro series | `get_macro_series` | `series_id?`, `country?`, `indicator?`, `from?`, `to?`, `limit?` |
 | Chinese mutual fund profile & top holdings | `get_fund_profile` | `code` (required, 5–6 digits) |
 | A-share financial reports (indicators / income / balance / cashflow) | `get_financials` | `symbol` (required, A-share), `statement?`, `periods?` |
+| One-page fact brief for a single stock/asset (quote + kline stats + financials + related events) | `get_stock_brief` | `symbol` (required), `days?` (20–250, default 60) |
 
 ### Financial reports (`get_financials`)
 - Covers **A-shares only**: `sh600519`, `600519`, `sz000001`, `bj...`, or Chinese name / pinyin resolved via the symbol universe.
@@ -32,6 +33,11 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
   - `cashflow` (现金流量表, max 8): sales cash, operating/investing/financing inflow/outflow/net cash, capex, debt repayment, dividends/interest paid, FX effect, cash net increase/begin/end, plus derived `freeCashFlow`.
 - Missing fields are `null` (never fabricated). Monetary amounts are CNY yuan; ratios/YoY are percent numbers (e.g. `24.47` = 24.47%). Bank/insurer statements may lack generic line items and return empty/missing values honestly.
 - Live public Eastmoney source. Offline or when live fails, the tool automatically falls back to the bundled `mcp/financials-snapshot.json` (28 A-shares from the universe, 4 periods, `via=static`, `meta.stale=true`). Other symbols need network. Filings/announcements and earnings calendar are not included yet — do not invent them.
+
+### One-page brief (`get_stock_brief`)
+- Composes existing tools and static snapshots only (no extra external endpoint): quote (live first, static fallback), daily kline facts over `days` (`returnPct`, `maxDrawdownPct`, `volatilityAnnualPct`, `high`, `low`), latest A-share `financials` (for `market=cn` only), and up to 5 related global `events`.
+- Each part carries its own `via` / `stale`; a failed part is listed in `errors` and forces `meta.stale=true` while missing values stay `null`. Use this when the user asks "give me the full picture for X" before drilling into any single dataset.
+- The terminal detail page uses the same bundled A-share snapshot (`data/financials.json`) to render a compact "财报摘要" block for A-shares.
 
 ## Running the MCP server
 

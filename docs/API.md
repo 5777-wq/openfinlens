@@ -428,6 +428,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 | `get_macro_series` | 世界银行年度宏观序列 + FRED 目录 | `series_id?`、`country?`、`indicator?`、`from?`、`to?`、`limit?` |
 | `get_fund_profile` | 公募基金画像：费率、收益、净值、规模、持有人、配置、经理、重仓股 | `code`（必填，5~6 位数字） |
 | `get_financials` | A 股财报：`statement` 选择主要指标（营收/净利/ROE/毛利率/负债率/EPS 等）或利润表 / 资产负债表 / 现金流量表核心科目；实时失败或离线自动回退静态快照 | `symbol`（必填，A 股）、`statement?`、`periods?` |
+| `get_stock_brief` | 个股一页纸事实简报（研究模板）：组合行情、近 N 日 K 线统计、A 股最新一期财报指标与相关全球事件；各分项自带 `via/stale` | `symbol`（必填）、`days?` |
 
 ### 5.1 参数细节
 
@@ -436,6 +437,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 - **since**：ISO 时间字符串或毫秒时间戳；用于事件的时间下界。
 - **quarter**：支持 `2026-06-30` 与 `2026Q2` 两种写法。
 - **indicator**：`gdp` / `growth` / `cpi` / `unemp` / `debt` / `cab`。
+- **stock brief（get_stock_brief）**：`days` 默认 60（范围 20~250），只取日 K；返回 `quote`、`kline`（区间涨跌 `returnPct` / 最大回撤 `maxDrawdownPct` / 年化波动 `volatilityAnnualPct` / 区间高低）、`financials`（仅 A 股，最新一期主要指标）、`events`（`relatedSymbols` 命中或标题含标的名的全球事件，最多 5 条）。组合调用现有工具与静态快照，不新增外部数据源；任何分项失败只进 `errors` 并置 `meta.stale=true`，缺失保持 `null`。
 - **statement / periods**：`get_financials` 的 `statement` 默认 `indicators`（主要指标，最多 12 期），可选 `income` / `balance` / `cashflow`（三大报表，最多 8 期）；`periods` 默认 4。目前仅支持沪深京 A 股（`sh/sz/bj` 或 6 位代码）；实时失败或 `--offline` 自动回退 `mcp/financials-snapshot.json`（覆盖 universe 内 28 只 A 股，`via=static`、`meta.stale=true`）；银行/保险部分报表通用口径缺失时保持空/null。
 - **limit**：每个工具有自己的上限（最大 400/200/100 不等），超出会被收敛到上限。
 
@@ -483,12 +485,12 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 
 | 数据集 | stale 判定 | 降级行为 |
 | --- | --- | --- |
-| `quotes.latest` | 本轮实时抓取失败或零条 | 沿用上次提交的快照；无旧快照则空数组 |
+| `quotes.latest` | 任一标的未取到实时行情并用旧快照补齐（`via=mixed/snapshot`，`reusedFromSnapshot` 记补齐数），或零条 | 逐标的合并：实时优先、缺失沿用旧快照；无旧快照则该标的缺席/空数组 | 
 | `klines.catalog` / `klines.symbol` | 任一标的任一周期抓取失败 | 该周期沿用旧文件行；无旧文件则空数组 |
-| `events.global` | `asof` 距今 > 180 分钟 | 不动数据，只标 stale 并在 note 说明 |
-| `prediction.markets` | `asof` 距今 > 120 分钟 | 不动数据，只标 stale |
-| `institutions.holdings` | `asof` 距今 > 10 天 | 13F 本身按季度披露，10 天窗口足够 |
-| `macro.series` | 本轮世界银行抓取失败，或 asof > 45 天 | 沿用旧序列；无旧序列则空数组 |
+| `events.global` | 源文件缺失/损坏，或 `asof` 距今 > 180 分钟 | 源缺失时沿用旧 `data` 并重写信封（新 `generatedAt`、`stale=true`、note 说明）；无旧快照则空事件数组 + `stale=true` |
+| `prediction.markets` | 源文件缺失/损坏，或 `asof` 距今 > 120 分钟 | 同 events：沿用旧 `data` 且 `stale=true`；无旧快照为空数组 |
+| `institutions.holdings` | 13F / 因子 ETF / 基金合计 任一块源缺失，或 `asof` 距今 > 10 天 | 三块各自独立判断：缺哪块只沿用该块旧快照（note 写明），其它新鲜块照常更新；无旧快照则该块为 null/空数组；`stale=true` |
+| `macro.series` | 本轮世界银行部分/全部抓取失败（缺失序列按 `id` 用旧快照补齐），或 asof > 45 天 | 沿用旧序列并在 note 说明补齐条数；无旧序列则空数组 + `stale=true` |
 | `universe` / `manifest` / `index` / `health` | 构建时间即 `asof` | 永不为 stale（`health` 用 `status` 表达整体状态） |
 
 三层降级链：**实时公开接口 → 仓库静态快照 → 诚实空态**。仓库静态快照同时就是缓存层：构建时抓一轮、随仓库提交、由 GitHub Pages/CDN 分发；MCP 实时抓取失败时直接回退它。任何一层失败都不会伪造数据；`meta.note` 会写明原因。
@@ -514,6 +516,8 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 | "美国最近通胀多少？" | `get_macro_series({country:"美国",indicator:"cpi"})`；年度数据，说明年份 |
 | "这只基金怎么样？" | `get_fund_profile({code:"005827"})`；历史业绩不代表未来 |
 | "API 现在新鲜吗？" | `get_health()` → 看 `status` 与 `staleDatasets` |
+| "帮我快速看一下贵州茅台 / 宁德时代" | `get_stock_brief({symbol:"sh600519", days:60})`：行情 + 区间涨跌/回撤/波动 + 最新一期财报指标 + 相关事件，一页纸事实简报 |
+| "贵州茅台最近一期财报怎么样？" | `get_financials({symbol:"sh600519", statement:"indicators", periods:4})`（三表用 `income/balance/cashflow`） |
 
 通用原则：
 
@@ -538,6 +542,10 @@ BUILD_API_NOW=2026-11-08T00:00:00Z node _scripts/build-api.mjs --offline
 
 产物：`api/v1/**` 与 `api/openapi.json`，随仓库提交，GitHub Pages 直接可访问。构建脚本是幂等的：只覆盖同名文件、按固定顺序排序，不追加。`api/` 与 `mcp/` 不引入任何第三方依赖。
 
+测试用隔离根：`BUILD_API_ROOT=<临时目录> BUILD_API_NOW=... node _scripts/build-api.mjs --offline` 会在临时目录里读写 `api/` 与 `data/`（用于夹具验证部分源失败 / 无旧快照 / stale 合并）；`_scripts/repoint-frontend-tests.mjs` 等一次性迁移脚本已清理。
+
+财报静态产物：`node _scripts/collect-financials.mjs` 同时写出 MCP 用的 `mcp/financials-snapshot.json` 与终端详情页「财报摘要」区块读取的 `data/financials.json`（28 只 universe A 股，最新一期主要指标 + 近 4 期摘要，约 33KB）。
+
 可选的定时刷新（与现有采集脚本并行，不影响 Actions/自建服务器）：在已有采集流程后追加一行 `node _scripts/build-api.mjs`，或单独加一个低频 workflow。本文不修改现有 workflow，避免与采集侧互相影响。
 
 ## 10. 测试
@@ -557,4 +565,5 @@ node _test/run-all.mjs --offline  # 全量离线测试组
 - **预测市场数据依赖采集任务**：采集停了就会 `stale=true`；概率只代表市场定价，不代表事实或结果。
 - **世界银行是年度数据**：最新年份可能只有部分国家，缺失就是缺失，不插值。
 - **冷门标的没有静态 K 线**：静态目录覆盖 19 个主要标的；其它标的用 MCP 的 `get_klines` 实时抓取，或把标的加入构建脚本的 `KLINE_SYMBOLS`。
+- **终端「财报摘要」只覆盖快照内的 28 只 A 股**：来自 `data/financials.json`（公开披露静态快照）；其它 A 股/港股/美股详情不显示该区块，不编造；需要任意 A 股财报时用 MCP `get_financials`（联网 + 静态回退）。
 - **GitHub Pages 缓存**：静态文件可能被 CDN 缓存数分钟；需要强制刷新时加查询串（`?v=时间戳`）。

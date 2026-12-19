@@ -27,9 +27,18 @@ const Charts = (() => {
     };
   }
 
-  // 换肤后对已存在的图表增量重读主题变量（canvas 不吃 CSS 变量，必须 applyOptions）
-  function retheme(chart) {
-    if (chart && typeof chart.applyOptions === 'function') chart.applyOptions(baseOptions());
+  // 换肤后对已存在的图表增量重读主题变量（canvas 不吃 CSS 变量，必须 applyOptions）。
+  // 同时兼容两类入参：底层 lightweight-charts 实例，以及本模块的包装 API
+  // （createKline/createTrend/createCompare 的返回值）。旧实现只认前者，app.js 传包装对象时
+  // 换肤静默无效——图表停在旧主题底色，直到重新 setData。
+  function retheme(handle) {
+    if (!handle) return;
+    if (typeof handle.applyTheme === 'function') {
+      if (handle.chart && typeof handle.chart.applyOptions === 'function') handle.chart.applyOptions(baseOptions());
+      handle.applyTheme();
+      return;
+    }
+    if (typeof handle.applyOptions === 'function') handle.applyOptions(baseOptions());
   }
 
   // v5 / v4 兼容的 series 添加
