@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-19T20:22:38.121Z",
+          "generatedAt": "2026-12-19T20:43:40.172Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-19T20:22:38.121Z",
+        "asof": "2026-12-19T20:43:40.172Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-19T20:22:38.121Z",
+          "generatedAt": "2026-12-19T20:43:40.172Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-19T20:22:38.121Z",
+        "asof": "2026-12-19T20:43:40.172Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-19T20:22:38.121Z",
+        "asof": "2026-12-19T20:43:40.172Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,10 +314,10 @@
           "change": 0.07,
           "changePct": 1.25,
           "quoteAt": 1797581693000,
-          "updatedAt": 1797711759152,
+          "updatedAt": 1797713021206,
           "source": "tencent"
         },
-        "asof": "2026-12-19T20:22:39.474Z",
+        "asof": "2026-12-19T20:43:41.444Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -573,9 +573,9 @@
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-19T20:22:19.126Z",
+        "asof": "2026-12-19T20:43:37.140Z",
         "stale": false,
-        "count": 43,
+        "count": 42,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -865,23 +865,23 @@
           ],
           "series": [
             {
-              "id": "WB:US:cpi",
-              "name": "美国·通胀率",
+              "id": "WB:US:gdp",
+              "name": "美国·GDP",
               "country": "美国",
               "iso": "US",
-              "indicator": "cpi",
-              "indicatorLabel": "通胀率",
-              "unit": "CPI 同比 %",
+              "indicator": "gdp",
+              "indicatorLabel": "GDP",
+              "unit": "总量（万亿美元）",
               "freq": "年",
               "source": "世界银行公开数据",
               "points": [
                 {
-                  "date": "2023",
-                  "value": 4.11633838374487
+                  "date": "2024",
+                  "value": 29298013000000
                 },
                 {
-                  "date": "2024",
-                  "value": 2.94952520485207
+                  "date": "2025",
+                  "value": 30769700000000
                 }
               ]
             }
@@ -898,10 +898,10 @@
           }
         },
         "asof": "2025-01-01T00:00:00.000Z",
-        "stale": true,
+        "stale": false,
         "count": 44,
         "license": "世界银行公开数据（CC BY 4.0）；仅用于信息展示。",
-        "note": "世界银行序列部分缺失，已用上一次提交的快照补齐 24 条；世界银行年度指标，最新非空年份为准；不同国家的发布滞后 1 年属正常。FRED 序列因前端不内置访问密钥默认未启用，只给出口径目录。"
+        "note": "世界银行年度指标，最新非空年份为准；不同国家的发布滞后 1 年属正常。FRED 序列因前端不内置访问密钥默认未启用，只给出口径目录。"
       },
       {
         "id": "health",
@@ -937,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-19T20:22:38.121Z",
+          "generatedAt": "2026-12-19T20:43:40.172Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-19T20:22:38.121Z",
+              "lastBuilt": "2026-12-19T20:43:40.172Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-19T20:22:38.121Z",
+        "asof": "2026-12-19T20:43:40.172Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -959,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-19T20:22:38.121Z",
-    "generatedAt": "2026-12-19T20:22:38.121Z",
+    "asof": "2026-12-19T20:43:40.172Z",
+    "generatedAt": "2026-12-19T20:43:40.172Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
