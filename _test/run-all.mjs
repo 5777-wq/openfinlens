@@ -86,6 +86,7 @@ const groups = [
   { file: 'round17.test.mjs', net: false },      // Round 17：verifier 第 3 轮验收修复（币对候选提示 .sr-hint / 无图表含预存多图+K线失败时联动钮禁用）
   { file: 'round18.test.mjs', net: false },      // Round 18：主站 index.html 注册 Service Worker（与 desktop.html 对齐，D4）+ 版本 o/v22
   { file: 'round19.test.mjs', net: false },      // Round 19：D3 子集（移动端一级导航 + 持仓加仓条触控高度 36px）+ 版本 p/v23
+  { file: 'round20.test.mjs', net: false },      // Round 20：离线壳加固（预缓存 css/js/lazy/vendor + 静态 cache-first/ignoreSearch + 写入 await）+ 版本 q/v24
   { file: 'breadth.test.mjs', net: true },  // 结构断言为主，但取数需联网
   { file: 'detail.test.mjs', net: true },
   // 降级链拆两组：离线组（静态 JSON 源 + 缓存 + 诚实空态，零外网）进 CI；
