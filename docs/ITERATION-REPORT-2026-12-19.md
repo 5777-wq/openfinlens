@@ -15,7 +15,7 @@
 | 终端静态数据视图 | data/financials.json | + financials-statements.json（102KB）、moneyflow.json（40KB）、announcements.json（25KB）、valuation.json（6.4KB） |
 | MCP 离线快照 | financials-snapshot.json | + moneyflow-snapshot.json（142KB）、announcements-snapshot.json（39KB）、valuation-snapshot.json（10KB）、earnings-snapshot.json（52KB） |
 | GitHub Pages 部署 | — | 今日 26 次全部 success（Round 4 起 19 次，见第四节择要） |
-| 提交 | — | 今日 31 个提交（含本报告收尾）；相对 Round 3 末（6266160）累计 85 files changed, 8404 insertions(+), 926 deletions(-)（含文档） |
+| 提交 | — | 今日 33 个提交（含报告/路线图收尾）；相对 Round 3 末（6266160）累计 85 files changed, 8405 insertions(+), 927 deletions(-)（含文档） |
 
 ## 二、逐轮主线（Round 4 → Round 21）
 
