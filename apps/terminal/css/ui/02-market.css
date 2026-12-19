@@ -1049,8 +1049,9 @@ html[data-theme="daylight"] #globeBar .gcard { box-shadow: none; }
     flex: 1 1 100%; margin-left: 0; max-width: none; text-align: left;
     white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.5;
   }
+  .chip { min-height: 36px; }
   .seg.seg-lg { flex: 1 1 100%; }
-  .seg.seg-lg button { flex: 1 1 0; justify-content: center; text-align: center; }
+  .seg.seg-lg button { flex: 1 1 0; justify-content: center; text-align: center; min-height: 36px; }
   #optKindBar { flex: 1 1 100%; display: flex; }
   #optKindBar .chip { flex: 1 1 0; min-width: 0; justify-content: center; padding-left: var(--sp-4); padding-right: var(--sp-4); white-space: nowrap; }
   .detail-stats > :last-child:nth-child(3n+1) { grid-column: 1 / -1; }
@@ -1063,6 +1064,7 @@ html[data-theme="daylight"] #globeBar .gcard { box-shadow: none; }
   .heat-toolbar > #heatSizeToggle,
   .heat-toolbar > #heatTopToggle,
   .heat-toolbar > #heatTableToggle,
-  .heat-toolbar > #heatFull { flex: 1 1 calc(50% - var(--sp-4)); justify-content: center; }
+  .heat-toolbar > #heatFull { flex: 1 1 calc(50% - var(--sp-4)); justify-content: center; min-height: 36px; }
+  .pm-share::after { content: ''; position: absolute; inset: -8px -2px; }
 }
 

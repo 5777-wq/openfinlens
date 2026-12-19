@@ -1171,6 +1171,8 @@ html[data-theme="daylight"] .fq-verdict { box-shadow: var(--shadow-1); }
   /* 对比标的：每行铺满（3 枚一行；不足 3 枚时自动对半分） */
   .cmp-chips { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
   .cmp-chip { flex: 1 1 calc(33.333% - var(--sp-8)); min-width: 0; justify-content: space-between; }
+  .cmp-bar .search-input, .cmp-bar .icon-btn, .cmp-bar .cmp-retry { min-height: 36px; }
+  .cmp-chip-x { width: 36px; height: 36px; min-height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cmp-row, .cmp-chip, .cmp-preset, .cmp-chip-x { transition: none; }

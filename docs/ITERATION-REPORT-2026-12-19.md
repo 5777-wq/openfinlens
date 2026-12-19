@@ -7,18 +7,17 @@
 
 ## 一、今天做成了什么（硬指标）
 
-| 指标 | 早上起点（Round 4 前） | 收尾（Round 17） |
+| 指标 | 早上起点（Round 4 前） | 收尾（Round 20） |
 | --- | --- | --- |
 | MCP 工具 | 13 个 | **17 个**（+ get_stock_brief / get_money_flow / get_announcements / get_valuation / get_earnings_calendar） |
 | 自动化测试 | 62 组（离线 58 绿 / 实网 4 跳过） | **80 组（离线 74 绿 / 实网 6 跳过）** |
 | 终端 A 股详情页 | 行情 + K线 + 关键读数 + 财报摘要（6 格 KPI） | 关键读数 → **财报摘要（5 页签：关键指标/利润表/资产负债表/现金流量表/资金流）** → **估值快照（6 格读数）** → **最新公告（6 条）** |
 | 终端静态数据视图 | data/financials.json | + financials-statements.json（102KB）、moneyflow.json（40KB）、announcements.json（25KB）、valuation.json（6.4KB） |
 | MCP 离线快照 | financials-snapshot.json | + moneyflow-snapshot.json（142KB）、announcements-snapshot.json（39KB）、valuation-snapshot.json（10KB）、earnings-snapshot.json（52KB） |
-| GitHub Pages 部署 | — | 今日成功部署 19 次（见第四节，全部 success） |
-| 提交 | — | 今日 28 个提交；相对 Round 3 末（6266160）累计 84 files changed, 8313 insertions(+), 924 deletions(-)（含文档） |
-17:58:39（含文档） |
+| GitHub Pages 部署 | — | 今日 25 次全部 success（Round 4 起 18 次，见第四节择要） |
+| 提交 | — | 今日 29 个提交；相对 Round 3 末（6266160）累计 84 files changed, 8325 insertions(+), 924 deletions(-)（含文档） |
 
-## 二、逐轮主线（Round 4 → Round 17）
+## 二、逐轮主线（Round 4 → Round 20）
 
 - **Round 4（5bdd428）**：build-api 部分源失败时按数据集合并旧快照并统一 stale 标注；新增第 13 个 MCP 工具 get_stock_brief（一页纸事实简报）；A 股详情页新增「财报摘要」6 格 KPI + 近 4 期营收同比；修复主题切换后图表不重绘。64 组测试。
 - **Round 5（bbfc7e3，排版对称性大整修）**：三轮子智能体排版审计 → 逐条根因修复：详情头三段分组（390px 不落单星标）、财报 6 格对齐（padding 一致、3 列规则收进 ≥861px）、对比页控件重排为「40px 标签列 + 控件列」两列网格与全方钮化、持仓工具条统一 32px 高与搜索独占行、宏观 6 轨芯片、美股信号 ≤640 卡片行、热力工具条成对半行、行情 qrow 列宽、K 线价格轴边距、预测档位 44/48px 定宽、对比图横轴年刻度与冷启动 vendor、事件图例铺满等。65 组。

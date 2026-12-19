@@ -2317,8 +2317,8 @@ body[data-academy="off"] [data-gloss] { cursor: default; }
     position: relative; width: 26px; height: 26px;
     font-size: 0; line-height: 0; border: 0; background: none; padding: 0;
   }
-  /* 窄屏的可点区就是按钮本身（26×26），把桌面上那块外扩的透明块收回来 */
-  .ask::after { left: 0; top: 0; width: 26px; height: 26px; }
+  /* 视觉圆圈保持 26×26，透明命中区外扩到 36×36（2026-12-19 Round 21：手指头够得着） */
+  .ask::after { left: -5px; top: -5px; width: 36px; height: 36px; }
   .ask::before {
     content: '?'; position: absolute; left: 5px; top: 5px;
     width: 16px; height: 16px; border: 1px solid var(--border-hover);
