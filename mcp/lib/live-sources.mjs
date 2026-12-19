@@ -668,3 +668,75 @@ export function staticMoneyFlow(rawSymbol, days = 20) {
   };
 }
 
+
+/* ---------------- A 股公告检索（东方财富公开公告接口，最近 N 条：标题 / 披露日期 / 分类） ----------------
+   接口：np-anotice-stock.eastmoney.com/api/security/ann（ann_type=A，按披露时间倒序）。
+   只保留客观字段（noticeDate / title / type），不收录链接、正文与任何交易向导。 */
+export function parseAnnouncements(json, limit = 10) {
+  const list = json && json.data && Array.isArray(json.data.list) ? json.data.list : (Array.isArray(json) ? json : []);
+  const rows = [];
+  const seen = new Set();
+  for (const it of list) {
+    if (!it) continue;
+    const rawTitle = String(it.title_ch || it.title || '').replace(/\s+/g, ' ').trim();
+    const dateRaw = String(it.notice_date || it.display_time || '').slice(0, 10);
+    if (!rawTitle || !/^\d{4}-\d{2}-\d{2}$/.test(dateRaw)) continue;
+    // 真实日历校验：2026-13-99 之类格式合法但日期不存在的脏行一律剔除（与 parseMoneyFlowKlines 同口径）
+    const day = new Date(dateRaw + 'T00:00:00Z');
+    if (isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== dateRaw) continue;
+    // 「贵州茅台:贵州茅台2026年…」→ 去掉前缀的证券简称，只留公告本身标题
+    const title = rawTitle.replace(/^[^:：]{2,12}[:：]/, '').trim() || rawTitle;
+    const type = (Array.isArray(it.columns) && it.columns[0] && it.columns[0].column_name)
+      ? String(it.columns[0].column_name) : '';
+    const key = dateRaw + '|' + title;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rows.push({ noticeDate: dateRaw, title, type });
+  }
+  rows.sort((a, b) => (a.noticeDate < b.noticeDate ? 1 : a.noticeDate > b.noticeDate ? -1 : 0));
+  return rows.slice(0, Math.max(1, Math.min(30, Number(limit) || 10)));
+}
+
+export async function fetchAnnouncements(rawSymbol, { limit = 10, timeoutMs = 12000 } = {}) {
+  const target = cnFlowTarget(rawSymbol);
+  if (!target) throw new Error('get_announcements 目前只支持 A 股（sh/sz/bj + 6 位数字，或纯 6 位数字）');
+  const pageSize = Math.max(10, Math.min(30, (Number(limit) || 10) * 2));
+  const url = 'https://np-anotice-stock.eastmoney.com/api/security/ann?sr=-1&page_size=' + pageSize +
+    '&page_index=1&ann_type=A&client_source=web&stock_list=' + target.code + '&f_node=0&s_node=0';
+  const json = await fetchJsonTimed(url, { label: '公告', referer: 'https://data.eastmoney.com/', timeoutMs });
+  const rows = parseAnnouncements(json, limit);
+  if (!rows.length) throw new Error('该标的暂无公开公告数据：' + target.symbol);
+  const first = json && json.data && Array.isArray(json.data.list) && json.data.list[0];
+  const name = first && Array.isArray(first.codes) && first.codes[0] ? String(first.codes[0].short_name || '') : '';
+  return { symbol: target.symbol, code: target.code, name, rows, fetchedAt: Date.now(), via: 'live:eastmoney' };
+}
+
+let _annSnapshot = null;
+
+export function loadAnnouncementsSnapshot() {
+  if (_annSnapshot) return _annSnapshot;
+  try {
+    const fp = fileURLToPath(new URL('../announcements-snapshot.json', import.meta.url));
+    _annSnapshot = JSON.parse(readFileSync(fp, 'utf8'));
+  } catch {
+    return null;
+  }
+  return _annSnapshot;
+}
+
+export function staticAnnouncements(rawSymbol, limit = 10, since = null) {
+  const target = cnFlowTarget(rawSymbol);
+  if (!target) return null;
+  const snap = loadAnnouncementsSnapshot();
+  const entry = snap && snap.symbols && snap.symbols[target.symbol];
+  if (!entry || !Array.isArray(entry.rows) || !entry.rows.length) return null;
+  let rows = entry.rows.slice();
+  if (since) rows = rows.filter((r) => r && r.noticeDate >= since);
+  return {
+    symbol: target.symbol, code: target.code, name: entry.name || '',
+    rows: rows.slice(0, Math.max(1, Math.min(20, Number(limit) || 10))),
+    via: 'static', generatedAt: snap.generatedAt || null,
+  };
+}
+
+

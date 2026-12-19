@@ -35,7 +35,7 @@
 - [x] **M1 财报与基本面（第一阶段）**：新增 MCP `get_financials`（A 股主要财务指标：营收/净利/ROE/毛利率/净利率/资产负债率/EPS/每股净资产/每股经营现金流等，按报告期倒序）；同步 API 文档、Skill 与单测。
 - [x] **M1.2 财报扩展（三表 + 离线快照）**：`get_financials` 支持 `indicators/income/balance/cashflow`；28 只 A 股离线快照自动回退；银行/保险部分通用报表口径缺失时保持空/null。
 - [x] **M1.4 财报摘要三表页签（Round 6 完成）**：详情页「财报摘要」四页签（关键指标 / 利润表 / 资产负债表 / 现金流量表）；`data/financials-statements.json`（28 只 A 股 × 4 期 × 33 核心科目，100KB）空闲预取 + 首次点页签懒加载；`openDetail` 与报价/K 线并行预取 KPI 快照；`finKeyOf` 归一 `EM:1.600519` 搜索直达目标。
-- [ ] **M1.3 公告原文 / 财报日历**：公告检索与业绩日历（下一轮候选）。
+- [ ] **M1.3 公告原文 / 财报日历**：公告检索（披露日期/标题/分类，MCP `get_announcements` + 离线快照，Round 9 完成）已补齐；公告正文与业绩日历仍待做。
 - [ ] **M2 估值与资金流**：PE/PB 分位、行业对比、主力/北向/龙虎榜查询工具与 Skill。（Round 7 已完成「资金流」MCP `get_money_flow` + 静态快照；Round 8 已接入终端详情页「资金流」页签 `data/moneyflow.json`；PE/PB 分位与北向仍待做）
 - [ ] **M3 事件/公告时间轴**：统一事件查询 + 图表事件浮层/筛选（本轮已完成图表交互改版）。
 - [ ] **M4 宏观与利率/汇率/商品**：扩展 MCP 与 Skill 配方。
@@ -124,5 +124,11 @@
   6. 有持仓但行情/汇率未到位时统计副文案仍写「还没有记录」：改三元式（`n>0` →「行情/汇率未到位，暂无法折算」）。
 - **测试**：新增 `_test/round85.test.mjs` 6 项（档位定宽 / 对比图换肤 / 联动三态 / 区间选中 / 持仓提示顺序 / 统计副文案）并登记 `run-all.mjs`；`node _test/run-all.mjs --offline` → 共 69 组（离线 63 全绿 / 实网 6 跳过）。
 - **发布**：版本 bump `20261218k` / `ofl-v18`（`index.html`、`desktop.html`、`sw.js`）。
+- **发布与线上核验**：提交 `201beff` → `deploy-pages` run `50460307626` 成功；线上 HTTP 核验 `index.html` 已切 `20261218k`、`sw.js` 为 `ofl-v18`，`bundle.css` 含 `.pm-out .pm-out-p{flex:0 0 44px;}`、`bundle.js` 含 `CompareView.retheme()`。
 
-
+### Round 9 — 2026-12-19（MCP 第 15 个工具：A 股公告检索 get_announcements）
+- **精简/无新增依赖**：公告请求复用 `live-sources.mjs` 既有的 `cnFlowTarget` + `fetchJsonTimed`（零新请求层、零第三方依赖）；解析只用三字段白名单（`noticeDate/title/type`），标题去掉东财自带的「贵州茅台:」证券简称前缀；`parseAnnouncements` 与 `parseMoneyFlowKlines` 同口径做真实日历校验（`2026-13-99` 这类格式合法的脏行也会被剔除，由 `round9.test.mjs` 实测抓出后补上）。
+- **新增（MCP / 快照）**：第 15 个工具 `get_announcements`（A 股公告检索）：`symbol`（sh/sz/bj + 6 位 / 中文名 / 拼音经 universe 解析，非 A 股提前报「只支持 A 股」）+ `limit`（默认 10，范围 1~20）+ `since`（可选 `YYYY-MM-DD`，只保留披露日期不早于该日的条目，坏格式提前报可读错误）。返回按披露日期倒序的 `rows[{noticeDate,title,type}]` 与 `summary{count,latestDate,latestTitle,earliestDate,typeCount,byType}`；实时源为东财公开公告索引 `np-anotice-stock.eastmoney.com/api/security/ann`（`ann_type=A`，按披露时间倒序、去重、按日期降序）；`--offline`/失败自动回退 `mcp/announcements-snapshot.json`（`_scripts/collect-announcements.mjs` 生成：28 只 A 股 × 最近 10 条，38,803 bytes，`via=static`、`meta.stale=true`）；`meta.dataset='announcements.stock'`，仅收录披露日期/标题/分类，不含正文与链接，不构成投资建议。
+- **验证**：`node _test/run-all.mjs --offline` → 共 70 组（离线 64 全绿 / 实网 6 跳过）；新增 `round9.test.mjs` 6 项（解析纯函数含日历校验/快照结构与体积/静态截尾与 since/MCP 离线摘要自洽/错误语义/文档与包清单契约），`round4/round7` 工具数同步 15；在线实测 `get_announcements('sh600519', limit:5)` 返回 `via=live:eastmoney`、首条「贵州茅台2026年中期权益分派实施公告」（2026-12-12，分配方案实施）；离线返回 `via=static`、`stale=true` 与一致 summary；AAPL / 缺 symbol / 坏 since / 无快照标的均 `isError` 可读中文；快照内 0 条非法日期。
+- **同步文档**：`docs/API.md` 工具表/5.1 参数/示例、`mcp/README.md`（15 工具）、`skills/openfinlens/SKILL.md`（`## MCP tools (15)` + Announcements 段 + 去掉「announcements 未覆盖」旧声明）、`AGENTS.md`、`README.md`、`docs/ARCHITECTURE.md`、`docs/TV-ROADMAP.md`、`mcp/package.json`（收录 `announcements-snapshot.json`）、LOOP backlog M1.3 更新。
+- **下一轮候选**：M2 估值（PE/PB 分位、北向资金）；把公告接进终端详情页（公告列表/时间线）；财报日历；继续子智能体真实用户模拟复测。

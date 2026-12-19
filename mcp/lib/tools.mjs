@@ -14,7 +14,7 @@ import {
   readEnvelope, slimMeta, universeSymbols,
   searchSymbols, resolveSymbol,
 } from './api-store.mjs';
-import { fetchQuotes, fetchKlines, fetchFundProfile, fetchFinancials, staticFinancials, fetchMoneyFlow, staticMoneyFlow, cnFlowTarget } from './live-sources.mjs';
+import { fetchQuotes, fetchKlines, fetchFundProfile, fetchFinancials, staticFinancials, fetchMoneyFlow, staticMoneyFlow, fetchAnnouncements, staticAnnouncements, cnFlowTarget } from './live-sources.mjs';
 
 const CN_NUM = {
   type: 'integer',
@@ -903,6 +903,93 @@ async function tGetMoneyFlow(args, ctx) {
   };
 }
 
+/* ---------------- A 股公告检索（东财公开公告接口；实时失败/离线回退静态快照） ---------------- */
+function announcementsFacts(rows) {
+  if (!Array.isArray(rows) || !rows.length) return null;
+  const byType = {};
+  for (const r of rows) {
+    const k = (r && r.type) || '未分类';
+    byType[k] = (byType[k] || 0) + 1;
+  }
+  const latest = rows[0];
+  return {
+    count: rows.length,
+    latestDate: latest.noticeDate,
+    latestTitle: latest.title,
+    earliestDate: rows[rows.length - 1].noticeDate,
+    typeCount: Object.keys(byType).length,
+    byType,
+  };
+}
+
+function validIsoDay(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s + 'T00:00:00Z');
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+
+async function tGetAnnouncements(args, ctx) {
+  const rawSymbol = asStr(args.symbol);
+  if (!rawSymbol) throw new Error('symbol 不能为空，例如 sh600519 / 600519 / 贵州茅台');
+  const entry = resolveSymbol(rawSymbol);
+  const target = entry && entry.market === 'cn' ? entry.symbol : rawSymbol;
+  if (!cnFlowTarget(target)) throw new Error('get_announcements 目前只支持 A 股（sh/sz/bj + 6 位数字，或中文名 / 拼音首字母）');
+  const limit = asInt(args.limit, 10, 1, 20);
+  const sinceRaw = asStr(args.since);
+  if (sinceRaw && !validIsoDay(sinceRaw)) throw new Error('since 需为 YYYY-MM-DD 日期（例如 2026-01-01）');
+  const since = sinceRaw || null;
+  let got = null;
+  let liveErr = '';
+  const liveAllowed = !ctx.offline && asBool(args.live, true);
+  if (liveAllowed) {
+    try {
+      got = await fetchAnnouncements(target, { limit, timeoutMs: ctx.timeoutMs });
+    } catch (e) {
+      liveErr = String(e && e.message || e);
+      if (liveErr.includes('只支持 A 股')) throw new Error(liveErr);
+    }
+  } else {
+    liveErr = ctx.offline ? '离线模式：跳过实时抓取' : 'live=false：跳过实时抓取';
+  }
+  let fromStatic = false;
+  if (!got) {
+    const st = staticAnnouncements(target, limit, since);
+    if (st) { got = st; fromStatic = true; }
+    else throw new Error((liveErr || '实时公告接口不可用') + '；且该标的没有公告静态快照（离线快照仅覆盖 universe 内部分 A 股）');
+  }
+  let rows = Array.isArray(got.rows) ? got.rows.slice() : [];
+  if (since) rows = rows.filter((r) => r && r.noticeDate >= since);
+  rows = rows.slice(0, limit);
+  const facts = announcementsFacts(rows);
+  return {
+    ok: true,
+    meta: {
+      dataset: 'announcements.stock',
+      asof: facts ? facts.latestDate : null,
+      generatedAt: nowIso(),
+      source: fromStatic
+        ? 'OpenFinLens 公告静态快照（东方财富公开公告索引离线副本）'
+        : '东方财富公开公告接口（A 股公告标题索引）',
+      stale: fromStatic,
+      license: '公开披露公告索引（标题/日期/分类），仅用于信息展示与研究；不构成投资建议。',
+      note: 'A 股公告检索（最近最多 ' + limit + ' 条，按披露日期倒序）：仅返回披露日期、标题与公告分类；不收录正文与链接'
+        + (since ? '；since=' + since + ' 只过滤本次抓取到的条目' : '')
+        + '。公告标题为原始披露文本的事实性摘录，不构成投资建议。'
+        + (fromStatic ? ' 实时接口不可用' + (liveErr ? '（' + liveErr + '）' : '') + '，已回退静态快照。' : (liveErr ? ' 实时抓取异常：' + liveErr : '')),
+    },
+    symbol: got.symbol,
+    code: got.code,
+    name: got.name || (entry && entry.name) || '',
+    market: 'cn',
+    via: fromStatic ? 'static' : 'live:eastmoney',
+    limit,
+    since,
+    count: rows.length,
+    summary: facts,
+    rows,
+  };
+}
+
 /* ---------------- 工具清单（顺序即 tools/list 返回顺序） ---------------- */
 
 export const TOOLS = [
@@ -1101,6 +1188,21 @@ export const TOOLS = [
       additionalProperties: false,
     },
     handler: tGetMoneyFlow,
+  },
+  {
+    name: 'get_announcements',
+    description: '检索 A 股上市公司公告（最近 N 条，默认 10，范围 1~20，按披露日期倒序）：披露日期、标题与公告分类，可按起始日期过滤；实时失败或离线自动回退静态快照。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        symbol: { type: 'string', description: 'A 股标的：sh600519 / 600519 / 贵州茅台 / gzmt' },
+        limit: { type: 'integer', minimum: 1, maximum: 20, default: 10, description: '返回条数上限，默认 10，范围 1~20' },
+        since: { type: 'string', description: '可选，只保留披露日期 >= since 的公告（YYYY-MM-DD）' },
+      },
+      required: ['symbol'],
+      additionalProperties: false,
+    },
+    handler: tGetAnnouncements,
   },
 ];
 

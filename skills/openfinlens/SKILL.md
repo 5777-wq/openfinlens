@@ -1,13 +1,13 @@
 ---
 name: openfinlens
-description: Query OpenFinLens financial market data through its zero-dependency MCP server or static REST snapshots — quotes, OHLC klines, one-page stock briefs, global events, prediction-market probabilities, 13F/factor-ETF/fund holdings, World Bank macro series, Chinese mutual fund profiles, and A-share financial reports (key indicators, income statement, balance sheet, cash flow). Use when a user asks about market data, A/HK/US/crypto prices, a single-stock fact summary, technical context, macro data, filings/holdings, fund profiles, or A-share financial reports.
+description: Query OpenFinLens financial market data through its zero-dependency MCP server or static REST snapshots — quotes, OHLC klines, one-page stock briefs, global events, prediction-market probabilities, 13F/factor-ETF/fund holdings, World Bank macro series, Chinese mutual fund profiles, A-share financial reports (key indicators, income statement, balance sheet, cash flow), A-share money flow, and A-share company announcements (dates/titles/types). Use when a user asks about market data, A/HK/US/crypto prices, a single-stock fact summary, technical context, macro data, filings/holdings, fund profiles, A-share financial reports, or company announcements.
 ---
 
 # OpenFinLens Financial Data Skill
 
 Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, zero third-party dependencies, read-only.
 
-## MCP tools (14)
+## MCP tools (15)
 
 | User question | MCP tool | Key arguments |
 | --- | --- | --- |
@@ -24,6 +24,7 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 | A-share financial reports (indicators / income / balance / cashflow) | `get_financials` | `symbol` (required, A-share), `statement?`, `periods?` |
 | One-page fact brief for a single stock/asset (quote + kline stats + financials + related events) | `get_stock_brief` | `symbol` (required), `days?` (20–250, default 60) |
 | A-share daily money flow (main / super-large / large / medium / small net inflow in CNY + net ratios, window summary) | `get_money_flow` | `symbol` (required, A-share), `days?` (5–120, default 20) |
+| A-share company announcements (disclosure date, title, category) | `get_announcements` | `symbol` (required, A-share), `limit?` (1–20, default 10), `since?` (YYYY-MM-DD) |
 
 ### Financial reports (`get_financials`)
 - Covers **A-shares only**: `sh600519`, `600519`, `sz000001`, `bj...`, or Chinese name / pinyin resolved via the symbol universe.
@@ -33,7 +34,7 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
   - `balance` (资产负债表, max 8): total assets/liabilities/equity, parent equity, current/non-current assets & liabilities, cash, receivables, inventory, fixed assets, CIP, intangibles, goodwill, debt, payables, plus derived `debtRatio` (%).
   - `cashflow` (现金流量表, max 8): sales cash, operating/investing/financing inflow/outflow/net cash, capex, debt repayment, dividends/interest paid, FX effect, cash net increase/begin/end, plus derived `freeCashFlow`.
 - Missing fields are `null` (never fabricated). Monetary amounts are CNY yuan; ratios/YoY are percent numbers (e.g. `24.47` = 24.47%). Bank/insurer statements may lack generic line items and return empty/missing values honestly.
-- Live public Eastmoney source. Offline or when live fails, the tool automatically falls back to the bundled `mcp/financials-snapshot.json` (28 A-shares from the universe, 4 periods, `via=static`, `meta.stale=true`). Other symbols need network. Filings/announcements and earnings calendar are not included yet — do not invent them.
+- Live public Eastmoney source. Offline or when live fails, the tool automatically falls back to the bundled `mcp/financials-snapshot.json` (28 A-shares from the universe, 4 periods, `via=static`, `meta.stale=true`). Other symbols need network. Announcements are covered by `get_announcements`; the earnings calendar is not included yet — do not invent it.
 
 ### One-page brief (`get_stock_brief`)
 - Composes existing tools and static snapshots only (no extra external endpoint): quote (live first, static fallback), daily kline facts over `days` (`returnPct`, `maxDrawdownPct`, `volatilityAnnualPct`, `high`, `low`), latest A-share `financials` (for `market=cn` only), and up to 5 related global `events`.
@@ -45,6 +46,12 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 - Each row: `date`, `close`, `changePct`, `mainNet`, `superLargeNet`, `largeNet`, `mediumNet`, `smallNet` (net inflow in CNY yuan; positive = inflow, negative = outflow) and `mainPct` / `superLargePct` / `largePct` / `mediumPct` / `smallPct` (net ratios in percent).
 - `summary`: `days`, `latestDate`, `latestMainNet`, `latestMainPct`, `mainNetSum` (`mainNetSumYi` in 100M CNY), component sums, `positiveDays` / `negativeDays`, `maxInflowDay`, `maxOutflowDay`.
 - Live public Eastmoney money-flow endpoint; offline or on failure falls back to the bundled `mcp/moneyflow-snapshot.json` (28 A-shares × latest 20 trading days, `via=static`, `meta.stale=true`). Money flow is a transaction-size classification by market software — it does not identify real traders. Report facts, never give buy/sell advice.
+
+### Announcements (`get_announcements`)
+- A-shares only (`sh600519`, `600519`, `sz300750`, Chinese name / pinyin resolved via the universe). `limit` defaults to 10 (1–20); rows sorted by disclosure date descending.
+- Each row: `noticeDate` (YYYY-MM-DD), `title` (filing title with the leading "short-name:" prefix stripped), `type` (announcement category, empty string when unknown).
+- Optional `since` (`YYYY-MM-DD`) keeps rows with `noticeDate >= since` from the fetched page. `summary`: `count`, `latestDate`, `latestTitle`, `earliestDate`, `typeCount`, `byType`.
+- Live public Eastmoney announcement index; offline or on failure falls back to the bundled `mcp/announcements-snapshot.json` (28 A-shares × latest 10 announcements, `via=static`, `meta.stale=true`). Only dates, titles and categories are returned — no full text, no links. Report facts only, never give buy/sell advice.
 
 ## Running the MCP server
 
