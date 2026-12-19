@@ -1,23 +1,23 @@
 # OpenFinLens · 2026-12-19 持续迭代报告（「一直在优化迭代」）
 
-> 时间窗：2026-12-18 13:24 → 2026-12-19 19:00（Round 1 → Round 20，含 7 轮 verifier 真实用户点击流验收）
+> 时间窗：2026-12-18 13:24 → 2026-12-19 19:00（Round 1 → Round 21，含 7 轮 verifier 真实用户点击流验收）
 > 线上地址：https://5777-wq.github.io/openfinlens/ ｜ 仓库：https://github.com/5777-wq/openfinlens
-> 最终线上版本：**20261218q / ofl-v24**（2026-12-19 18:06 部署，run 50474179215；含离线壳加固：预缓存 css/js/lazy/vendor、静态 cache-first+ignoreSearch、缓存写入 await 保落盘）
+> 最终线上版本：**20261218r / ofl-v25**（2026-12-19 部署，run 50476301931；含离线壳加固 + 移动端 D3 第二批触控 36px：chip/事件页签/热力 pill/对比页控件 + ?/分享透明命中区）
 > 主线：排版对称性整修 + 「真实用户点击流验收 → 修复 → 复测」闭环 + 能力扩张（MCP 工具 13 → 17；A 股详情页从行情/K线扩展到 财报三表 / 资金流 / 估值 / 公告）。
 
 ## 一、今天做成了什么（硬指标）
 
-| 指标 | 早上起点（Round 4 前） | 收尾（Round 20） |
+| 指标 | 早上起点（Round 4 前） | 收尾（Round 21） |
 | --- | --- | --- |
 | MCP 工具 | 13 个 | **17 个**（+ get_stock_brief / get_money_flow / get_announcements / get_valuation / get_earnings_calendar） |
-| 自动化测试 | 62 组（离线 58 绿 / 实网 4 跳过） | **80 组（离线 74 绿 / 实网 6 跳过）** |
+| 自动化测试 | 62 组（离线 58 绿 / 实网 4 跳过） | **81 组（离线 75 绿 / 实网 6 跳过）** |
 | 终端 A 股详情页 | 行情 + K线 + 关键读数 + 财报摘要（6 格 KPI） | 关键读数 → **财报摘要（5 页签：关键指标/利润表/资产负债表/现金流量表/资金流）** → **估值快照（6 格读数）** → **最新公告（6 条）** |
 | 终端静态数据视图 | data/financials.json | + financials-statements.json（102KB）、moneyflow.json（40KB）、announcements.json（25KB）、valuation.json（6.4KB） |
 | MCP 离线快照 | financials-snapshot.json | + moneyflow-snapshot.json（142KB）、announcements-snapshot.json（39KB）、valuation-snapshot.json（10KB）、earnings-snapshot.json（52KB） |
-| GitHub Pages 部署 | — | 今日 25 次全部 success（Round 4 起 18 次，见第四节择要） |
-| 提交 | — | 今日 29 个提交；相对 Round 3 末（6266160）累计 84 files changed, 8325 insertions(+), 924 deletions(-)（含文档） |
+| GitHub Pages 部署 | — | 今日 26 次全部 success（Round 4 起 19 次，见第四节择要） |
+| 提交 | — | 今日 31 个提交（含本报告收尾）；相对 Round 3 末（6266160）累计 85 files changed, 8404 insertions(+), 926 deletions(-)（含文档） |
 
-## 二、逐轮主线（Round 4 → Round 20）
+## 二、逐轮主线（Round 4 → Round 21）
 
 - **Round 4（5bdd428）**：build-api 部分源失败时按数据集合并旧快照并统一 stale 标注；新增第 13 个 MCP 工具 get_stock_brief（一页纸事实简报）；A 股详情页新增「财报摘要」6 格 KPI + 近 4 期营收同比；修复主题切换后图表不重绘。64 组测试。
 - **Round 5（bbfc7e3，排版对称性大整修）**：三轮子智能体排版审计 → 逐条根因修复：详情头三段分组（390px 不落单星标）、财报 6 格对齐（padding 一致、3 列规则收进 ≥861px）、对比页控件重排为「40px 标签列 + 控件列」两列网格与全方钮化、持仓工具条统一 32px 高与搜索独占行、宏观 6 轨芯片、美股信号 ≤640 卡片行、热力工具条成对半行、行情 qrow 列宽、K 线价格轴边距、预测档位 44/48px 定宽、对比图横轴年刻度与冷启动 vendor、事件图例铺满等。65 组。
@@ -39,6 +39,7 @@
 - **第 4 轮 verifier（线上 n/v21，快速复验）**：**PASS**（桌面 37/37、移动 30/30 断言全过）：版本 `20261218n` / `ofl-v21`；BTCUSDT/ETHUSDT 候选 + `.sr-hint` 提示「币安币对（按回车选中）」可见且回车选中「已选 …，填数量后记账」；预存 1×2 + 阻断 K 线源时 chartBox `chart-box off` / 无 canvas / 联动 disabled+aria=false+无 active+title「联动：K 线数据未加载，暂不可用」/ radio 回显 1×2（另附预存 multiSync=true 严格变体同样正确）；正常 1×1 联动禁用 → 选 1×2 菜单收起且联动启用 → 切回 1×1 恢复禁用；详情三区块顺序 fin→val→ann 回归通过、0 横向溢出、0 站内 JS/console 异常（仅上游 push2delay 空响应）。
 - **Round 19（48c3d73）**：D3 子集——移动端一级导航 `.primary-nav` 32→36px、持仓加仓条输入/按钮 32→36px（独立行，不改列宽）；`.topbar` 高度由 JS 动态量测更新（93px），`.subbar` 接在 topbar 下方无重叠；版本 bump `20261218p` / `ofl-v23`；79 组（离线 73 绿）。
 - **Round 20（1055c78）**：严格离线实测发现 SW 缓存写入未 await —— 预缓存 css/js/lazy/vendor（install 逐项容错）、静态改 cache-first + ignoreSearch、两条 fetch 分支 await putIfCacheable；版本 bump `20261218q` / `ofl-v24`；80 组（离线 74 绿）。线上两阶段严格离线核验：单次访问缓存 7 项含 css/js/lazy/vendor；清 HTTP 缓存断网重载首页/详情正常；**冷启动第二进程导航前离线**首页从 SW 缓存渲染（0 JS 异常）。部署 **q/v24**。MCP stdio 端到端（`mcp/server.mjs --offline`）：initialize、tools/list 17 工具、四个新工具离线返回一致（brief 含 val/ann 5/earn 4/errors []）、未知工具 `UNKNOWN_TOOL`、resources 11 条。
+- **Round 21（b9545d6）**：D3 第二批——移动端 `.chip`（热力市场/美股指数/美股信号/事件类型/新闻/期权标的）、事件 `.seg.seg-lg button`、热力工具 4 枚 `.pill`、对比页 `#cmpInput/#cmpAdd/#cmpRetry/.cmp-chip-x` 全部 36px；行情「?」透明命中区 36×36（视觉仍 26×26）、事件卡分享钮透明命中区 44×36（视觉仍 22px）；仅 ≤640 断点，桌面/列宽/文案不变。版本 bump `20261218r` / `ofl-v25`；81 组（离线 75 绿）；线上 390 实测全 36、四页 0 横向溢出、0 JS 异常。部署 **r/v25**。
 - **verifier 第 6 轮（线上 p/v23，快速验收：移动触控 + 回归）**：**PASS**（版本 `20261218p` / `ofl-v23`）：移动 390 首页 `.primary-nav` 36px、6 个 `.nav-primary` 均 36px、`.topbar` 93px 无裁切、`.subbar` top=93 与 topbar 底齐平、二级页签 36px、0 溢出；持仓 `#portInput/#portShares/#portCost/#portSave` 高度均 36px、无重叠、中心可点命中、0 溢出；桌面 1440 详情三区块 fin→val→ann（top 1183/1523/1788）、公告 6 行、估值 6 格、1×1 下 `#syncToggle` disabled/aria=false/无 active；0 站内 JS/console 异常、0 同源 4xx（仅上游 push2delay 9 次空响应）；无旧 SW 缓存；证据 `_qa/verify-r9-audit.json` 与 `verify-r9-*.png`。（首跑因 verifier 自身脚本漏查 1×1 布局选中态误报，修正脚本重跑后 overallPass=true）
 - **verifier 第 5 轮（线上 o/v22，快速验收：SW + 核心回归）**：**PASS**（版本 `20261218o` / `ofl-v22`）：主站 SW 注册 scope=`/openfinlens/`、`ready.active=sw.js`、`caches=['ofl-v22']`、刷新后 `controller=sw.js`，首屏与刷新渲染正常；核心回归——详情三区块 fin→val→ann（公告 6 行 / 估值 6 格）、0 横向溢出、1×1 联动禁用；持仓 BTCUSDT 提示「币安币对（按回车选中）」+ 候选 + 回车选中（桌面+移动）；移动顶栏 36×36 / 47.5×36 / 42×36 / 36×36 / 42×36、0 溢出；0 站内 JS/console 异常、0 同源 4xx（仅上游 push2delay 空响应）；证据 `_qa/verify-r8-result.json` 与 8 张 `verify-r8-*.png`。
 
@@ -53,6 +54,8 @@
 | 第 5 轮 | o/v22 | **PASS**：SW 注册/缓存 ofl-v22/刷新 controller 生效；详情三区块、币对提示、移动触控与溢出、0 站内异常全部通过 | 无需修复；线上 o/v22 通过 |
 | 第 6 轮 | p/v23 | **PASS**：移动导航/加仓条 36px、topbar/subbar 齐平无重叠、详情三区块回归、SW 缓存 ofl-v23 无旧缓存、0 站内异常 | 无需修复；线上 p/v23 通过 |
 | 第 7 轮 | q/v24 | **PASS**：22/22 项全过（预缓存 7 键、刷新 from SW、清 HTTP 缓存离线首页/详情渲染、恢复在线、回归与 0 站内异常） | 无需修复；最终线上 q/v24 通过 |
+
+- **Round 21 补充**：本轮未启用第 8 轮 verifier（19:00 时间窗收尾），采用本地 + 线上 390 无头 Edge 直接量测验收（尺寸/溢出/异常结果见 Round 21 记录与 `_qa/r21-live.mjs` 输出）。
 
 ## 四、发布与线上核验（今日 Pages 部署，全部 success）
 
@@ -69,6 +72,7 @@
 - Round 18：b67f5b6 → 50471367223（o/v22，线上实测 SW scope=/openfinlens/、caches=['ofl-v22']、刷新后 controller=sw.js、0 JS 异常）
 - Round 19：48c3d73 → 50472628038（p/v23，线上无头 Edge 390 实测 `.primary-nav` 36px、topbar 93px、subbar 顶边=topbar 底边、加仓条 4 控件 36px、0 溢出 0 异常）
 - Round 20：1055c78 → 50474179215（**q/v24**，线上两阶段严格离线核验：预缓存 css/js/lazy/vendor；清 HTTP 缓存断网首页/详情渲染；冷启动第二进程离线首页渲染；0 JS 异常）
+- Round 21：b9545d6 → 50476301931（**r/v25**，线上 HTTP 确认 `20261218r` / `ofl-v25`；390 实测 chip/事件页签/热力 pill/对比控件 36px、`.pm-share::after` 44×36、`.ask::after` 36×36、热力/事件/对比/详情 0 溢出 0 JS 异常）
 
 ## 五、设计宪法与诚信红线（AGENTS.md）
 
@@ -82,7 +86,7 @@
 - 公告正文（当前只收录 披露日期/标题/分类，不含正文与链接——刻意合规克制）。
 - PE/PB 历史分位、行业对比、北向资金（M2 剩余）。
 - 公告与全球事件合并时间线（终端详情）；财报日历的终端视图。
-- D3：移动端密集控件触控高度偏小——**Round 19 已修子集**（一级导航 36px、持仓加仓条输入/按钮 36px）；筛选 chip、期权 chip、事件子页签（34px）、分享钮（22px）等仍待专项权衡密度与触控规范。
+- D3：移动端密集控件触控高度偏小——**Round 19 已修**一级导航、持仓加仓条 36px；**Round 21 已修**筛选/期权/事件类型 `.chip` 36px、事件子页签 36px、热力 4 pill 36px、对比页输入/添加/重试/删芯片 36px，以及行情「?」与分享钮透明命中区 36px（视觉不变）。余下仅热力图例 `.heat-band` 命中区约 30×26 与页脚/详情行内文字链 20–25px（非主操作控件，后续专项评审）。
 - ~~D4：主站 index.html 未注册 Service Worker~~ → **Round 18 已修复**（主站已注册，缓存 ofl-v22 生效）。
 - 已知环境限制：无头/本机网络下东财 push2delay/push2his、腾讯 K 线 CORS/空响应会导致行情/热力偶发降级；页面按既有链路诚实提示与自动重试，非站内 JS 异常。
 
