@@ -22,7 +22,7 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 | World Bank annual macro series | `get_macro_series` | `series_id?`, `country?`, `indicator?`, `from?`, `to?`, `limit?` |
 | Chinese mutual fund profile & top holdings | `get_fund_profile` | `code` (required, 5–6 digits) |
 | A-share financial reports (indicators / income / balance / cashflow) | `get_financials` | `symbol` (required, A-share), `statement?`, `periods?` |
-| One-page fact brief for a single stock/asset (quote + kline stats + A-share financials + valuation snapshot + related events) | `get_stock_brief` | `symbol` (required), `days?` (20–250, default 60) |
+| One-page fact brief for a single stock/asset (quote + kline stats + A-share financials + valuation + announcements + earnings schedule + related events) | `get_stock_brief` | `symbol` (required), `days?` (20–250, default 60) |
 | A-share daily money flow (main / super-large / large / medium / small net inflow in CNY + net ratios, window summary) | `get_money_flow` | `symbol` (required, A-share), `days?` (5–120, default 20) |
 | A-share company announcements (disclosure date, title, category) | `get_announcements` | `symbol` (required, A-share), `limit?` (1–20, default 10), `since?` (YYYY-MM-DD) |
 | A-share valuation snapshot (market cap, PE dynamic/static/TTM, PB, turnover, ROE, margins, debt ratio, YoY) | `get_valuation` | `symbol` (required, A-share) |
@@ -39,7 +39,7 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 - Live public Eastmoney source. Offline or when live fails, the tool automatically falls back to the bundled `mcp/financials-snapshot.json` (28 A-shares from the universe, 4 periods, `via=static`, `meta.stale=true`). Other symbols need network. Announcements are covered by `get_announcements` and disclosure schedules by `get_earnings_calendar`; announcement full text is not included — do not invent it.
 
 ### One-page brief (`get_stock_brief`)
-- Composes existing tools and static snapshots only (no extra external endpoint): quote (live first, static fallback), daily kline facts over `days` (`returnPct`, `maxDrawdownPct`, `volatilityAnnualPct`, `high`, `low`), latest A-share `financials` and A-share `valuation` snapshot (market cap, PE dynamic/static/TTM, PB, turnover, ROE — for `market=cn` only), and up to 5 related global `events`.
+- Composes existing tools and static snapshots only (no extra external endpoint): quote (live first, static fallback), daily kline facts over `days` (`returnPct`, `maxDrawdownPct`, `volatilityAnnualPct`, `high`, `low`), latest A-share `financials`, `valuation` snapshot (market cap, PE dynamic/static/TTM, PB, turnover, ROE), up to 5 recent `announcements` (date/title/type), up to 4 `earnings` disclosure schedule rows (report name, appoint/actual publish dates, published) — all for `market=cn` only — and up to 5 related global `events`.
 - Each part carries its own `via` / `stale`; a failed part is listed in `errors` and forces `meta.stale=true` while missing values stay `null`. Use this when the user asks "give me the full picture for X" before drilling into any single dataset.
 - The terminal detail page uses the same bundled A-share snapshot (`data/financials.json`) to render a compact "财报摘要" block for A-shares.
 

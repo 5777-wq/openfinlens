@@ -180,3 +180,8 @@
 - **验证**：`node _test/run-all.mjs --offline` → 共 75 组（离线 69 全绿 / 实网 6 跳过）；新增 `round15.test.mjs` 6 项（parseEarningsRows 映射/去重/非法日期/已披露口径、快照结构与体积、staticEarningsSymbol/Calendar 截断与升序、MCP 离线个股+区间+symbol 叠加区间、错误语义、17 工具文档/包清单/骨架复用契约），round4/7/9/11 工具数同步 17；在线实测：默认窗口（2026-12-19 ~ 2027-03-19）返回 1 条「奥精医疗 2026-12-31 2026年三季报 未披露」；离线 `symbol=贵州茅台 limit=4` 返回 4 期（首条 2026-09-30 三季报 预约/实际披露 2026-10-31）；AAPL / 坏日期 / from>to / 无快照标的均 `isError` 可读中文。
 - **同步文档**：`docs/API.md` 工具表/参数/示例、`mcp/README.md`（17 工具）、`skills/openfinlens/SKILL.md`（`## MCP tools (17)` + Earnings calendar 段 + 描述）、`AGENTS.md`、`README.md`、`docs/ARCHITECTURE.md`、`docs/TV-ROADMAP.md`、`mcp/package.json`（收录 `earnings-snapshot.json`）。
 - **下一轮候选**：公告与事件时间线（终端）；行业估值对比；verifier 第 3 轮报告修复。
+
+### Round 16 — 2026-12-19（get_stock_brief 补全公告与财报披露安排分项）
+- **精简/复用**：新增两个分项直接调用已有 `tGetAnnouncements` / `tGetEarningsCalendar`（实时优先 / 离线回退静态快照 / 分项自带 `via`/`stale`），不新增请求与解析逻辑；非 A 股保持 `null`。
+- **增强（MCP）**：`get_stock_brief` 新增 `announcements`（最近 5 条公告：`noticeDate`/`title`/`type` + `count`/`latestDate`）与 `earnings`（最近 4 期财报披露安排：`reportDate`/`reportName`/`appointDate`/`actualPublishDate`/`published` + `latestReportDate`/`latestReportName`）分项；离线/静态走 `staleParts` 记入 `meta.stale`，失败进 `errors` 不阻断其它分项；`meta.source` 补 `get_announcements + get_earnings_calendar`，note 说明分项口径。
+- **验证**：`node _test/run-all.mjs --offline` → 共 76 组（离线 70 全绿 / 实网 6 跳过；中途一次 insight.test 加密 K 线用例并行抖动，单跑与重跑均绿）；新增 `round16.test.mjs` 4 项（公告 5 条与快照一致、披露安排 4 期与快照一致、非 A 股全 null + 合规、文档契约），`round4.test.mjs` 11 项补断言；同步 `docs/API.md` 工具表/参数/示例、`mcp/README.md`、`skills/openfinlens/SKILL.md`、`AGENTS.md`。

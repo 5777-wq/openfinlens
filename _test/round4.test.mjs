@@ -224,6 +224,12 @@ await test('MCP get_stock_brief：17 工具注册 + 离线 A 股简报（行情/
   assert.ok(j.financials && j.financials.reportDate === '2026-09-30' && typeof j.financials.roe === 'number');
   assert.ok(j.valuation && j.valuation.via === 'static' && j.valuation.stale === true, 'A 股简报应含估值分项（离线回退静态快照）');
   assert.ok(typeof j.valuation.peStatic === 'number' && typeof j.valuation.totalMarketCapYi === 'number' && j.valuation.totalMarketCapYi > 100, '估值分项字段非法');
+  assert.ok(j.announcements && j.announcements.via === 'static' && j.announcements.stale === true, 'A 股简报应含公告分项');
+  assert.equal(j.announcements.count, 5);
+  assert.equal(j.announcements.rows[0].noticeDate, '2026-12-12');
+  assert.ok(j.earnings && j.earnings.via === 'static' && j.earnings.stale === true, 'A 股简报应含财报披露安排分项');
+  assert.equal(j.earnings.rows.length, 4);
+  assert.equal(j.earnings.latestReportName, '2026年三季报');
   assert.ok(Array.isArray(j.events));
   assert.equal(j.meta.stale, true, '财报走静态快照 → stale=true');
   assert.ok(j.meta.note.includes('滞后分项'));
@@ -238,6 +244,8 @@ await test('MCP get_stock_brief：非 A 股 financials=null；未知标的与缺
   assert.equal(j.market, 'us');
   assert.equal(j.financials, null);
   assert.equal(j.valuation, null, '非 A 股不应有估值分项');
+  assert.equal(j.announcements, null, '非 A 股不应有公告分项');
+  assert.equal(j.earnings, null, '非 A 股不应有财报披露安排分项');
   assert.ok(j.quote && j.kline);
   assert.ok(Array.isArray(j.events));
   const bad = await callTool('get_stock_brief', { symbol: '完全不存在XYZ' }, { offline: true });

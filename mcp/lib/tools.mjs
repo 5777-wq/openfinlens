@@ -786,6 +786,33 @@ async function tGetStockBrief(args, ctx) {
     } catch (e) { errors.push('valuation: ' + (e && e.message || e)); }
   }
 
+  let announcements = null;
+  let earnings = null;
+  if (entry.market === 'cn') {
+    try {
+      const ar = await tGetAnnouncements({ symbol: entry.symbol, limit: 5 }, ctx);
+      const annStale = !!(ar && ar.meta && ar.meta.stale);
+      if (annStale) staleParts.push('announcements');
+      announcements = {
+        count: ar.rows.length,
+        latestDate: ar.summary ? ar.summary.latestDate : null,
+        rows: ar.rows.map((r) => ({ noticeDate: r.noticeDate, title: r.title, type: r.type })),
+        via: ar.via || null, stale: annStale,
+      };
+    } catch (e) { errors.push('announcements: ' + (e && e.message || e)); }
+    try {
+      const er = await tGetEarningsCalendar({ symbol: entry.symbol, limit: 4 }, ctx);
+      const earnStale = !!(er && er.meta && er.meta.stale);
+      if (earnStale) staleParts.push('earnings');
+      earnings = {
+        latestReportDate: er.summary ? er.summary.latestReportDate : null,
+        latestReportName: er.summary ? er.summary.latestReportName : '',
+        rows: er.rows.map((r) => ({ reportDate: r.reportDate, reportName: r.reportName, appointDate: r.appointDate, actualPublishDate: r.actualPublishDate, published: r.published })),
+        via: er.via || null, stale: earnStale,
+      };
+    } catch (e) { errors.push('earnings: ' + (e && e.message || e)); }
+  }
+
   let events = [];
   let eventsAsOf = null;
   let eventsStale = false;
@@ -808,7 +835,7 @@ async function tGetStockBrief(args, ctx) {
       }));
   } catch (e) { errors.push('events: ' + (e && e.message || e)); }
 
-  if (!quote && !kline && !financials && !valuation && !events.length) {
+  if (!quote && !kline && !financials && !valuation && !announcements && !earnings && !events.length) {
     throw new Error('该标的没有任何可用数据：' + entry.symbol + (errors.length ? '（' + errors.join('；') + '）' : ''));
   }
   const asof = (quote && quote.quoteAt ? iso(quote.quoteAt) : null)
@@ -820,10 +847,10 @@ async function tGetStockBrief(args, ctx) {
       dataset: 'stock.brief',
       asof,
       generatedAt: nowIso(),
-      source: '组合：get_quotes + get_klines + get_financials + get_valuation + api/v1/events/global.json',
+      source: '组合：get_quotes + get_klines + get_financials + get_valuation + get_announcements + get_earnings_calendar + api/v1/events/global.json',
       stale,
       license: '公开行情、K 线与财报披露的客观摘要，仅用于信息展示与研究；不构成投资建议。',
-      note: '一页纸事实摘要：行情 + 近 ' + days + ' 个交易日 K 线统计 + A 股最新一期主要指标 + A 股估值快照（市值 / PE 动·静·TTM / PB / 换手率 / ROE）+ 相关全球事件（最多 5 条）。各分项自带 via/stale；缺失为 null，不补造，不判断贵贱。'
+      note: '一页纸事实摘要：行情 + 近 ' + days + ' 个交易日 K 线统计 + A 股最新一期主要指标 + A 股估值快照（市值 / PE 动·静·TTM / PB / 换手率 / ROE）+ 最近 5 条公告（披露日期/标题/分类）+ 最近 4 期财报披露安排（预约/实际披露日）+ 相关全球事件（最多 5 条）。各分项自带 via/stale；缺失为 null，不补造，不判断贵贱。'
         + (staleParts.length ? ' 滞后分项：' + staleParts.join('、') + '。' : '')
         + (errors.length ? ' 部分分项不可用：' + errors.join('；') + '。' : ''),
     },
@@ -835,6 +862,8 @@ async function tGetStockBrief(args, ctx) {
     kline: kline ? { ...kline, via: klineVia, stale: klineStale } : null,
     financials,
     valuation,
+    announcements,
+    earnings,
     events,
     errors,
   };
@@ -1346,7 +1375,7 @@ export const TOOLS = [
   },
   {
     name: 'get_stock_brief',
-    description: '个股一页纸事实简报（研究模板）：一次返回行情快照、近 N 个交易日 K 线统计（区间涨跌/最大回撤/年化波动/区间高低）、A 股最新一期财报主要指标、A 股估值快照（市值 / PE 动·静·TTM / PB / 换手率 / ROE）与相关全球事件；各分项标注 via/stale，缺失为 null。',
+    description: '个股一页纸事实简报（研究模板）：一次返回行情快照、近 N 个交易日 K 线统计（区间涨跌/最大回撤/年化波动/区间高低）、A 股最新一期财报主要指标、A 股估值快照（市值 / PE 动·静·TTM / PB / 换手率 / ROE）、最近 5 条公告、最近 4 期财报披露安排与相关全球事件；各分项标注 via/stale，缺失为 null。',
     inputSchema: {
       type: 'object',
       properties: {

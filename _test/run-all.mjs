@@ -82,6 +82,7 @@ const groups = [
   { file: 'round12.test.mjs', net: false },      // Round 12：详情页「估值快照」区块（data/valuation.json 轻量视图 + 6 格读数复用 finKpi）
   { file: 'round14.test.mjs', net: false },      // Round 14：verifier 第 2 轮复测修复 5 项（尾行对齐/币对正则/联动初始禁用/布局菜单收起/移动触控目标）
   { file: 'round15.test.mjs', net: false },      // Round 15：MCP 第 17 工具 get_earnings_calendar（A 股财报预约披露日历 + 静态快照回退）
+  { file: 'round16.test.mjs', net: false },      // Round 16：get_stock_brief 补全公告/财报披露安排分项（复用 get_announcements / get_earnings_calendar）
   { file: 'breadth.test.mjs', net: true },  // 结构断言为主，但取数需联网
   { file: 'detail.test.mjs', net: true },
   // 降级链拆两组：离线组（静态 JSON 源 + 缓存 + 诚实空态，零外网）进 CI；

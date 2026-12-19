@@ -135,7 +135,7 @@ Windows 的 `args` 写绝对路径并保留反斜杠转义，例如 `"D:\\57的v
 | `get_macro_series` | 世界银行年度宏观序列 |
 | `get_fund_profile` | 公募基金画像（费率、收益、净值、持仓） |
 | `get_financials` | A 股财报：主要指标 / 利润表 / 资产负债表 / 现金流量表（`statement` 切换；离线/失败回退静态快照） |
-| `get_stock_brief` | 个股一页纸事实简报（研究模板）：行情 + 近 N 日日 K 统计 + A 股最新一期财报指标 + A 股估值快照（市值/PE/PB/ROE）+ 相关全球事件；各分项自带 `via/stale` |
+| `get_stock_brief` | 个股一页纸事实简报（研究模板）：行情 + 近 N 日日 K 统计 + A 股最新一期财报指标 + 估值快照 + 最近 5 条公告 + 最近 4 期披露安排 + 相关全球事件；各分项自带 `via/stale` |
 | `get_money_flow` | A 股个股资金流日线：主力/超大单/大单/中单/小单净流入（元）与净占比、区间合计与极值日；离线/失败回退 `moneyflow-snapshot.json` |
 | `get_announcements` | A 股公告检索：最近 N 条公告的披露日期、标题与分类（默认 10，最多 20，可按 `since` 过滤）；离线/失败回退 `announcements-snapshot.json` |
 | `get_valuation` | A 股估值快照：总/流通市值、市盈率（动态/静态/TTM）、市净率、换手率、ROE、毛利率/净利率/负债率、营收/净利同比；离线/失败回退 `valuation-snapshot.json` |
