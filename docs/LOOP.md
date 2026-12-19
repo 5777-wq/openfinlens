@@ -35,8 +35,8 @@
 - [x] **M1 财报与基本面（第一阶段）**：新增 MCP `get_financials`（A 股主要财务指标：营收/净利/ROE/毛利率/净利率/资产负债率/EPS/每股净资产/每股经营现金流等，按报告期倒序）；同步 API 文档、Skill 与单测。
 - [x] **M1.2 财报扩展（三表 + 离线快照）**：`get_financials` 支持 `indicators/income/balance/cashflow`；28 只 A 股离线快照自动回退；银行/保险部分通用报表口径缺失时保持空/null。
 - [x] **M1.4 财报摘要三表页签（Round 6 完成）**：详情页「财报摘要」四页签（关键指标 / 利润表 / 资产负债表 / 现金流量表）；`data/financials-statements.json`（28 只 A 股 × 4 期 × 33 核心科目，100KB）空闲预取 + 首次点页签懒加载；`openDetail` 与报价/K 线并行预取 KPI 快照；`finKeyOf` 归一 `EM:1.600519` 搜索直达目标。
-- [ ] **M1.3 公告原文 / 财报日历**：公告检索（披露日期/标题/分类，MCP `get_announcements` + 离线快照，Round 9 完成）已补齐；公告正文与业绩日历仍待做。
-- [ ] **M2 估值与资金流**：PE/PB 分位、行业对比、主力/北向/龙虎榜查询工具与 Skill。（Round 7 已完成「资金流」MCP `get_money_flow` + 静态快照；Round 8 已接入终端详情页「资金流」页签 `data/moneyflow.json`；PE/PB 分位与北向仍待做）
+- [ ] **M1.3 公告原文 / 财报日历**：公告检索（披露日期/标题/分类，MCP `get_announcements` + 离线快照，Round 9）+ 财报预约披露日历（MCP `get_earnings_calendar` + 快照，Round 15）已完成；公告正文仍待做。
+- [ ] **M2 估值与资金流**：PE/PB 分位、行业对比、主力/北向/龙虎榜查询工具与 Skill。（Round 7 已完成「资金流」MCP `get_money_flow` + 静态快照；Round 8 已接入终端详情页「资金流」页签 `data/moneyflow.json`；Round 11 已完成估值快照 MCP `get_valuation`（PE 动/静/TTM、PB、市值、ROE）+ 静态快照；Round 12 已接入终端详情页「估值快照」区块 `data/valuation.json`；PE/PB 分位、行业对比与北向仍待做）
 - [ ] **M3 事件/公告时间轴**：统一事件查询 + 图表事件浮层/筛选（本轮已完成图表交互改版）。
 - [ ] **M4 宏观与利率/汇率/商品**：扩展 MCP 与 Skill 配方。
 - [x] **M5 研究模板（个股一页纸，本轮完成）**：MCP `get_stock_brief`（行情 + 近 N 日日 K 统计 + A 股最新一期财报指标 + 相关全球事件，分项带 via/stale）+ 终端详情页「财报摘要」区块（`data/financials.json`，28 只 A 股轻量快照）。行业简报/筛选器仍待做。
