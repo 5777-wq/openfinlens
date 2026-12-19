@@ -196,4 +196,4 @@
 - **同步**：`_test/round17.test.mjs` 3 项；round10/12/14 版本断言同步 `20261218n` / `ofl-v21`。
 - **遗留低级观察（记入 backlog，不阻塞）**：D3 移动端顶栏/二级页签之外部分密集控件高度 22–34px（一级导航 32px、筛选 chip 26–28px、输入框 32px、分享 22px 等）；D4 主站 `index.html` 未注册 Service Worker（离线壳仅 desktop.html 注册，TV-ROADMAP PWA 离线壳仍为未勾选待办）。
 - **验证**：`node _test/run-all.mjs --offline` → 共 77 组（离线 71 全绿 / 实网 6 跳过）。
-- **发布**：版本 bump `20261218n` / `ofl-v21`；【R17_DEPLOY】
+- **发布与线上核验**：版本 bump `20261218n` / `ofl-v21`；提交 `865e2ad` → `deploy-pages` run `50470313293` 成功；线上 HTTP/无头 Edge 核验（1440）：`index.html`/`bundle.css`/`bundle.js` 均为 `?v=20261218n`、`sw.js` 为 `ofl-v21`；持仓搜 BTCUSDT 下拉含 `.sr-hint`「币安币对（按回车选中）」且回车选中「已选 BTCUSDT，填数量后记账」；正常 1×1 联动 disabled、选 1×2 后菜单收起且联动 enabled/pressed=true/active、切回 1×1 恢复禁用；阻断 K 线源（web.ifzq.gtimg.cn / push2his）且预存 `gfd_multiLayoutV1="1x2"` 时 chartBox 为 `chart-box off`、无 canvas、联动 disabled/pressed=false/无 active、title「联动：K 线数据未加载，暂不可用」、布局 radio 仍回显 1x2；0 JS 异常。
