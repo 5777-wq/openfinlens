@@ -23,7 +23,7 @@
   <img src="docs/demo/openfinlens-demo.gif" alt="OpenFinLens 27 秒演示：全市场热力图、宁德时代详情与财报、全球事件地图、暗色/日光双主题" width="100%">
 </a>
 
-<sub><a href="docs/demo/openfinlens-demo.mp4">▶ 高清 MP4（1440×900 · 27 秒 · 含配乐）</a></sub>
+<sub><a href="docs/demo/openfinlens-demo.mp4">▶ 高清 MP4（1440×900 · 27 秒 · 配乐：Lily J「House 02」）</a></sub>
 
 </div>
 
