@@ -87,7 +87,7 @@ await test('staticValuation：与快照一致、未知与非 A 股返回 null', 
 });
 
 await test('MCP get_valuation：离线回退静态快照 + 亿元换算自洽 + 合规口径', async () => {
-  assert.equal(toolsMod.TOOLS.length, 16);
+  assert.equal(toolsMod.TOOLS.length, 17);
   const def = toolsMod.TOOLS.find((t) => t.name === 'get_valuation');
   assert.ok(def && def.inputSchema.required.includes('symbol'));
   const res = await toolsMod.callTool('get_valuation', { symbol: '贵州茅台' }, { offline: true });
@@ -124,18 +124,18 @@ await test('MCP get_valuation：非 A 股 / 缺参 / 无快照标的给出可读
   assert.ok(none.content[0].text.includes('静态快照'));
 });
 
-await test('契约同步：16 工具文档 / Skill / AGENTS / 包清单 / 采集脚本复用骨架', () => {
+await test('契约同步：17 工具文档 / Skill / AGENTS / 包清单 / 采集脚本复用骨架', () => {
   const docs = read('docs/API.md');
   const readme = read('mcp/README.md');
   const skill = read('skills/openfinlens/SKILL.md');
   const agents = read('AGENTS.md');
   assert.ok(docs.includes('| `get_valuation` |') && docs.includes('valuation（get_valuation）'));
-  assert.ok(readme.includes('16 个工具') && readme.includes('`get_valuation`'));
-  assert.ok(skill.includes('## MCP tools (16)') && skill.includes('### Valuation (`get_valuation`)'));
-  assert.ok(agents.includes('当前 MCP 工具 16 个') && agents.includes('get_valuation'));
-  assert.ok(read('README.md').includes('16 个 MCP 工具'));
-  assert.ok(read('docs/ARCHITECTURE.md').includes('16 个工具'));
-  assert.ok(read('docs/TV-ROADMAP.md').includes('16 个工具'));
+  assert.ok(readme.includes('17 个工具') && readme.includes('`get_valuation`'));
+  assert.ok(skill.includes('## MCP tools (17)') && skill.includes('### Valuation (`get_valuation`)'));
+  assert.ok(agents.includes('当前 MCP 工具 17 个') && agents.includes('get_valuation'));
+  assert.ok(read('README.md').includes('17 个 MCP 工具'));
+  assert.ok(read('docs/ARCHITECTURE.md').includes('17 个工具'));
+  assert.ok(read('docs/TV-ROADMAP.md').includes('17 个工具'));
   const pkg = JSON.parse(read('mcp/package.json'));
   assert.ok(pkg.files.includes('valuation-snapshot.json'), 'mcp/package.json 未收录估值快照');
   assert.ok(collectSrc.includes('collectUniverse') && collectSrc.includes('fetchValuation') && collectSrc.includes('valuation-snapshot.json'));

@@ -14,7 +14,7 @@ import {
   readEnvelope, slimMeta, universeSymbols,
   searchSymbols, resolveSymbol,
 } from './api-store.mjs';
-import { fetchQuotes, fetchKlines, fetchFundProfile, fetchFinancials, staticFinancials, fetchMoneyFlow, staticMoneyFlow, fetchAnnouncements, staticAnnouncements, selectAnnouncements, fetchValuation, staticValuation, cnFlowTarget } from './live-sources.mjs';
+import { fetchQuotes, fetchKlines, fetchFundProfile, fetchFinancials, staticFinancials, fetchMoneyFlow, staticMoneyFlow, fetchAnnouncements, staticAnnouncements, selectAnnouncements, fetchValuation, staticValuation, fetchEarningsCalendar, staticEarningsSymbol, staticEarningsCalendar, cnFlowTarget } from './live-sources.mjs';
 
 const CN_NUM = {
   type: 'integer',
@@ -1062,6 +1062,117 @@ async function tGetValuation(args, ctx) {
   };
 }
 
+/* ---------------- A 股财报预约披露日历（东财数据中心公开接口；实时失败/离线回退静态快照） ---------------- */
+function earningsFacts(rows) {
+  if (!Array.isArray(rows) || !rows.length) return null;
+  const published = rows.filter((r) => r.published).length;
+  const upcoming = rows.filter((r) => !r.published && r.appointDate).map((r) => r.appointDate).sort();
+  const latestReport = rows.slice().sort((a, b) => (a.reportDate < b.reportDate ? 1 : a.reportDate > b.reportDate ? -1 : 0))[0];
+  return {
+    count: rows.length,
+    publishedCount: published,
+    unpublishedCount: rows.length - published,
+    latestReportDate: latestReport ? latestReport.reportDate : null,
+    latestReportName: latestReport ? latestReport.reportName : '',
+    nextAppointDate: upcoming.length ? upcoming[0] : null,
+  };
+}
+
+function plusDays(day, n) {
+  const d = new Date(day + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+async function tGetEarningsCalendar(args, ctx) {
+  const rawSymbol = asStr(args.symbol);
+  let targetSymbol = '';
+  let entry = null;
+  if (rawSymbol) {
+    entry = resolveSymbol(rawSymbol);
+    targetSymbol = entry && entry.market === 'cn' ? entry.symbol : rawSymbol;
+    if (!cnFlowTarget(targetSymbol)) throw new Error('get_earnings_calendar 的 symbol 仅支持 A 股（sh/sz/bj + 6 位数字，或中文名 / 拼音首字母）');
+  }
+  const fromRaw = asStr(args.from);
+  const toRaw = asStr(args.to);
+  if (fromRaw && !validIsoDay(fromRaw)) throw new Error('from 需为 YYYY-MM-DD 日期（例如 2026-01-01）');
+  if (toRaw && !validIsoDay(toRaw)) throw new Error('to 需为 YYYY-MM-DD 日期（例如 2026-12-31）');
+  if (fromRaw && toRaw && fromRaw > toRaw) throw new Error('from 不能晚于 to');
+  if (!targetSymbol && !fromRaw && !toRaw) {
+    // 不传参 = 未来 90 天全市场预约披露
+  }
+  const limit = asInt(args.limit, 10, 1, 50);
+  const hasRange = !!(fromRaw || toRaw);
+  const mode = targetSymbol && !hasRange ? 'symbol' : 'calendar';
+  const today = nowIso().slice(0, 10);
+  let from = null;
+  let to = null;
+  if (mode === 'calendar') {
+    from = fromRaw || today;
+    to = toRaw || plusDays(from, 90);
+    if (from > to) throw new Error('from 不能晚于 to');
+  }
+  let got = null;
+  let liveErr = '';
+  const liveAllowed = !ctx.offline && asBool(args.live, true);
+  if (liveAllowed) {
+    try {
+      got = mode === 'symbol'
+        ? await fetchEarningsCalendar({ symbol: targetSymbol, limit, timeoutMs: ctx.timeoutMs })
+        : await fetchEarningsCalendar({ symbol: targetSymbol || null, from, to, limit, timeoutMs: ctx.timeoutMs });
+    } catch (e) {
+      liveErr = String(e && e.message || e);
+      if (liveErr.includes('仅支持 A 股')) throw new Error(liveErr);
+    }
+  } else {
+    liveErr = ctx.offline ? '离线模式：跳过实时抓取' : 'live=false：跳过实时抓取';
+  }
+  let fromStatic = false;
+  if (!got) {
+    fromStatic = true;
+    if (targetSymbol) {
+      const st = staticEarningsSymbol(targetSymbol, mode === 'symbol' ? limit : 20);
+      if (!st) throw new Error((liveErr || '实时财报日历接口不可用') + '；且该标的没有财报日历静态快照（离线快照仅覆盖 universe 内部分 A 股）');
+      got = st;
+    } else {
+      got = staticEarningsCalendar(from, to, limit);
+    }
+  }
+  let rows = Array.isArray(got.rows) ? got.rows.slice() : [];
+  if (targetSymbol && hasRange) rows = rows.filter((r) => r.appointDate && r.appointDate >= from && r.appointDate <= to);
+  rows = rows.slice(0, limit);
+  const facts = earningsFacts(rows);
+  const target = targetSymbol ? cnFlowTarget(targetSymbol) : null;
+  return {
+    ok: true,
+    meta: {
+      dataset: 'earnings.calendar',
+      asof: facts ? (facts.latestReportDate || facts.nextAppointDate || null) : null,
+      generatedAt: nowIso(),
+      source: fromStatic
+        ? 'OpenFinLens 财报日历静态快照（东方财富数据中心 RPT_PUBLIC_BS_APPOIN 离线副本）'
+        : '东方财富数据中心公开接口（RPT_PUBLIC_BS_APPOIN 预约披露时间）',
+      stale: fromStatic,
+      license: '公开披露时间安排（预约 / 实际披露日），仅用于信息展示与研究；不构成投资建议。',
+      note: 'A 股财报预约披露日历：' + (mode === 'symbol'
+        ? '个股最近报告期按报告期倒序'
+        : '按预约披露日升序（窗口 ' + from + ' ~ ' + to + '）')
+        + '，返回报告期、报告名、预约披露日、首次预约日、实际披露日与是否已披露（以实际披露日存在为准）。预约日为交易所披露安排，实际披露可能提前或延后，以公司公告为准；不构成投资建议。'
+        + (fromStatic ? ' 实时接口不可用' + (liveErr ? '（' + liveErr + '）' : '') + '，已回退静态快照。' : (liveErr ? ' 实时抓取异常：' + liveErr : '')),
+    },
+    mode,
+    symbol: targetSymbol || null,
+    code: target ? target.code : '',
+    name: (entry && entry.name) || (rows[0] && rows[0].name) || '',
+    via: fromStatic ? 'static' : 'live:eastmoney',
+    from: mode === 'calendar' ? from : null,
+    to: mode === 'calendar' ? to : null,
+    count: rows.length,
+    summary: facts,
+    rows,
+  };
+}
+
 /* ---------------- 工具清单（顺序即 tools/list 返回顺序） ---------------- */
 
 export const TOOLS = [
@@ -1288,6 +1399,21 @@ export const TOOLS = [
       additionalProperties: false,
     },
     handler: tGetValuation,
+  },
+  {
+    name: 'get_earnings_calendar',
+    description: 'A 股财报预约披露日历：按个股查最近报告期的预约/实际披露安排，或按日期窗口（from/to，默认今天起 90 天）查全市场预约披露（按预约披露日升序）；实时失败或离线自动回退静态快照。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        symbol: { type: 'string', description: '可选，A 股标的：sh600519 / 600519 / 贵州茅台 / gzmt；省略则按日期窗口查全市场预约披露' },
+        from: { type: 'string', description: '可选，预约披露日起始 YYYY-MM-DD（与 symbol 同用时按该范围过滤）' },
+        to: { type: 'string', description: '可选，预约披露日结束 YYYY-MM-DD' },
+        limit: { type: 'integer', minimum: 1, maximum: 50, default: 10, description: '返回条数上限，默认 10，范围 1~50' },
+      },
+      additionalProperties: false,
+    },
+    handler: tGetEarningsCalendar,
   },
 ];
 

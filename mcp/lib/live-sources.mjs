@@ -823,3 +823,111 @@ export function staticValuation(rawSymbol) {
     generatedAt: snap.generatedAt || null,
   };
 }
+
+
+/* ---------------- A 股财报预约披露日历（东财数据中心 RPT_PUBLIC_BS_APPOIN 公开接口） ----------------
+   每行：股票代码/简称、报告期（reportDate）、报告名称（2026年三季报）、预约披露日（appointDate）、
+   首次预约日（firstAppointDate）、实际披露日（actualPublishDate，未披露为 null）、是否已披露（published）。
+   是否已披露以「实际披露日存在」为唯一口径（东财 IS_PUBLISH 字段过滤不可靠，不采用）。 */
+function earnDay(v) {
+  if (!v) return null;
+  const s = String(v).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const d = new Date(s + 'T00:00:00Z');
+  return (!isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s) ? s : null;
+}
+
+export function parseEarningsRows(json) {
+  const list = json && json.result && Array.isArray(json.result.data) ? json.result.data : [];
+  const rows = [];
+  const seen = new Set();
+  for (const it of list) {
+    if (!it || !it.SECURITY_CODE) continue;
+    const reportDate = earnDay(it.REPORT_DATE);
+    if (!reportDate) continue;
+    const code = String(it.SECURITY_CODE);
+    const key = code + '|' + reportDate;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const actualPublishDate = earnDay(it.ACTUAL_PUBLISH_DATE);
+    rows.push({
+      code,
+      name: String(it.SECURITY_NAME_ABBR || ''),
+      reportDate,
+      reportName: String(it.REPORT_TYPE_NAME || '').replace(/\s+/g, ''),
+      appointDate: earnDay(it.APPOINT_PUBLISH_DATE),
+      firstAppointDate: earnDay(it.FIRST_APPOINT_DATE),
+      actualPublishDate,
+      published: !!actualPublishDate,
+      residualDays: typeof it.RESIDUAL_DAYS === 'number' && Number.isFinite(it.RESIDUAL_DAYS) ? it.RESIDUAL_DAYS : null,
+    });
+  }
+  return rows;
+}
+
+export async function fetchEarningsCalendar({ symbol = null, from = null, to = null, limit = 10, timeoutMs = 12000 } = {}) {
+  const target = symbol ? cnFlowTarget(symbol) : null;
+  if (symbol && !target) throw new Error('get_earnings_calendar 的 symbol 仅支持 A 股（sh/sz/bj + 6 位数字，或纯 6 位数字）');
+  const conds = [];
+  if (target) conds.push('(SECURITY_CODE="' + target.code + '")');
+  if (from) conds.push("(APPOINT_PUBLISH_DATE>='" + from + "')");
+  if (to) conds.push("(APPOINT_PUBLISH_DATE<='" + to + "')");
+  const sortByReport = !!(target && !from && !to);
+  const cap = Math.max(1, Math.min(50, Number(limit) || 10));
+  const url = 'https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_PUBLIC_BS_APPOIN&columns=ALL&pageNumber=1&pageSize=' + cap +
+    '&filter=' + encodeURIComponent(conds.join('')) +
+    '&sortColumns=' + (sortByReport ? 'REPORT_DATE' : 'APPOINT_PUBLISH_DATE') + '&sortTypes=' + (sortByReport ? -1 : 1);
+  const json = await fetchJsonTimed(url, { label: '财报日历', referer: 'https://data.eastmoney.com/', timeoutMs });
+  return {
+    rows: parseEarningsRows(json),
+    via: 'live:eastmoney',
+    symbol: target ? target.symbol : null,
+    code: target ? target.code : null,
+  };
+}
+
+let _earnSnapshot = null;
+
+export function loadEarningsSnapshot() {
+  if (_earnSnapshot) return _earnSnapshot;
+  try {
+    const fp = fileURLToPath(new URL('../earnings-snapshot.json', import.meta.url));
+    _earnSnapshot = JSON.parse(readFileSync(fp, 'utf8'));
+  } catch {
+    return null;
+  }
+  return _earnSnapshot;
+}
+
+export function staticEarningsSymbol(rawSymbol, limit = 8) {
+  const target = cnFlowTarget(rawSymbol);
+  if (!target) return null;
+  const snap = loadEarningsSnapshot();
+  const entry = snap && snap.symbols && snap.symbols[target.symbol];
+  if (!entry || !Array.isArray(entry.rows) || !entry.rows.length) return null;
+  return {
+    symbol: target.symbol, code: target.code, name: entry.name || '',
+    rows: entry.rows.slice(0, Math.max(1, Math.min(20, Number(limit) || 8))),
+    via: 'static', generatedAt: snap.generatedAt || null,
+  };
+}
+
+export function staticEarningsCalendar(from = null, to = null, limit = 10) {
+  const snap = loadEarningsSnapshot();
+  const src = (snap && snap.symbols) || {};
+  const rows = [];
+  for (const sym of Object.keys(src)) {
+    for (const r of ((src[sym] && src[sym].rows) || [])) {
+      if (!r || !r.appointDate) continue;
+      if (from && r.appointDate < from) continue;
+      if (to && r.appointDate > to) continue;
+      rows.push(r);
+    }
+  }
+  rows.sort((a, b) => (a.appointDate < b.appointDate ? -1 : a.appointDate > b.appointDate ? 1
+    : (a.code < b.code ? -1 : a.code > b.code ? 1 : 0)));
+  return {
+    rows: rows.slice(0, Math.max(1, Math.min(50, Number(limit) || 10))),
+    via: 'static', generatedAt: snap ? (snap.generatedAt || null) : null,
+  };
+}

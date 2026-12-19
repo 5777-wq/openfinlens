@@ -432,6 +432,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 | `get_money_flow` | A 股个股资金流日线：主力/超大单/大单/中单/小单净流入（元）与净占比（%）、区间合计与极值日；实时失败或离线自动回退静态快照 | `symbol`（必填，A 股）、`days?` |
 | `get_announcements` | A 股公告检索：最近 N 条公告的披露日期、标题与分类（按披露日期倒序，可按起始日期过滤）；实时失败或离线自动回退静态快照 | `symbol`（必填，A 股）、`limit?`、`since?` |
 | `get_valuation` | A 股估值快照：总/流通市值、市盈率（动态/静态/TTM）、市净率、换手率、ROE、毛利率/净利率/资产负债率、营收/净利同比；实时失败或离线自动回退静态快照 | `symbol`（必填，A 股） |
+| `get_earnings_calendar` | A 股财报预约披露日历：按个股查最近报告期的预约/实际披露安排，或按日期窗口查全市场预约披露（按预约披露日升序）；实时失败或离线自动回退静态快照 | `symbol?`、`from?`、`to?`、`limit?` |
 
 ### 5.1 参数细节
 
@@ -445,6 +446,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 - **money flow（get_money_flow）**：`days` 默认 20（范围 5~120），按日期升序返回最近 N 个交易日：`date`、`close`、`changePct`、`mainNet` / `superLargeNet` / `largeNet` / `mediumNet` / `smallNet`（净流入，单位人民币元，正=净流入、负=净流出）及各自 `*Pct` 净占比（%）；`summary` 给区间 `mainNetSum`（及 `mainNetSumYi` 亿元）、`positiveDays` / `negativeDays`、`maxInflowDay` / `maxOutflowDay`。目前仅支持 A 股（`sh/sz/bj` + 6 位或中文名/拼音）；实时失败或 `--offline` 自动回退 `mcp/moneyflow-snapshot.json`（universe 内 28 只 A 股 × 最近 20 个交易日，`via=static`、`meta.stale=true`）。资金流为行情软件按成交单金额的分类统计，不代表真实交易者身份。
 - **announcement search（get_announcements）**：`limit` 默认 10（范围 1~20），按披露日期倒序返回 `noticeDate` / `title` / `type`；`since`（`YYYY-MM-DD`）只保留披露日期不早于该日的条目（先过滤再按 `limit` 截取；实时带 `since` 会把抓取窗口扩到最多 20 条，静态快照仅覆盖最近 10 条）。`summary` 给 `count` / `latestDate` / `latestTitle` / `earliestDate` / `typeCount` / `byType`。目前仅支持 A 股（`sh/sz/bj` + 6 位或中文名/拼音）；实时失败或 `--offline` 自动回退 `mcp/announcements-snapshot.json`（universe 内 28 只 A 股各最近 10 条，`via=static`、`meta.stale=true`）。仅收录公告标题索引（披露日期/标题/分类），不含正文与链接；公告标题为原始披露文本的事实性摘录，不构成投资建议。
 - **valuation（get_valuation）**：目前仅支持 A 股（`sh/sz/bj` + 6 位或中文名/拼音）。返回 `price`、`totalMarketCap` / `floatMarketCap`（元，另给 `totalMarketCapYi` / `floatMarketCapYi` 亿元）、`peDynamic`（动态：最新报告期年化）/ `peStatic`（静态：最近年报）/ `peTtm`（TTM：最近四个季度）、`pb`、`turnoverPct`、`roe`、`grossMargin` / `netMargin` / `debtRatio`、`revenueYoY` / `netProfitYoY`；百分比字段为百分点数值（如 24.47 = 24.47%），亏损股 PE 可为负或 null，缺失值为 null（不补 0）。实时源为东财公开行情接口 `push2.eastmoney.com/api/qt/stock/get`；实时失败或 `--offline` 自动回退 `mcp/valuation-snapshot.json`（universe 内 28 只 A 股，`via=static`、`meta.stale=true`）。
+- **earnings calendar（get_earnings_calendar）**：`symbol` 可选（仅 A 股）；不传 `symbol`（或传 `from`/`to`）走日历模式：按 `appointDate`（预约披露日）升序返回，`from`/`to` 为 `YYYY-MM-DD` 预约披露日窗口，缺省为「今天起 90 天」。`limit` 默认 10（范围 1~50）。每行：`code`、`name`、`reportDate`（报告期）、`reportName`（如「2026年三季报」）、`appointDate`（预约披露日）、`firstAppointDate`（首次预约日）、`actualPublishDate`（实际披露日，未披露为 null）、`published`（以实际披露日存在为准）、`residualDays`；`summary` 给 `count` / `publishedCount` / `unpublishedCount` / `latestReportDate` / `latestReportName` / `nextAppointDate`。实时源为东财数据中心 `datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_PUBLIC_BS_APPOIN`；实时失败或 `--offline` 自动回退 `mcp/earnings-snapshot.json`（universe 内 28 只 A 股 × 最近 8 个报告期，`via=static`、`meta.stale=true`）。预约日为交易所披露安排，实际披露可能提前或延后，以公司公告为准。
 - **limit**：每个工具有自己的上限（最大 400/200/100 不等），超出会被收敛到上限。
 
 ### 5.2 JSON-RPC 示例
@@ -527,6 +529,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 | "贵州茅台最近主力资金是流入还是流出？" | `get_money_flow({symbol:"sh600519", days:20})`：看 `summary.mainNetSumYi`、`positiveDays` 与逐日 `rows[].mainNet`，只报数不下结论 |
 | "贵州茅台最近发了哪些公告？" | `get_announcements({symbol:"sh600519", limit:10})`：按披露日期倒序列出 `rows[].noticeDate` / `title` / `type`，只列事实不解读 |
 | "贵州茅台现在估值贵不贵？" | `get_valuation({symbol:"sh600519"})`：看 `peTtm` / `peStatic` / `pb` / `totalMarketCapYi`，只陈述估值事实，不判断贵贱、不给买卖建议 |
+| "贵州茅台什么时候披露下一份财报？" | `get_earnings_calendar({symbol:"sh600519"})`：看 `rows[].reportName` / `appointDate` / `actualPublishDate` / `published`，只报披露安排，不预测业绩 |
 
 通用原则：
 

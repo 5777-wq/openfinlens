@@ -16,7 +16,7 @@ mcp/
   package.json            type=module，bin 指向 server.mjs
   lib/
     rpc.mjs               JSON-RPC 2.0 协议层
-    tools.mjs             16 个工具的定义与实现
+    tools.mjs             17 个工具的定义与实现
     api-store.mjs         读静态 API、统一信封校验、标的模糊匹配
     live-sources.mjs      实时行情/K线/基金画像（经 vm 复用 js/sources/*.js）
     window-env.mjs        用 vm + 假 window 加载前端模块
@@ -139,6 +139,7 @@ Windows 的 `args` 写绝对路径并保留反斜杠转义，例如 `"D:\\57的v
 | `get_money_flow` | A 股个股资金流日线：主力/超大单/大单/中单/小单净流入（元）与净占比、区间合计与极值日；离线/失败回退 `moneyflow-snapshot.json` |
 | `get_announcements` | A 股公告检索：最近 N 条公告的披露日期、标题与分类（默认 10，最多 20，可按 `since` 过滤）；离线/失败回退 `announcements-snapshot.json` |
 | `get_valuation` | A 股估值快照：总/流通市值、市盈率（动态/静态/TTM）、市净率、换手率、ROE、毛利率/净利率/负债率、营收/净利同比；离线/失败回退 `valuation-snapshot.json` |
+| `get_earnings_calendar` | A 股财报预约披露日历：个股最近报告期安排，或日期窗口全市场预约披露（升序）；离线/失败回退 `earnings-snapshot.json` |
 
 每个工具都有中文 `description` 与 JSON Schema `inputSchema`；`tools/call` 返回 `content: [{type:"text", text:"<JSON>"}]`。参数错误、未识别标的、离线不可用等情况返回 `isError: true`，文本里是可读的中文错误信息，不会抛异常栈。
 
@@ -151,7 +152,7 @@ Windows 的 `args` 写绝对路径并保留反斜杠转义，例如 `"D:\\57的v
 1. `list_datasets`：确认有哪些数据、哪些已经 stale；
 2. `get_manifest({dataset:"..."})`：看字段名、单位与样例；
 3. `search_symbols({query:"茅台"})`：把用户口语解析成标准 `symbol`；
-4. 按问题选数据工具：行情 `get_quotes`、走势 `get_klines`、事件 `get_events`、概率 `get_prediction_markets`、持仓 `get_institution_holdings`、宏观 `get_macro_series`、基金 `get_fund_profile`、A 股财报 `get_financials`（`statement=indicators|income|balance|cashflow`）；一页纸个股简报用 `get_stock_brief`（组合现有工具与静态快照，分项标注 via/stale）；A 股资金流用 `get_money_flow`（主力/超大单/大单/中单/小单净流入与占比，离线回退静态快照）；A 股公告用 `get_announcements`（披露日期/标题/分类，离线回退静态快照）；A 股估值用 `get_valuation`（市值/PE 动·静·TTM/PB/ROE，离线回退静态快照）。
+4. 按问题选数据工具：行情 `get_quotes`、走势 `get_klines`、事件 `get_events`、概率 `get_prediction_markets`、持仓 `get_institution_holdings`、宏观 `get_macro_series`、基金 `get_fund_profile`、A 股财报 `get_financials`（`statement=indicators|income|balance|cashflow`）；一页纸个股简报用 `get_stock_brief`（组合现有工具与静态快照，分项标注 via/stale）；A 股资金流用 `get_money_flow`（主力/超大单/大单/中单/小单净流入与占比，离线回退静态快照）；A 股公告用 `get_announcements`（披露日期/标题/分类，离线回退静态快照）；A 股估值用 `get_valuation`（市值/PE 动·静·TTM/PB/ROE，离线回退静态快照）；财报预约披露日用 `get_earnings_calendar`（个股报告期安排或日期窗口预约披露，离线回退静态快照）。
 
 回答用户时请把 `meta.asof` 与 `meta.stale` 一并考虑：`stale=true` 表示数据滞后或已降级，应主动说明，不要当成实时数据。
 

@@ -1,13 +1,13 @@
 ---
 name: openfinlens
-description: Query OpenFinLens financial market data through its zero-dependency MCP server or static REST snapshots — quotes, OHLC klines, one-page stock briefs, global events, prediction-market probabilities, 13F/factor-ETF/fund holdings, World Bank macro series, Chinese mutual fund profiles, A-share financial reports (key indicators, income statement, balance sheet, cash flow), A-share money flow, A-share valuation multiples (market cap / PE / PB / ROE), and A-share company announcements (dates/titles/types). Use when a user asks about market data, A/HK/US/crypto prices, a single-stock fact summary, technical context, macro data, filings/holdings, fund profiles, A-share financial reports, company announcements, or valuation multiples.
+description: Query OpenFinLens financial market data through its zero-dependency MCP server or static REST snapshots — quotes, OHLC klines, one-page stock briefs, global events, prediction-market probabilities, 13F/factor-ETF/fund holdings, World Bank macro series, Chinese mutual fund profiles, A-share financial reports (key indicators, income statement, balance sheet, cash flow), A-share money flow, A-share valuation multiples (market cap / PE / PB / ROE), A-share company announcements (dates/titles/types), and A-share earnings disclosure schedules. Use when a user asks about market data, A/HK/US/crypto prices, a single-stock fact summary, technical context, macro data, filings/holdings, fund profiles, A-share financial reports, company announcements, valuation multiples, or earnings disclosure schedules.
 ---
 
 # OpenFinLens Financial Data Skill
 
 Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, zero third-party dependencies, read-only.
 
-## MCP tools (16)
+## MCP tools (17)
 
 | User question | MCP tool | Key arguments |
 | --- | --- | --- |
@@ -26,6 +26,7 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 | A-share daily money flow (main / super-large / large / medium / small net inflow in CNY + net ratios, window summary) | `get_money_flow` | `symbol` (required, A-share), `days?` (5–120, default 20) |
 | A-share company announcements (disclosure date, title, category) | `get_announcements` | `symbol` (required, A-share), `limit?` (1–20, default 10), `since?` (YYYY-MM-DD) |
 | A-share valuation snapshot (market cap, PE dynamic/static/TTM, PB, turnover, ROE, margins, debt ratio, YoY) | `get_valuation` | `symbol` (required, A-share) |
+| A-share earnings disclosure calendar (appointment/actual publish dates per report period, or market-wide window) | `get_earnings_calendar` | `symbol?` (A-share), `from?`, `to?` (YYYY-MM-DD), `limit?` (1–50, default 10) |
 
 ### Financial reports (`get_financials`)
 - Covers **A-shares only**: `sh600519`, `600519`, `sz000001`, `bj...`, or Chinese name / pinyin resolved via the symbol universe.
@@ -35,7 +36,7 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
   - `balance` (资产负债表, max 8): total assets/liabilities/equity, parent equity, current/non-current assets & liabilities, cash, receivables, inventory, fixed assets, CIP, intangibles, goodwill, debt, payables, plus derived `debtRatio` (%).
   - `cashflow` (现金流量表, max 8): sales cash, operating/investing/financing inflow/outflow/net cash, capex, debt repayment, dividends/interest paid, FX effect, cash net increase/begin/end, plus derived `freeCashFlow`.
 - Missing fields are `null` (never fabricated). Monetary amounts are CNY yuan; ratios/YoY are percent numbers (e.g. `24.47` = 24.47%). Bank/insurer statements may lack generic line items and return empty/missing values honestly.
-- Live public Eastmoney source. Offline or when live fails, the tool automatically falls back to the bundled `mcp/financials-snapshot.json` (28 A-shares from the universe, 4 periods, `via=static`, `meta.stale=true`). Other symbols need network. Announcements are covered by `get_announcements`; the earnings calendar is not included yet — do not invent it.
+- Live public Eastmoney source. Offline or when live fails, the tool automatically falls back to the bundled `mcp/financials-snapshot.json` (28 A-shares from the universe, 4 periods, `via=static`, `meta.stale=true`). Other symbols need network. Announcements are covered by `get_announcements` and disclosure schedules by `get_earnings_calendar`; announcement full text is not included — do not invent it.
 
 ### One-page brief (`get_stock_brief`)
 - Composes existing tools and static snapshots only (no extra external endpoint): quote (live first, static fallback), daily kline facts over `days` (`returnPct`, `maxDrawdownPct`, `volatilityAnnualPct`, `high`, `low`), latest A-share `financials` and A-share `valuation` snapshot (market cap, PE dynamic/static/TTM, PB, turnover, ROE — for `market=cn` only), and up to 5 related global `events`.
@@ -60,6 +61,12 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 - Loss-making companies may have negative or null PE; missing values are null (never fabricated, never zero-filled).
 - Live public Eastmoney quote endpoint (`push2.eastmoney.com/api/qt/stock/get`); offline or on failure falls back to the bundled `mcp/valuation-snapshot.json` (28 A-shares from the universe, `via=static`, `meta.stale=true`).
 - Report the multiples as facts only; never call a stock cheap or expensive, never give buy/sell advice.
+
+### Earnings calendar (`get_earnings_calendar`)
+- `symbol` (optional, A-share only): returns that company's latest report periods sorted by `reportDate` descending. Omit `symbol` (or pass `from`/`to`) for calendar mode: rows sorted by `appointDate` ascending inside a disclosure-date window (`from`/`to` as YYYY-MM-DD; default today through +90 days when omitted). `limit` defaults to 10 (1–50).
+- Each row: `code`, `name`, `reportDate`, `reportName` (e.g. 2026年三季报), `appointDate` (scheduled disclosure date), `firstAppointDate`, `actualPublishDate` (null if not yet disclosed), `published` (true only when an actual publish date exists), `residualDays`. `summary`: `count`, `publishedCount`, `unpublishedCount`, `latestReportDate`, `latestReportName`, `nextAppointDate`.
+- Live public Eastmoney data-center endpoint (`RPT_PUBLIC_BS_APPOIN`); offline or on failure falls back to the bundled `mcp/earnings-snapshot.json` (28 A-shares × latest 8 report periods, `via=static`, `meta.stale=true`).
+- Scheduled dates are exchange disclosure arrangements; actual disclosure may be earlier or later. Report the schedule as facts only; never forecast results or give buy/sell advice.
 
 ## Running the MCP server
 
