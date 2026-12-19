@@ -87,9 +87,13 @@ await test('详情页三表页签接线：懒加载 + 竞态守卫 + 页面委�
   assert.ok(sw.includes('state.detail !== t'), '三表加载缺少切标的竞态守卫');
   assert.ok(sw.includes('host.isConnected'), '三表加载缺少离开详情守卫');
   assert.ok(sw.includes("getAttribute('data-ready') === '1'"), '已加载的三表页签不应重复拉取');
+  assert.ok(appJs.includes('aria-controls="finpane-'), '页签需 aria-controls 指向对应面板');
+  assert.ok(appJs.includes('aria-labelledby="fintab-'), '面板需 aria-labelledby 回指页签');
+  assert.ok(sw.includes("setAttribute('tabindex', on ? '0' : '-1')"), '页签需 roving tabindex');
   const bind = appJs.slice(appJs.indexOf('function bindFinTabs'), appJs.indexOf('async function loadDetailFinancials'));
   assert.ok(bind.includes("getElementById('view-detail')") && bind.includes("closest('[data-fintab]')"), '需在 #view-detail 上做页签事件委托');
   assert.ok(appJs.includes('bindFinTabs();'), 'loadDetailFinancials 未调用 bindFinTabs');
+  assert.ok(appJs.includes('requestIdleCallback') && appJs.includes('void ensureFinStatements();'), '财报 KPI 渲染后需空闲预取三表快照（页签点击近即时）');
   const od = appJs.slice(appJs.indexOf('async function openDetail'), appJs.indexOf('async function refreshDetailQuote'));
   assert.ok(/if \(finKeyOf\(target\) && !finViewCache\) void ensureFinView\(\);/.test(od), 'openDetail 需在报价/K线并行前预取财报快照');
   // 搜索直达详情的 A 股目标 symbol 是 EM:<mkt>.<code> 形态：财报键必须能归一，否则搜「茅台」进详情看不到财报摘要

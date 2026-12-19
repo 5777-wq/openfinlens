@@ -638,14 +638,14 @@ els.table.innerHTML=`<div class="prow-head" aria-hidden="true">
       </div>`+val.rows.map(r=>{const h=r.holding;return`<div class="prow" data-porthold="${escapeHTML(h.id)}" tabindex="0" role="button"
           aria-label="${escapeHTML(h.name)} 市值 ${r.value === null ? '未知' : fmt(r.value, 2)}">
         <span class="pr-name">${escapeHTML(h.name)}<span class="pr-code num">${escapeHTML(h.code || h.symbol)}</span></span>
-        <span class="num">${r.currency === 'USD' ? '$' : r.currency === 'HKD' ? 'HK$' : '¥'}${fmt(r.price, 2)}</span>
-        <span class="num ${pctCls(r.changePct)}">${fmtPct(r.changePct)}</span>
-        <span class="num">${fmtShares(r.holding.shares)}</span>
-        <span class="num">${r.holding.cost === null || r.holding.cost === undefined ? '--' : fmt(r.holding.cost, 2)}</span>
-        <span class="num">${r.value === null ? '--' : curLabel(r.currency) + fmt(r.value, r.value >= 10000 ? 0 : 2)}</span>
-        <span class="num ${pctCls(r.pnl)}">${r.pnl === null ? '--'
+        <span class="num" data-label="现价">${r.currency === 'USD' ? '$' : r.currency === 'HKD' ? 'HK$' : '¥'}${fmt(r.price, 2)}</span>
+        <span class="num ${pctCls(r.changePct)}" data-label="当日">${fmtPct(r.changePct)}</span>
+        <span class="num" data-label="数量">${fmtShares(r.holding.shares)}</span>
+        <span class="num" data-label="成本价">${r.holding.cost === null || r.holding.cost === undefined ? '--' : fmt(r.holding.cost, 2)}</span>
+        <span class="num" data-label="市值">${r.value === null ? '--' : curLabel(r.currency) + fmt(r.value, r.value >= 10000 ? 0 : 2)}</span>
+        <span class="num ${pctCls(r.pnl)}" data-label="持仓盈亏">${r.pnl === null ? '--'
           : `${curLabel(r.currency)}${fmt(r.pnl, 2)}<i>(${fmtPct(r.pnlPct)})</i>`}</span>
-        <span class="num ${pctCls(r.dayPnl)}">${r.dayPnl === null ? '--' : curLabel(r.currency) + fmt(r.dayPnl, 2)}</span>
+        <span class="num ${pctCls(r.dayPnl)}" data-label="当日盈亏">${r.dayPnl === null ? '--' : curLabel(r.currency) + fmt(r.dayPnl, 2)}</span>
         <span class="pr-ops">
           <button class="pill pr-op" data-portedit="${escapeHTML(h.id)}">编辑</button>
           <button class="pill pr-op danger" data-portdel="${escapeHTML(h.id)}">删除</button>

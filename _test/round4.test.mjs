@@ -194,7 +194,8 @@ await test('详情页财报摘要接线：ensureFinView / financialBlockHTML / l
   assert.ok(app.includes('async function loadDetailFinancials(t)') && app.includes("fetch('data/financials.json', { cache: 'no-store' })"));
   assert.ok(app.includes('function financialBlockHTML(name, rec)') && app.includes('财报摘要 · 「'));
   assert.ok(app.includes('id="detailFin"') && app.includes('void loadDetailFinancials(t);'), 'loadTechnical 需挂 #detailFin 并异步补齐');
-  assert.ok(app.includes('if (!/^(sh|sz|bj)\\d{6}$/.test(key)) return;'), '仅 A 股拉取财报快照');
+  assert.ok(app.includes('function finKeyOf(t)') && app.includes('/^(sh|sz|bj)\\d{6}$/'), '仅 A 股拉取财报快照（finKeyOf 归一 sh/sz/bj 与 EM:secid，Round 6）');
+  assert.ok(app.includes('const key = finKeyOf(t);') && app.includes('if (!key) return;'), '仅 A 股拉取财报快照（非 A 股 key 为空直接返回）');
   assert.ok(app.includes('if (state.detail !== t) return;'), 'await 后竞态守卫');
   assert.ok(panelCss.includes('.fin-block {') && panelCss.includes('.fin-block .tech-hint {'));
   // 顺带修复：主题切换时图表包装 API 也要重读主题（旧实现只认底层实例，换肤后图表停在旧底色）

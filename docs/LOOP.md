@@ -34,6 +34,7 @@
 
 - [x] **M1 财报与基本面（第一阶段）**：新增 MCP `get_financials`（A 股主要财务指标：营收/净利/ROE/毛利率/净利率/资产负债率/EPS/每股净资产/每股经营现金流等，按报告期倒序）；同步 API 文档、Skill 与单测。
 - [x] **M1.2 财报扩展（三表 + 离线快照）**：`get_financials` 支持 `indicators/income/balance/cashflow`；28 只 A 股离线快照自动回退；银行/保险部分通用报表口径缺失时保持空/null。
+- [x] **M1.4 财报摘要三表页签（Round 6 完成）**：详情页「财报摘要」四页签（关键指标 / 利润表 / 资产负债表 / 现金流量表）；`data/financials-statements.json`（28 只 A 股 × 4 期 × 33 核心科目，100KB）空闲预取 + 首次点页签懒加载；`openDetail` 与报价/K 线并行预取 KPI 快照；`finKeyOf` 归一 `EM:1.600519` 搜索直达目标。
 - [ ] **M1.3 公告原文 / 财报日历**：公告检索与业绩日历（下一轮候选）。
 - [ ] **M2 估值与资金流**：PE/PB 分位、行业对比、主力/北向/龙虎榜查询工具与 Skill。
 - [ ] **M3 事件/公告时间轴**：统一事件查询 + 图表事件浮层/筛选（本轮已完成图表交互改版）。
@@ -75,4 +76,28 @@
 - **验证**：`node _test/run-all.mjs --offline` → 共 64 组（离线 58 全绿 / 实网 6 跳过）；`round4.test.mjs` 11 项通过（含临时夹具实跑 build-api 缺源/无旧快照/13F 缺失 ETF 更新、manifest/health 自洽）；在线 `get_stock_brief` 实测 `sh600519`（live 行情/K线/财报，0 errors）与 `usAAPL`（financials=null）；无头 Edge 实测 A 股详情显示财报摘要（6 格、标题「贵州茅台」）、日光下图表正确重绘（浅色底）、美股详情无该区块、移动 390 无横向溢出、0 JS 异常；截图 `_qa/round4-*.png`。
 - **发布与线上核验**：提交 `5bdd428` → `deploy-pages` run `50446886529` 成功；线上 HTTP 版本 `20261218f` / `ofl-v13`，bundle 含 `loadDetailFinancials`/`fin-block`/`retheme` 包装修复，`data/financials.json` 可直接读取（32,156 bytes）且 data 分支产物未覆盖它；线上无头 Edge 实测 `#symbol=sh600519` 出现「财报摘要 · 「贵州茅台」」6 格 + 三季报日期 + 近 4 期营收同比，日光模式下图表正确切成浅色底，`#symbol=usAAPL` 无该区块，0 JS 异常、无横向溢出；截图 `_qa/round4-live-*.png`。
 - **下一轮候选**：M1.3 公告/财报日历；M2 估值与资金流（PE/PB 分位/北向/主力）；财报摘要扩展三表切换 + 提前到 openDetail 并行渲染（不依赖 K 线取数完成）；观察 data 分支真实失败场景下的 build-api 合并表现。
+
+### Round 5 — 2026-12-18/19（UI 排版对称性整修）
+- **精简**：删除 `style.css` 里泄漏到所有 `.bd-cell` 网格的 `padding-left:0`（`:first-child` / `:nth-child(3)` 两条旧规则）；`#heatReset[hidden]` 从「visibility 占位」改回 `display:none`（不再在工具条右端留 80px 死空）；持仓页初始「—」状态位删除；对比页嵌在 `.cmp-seg/.cmp-quick` 里的「下划线文字 tab」与直接子级「描边按钮」两套皮肤合并成一套方钮规则。
+- **修复主线（子智能体三轮排版审计 → 逐条根因修复）**：
+  - 详情页头部拆三段分组（`.detail-title / .detail-quote / .detail-links`），390px 排成「返回 | 名称+代码 | 星标」「现价+涨跌」「科普/百科链接」三行、星标固定右上；`.detail-price` 不再自己 `margin-left:auto`。
+  - 财报摘要 6 格：`.tech-kpi` 的 3 列规则圈进 `@media (min-width:861px)`（旧桌面规则在窄屏 2 列里抹掉第 4 格左边框），所有格 `padding-left:16px` 一致。
+  - `.section-head .section-sub` 由 `flex:1 1 auto` 改 `flex:0 1 auto`（期权「源不可用」/持仓「—」不再停在行中段，细线铺到右端）；`:empty` 隐藏；折叠加 `data-fold` 头窄屏箭头 `order:1` 留在标题行、副标题 `order:2` 独占第二行。
+  - 对比页控件重排：7 组控件统一 `.cmp-ctl-row`（桌面横排 / ≤640「40px 标签列 + 控件列」两列网格：视图/区间/粒度/归一/起点/坐标），分段与快捷区间每行等宽铺满，预设 7 枚 3 列铺满（末枚跨整行），chips 每行铺满，日期两列等宽；搜索状态贴右（去掉 `.cmp-retry` 的 auto 外边距）；placeholder 缩短到 390px 不截断。
+  - 持仓页：`.port-curve-wrap canvas[hidden]{display:none}`（空持仓不再有 596px 隐形画布）、`#portCurveSec` 补 24px 上边距、`.port-search .search-input{width:100%}`（搜索框不再缩在 928px wrapper 左端 200px）、工具条控件统一 32px 高、`.heat-toolbar > .pill[hidden]` 真正隐藏（「取消编辑」不再常驻）、`.tool-status:empty` 隐藏、`.port-addbar` 窄屏搜索独占行 + 数量/成本/记一笔同排；空态文案缩短。
+  - 宏观：`.mac-chips` 固定 6 轨（6 张全球股指卡铺满整行，加密 2 卡同轨宽）、`.mac-sig-grid` auto-fit（5 张读数卡均摊）、`macSigSub` 无读数留空。
+  - 美股信号：≤640 改为卡片行（`☆ 代码 / 价格`、`名称 / 涨跌`、`RSI+温度条 / 短中长通道点`，次要列高特异性隐藏）；`.ussig-chips` 占满整行让「复制摘要/导出 CSV」贴右缘，导出按钮改方角 `--r-sm` 与筛选 chip 同形。
+  - 行情/图表：A 股 `.qrow` 列宽改为 `minmax(180px,1.35fr) repeat(3,minmax(96px,.7fr)) minmax(112px,.9fr) 32px`（名称与「现价」之间不再空 830px）；详情 `.k-legend` 窄屏让出 64px 价格轴宽；K 线 `rightPriceScale.scaleMargins {top:.08,bottom:.08}`（顶部刻度不再裁半截）；`#view-detail .pill[aria-pressed="true"]` 纳入选中态（联动手动开启不再灰着）；画线字形按钮加静止 `--border-soft` 描边；`#syncToggle` 联动。
+  - 事件/预测：`.pm-out-p` 定宽 44px、`.pm-chg` 定宽 48px（无 24h 变化的档位也输出空占位，整卡百分比右缘对齐；rest 行同样占位）；`.pm-ov-leg { width:100%; justify-content:space-between }`（总览图例铺满整卡）；详情科普块去底边（不再与页脚夹出 49px 空带）。
+  - 其他：窄屏一级/二级导航 `justify-content:space-between` 两端铺满；`.page-sub` `text-wrap:pretty` + `.nowrap`（`抓取 13:54` 不断开、`本机浏览器` 不拆词）；`.cardWall` 分组计数 `flex:0 0 auto` 回标题行；产业链 `.crow` 窄屏两行表（`no name avg arrow / no mix mix arrow`，隐藏领涨领跌与热度条）；热力工具条成对按钮窄屏半行等宽；`#cmpInput` 提示缩短；「+ 对比」改名「加入对比」；对比图横轴 `tickMarkFormatter`：跨度 >2 年只显示 `YYYY年`（不再混入孤立的「2月」）；`Charts.ensureVendor` 暴露 + 对比页冷启动自拉轻量图表库后重画（此前只有进过详情才会出图）。
+- **验证**：`node _test/run-all.mjs --offline` → 共 65 组（离线 59 全绿 / 实网 6 跳过）；新增 `round5.test.mjs` 14 项通过；无头 Edge 本地 390/1440 全视图 0 溢出 0 异常（含财报格 padding 实测 16px、期权头副标题贴右 1361–1408、骨架失败空态单行 `.gcell`）；线上 `bbfc7e3` → `deploy-pages` run `50452511571` 成功，线上版本 `20261218g` / `ofl-v14`；线上复拍桌面/移动全视图 0 溢出 0 异常（移动事件总览图例均摊、档位 % 竖线对齐、移动热力工具条等）。截图 `_qa/r5t-*.png`、`_qa/live-*.png`。
+- **有意保留/暂缓**：事件卡同排等高留白（保留等高底边）；K 线主图与成交量副图之间天然带 lightweight-charts v4 主图时间轴（共享底轴需自绘刻度，留作后续）；线上无头环境遇到腾讯 K 线 `web.ifzq.gtimg.cn` CORS 与东财 `ERR_EMPTY_RESPONSE`（上游/网络环境问题，页面按既有降级给「日K 数据不足」+ 重试，不造假）。
+
+### Round 6 — 2026-12-19（详情页财报三表页签 + 搜索直达修复）
+- **精简/无新增依赖**：三表快照以白名单核心科目压缩（利润表 13 / 资产负债表 12 / 现金流量表 8 行），生成 `data/financials-statements.json`（28 只 A 股 × 4 期，100,820 bytes），只在 A 股详情空闲时预取、点页签首次按需懒加载；不引入任何新库。
+- **新增（UI 能力）**：详情页「财报摘要」升级为四页签——**关键指标 / 利润表 / 资产负债表 / 现金流量表**。静态三表由 `_scripts/collect-financials.mjs#compactStatements` 从 `mcp/financials-snapshot.json` 压缩产出（字段缺失一律 null，不补 0、不重算）；前端 `ensureFinStatements / switchFinTab / finStatementPaneHTML / finKeyOf`：页签选中态复用详情工具条方钮语言（琥珀描边 + 8% 底），窄屏四等分铺满；三表为网格表（首列 sticky 冻结、数字 mono+tabular 右对齐、金额折亿/万、比率%、每股元、缺失 `--`、窄屏右缘渐隐提示可横滚）；切标的/离开详情有竞态守卫，失败在页签内诚实提示。
+- **性能/并行**：`openDetail` 在报价/K 线并行的同时提前发起 `ensureFinView()`（不再等日 K 解析完才取财报）；KPI 渲染后 `requestIdleCallback` 预取三表，点页签近即时。
+- **修复（子智能体真实用户模拟实测发现）**：线上真实用户从顶栏搜索「茅台」→ 点击候选 → 详情目标 symbol 是东财 secid 形态 `EM:1.600519`（旧 `loadDetailFinancials` 只认 `sh/sz/bj` 前缀 → 搜出来的 A 股详情看不到财报摘要/三表）。新增 `finKeyOf(t)` 把 `EM:1.<code>→sh`、`EM:0.<code>→sz`（及裸 6 位码按首位归沪/深/北）统一成快照键；prefetch/加载/页签切换三处共用。同步：移动热力工具条四按钮成对半行等宽、持仓空态文案缩短、画线钮描边。
+- **验证**：`node _test/run-all.mjs --offline` → 共 66 组（离线 60 全绿 / 实网 6 跳过）；新增 `round6.test.mjs` 5 项（三表白名单/快照一致性与体积预算/前后端白名单双向核对/页签接线与竞态守卫/样式契约）；本地 CDP 实测桌面+移动四页签切换（利润表 13 行 × 5 列、资产负债表 12 行，指标↔三表显隐正确）、`#symbol=EM%3A1.600519` 正确显示「贵州茅台」财报摘要与三表、0 溢出 0 异常；线上 `3fc1fd7` → `deploy-pages` run `50455049520` 成功，线上版本 `20261218h` / `ofl-v15`、`data/financials-statements.json` 可读（100,820 bytes）；线上冷启动 `#tab=compare` 直接出图（7 canvas、横轴仅年刻度）、移动端三表四等分页签 + 13 行收入表、移动热力工具条 175×2 对齐；截图 `_qa/r6-*.png`、`_qa/live-h-*.png`。
+- **下一轮候选**：M2 估值与资金流（PE/PB 分位 / 北向 / 主力资金）；M1.3 公告原文/财报日历；三表增加同比列/报告期切换；K 线共享底轴；继续用子智能体真实用户模拟覆盖移动端全流程。
 

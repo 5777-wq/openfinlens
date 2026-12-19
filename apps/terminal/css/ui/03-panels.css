@@ -1649,6 +1649,11 @@ html[data-theme="daylight"] .fin-table-wrap { box-shadow: var(--shadow-1); }
 @media (max-width: 640px) {
   .fin-tabs .pill { flex: 1 1 0; min-width: 0; min-height: 40px; padding-left: var(--sp-4); padding-right: var(--sp-4); }
   .fin-table { min-width: 460px; }
+  /* 窄屏三表横向可滚：右缘渐隐提示"后面还有报告期"（与期权表/对比表同一语言） */
+  .fin-table-wrap {
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%);
+  }
 }
 @media (max-width: 860px) {
   .tech-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2025,6 +2030,28 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
   .port-addbar .tool-status { flex: 1 1 100%; margin-left: 0; max-width: none; text-align: left; }
 
   #portTable .empty-hint { padding: var(--sp-16); text-wrap: pretty; }
+
+  /* 持仓行（窄屏）：隐藏表头后不再让 7 个无标签数字落在两列里——
+     每格改成「小标签在上、数值在下」的读数格（data-label 由 portfolio.js 写入），
+     当日盈亏独占一行、操作钮靠右，与移动端其它详情读数语言一致。 */
+  .prow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-12);
+    padding: var(--sp-12);
+  }
+  .prow > .pr-name { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .prow > .pr-name .pr-code { margin-left: var(--sp-8); }
+  .prow > .num {
+    display: block; min-width: 0; text-align: left;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .prow > .num::before {
+    content: attr(data-label); display: block; margin-bottom: 2px;
+    font-family: var(--font-ui); font-size: var(--fs-12); font-weight: 400; color: var(--text-tertiary);
+  }
+  .prow > span:nth-child(8) { grid-column: 1 / -1; }
+  .pr-ops { grid-column: 1 / -1; justify-content: stretch; gap: var(--sp-8); }
+  .pr-ops .pr-op { flex: 1 1 0; min-height: 36px; justify-content: center; padding: 0 var(--sp-12); }
 }
 
 

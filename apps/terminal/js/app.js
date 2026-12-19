@@ -2661,15 +2661,16 @@
         escapeHTML(String(h.reportDate).slice(0, 7) + ' ' + finPct(h.revenueYoY))).join(' · ') + '</p>'
       : '';
     const tabs = [['kpi', '关键指标']].concat(Object.keys(FIN_STMT_TITLE).map(k => [k, FIN_STMT_TITLE[k]]))
-      .map(([k, label], i) => '<button type="button" class="pill' + (i === 0 ? ' active' : '') + '" role="tab" data-fintab="' + k
+      .map(([k, label], i) => '<button type="button" class="pill' + (i === 0 ? ' active' : '') + '" role="tab" id="fintab-' + k + '"'
+        + ' aria-controls="finpane-' + k + '" data-fintab="' + k + '" tabindex="' + (i === 0 ? '0' : '-1')
         + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' + label + '</button>').join('');
     const stmtPanes = Object.keys(FIN_STMT_TITLE).map(k =>
-      '<div class="fin-pane" data-finpane="' + k + '" role="tabpanel" hidden></div>').join('');
+      '<div class="fin-pane" data-finpane="' + k + '" id="finpane-' + k + '" role="tabpanel" aria-labelledby="fintab-' + k + '" hidden></div>').join('');
     return '<section class="fin-block" aria-label="财报摘要">'
       + '<div class="section-head"><h2 class="section-title">财报摘要 · 「' + escapeHTML(name || rec.name || '') + '」</h2>'
       + '<span class="section-sub">' + escapeHTML(m.reportDate + (m.reportName ? ' · ' + m.reportName : '')) + ' · 公开披露静态快照 · 只陈述事实</span></div>'
       + '<div class="fin-tabs" role="tablist" aria-label="财报口径切换">' + tabs + '</div>'
-      + '<div class="fin-pane" data-finpane="kpi" role="tabpanel">'
+      + '<div class="fin-pane" data-finpane="kpi" id="finpane-kpi" role="tabpanel" aria-labelledby="fintab-kpi">'
       + '<div class="breadth-grid tech-kpi">' + kpis + '</div>'
       + histTxt
       + '</div>'
@@ -2685,6 +2686,7 @@
       const on = b === btn;
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', String(on));
+      b.setAttribute('tabindex', on ? '0' : '-1');   // roving tabindex：Tab 只停在当前页签，左右键在组内切换
     });
     host.querySelectorAll('[data-finpane]').forEach(p => { p.hidden = p.getAttribute('data-finpane') !== which; });
     if (which === 'kpi') return;
@@ -2708,6 +2710,21 @@
     view.addEventListener('click', (e) => {
       const tab = e.target && e.target.closest ? e.target.closest('[data-fintab]') : null;
       if (tab) switchFinTab(tab);
+    });
+    view.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
+      const tab = e.target && e.target.closest ? e.target.closest('[data-fintab]') : null;
+      const list = tab && tab.closest ? tab.closest('.fin-tabs') : null;
+      if (!tab || !list) return;
+      const tabs = Array.prototype.slice.call(list.querySelectorAll('[data-fintab]'));
+      if (!tabs.length) return;
+      const i = tabs.indexOf(tab);
+      const next = e.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length
+        : e.key === 'ArrowRight' ? (i + 1) % tabs.length
+        : e.key === 'Home' ? 0 : tabs.length - 1;
+      e.preventDefault();
+      tabs[next].focus();
+      switchFinTab(tabs[next]);
     });
   }
   /* 把详情目标归一成财报快照键（sh/sz/bj + 6 位）。搜索直达详情的 A 股目标用东财 secid 形态
@@ -2736,6 +2753,12 @@
     if (!host) return;
     const rec = data && data.symbols ? data.symbols[key] : null;
     host.innerHTML = rec ? financialBlockHTML(rec.name || t.name || key, rec) : '';   // 快照中文名优先于深链占位代码
+    // KPI 渲染完后的空闲时预取三表快照（约 100KB）：用户点「利润表/资产负债表/现金流量表」时通常已到手；
+    // 预取失败静默，点页签时 switchFinTab 会再拉一次并给出提示。
+    if (rec) {
+      const idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); };
+      idle(function () { void ensureFinStatements(); });
+    }
   }
 
   // 打开详情时与图表并行取一次日K → Technical.analyze → 渲染指标卡
