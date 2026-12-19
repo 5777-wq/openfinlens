@@ -159,3 +159,15 @@
 - **精简/复用**：`get_stock_brief` 的估值分项直接调用第 16 工具 `tGetValuation(...)`（实时优先 / 离线回退静态快照 / 分项自带 `via`/`stale`），不另写取数逻辑；非 A 股返回 `valuation=null`，与 `financials=null` 同一口径。
 - **新增/增强（MCP）**：`get_stock_brief`（一页纸事实简报）新增 `valuation` 分项（仅 A 股）：`totalMarketCap` / `floatMarketCap` 及 `*Yi` 亿元、`peDynamic` / `peStatic` / `peTtm`、`pb`、`turnoverPct`、`roe`；分项走静态快照时记入 `staleParts`（`meta.stale=true` + `滞后分项` 注明），失败进 `errors` 不阻断其它分项；`meta.source` 补 `get_valuation`，note 说明「不判断贵贱」。
 - **验证**：`node _test/run-all.mjs --offline` → 共 73 组（离线 67 全绿 / 实网 6 跳过）；`round4.test.mjs` 11 项补断言（A 股简报 `valuation.via=static`、`stale=true`、`peStatic`/`totalMarketCapYi` 为数字；`usAAPL` 的 `valuation=null`）；同步 `docs/API.md` 工具表/5.1 stock brief 条/示例、`mcp/README.md`、`skills/openfinlens/SKILL.md`、`AGENTS.md`。
+- **发布与线上核验（R10–13）**：提交 `762a20e`（R10 公告区块/采集骨架）/ `6afcdce`（R11 get_valuation）/ `8ed116e`（R12 估值区块）/ `d8dbe86`（R13 简报估值分项）→ `deploy-pages` run `50464416611` 成功；线上 HTTP 核验 `index.html` 为 `20261218l`、`sw.js` 为 `ofl-v19`、`data/announcements.json`（200）与 `data/valuation.json`（200）可读、`bundle.js` 含 `announcementBlockHTML` / `valuationBlockHTML`。
+
+### Round 14 — 2026-12-19（verifier 第 2 轮线上复测报告：Round 8.5 五过一 + 修复 5 项）
+- **verifier 复测结论（线上 k/v18，桌面 1440 + 移动 390，真实点击流）**：6 项修复中 5 项通过——对比图日光重绘（dark `[19,19,19]`→daylight `[255,255,255]`→dark 恢复，移动一致）、联动三态（1×1 disabled/aria=false/无 active → 1×2 enabled/true/active → 切回恢复，桌面+移动）、快捷区间选中（点近5年点亮、手动改日期全部熄灭）、持仓保存提示（0/0.4/1.6/2.6s 均显示「已记录 XD贵州茅」且落盘、刷新保留）、持仓统计双分支（空态「还没有记录」；断行情后「行情/汇率未到位，暂无法折算」实机触发）；第 1 项部分通过：12 张卡 10 张 0.00px，2 张独立问句卡尾行「不可相加」仍偏 231.6px（桌面）/138.95px（移动）。控制台 0 站内 JS 异常（187 条全为上游 push2delay/ifzq/binance/push2his 的 CORS/空响应）。
+- **根因与修复（Round 14）**：
+  1. 独立问句尾行错位：`pmview.js restRow` 非 partition 分支不渲染 `.pm-out-bar`（flex:1 撑开），`.pm-out-p` 失去右推 → `03-panels.css` 加 `.pm-out-rest .pm-out-na { margin-left: auto; }`（配既有 `flex:0 0 auto` 按内容宽），本地合成 DOM 实测普通行与尾行 `.pm-out-p` 右缘差 0.0px（420px / 340px 两宽）。
+  2. 持仓搜索币对：`[A-Z0-9]{4,11}USDT` 要求前缀 ≥4 位，BTCUSDT/ETHUSDT（3 位）落不进本地分支 → 改 `{3,11}`；本地实测 BTCUSDT / ETHUSDT / DOGEUSDT 均出候选。
+  3. K 线源失败时 `#syncToggle` 停在 HTML 默认可点未选中：`index.html` 初始加 `disabled` + `openDetail` 早段（作图前）调 `applyMultiLayoutUi()` 收敛三态；本地 700ms 与 9.5s（无 canvas 的失败态）均 disabled=true / aria-pressed=false / 无 active。
+  4. 布局菜单选完不收起：`layoutMenu change` 后调 `setDetailMenu(el.layoutToggle, false)`；实测选 1×2 后 hidden=true 且联动钮 enabled/pressed，切回 1×1 同样收起并恢复禁用。
+  5. 移动触控目标偏小（顶栏 icon 28px、页签 31px）：≤640 断点给 `.topbar .icon-btn` 36×36、`.topbar .cmd-btn` min-height 36、`#brandHome` 36×36、`.subnav-tabs .tab` min-height 36；实测 390px：brandHome 36×36、cmdOpen 48×36、alertBell 42×36、themeToggle 36×36、settingsBtn 42×36、subnav tab 40×36、0 横向溢出。
+- **验证**：`node _test/run-all.mjs --offline` → 共 74 组（离线 68 全绿 / 实网 6 跳过）；新增 `round14.test.mjs` 6 项（尾行 auto 规则顺序/币对正则样例/联动初始 disabled + openDetail 收敛/布局菜单收起/移动触控规则在 640 断点内/版本 m·v20），round10/12 版本断言同步 `20261218m` / `ofl-v20`。
+- **发布**：版本 bump `20261218m` / `ofl-v20`（index/desktop/sw）；随 R10–14 部署。

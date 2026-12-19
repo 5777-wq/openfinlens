@@ -1591,6 +1591,7 @@ html[data-theme="daylight"] .sig-card { box-shadow: var(--shadow-1); }
 .pm-out .pm-out-p { flex: 0 0 44px; }
 .pm-out .pm-chg { flex: 0 0 48px; }
 .pm-out .pm-out-na { flex: 0 0 auto; }
+.pm-out-rest .pm-out-na { margin-left: auto; }   /* 独立问句尾行没有进度条撑开：auto 外边距把「不可相加」推到与普通行百分比同一右缘（verifier 实测差 139~232px 的根因） */
 
 /* 详情页关键读数：6 格事实摘要（桌面 3 列 × 2 行，≤860px 2 列 × 3 行）。
    必须写在 03-panels（晚于 02-market 的 .breadth-grid）才能压过它的 4 列规则。 */

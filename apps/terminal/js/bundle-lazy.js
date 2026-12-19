@@ -597,7 +597,7 @@ if(delBtn){confirmDel(delBtn);return;}
 const row=e.target.closest('[data-porthold]');if(row&&!e.target.closest('button')){const h=find(row.getAttribute('data-porthold'));if(h&&deps.openDetail){const t=h.market==='crypto'?{symbol:h.symbol,name:h.name,code:h.code||h.symbol,market:'crypto',binance:h.symbol}:h.secid?{symbol:h.symbol,name:h.name,code:h.code||h.symbol,market:h.market,secid:h.secid,tencent:deps.tencentOfSecid?deps.tencentOfSecid(h.secid):undefined}:(deps.targetFromSymbol?deps.targetFromSymbol(h.symbol):null);if(t)deps.openDetail(t);}}});}
 function find(id){return window.Store.portfolio.all().find(x=>x.id===id)||null;}
 async function runSearch(kw){if(!kw){++searchGen;searchItems=[];els.results.classList.remove('active');return;}
-if(/^[A-Z0-9]{4,11}USDT$/i.test(kw)){searchItems=[{symbol:kw.toUpperCase(),name:kw.toUpperCase(),market:'crypto',raw:true}];paintResults('币安币对（按回车选中）');return;}
+if(/^[A-Z0-9]{3,11}USDT$/i.test(kw)){searchItems=[{symbol:kw.toUpperCase(),name:kw.toUpperCase(),market:'crypto',raw:true}];paintResults('币安币对（按回车选中）');return;}
 const gen=++searchGen;const list=deps.search?await deps.search(kw).catch(()=>[]):[];if(gen!==searchGen)return;searchItems=list;paintResults(list.length?'':'没有匹配的标的');}
 function paintResults(emptyMsg){if(!searchItems.length){els.results.innerHTML=emptyMsg?`<div class="sr-empty">${escapeHTML(emptyMsg)}</div>`:'';els.results.classList.add('active');return;}
 els.results.innerHTML=searchItems.map((x,i)=>`<div class="sr-item" data-idx="${i}" role="option">

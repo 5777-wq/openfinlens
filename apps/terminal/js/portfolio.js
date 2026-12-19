@@ -134,7 +134,7 @@ window.PortfolioView = (() => {
   async function runSearch(kw) {
     if (!kw) { ++searchGen; searchItems = []; els.results.classList.remove('active'); return; }
     // 直接输 BTCUSDT / ETHUSDT 这类币对：本地就能确定标的，不必等搜索接口
-    if (/^[A-Z0-9]{4,11}USDT$/i.test(kw)) {
+    if (/^[A-Z0-9]{3,11}USDT$/i.test(kw)) {   // 前缀至少 3 位：BTCUSDT / ETHUSDT 也能本地直达（此前 {4,11} 让 3 字币种落到远端搜索）
       searchItems = [{ symbol: kw.toUpperCase(), name: kw.toUpperCase(), market: 'crypto', raw: true }];
       paintResults('币安币对（按回车选中）');
       return;

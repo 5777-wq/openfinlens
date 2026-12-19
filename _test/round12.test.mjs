@@ -67,9 +67,9 @@ await test('样式契约：估值区块 24px 段间距 + 复用 tech-kpi 网格�
   assert.ok(/\.tech-kpi\s*\{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);\s*\}/.test(panelsCss));
 });
 
-await test('版本保持 20261218l / ofl-v19（Round 10–12 同一发版）', () => {
-  for (const f of ['index.html', 'desktop.html']) assert.ok(read('apps/terminal/' + f).includes('20261218l'), f + ' 版本不一致');
-  assert.ok(read('apps/terminal/sw.js').includes("const CACHE = 'ofl-v19';"));
+await test('版本保持 20261218m / ofl-v20（Round 10–14 同一发版）', () => {
+  for (const f of ['index.html', 'desktop.html']) assert.ok(read('apps/terminal/' + f).includes('20261218m'), f + ' 版本不一致');
+  assert.ok(read('apps/terminal/sw.js').includes("const CACHE = 'ofl-v20';"));
 });
 
 console.log(pass + ' passed, ' + fail + ' failed');

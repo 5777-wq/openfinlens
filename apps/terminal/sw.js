@@ -11,7 +11,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v19';                // ← 发版时修改这个版本号（20261218l Round10：详情页「最新公告」区块（data/announcements.json 轻量视图+懒加载）+ 采集脚本骨架抽取精简）
+const CACHE = 'ofl-v20';                // ← 发版时修改这个版本号（20261218m Round14：verifier 复测修复 5 项：独立问句尾行对齐/币对正则/联动初始禁用/布局菜单收起/移动触控目标）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

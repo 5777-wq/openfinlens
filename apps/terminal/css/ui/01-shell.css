@@ -634,6 +634,11 @@ html { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; 
   .nav-primary { padding: 0 var(--sp-8); }
   .live-stat { display: none; }
   .topbar-actions { margin-left: auto; gap: var(--sp-8); }
+  /* 触控目标：顶栏动作钮 / 命令钮 / 二级页签 ≥36px（此前 28~31px，移动端偏小；只放大可点区域，不改图标与字号） */
+  .topbar .icon-btn { min-height: 36px; min-width: 36px; justify-content: center; }
+  .topbar .cmd-btn { min-height: 36px; }
+  #brandHome { min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+  .subnav-tabs .tab { min-height: 36px; display: inline-flex; align-items: center; }
   .subbar { top: var(--shell-topbar-real, var(--topbar-h)); }
   .subnav-tabs .tab { padding: var(--sp-4) var(--sp-8); }
   .tabs.subnav-tabs {

@@ -3212,6 +3212,8 @@
     // S2：「一键加入对比」按钮随详情目标走（可加/禁用/对比中三态）
     ensureCompareBtn();
     syncCompareBtn();
+    // 布局/联动三态在作图前先收敛一次：K 线源不可用/加载失败时，联动钮也不会停在 HTML 默认的可点未选中态
+    applyMultiLayoutUi();
     // 周期按钮 active 与 state 同步（detailPeriod 跨详情保留上次选择）
     document.querySelectorAll('[data-period]').forEach(b =>
       b.classList.toggle('active', b.dataset.period === state.detailPeriod));
@@ -7889,7 +7891,7 @@
     if (el.layoutMenu) {
       el.layoutMenu.addEventListener('change', (e) => {
         const row = e.target.closest('[data-layout]');
-        if (row) saveMultiLayout(row.dataset.layout);
+        if (row) { saveMultiLayout(row.dataset.layout); setDetailMenu(el.layoutToggle, false); }   // 选完即收起，不再盖住图表
       });
     }
     /* 联动开关：aria-pressed pill（drawHide 同款语言）；布局 1×1 时 disabled 由
