@@ -35,6 +35,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-8);
+  /* 独占一整行：工具按钮（复制摘要/导出 CSV）靠 margin-left:auto 才能贴到内容右缘，
+     旧版 chips 按最大内容宽收缩，按钮停在右缘以内 170px 处。 */
+  flex: 1 0 100%;
+  width: 100%;
 }
 
 /* ---------- Sprint2 S1 挂点①：今日异动雷达带 ----------
@@ -88,7 +92,7 @@
   margin-left: auto;
   padding: var(--sp-4) var(--sp-12);
   border: 1px solid var(--border);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);   /* 与左侧筛选 .chip 同形（方角小钮），不再是胶囊孤例 */
   color: var(--text-secondary);
   font-size: var(--fs-12);
   font-family: inherit;
@@ -370,6 +374,51 @@
   .ussig-table th:nth-child(10), .ussig-table td:nth-child(10),
   .ussig-table th:nth-child(11), .ussig-table td:nth-child(11),
   .ussig-table td.rank, .ussig-table td.mut { display: none; }
+}
+
+/* ---------- 窄屏（≤640）：信号表改「卡片行」 ----------
+   390px 上 7 列横滚等于把 收盘/涨跌/RSI/信号 全藏到屏幕外——而「信号」才是这页的主角。
+   这里把每行排成三行小卡：
+     ① ☆ 代码 ......... 收盘
+     ②    名称 ......... 涨跌
+     ③    RSI + 温度条  短/中/长通道点（+ 回落徽标）
+   排名 / 周RSI / 成分 / SPMO% 继续不显示（与 ≤480 的砍列口径一致）。 */
+@media (max-width: 640px) {
+  .ussig-body { overflow-x: visible; -webkit-mask-image: none; mask-image: none; }
+  .ussig-table { display: block; min-width: 0; width: 100%; border-collapse: separate; }
+  .ussig-table thead { display: none; }
+  .ussig-table tbody { display: block; }
+  .ussig-table tr.ussig-row {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "star ticker price"
+      "star company chg"
+      "rsi rsi sig";
+    align-items: center;
+    column-gap: var(--sp-8);
+    row-gap: 2px;
+    padding: var(--sp-12) var(--sp-4);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .ussig-table tr.ussig-row td {
+    display: block; padding: 0; border-bottom: 0; text-align: left; white-space: nowrap; min-width: 0;
+  }
+  .ussig-row td.stcol { grid-area: star; width: auto; }
+  .ussig-row td.ticker { grid-area: ticker; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .ussig-row td.company { grid-area: company; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--text-secondary); }
+  .ussig-row td:nth-child(5) { grid-area: price; text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .ussig-row td:nth-child(6) { grid-area: chg; text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .ussig-row td.rsi {
+    grid-area: rsi; display: inline-flex; align-items: center; gap: var(--sp-8);
+    padding-top: var(--sp-4); font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  }
+  .ussig-row td.rsi .rsi-bar { margin-left: 0; }
+  .ussig-row td.sig { grid-area: sig; justify-self: end; padding-top: var(--sp-4); text-align: right; }
+  .ussig-table tr.ussig-row td.rank,
+  .ussig-table tr.ussig-row td:nth-child(8),
+  .ussig-table tr.ussig-row td.mut,
+  .ussig-table tr.ussig-row td:nth-child(11) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -287,6 +287,8 @@
       .catch(function (e) { _chartVendorReady = null; throw e; });
     return _chartVendorReady;
   }
+  // 懒加载模块（基金对比）也要按需拉图表库：冷启动直达对比页时此前只有进过详情才有 LWC
+  if (window.Charts) window.Charts.ensureVendor = loadChartVendor;
   /* 平面地图 vendor（topojson + d3-geo）：不再放进 index.html 首屏 <script>——
      只有进「事件 · 地图」才用得到，按需加载后首屏少 3 个请求（约 21KB gzip）。 */
   let _mapVendorsReady = null;
@@ -2711,7 +2713,7 @@
     cmpAddBtn.textContent = text;
     compareBtnFlash._t = setTimeout(() => {
       compareBtnFlash._t = null;
-      if (cmpAddBtn) cmpAddBtn.textContent = '+ 对比';
+      if (cmpAddBtn) cmpAddBtn.textContent = '加入对比';
       syncCompareBtn();
     }, 1200);
   }
@@ -2744,7 +2746,7 @@
     cmpAddBtn.className = 'pill cmp-add-btn';
     cmpAddBtn.id = 'cmpAddDetail';
     cmpAddBtn.title = '把当前标的加入「对比」页的多标的对比列表（最多 8 只）';
-    cmpAddBtn.textContent = '+ 对比';
+    cmpAddBtn.textContent = '加入对比';
     cmpAddBtn.addEventListener('click', addCurrentToCompare);
     el.maToggle.parentNode.insertBefore(cmpAddBtn, el.maToggle);
   }
@@ -2758,7 +2760,7 @@
     cmpAddBtn.title = ok
       ? '把当前标的加入「对比」页的多标的对比列表（最多 8 只）'
       : '该标的类型暂无长历史对比能力（仅 A股/港股/美股/加密可加），宏观察汇率/海外指数等不放这个入口';
-    if (!compareBtnFlash._t) cmpAddBtn.textContent = compareHas(t) ? '对比中 ✓' : '+ 对比';
+    if (!compareBtnFlash._t) cmpAddBtn.textContent = compareHas(t) ? '已在对比 ✓' : '加入对比';
   }
 
   /* ==================== 详情页 + K线 ==================== */
@@ -3676,11 +3678,17 @@
     }
     state.globeLoading = true;
     let qs = [];
-    try { qs = await window.EastmoneySource.getQuotes(GLOBAL_IDX.map(x => x.secid)); }
+    try { qs = await window.EastmoneySource.getQuotes(GLOBAL_IDX.map(x => x.secid)) || []; }
+    catch (e) { qs = []; }
     finally { state.globeLoading = false; }
     if (qs.length) {
       qs.forEach(function (q) { if (q && q.secid) Cache.set('gq:' + q.secid, q); });
       state.globeQuotes = new Map(qs.map(q => [q.secid, q]));
+      renderGlobe();
+    } else if (!state.globeQuotes || !state.globeQuotes.size) {
+      // 首拉失败/空结果：不能把 6 个骨架格永远钉在地球条上（骨架是静态 HTML，没人来收）。
+      // 置成空 Map（真值）让 60s 调度器照常重试，同时铺一条诚实空态。
+      state.globeQuotes = new Map();
       renderGlobe();
     }
   }
@@ -3704,7 +3712,7 @@
         <div class="hero-chg ${cls}"><span>${fmtChg(q.change, digits)}  ${fmtPct(q.changePct)}</span></div>
       </div>`;
     }).join('');
-    el.globeBar.innerHTML = cells || '<span class="empty">全球指数暂不可用</span>';
+    el.globeBar.innerHTML = cells || '<span class="gcell">全球指数暂不可用 · 稍后自动重试</span>';   // .gcell 整行跨满居中（.empty 在 6 列栅格里只占 1 列）
   }
 
   /* ==================== 全球事件（GDELT 采集 JSON → 地球 / 列表 / K线标记） ==================== */
@@ -5991,7 +5999,10 @@
   let optMonthSig = '';   // 月 pills 内容签名：kind+月份列表没变就不重写 innerHTML（不打断 hover/焦点）
 
   function resetOptTable() {
-    if (el.optTable) el.optTable.innerHTML = '<div class="sk sk-row"></div>';
+    if (el.optTable) {
+      el.optTable.classList.remove('is-empty');
+      el.optTable.innerHTML = '<div class="sk sk-row"></div>';
+    }
     state.optSig = '';
   }
 
@@ -6035,7 +6046,7 @@
     state.optFail = false;
     state.optMonths = [];            // 旧 kind 的月份表作废，链到位后由 loadOptionChain 重填
     resetOptTable();
-    setText(el.optUnder, '—');
+    setText(el.optUnder, '');
     setText(el.optVia, '—');
     setText(el.optPcr, '认购/认沽成交量比为描述性统计，仅报数不下结论。');
     renderOptControls();             // kind 高亮立即切换；月条清空回 hidden（加载前置空）
@@ -6113,8 +6124,11 @@
       // 状态机：optFail=true 且无 chain → 诚实空态（自动重试 = 30s 心跳链）；
       // 否则是首访在途，保持骨架屏不打断
       if (!state.optFail) return;
+      // is-empty：撤掉 T 表的 640/760px 最小宽度，否则窄屏里居中空态只剩左半截、被右缘渐隐切掉
+      box.classList.add('is-empty');
       box.innerHTML = '<div class="empty">数据源暂时不可用，稍后自动重试</div>';
       setText(el.optVia, '源不可用');
+      setText(el.optUnder, '行情暂不可用');
       setText(el.optPcr, '认购/认沽成交量比为描述性统计，仅报数不下结论。');
       state.optSig = '';
       return;
@@ -6127,6 +6141,7 @@
     let rows = chain.rows || [];
     if (state.optMonth && isCryptoUly(state.optKind)) rows = rows.filter(r => r && r.expiry === state.optMonth);
     if (!rows.length) {
+      box.classList.add('is-empty');
       box.innerHTML = '<div class="empty">该到期月暂无可展示的合约</div>';
       setText(el.optPcr, '认购/认沽成交量比为描述性统计，仅报数不下结论。');
       state.optSig = '';
@@ -6160,6 +6175,7 @@
       + '<span class="opt-cell" role="columnheader">认沽涨跌%</span>'
       + '<span class="opt-cell" role="columnheader">认沽量</span>'
       + '</div>';
+    box.classList.remove('is-empty');
     box.innerHTML = head + rows.map(r =>
       '<div class="opt-tr" role="row">'
       + volC(r.call) + pctC(r.call) + prcC(r.call)
@@ -6712,7 +6728,8 @@
   // 状态栏副标题按 tab 取材：卡片墙隐藏的板块（宏观/事件/聪明钱/产业链/自选）
   // 没有可见行情行，硬填一个"47 个标的"是用户看不见的数字——改给该页面自己的摘要
   function marketSubFor(tab) {
-    const fetchTxt = '抓取 ' + (state.lastUpdate ? fmtTime(state.lastUpdate) : '--');
+    // 不换行空格把「抓取 13:54:29」粘成一个单位：窄屏折行时不会把「抓」和「取 13:54:29」拆到两行
+    const fetchTxt = '抓取\u00A0' + (state.lastUpdate ? fmtTime(state.lastUpdate) : '--');
     if (VIEW_OF_TAB[tab] !== 'market') {
       if (tab === 'events') return `全球事件 ${(state.events || []).length} 条 · ${fetchTxt}`;
       if (tab === 'chain') return `${(window.INDUSTRY_CHAINS || []).length} 条产业链 · ${fetchTxt}`;

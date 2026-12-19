@@ -19,7 +19,9 @@ const Charts = (() => {
         vertLines: { color: varOf('--chart-grid', 'rgba(255,255,255,0.04)') },
         horzLines: { color: varOf('--chart-grid', 'rgba(255,255,255,0.04)') },
       },
-      rightPriceScale: { borderColor: varOf('--chart-border', 'rgba(255,255,255,0.08)') },
+      /* scaleMargins：给顶部/底部留出刻度文字本身的高度，否则最高一档价格刻度
+         会被画布上缘裁掉半截（详情页 K 线 1650.00 只剩字脚）。对比图另有自己的边距。 */
+      rightPriceScale: { borderColor: varOf('--chart-border', 'rgba(255,255,255,0.08)'), scaleMargins: { top: 0.08, bottom: 0.08 } },
       timeScale: { borderColor: varOf('--chart-border', 'rgba(255,255,255,0.08)'), timeVisible: true, secondsVisible: false },
       crosshair: { mode: 0 },
       autoSize: true,
@@ -1716,12 +1718,31 @@ const Charts = (() => {
   function createCompare(el, { onHover } = {}) {
     const L = LWC();
     if (!L) return null;
+    /* 横轴刻度：跨度 > 2 年只保留年刻度（"2011年 … 2026年"）。
+       lightweight-charts 自动混排年/月刻度时会在两个年刻度之间插一个孤零零的 "2月"，
+       刻度节奏被切成 87/94/112px 的不等距——不如统一成年。 */
+    let longSpan = false;            // 数据跨度 > 2 年：横轴只保留年刻度（setSeries 时更新）
+    const chartBorder = (getComputedStyle(document.body).getPropertyValue('--chart-border') || '').trim() || 'rgba(255,255,255,0.08)';
     const chart = L.createChart(el, Object.assign(baseOptions(), {
       height: el.clientHeight || 460,
       /* 下边距 0.04 是量出来的：0.08 时 lightweight-charts 会在数据下方（下边距带内）
          多画一个 0.00 刻度——归一曲线的 0 点毫无意义，容易被读成"从 0 开始"。
          0.04 时 0 落在画布外（实测 y=400.4 > 400），曲线仍留 16px 余量不贴边。 */
-      rightPriceScale: { borderColor: 'rgba(255,255,255,0.08)', scaleMargins: { top: 0.10, bottom: 0.04 } },
+      rightPriceScale: { borderColor: chartBorder, scaleMargins: { top: 0.10, bottom: 0.04 } },
+      timeScale: {
+        borderColor: chartBorder, timeVisible: true, secondsVisible: false,
+        tickMarkFormatter: (time, type) => {
+          const isObj = time && typeof time === 'object';
+          const year = isObj && time.year ? time.year
+            : typeof time === 'number' ? new Date(time * 1000).getUTCFullYear()
+            : Number(String(time).slice(0, 4)) || 0;
+          if (!year) return '';
+          if (type === 0) return year + '年';
+          if (longSpan) return '';
+          if (isObj && time.month) return type === 2 && time.day ? time.month + '/' + time.day : time.month + '月';
+          return '';
+        },
+      },
       // 对比图靠鼠标拖拽看细节，滚轮留给页面滚动更符合直觉
       handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
       handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: true, axisDoubleClickReset: true },
@@ -1729,6 +1750,8 @@ const Charts = (() => {
     let series = [];                 // [{ key, s }]
     let hoverCb = onHover || null;
     let lastTimes = [];
+    const timeYear = (t) => (typeof t === 'number' ? new Date(t * 1000).getUTCFullYear()
+      : t && typeof t === 'object' ? (t.year || 0) : (Number(String(t).slice(0, 4)) || 0));
 
     function palette() { return themeColors().lineColors; }
 
@@ -1750,6 +1773,14 @@ const Charts = (() => {
     function setSeries(list) {
       const colors = ensure(list.length);
       lastTimes = [];
+      let minY = Infinity, maxY = -Infinity;
+      list.forEach((item) => {
+        if (!item || !item.points || !item.points.length) return;
+        const a = timeYear(item.points[0].time), b = timeYear(item.points[item.points.length - 1].time);
+        if (a && a < minY) minY = a;
+        if (b && b > maxY) maxY = b;
+      });
+      longSpan = isFinite(minY) && isFinite(maxY) && (maxY - minY) > 2;
       series.forEach((slot, i) => {
         const item = list[i];
         if (!item) { slot.key = null; slot.s.setData([]); return; }

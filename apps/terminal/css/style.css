@@ -432,7 +432,7 @@ h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01e
 #heatReset:hover { border-color: var(--border-hover); color: var(--text); }
 /* opacity 模拟隐藏会让键盘 Tab 仍聚焦到不可见按钮（Enter 触发复位）：
    visibility:hidden 才能真正移出焦点序，且与 opacity 过渡配合淡入淡出 */
-#heatReset[hidden] { display: inline-block; opacity: 0; visibility: hidden; pointer-events: none; }
+#heatReset[hidden] { display: none; }
 
 .heat-wrap { position: relative; border: 1px solid var(--border); padding: var(--sp-8); }
 #heatCanvas { display: block; width: 100%; height: 520px; }
@@ -614,7 +614,7 @@ h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01e
 .breadth-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
   border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .bd-cell { padding: var(--sp-16) var(--sp-24) var(--sp-16); border-left: 1px solid var(--border); }
-.bd-cell:first-child { border-left: none; padding-left: 0; }
+.bd-cell:first-child { border-left: none; }
 .bd-label { font-size: var(--fs-12); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary); }
 .bd-value { font-size: var(--fs-20); font-weight: 500; letter-spacing: -0.01em; margin-top: var(--sp-8); line-height: 1.2; }
 .bd-sub { font-size: var(--fs-12); color: var(--text-faint); margin-top: var(--sp-4); font-family: var(--font-mono); }
@@ -815,7 +815,7 @@ h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01e
   .globe-grid .gcard:nth-child(-n+3) { border-top: none; }
   .mood-top { grid-template-columns: 1fr; gap: var(--sp-24); }
   .breadth-grid { grid-template-columns: repeat(2, 1fr); }
-  .bd-cell:nth-child(3) { border-left: none; padding-left: 0; }
+  .bd-cell:nth-child(3) { border-left: none; }
   .bd-cell { border-top: 1px solid var(--border); }
   .bd-cell:nth-child(-n+2) { border-top: none; }
   .thermo-card { padding-left: 0; border-left: none; border-top: 1px solid var(--border); padding-top: var(--sp-24); }

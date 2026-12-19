@@ -11,7 +11,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v13';                // ← 发版时修改这个版本号（20261218f build-api 部分失败合并/stale + 详情页财报摘要 + MCP get_stock_brief）
+const CACHE = 'ofl-v14';                // ← 发版时修改这个版本号（20261218g Round5 排版对称性整修：详情头/财报格/对比控件/持仓/宏观/信号表/图表轴）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

@@ -317,7 +317,8 @@ body.has-subbar .main {
    （一列一个字）。修法是把副标题整体换行，而不是拆标题。 */
 .section-head { flex-wrap: wrap; }
 .section-head .section-title { flex: none; white-space: nowrap; }
-.section-head .section-sub { min-width: 0; flex: 1 1 auto; }
+.section-head .section-sub { min-width: 0; flex: 0 1 auto; }
+.section-head .section-sub:empty { display: none; }   /* 无读数时不挂孤零零的破折号，细线直接铺到右端 */
 
 /* ---------- 图表工具条：移动端画线组折叠 ----------
    桌面端 .k-draw-group 用 display:contents，六个按钮仍是 .k-toolbar 的直接 flex 项；
@@ -355,7 +356,8 @@ body.has-subbar .main {
   margin-bottom: var(--sp-12);
 }
 .page-head .page-title { letter-spacing: 0.02em; }
-.page-sub { letter-spacing: 0.01em; }
+.page-sub { letter-spacing: 0.01em; text-wrap: pretty; }
+.nowrap { white-space: nowrap; }
 
 /* ---------- 命令面板 ---------- */
 .cmd-host {
@@ -617,6 +619,9 @@ html { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; 
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: max-content;
+    /* 6 枚一级项按内容宽排在 100% 宽的栅格轨里：space-between 把余量均摊到项间，
+       末项贴到右缘，不再左重右空（项数多到溢出时仍由 overflow-x 横滚 + mask 接管）。 */
+    justify-content: space-between;
     height: 32px;
     margin: var(--sp-4) 0 0;
     overflow-x: auto;
@@ -632,6 +637,8 @@ html { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; 
   .subbar { top: var(--shell-topbar-real, var(--topbar-h)); }
   .subnav-tabs .tab { padding: var(--sp-4) var(--sp-8); }
   .tabs.subnav-tabs {
+    flex: 1 1 auto;
+    justify-content: space-between;
     -webkit-mask-image: linear-gradient(90deg, #000 0, #000 92%, transparent 100%);
     mask-image: linear-gradient(90deg, #000 0, #000 92%, transparent 100%);
   }

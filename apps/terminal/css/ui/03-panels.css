@@ -333,6 +333,9 @@ html[data-theme="daylight"] .event-detail { box-shadow: var(--shadow-1); }
 .pm-ov-it { font-size: var(--fs-12); color: var(--text-secondary); gap: var(--sp-8); }
 .pm-ov-it b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
 .pm-ov-note { font-size: var(--fs-12); color: var(--text-faint); line-height: 1.8; }
+/* 总览卡右侧图例占满剩余宽度并均摊（旧版 4 个类别挤在左端 380px，卡片右侧 960px 全空） */
+.pm-ov-side { display: flex; flex-direction: column; justify-content: center; }
+.pm-ov-leg { width: 100%; justify-content: space-between; gap: var(--sp-8) var(--sp-16); }
 
 /* ---- 事件卡 ---- */
 .pm-cards { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: var(--sp-12); }
@@ -416,16 +419,25 @@ html[data-theme="daylight"] .event-detail { box-shadow: var(--shadow-1); }
   transition: width var(--dur-med) var(--ease-out);
 }
 .pm-out-p {
+  flex: 0 0 44px;
   font-size: var(--fs-12);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  min-width: 44px;
+  text-align: right;
   color: var(--text);
 }
-.pm-out-na { font-weight: 400; color: var(--text-faint); }
+.pm-out-na { flex: 0 0 auto; font-weight: 400; color: var(--text-faint); }
 .pm-out-rest .pm-out-l { color: var(--text-tertiary); }
-.pm-chg { min-width: 48px; font-size: var(--fs-12); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+/* 两列定宽（概率 44 / 24h 变化 48）：空变化位也占位，整卡所有档位的 % 右缘落在同一竖线上 */
+.pm-chg {
+  flex: 0 0 48px;
+  min-width: 0;
+  text-align: right;
+  font-size: var(--fs-12);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
 
 /* ---- 概率走势 ---- */
 .pm-trend { border-top: 1px solid var(--border-soft); padding-top: var(--sp-8); }
@@ -459,8 +471,15 @@ html[data-theme="daylight"] .pm-overview { box-shadow: var(--shadow-1); }
 
 @media (max-width: 900px) {
   .pm-cards { grid-template-columns: 1fr; }
-  .pm-overview { gap: var(--sp-12); }
-  .pm-out-l { max-width: 40%; }
+  /* 总览卡与事件卡在单列布局里不再让子项按内容宽贴左：
+     环图居中、档位列表拉满整张卡宽，选中框与行宽一致（旧版首行选中框只有 193px、整卡 326px）。 */
+  .pm-overview { gap: var(--sp-12); justify-content: center; }
+  .pm-ov { margin-inline: auto; }
+  .pm-card-bd { flex-direction: column; align-items: stretch; }
+  .pm-viz { align-self: center; }
+  .pm-outs { width: 100%; }
+  .pm-out { width: 100%; }
+  .pm-out-l { max-width: 46%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pm-out-bar > i { transition: none; }
@@ -611,8 +630,23 @@ html[data-theme="daylight"] .pm-overview { box-shadow: var(--shadow-1); }
 }
 .pstat-sub { font-size: var(--fs-12); color: var(--text-faint); margin-top: var(--sp-4); line-height: 1.6; }
 
+/* 资产曲线区：hidden 的 canvas 必须真的消失（.port-curve-wrap canvas 的 display:block
+   会压过 UA 的 [hidden]，空持仓时 1376px 画布按 130 高留出整片空白）；曲线小节与上方表格之间补 24px。 */
+.port-curve-wrap canvas[hidden] { display: none; }
+#portCurveSec { margin-top: var(--sp-24); }
+
 .port-addbar { gap: var(--sp-8); flex-wrap: wrap; }
 .port-search { flex: 1 1 220px; }
+/* 搜索框填满它自己的 wrapper（旧版 wrapper 被 flex 拉到 928px），工具条四件套统一 32px 高 */
+.port-search .search-input { width: 100%; }
+.port-addbar .search-input,
+.port-addbar .port-num,
+.port-addbar .icon-btn,
+.port-addbar .pill { height: 32px; min-height: 32px; box-sizing: border-box; }
+.port-addbar .search-input,
+.port-addbar .port-num { padding-top: 0; padding-bottom: 0; }
+.port-addbar .icon-btn,
+.port-addbar .pill { display: inline-flex; align-items: center; justify-content: center; }
 /* 输入框：井底 + 1px 描边（日光下 --bg-sunken 是浅灰井，深空下是更暗的井） */
 .port-num {
   width: 132px;
@@ -912,6 +946,50 @@ html[data-theme="daylight"] .fq-verdict { box-shadow: var(--shadow-1); }
    ③ 首列冻结：横向滚动时"这是谁"永远看得见（sticky + 不透明底，否则数字会从底下透出来）。 */
 .cmp-bar { gap: var(--sp-12); margin-bottom: var(--sp-16); }
 .cmp-search { flex: 1 1 240px; max-width: 420px; }
+/* 状态条独占 auto 外边距贴右（之前 .cmp-retry 也有 auto，两个 auto 平分余量，
+   状态文本被顶到行中间、与左右两组按钮都隔 300px 以上）。 */
+.cmp-bar .cmp-retry { margin-left: 0; }
+.tool-status:empty { display: none; }
+
+/* ---- 控制组：桌面横排；≤640 折成「标签列 + 控件列」两列网格 ----
+   目的：对比页的 7 组控件（视图/区间/快捷区间/粒度/归一/起点/坐标）不再各自散落，
+   窄屏下每组占一行、标签占固定 40px 列，所有控件左缘落在同一条竖线、右缘也等宽对齐。 */
+.cmp-controls { margin-bottom: var(--sp-16); }
+.cmp-ctl-row {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8) var(--sp-16);
+  margin-bottom: var(--sp-12);
+}
+.cmp-ctl-opts { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8) var(--sp-16); }
+.cmp-ctl-opts > .cmp-ctl-row { display: contents; }
+.cmp-ctl-cap { display: none; font-size: var(--fs-12); letter-spacing: 0.08em; color: var(--text-tertiary); }
+.cmp-ctl-body { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8) var(--sp-16); min-width: 0; }
+.cmp-ctl-axis { flex: 1 1 auto; flex-wrap: nowrap; gap: var(--sp-8) var(--sp-12); }
+.cmp-datepair { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-12); }
+/* 对比页的 .pill 统一升级为「按钮」语义（描边小方钮）——
+   之前一半是下划线文字 tab（嵌在 .cmp-seg/.cmp-quick 里没吃到 .heat-toolbar > .pill）、
+   一半是描边按钮（视图切换 / 对数轴），窄屏折行后一眼看去像三套不同的控件。 */
+.cmp-toolbar .pill,
+.cmp-controls .pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-4);
+  min-height: 32px; padding: var(--sp-4) var(--sp-12);
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--bg-card); color: var(--text-secondary);
+  font-size: var(--fs-12); line-height: 1.2; white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+.cmp-toolbar .pill::after,
+.cmp-controls .pill::after { display: none; }
+.cmp-toolbar .pill:hover,
+.cmp-controls .pill:hover { color: var(--text); border-color: var(--border-hover); background-color: var(--bg-hover); }
+.cmp-toolbar .pill.active,
+.cmp-toolbar .pill[aria-pressed="true"],
+.cmp-controls .pill.active,
+.cmp-controls .pill[aria-pressed="true"] {
+  color: var(--text); border-color: var(--accent-signature);
+  background-color: rgba(var(--accent-rgb), 0.08);
+}
+.cmp-quick, .cmp-seg { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8); }
 .cmp-presets { gap: var(--sp-8); margin-bottom: var(--sp-16); }
 .cmp-preset {
   padding: var(--sp-4) var(--sp-12);
@@ -1047,6 +1125,53 @@ html[data-theme="daylight"] .fq-verdict { box-shadow: var(--shadow-1); }
   .cmp-chip-x { width: 32px; height: 32px; min-height: 32px; }
   .cmp-row > span:first-child { padding-right: var(--sp-4); }
 }
+/* 窄屏（≤640）：对比页控件统一成两列网格。左列 40px 标签（视图/区间/粒度/归一/起点/坐标），
+   右列控件撑满剩余宽度；分段控件等宽铺满，每行右缘都收在同一条竖线上。 */
+@media (max-width: 640px) {
+  .cmp-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-8); align-items: center; }
+  .cmp-search { max-width: none; min-width: 0; }
+  .cmp-bar #cmpStatus {
+    grid-column: 1; grid-row: 2; margin-left: 0; max-width: none;
+    text-align: left;
+  }
+  .cmp-bar .cmp-retry { grid-column: 2; grid-row: 2; margin-left: 0; justify-self: end; }
+
+  #cmpModeBar.cmp-toolbar {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr);
+    align-items: center; column-gap: var(--sp-8);
+  }
+  .cmp-ctl-opts { display: block; }
+  .cmp-ctl-range,
+  .cmp-ctl-opts > .cmp-ctl-row {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr);
+    align-items: start; column-gap: var(--sp-8); row-gap: var(--sp-8);
+    margin-bottom: var(--sp-12);
+  }
+  .cmp-ctl-opts > .cmp-ctl-row:last-child { margin-bottom: 0; }
+  .cmp-ctl-cap { display: block; line-height: 40px; white-space: nowrap; }
+  .cmp-ctl-body { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: var(--sp-8); }
+  .cmp-ctl-body.cmp-ctl-axis { flex-direction: row; align-items: center; flex-wrap: wrap; gap: var(--sp-8) var(--sp-12); min-height: 40px; }
+  .cmp-datepair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
+  .cmp-datepair .cmp-field { display: flex; align-items: center; gap: var(--sp-4); min-width: 0; }
+  .cmp-datepair .cmp-date { flex: 1 1 auto; min-width: 0; width: 100%; min-height: 40px; padding: var(--sp-4) var(--sp-8); }
+  /* 快捷区间 5 枚：首行 3 枚、次行 2 枚各自对半分，行行铺满 */
+  .cmp-quick { gap: var(--sp-8); }
+  .cmp-quick .pill { flex: 1 1 calc(33.333% - var(--sp-8)); min-height: 40px; padding-left: var(--sp-4); padding-right: var(--sp-4); }
+  /* 分段控件：等宽铺满控件列 */
+  .cmp-ctl-row > .cmp-seg, #cmpModeBar .cmp-seg-fill { display: flex; flex-wrap: nowrap; gap: var(--sp-4); min-width: 0; }
+  .cmp-ctl-row > .cmp-seg .pill, #cmpModeBar .cmp-seg-fill .pill {
+    flex: 1 1 0; min-width: 0; min-height: 40px; padding-left: var(--sp-4); padding-right: var(--sp-4);
+  }
+  /* 常用组合 7 枚：三列铺满，末行落单的那枚自动占满整行 */
+  .cmp-presets { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
+  .cmp-preset {
+    flex: 1 1 calc(33.333% - var(--sp-8)); min-width: 0; justify-content: center; white-space: nowrap;
+    padding-left: var(--sp-8); padding-right: var(--sp-8);
+  }
+  /* 对比标的：每行铺满（3 枚一行；不足 3 枚时自动对半分） */
+  .cmp-chips { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
+  .cmp-chip { flex: 1 1 calc(33.333% - var(--sp-8)); min-width: 0; justify-content: space-between; }
+}
 @media (prefers-reduced-motion: reduce) {
   .cmp-row, .cmp-chip, .cmp-preset, .cmp-chip-x { transition: none; }
 }
@@ -1060,6 +1185,9 @@ html[data-theme="daylight"] .fq-verdict { box-shadow: var(--shadow-1); }
    ③ 数字 mono + tabular + 右对齐，行权价居中加粗当"轴"（带底色与左右描边）。 */
 .opt-scroll { overflow-x: auto; scrollbar-width: thin; }
 .opt-table { min-width: 760px; border-top: 1px solid var(--border); }
+/* 空态（数据源失败 / 该月无合约）不参与 T 表最小宽度：让 .empty 卡片在窄屏里完整居中，
+   而不是 640px 宽的空态被横向滚动容器裁掉右半截。 */
+.opt-table.is-empty { min-width: 0; border-top: 0; }
 .opt-tr {
   grid-template-columns: 1fr 1fr 1.1fr minmax(96px, 1.2fr) 1.1fr 1fr 1fr;
   gap: var(--sp-8);
@@ -1171,7 +1299,7 @@ html[data-theme="daylight"] .fq-verdict { box-shadow: var(--shadow-1); }
 .mac-spread.inv { border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
 /* 大资产矩阵：一格 = 一张迷你卡（名称 12 / 价格 15 mono / 涨跌 12 mono），
    网格自动流；悬停只亮描边，不做位移（数据密集区要克制）。 */
-.mac-chips { gap: var(--sp-8); grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); }
+.mac-chips { gap: var(--sp-8); grid-template-columns: repeat(6, minmax(0, 1fr)); }   /* 固定 6 轨：auto-fill 在 1376px 会算 8 轨，6 张卡只占 3/4 行宽 */
 .mac-chip {
   padding: var(--sp-8) var(--sp-12);
   border: 1px solid var(--border);
@@ -1184,7 +1312,7 @@ html[data-theme="daylight"] .fq-verdict { box-shadow: var(--shadow-1); }
 .mc-price { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-15); color: var(--text); }
 .mc-pct { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-12); text-align: right; }
 /* 读数卡（宏观指标）：数字 20px mono，标签 12 大写字距 */
-.mac-sig-grid { gap: var(--sp-12); }
+.mac-sig-grid { gap: var(--sp-12); grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }   /* auto-fit：5 张读数卡均摊整行，不留空轨 */
 .sig-card {
   padding: var(--sp-16);
   border: 1px solid var(--border);
@@ -1250,6 +1378,9 @@ html[data-theme="daylight"] .sig-card { box-shadow: var(--shadow-1); }
 .gloss-tip .gt-link:hover { border-bottom-color: currentColor; }
 /* 科普块（页面内的"这是什么"段落）：不套盒子，只有 1px 分隔线与留白 */
 .explain-box { border-bottom: 1px solid var(--border-soft); padding: var(--sp-16) 0; }
+/* 详情页：科普块之后紧跟固定页脚（自带 border-top + 48px 上边距）。
+   两块各画一条线会夹出一条 49px 的空带，这里只保留页脚那一条。 */
+#view-detail .explain-box { border-bottom: 0; margin-bottom: 0; }
 .explain-kind { font-size: var(--fs-12); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-signature); }
 .explain-what { font-size: var(--fs-13); line-height: 1.7; color: var(--text-secondary); }
 .insight-disclaimer { font-size: var(--fs-12); line-height: 1.8; color: var(--text-faint); }
@@ -1458,9 +1589,13 @@ html[data-theme="daylight"] .sig-card { box-shadow: var(--shadow-1); }
 
 /* 详情页关键读数：6 格事实摘要（桌面 3 列 × 2 行，≤860px 2 列 × 3 行）。
    必须写在 03-panels（晚于 02-market 的 .breadth-grid）才能压过它的 4 列规则。 */
-.tech-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.tech-kpi .bd-cell:nth-child(3n+1) { border-left: 0; }
-.tech-kpi .bd-cell:nth-child(n+4) { border-top: 1px solid var(--border-soft); }
+/* 3 列布局只在 >860px 成立：桌面版的两条 nth-child 规则若不圈进媒体查询，
+   会在窄屏 2 列里继续生效——第 4 格（3n+1）的左边框被桌面规则抹掉，右列第 2 行缺分隔线。 */
+@media (min-width: 861px) {
+  .tech-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tech-kpi .bd-cell:nth-child(3n+1) { border-left: 0; }
+  .tech-kpi .bd-cell:nth-child(n+4) { border-top: 1px solid var(--border-soft); }
+}
 /* 详情页财报摘要（A 股轻量快照）：复用关键读数网格，只控制与上一段的间距 */
 .fin-block { margin-top: var(--sp-24); }
 .fin-block .tech-hint { margin-top: var(--sp-8); }
@@ -1504,7 +1639,7 @@ html[data-theme="daylight"] .sig-card { box-shadow: var(--shadow-1); }
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .detail-context .chain-pill:hover { border-color: rgba(var(--accent-rgb), 0.7); color: var(--text); }
-.detail-gloss.detail-asset-link { margin-left: var(--sp-8); }
+.detail-gloss.detail-asset-link { margin-left: 0; }
 
 /* ============================================================ 10. 情绪归因 & 宏观压力推演（#macroLab）
    两块都挂在「市场 → A股 → 情绪」分区的末尾：上卡是归因（50 中性 ± 五因子贡献 +
@@ -1806,4 +1941,39 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
 @media (prefers-reduced-motion: reduce) {
   .ml-bar i { transition: none; }
 }
+
+/* ============================================================ 16. 窄屏（≤640）排版对称性补丁
+   ① 产业链热度表：8 列（44+130+150+90+1fr+1fr+120+20）在 390px 下靠横滚藏起全部数字，
+      压成两行「序号 | 名称+市场分布 | 涨跌 | 箭头」：不再横向滚动、右缘不空带；
+   ② 持仓工具条：搜索独占一行，数量/成本并排等宽，状态位整行左对齐；
+   ③ 宏观策略页头副标题独占一行均衡折行，避免末行只剩两个字；
+   ④ 持仓页空态卡收内边距并均衡折行。 */
+@media (max-width: 640px) {
+  .chain-table { overflow-x: visible; }
+  .chain-table .crow {
+    min-width: 0;
+    grid-template-columns: 28px minmax(0, 1fr) auto 16px;
+    grid-template-areas:
+      "no name avg arrow"
+      "no mix mix arrow";
+    column-gap: var(--sp-8);
+    row-gap: var(--sp-4);
+    padding: var(--sp-12) var(--sp-4);
+  }
+  .crow .cr-no { grid-area: no; align-self: start; }
+  .crow .cr-name { grid-area: name; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crow .cr-mix { grid-area: mix; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crow .cr-avg { grid-area: avg; text-align: right; }
+  .crow .cr-arrow { grid-area: arrow; align-self: center; }
+  .crow .cr-best, .crow .cr-worst, .crow .cr-heat { display: none; }
+
+  .port-addbar { row-gap: var(--sp-8); }
+  .port-addbar .port-search { flex: 1 1 100%; max-width: none; }
+  .port-addbar .port-num { flex: 1 1 100px; width: auto; min-width: 0; }
+  .port-addbar .icon-btn, .port-addbar .pill { flex: 0 0 auto; }
+  .port-addbar .tool-status { flex: 1 1 100%; margin-left: 0; max-width: none; text-align: left; }
+
+  #portTable .empty-hint { padding: var(--sp-16); text-wrap: pretty; }
+}
+
 

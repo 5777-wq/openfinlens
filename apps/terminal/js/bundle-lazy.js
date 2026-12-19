@@ -104,7 +104,7 @@ function cardHTML(e,meta,ctx){const C=window.PMCharts;const o=ctx||{};const outs
       })}`
 +(drift?`<div class="pm-viz-sum num" title="各档位是独立盘口报价，合计可能偏离 100%；环图按占比绘制，数字为真实报价">报价合计 ${(quoted * 100).toFixed(1)}%</div>`:'')
 +`</div>`;}
-const rows=outs.map((x,i)=>{const on=x.id===selId;const pct=x.probability*100;const chg=x.change24h;const chgTxt=(chg===null||chg===undefined||isNaN(chg)||!chg)?'':`<span class="pm-chg num ${chg > 0 ? 'up' : 'down'}" title="24 小时概率变化（百分点）">${chg > 0 ? '▲' : '▼'} ${Math.abs(chg).toFixed(1)}</span>`;const color=C.PALETTE[i%C.PALETTE.length];const tip=esc(x.q||x.label)+'｜隐含概率 '+pct.toFixed(1)+'%'
+const rows=outs.map((x,i)=>{const on=x.id===selId;const pct=x.probability*100;const chg=x.change24h;const chgTxt=(chg===null||chg===undefined||isNaN(chg)||!chg)?'<span class="pm-chg num" aria-hidden="true"></span>':`<span class="pm-chg num ${chg > 0 ? 'up' : 'down'}" title="24 小时概率变化（百分点）">${chg > 0 ? '▲' : '▼'} ${Math.abs(chg).toFixed(1)}</span>`;const color=C.PALETTE[i%C.PALETTE.length];const tip=esc(x.q||x.label)+'｜隐含概率 '+pct.toFixed(1)+'%'
 +(chg?'｜24h '+(chg>0?'+':'')+chg.toFixed(1)+' 个百分点':'');return`<button type="button" class="pm-out${on ? ' on' : ''}" data-pmout="${esc(x.id)}" data-pmev="${esc(e.id)}" aria-pressed="${on}" title="${tip}">
         <i class="pm-dot" style="background:${color}"></i>
         <span class="pm-out-l">${esc(x.labelZh || x.label)}</span>
@@ -118,6 +118,7 @@ const rows=outs.map((x,i)=>{const on=x.id===selId;const pct=x.probability*100;co
         ${e.partition
           ? `<span class="pm-out-bar" style="--pm-bar-c:${C.REST_COLOR}"><i style="width:${Math.max(1, Math.min(100, rp))}%"></i></span><span class="pm-out-p num">${rp.toFixed(1)}%</span>`
           : '<span class="pm-out-p pm-out-na">不可相加</span>'}
+        <span class="pm-chg num" aria-hidden="true"></span>
       </div>`;}
 const series=sel?window.Polymarket.seriesFromGrid(o.history,sel.id):[];const selIdx=sel?Math.max(0,outs.indexOf(sel)):0;const selColor=C.PALETTE[selIdx%C.PALETTE.length];let trendBlock='';if(series.length>=2){const bin=(o.history&&o.history.binMs)||14400000;const trendBody=window.PMCharts.trendSVG(series,{w:340,h:54,maxGapMs:bin*2.5});let lo=Infinity,hi=-Infinity;series.forEach(s=>{if(s.p<lo)lo=s.p;if(s.p>hi)hi=s.p;});const trendMeta=`<span class="pm-trend-r num">${(lo * 100).toFixed(1)}% ~ ${(hi * 100).toFixed(1)}%</span>`
 +`<span class="pm-trend-d num">${pmDay(series[0].t)} → ${pmDay(series[series.length - 1].t)}</span>`;trendBlock=`<div class="pm-trend" style="--pm-trend-c:${selColor}">
@@ -337,6 +338,7 @@ function renderStatusText(){if(!el.status)return;if(state.loading){el.status.tex
 const ok=state.loaded.filter(f=>!f.error);if(!ok.length){el.status.textContent=state.loaded.length?'没有可用数据':'—';return;}
 const degraded=ok.some(f=>f.adj==='none');const via=[...new Set(ok.map(f=>VIA_CN[f.via]||f.via))].join('+');el.status.textContent=ok.length+' 只 · '+via+(degraded?' · 含价格收益口径':' · 含分红');el.status.classList.toggle('warn',degraded);if(el.sub){el.sub.textContent=degraded?'价格收益口径（数据源未含分红）· 归一化曲线 + 年化/回撤/年度收益/相关性':'总收益口径（含分红，后复权）· 归一化曲线 + 年化/回撤/年度收益/相关性';}}
 function renderChart(lines,excluded){if(!el.chartBox)return;if(!lines.length){destroyChart();el.chartBox.classList.add('off');return;}
+if(!chart&&!window.LightweightCharts&&window.Charts&&typeof window.Charts.ensureVendor==='function'){el.chartBox.classList.add('off');window.Charts.ensureVendor().then(function(){if(!chart&&lines.length)renderChart(lines,excluded);}).catch(function(){});return;}
 el.chartBox.classList.remove('off');if(!chart){chart=window.Charts.createCompare(el.chart,{onHover:onHover});if(!chart){el.chartBox.classList.add('off');return;}}
 const colors=palette();const byKey=new Map(state.loaded.map(f=>[f.key,f]));chart.setSeries(lines.map((l,i)=>({key:l.key,color:colors[i%colors.length],points:l.points,fund:byKey.get(l.key),})));chart.setLog(state.log&&state.norm!=='pct');renderLegend(lines,byKey,excluded);}
 function onHover(time,vals){state.hoverTime=time;state.hoverVals=vals||{};renderLegend();}
@@ -517,7 +519,7 @@ els.matrix.innerHTML=groups.map(g=>`
             </button>`).join('')}
         </div>
       </div>`).join('');}
-function renderSignals(quotes){if(!els.sigGrid)return;const sigs=MC.signals(quotes);const filled=sigs.filter(s=>s.value!==null).length;if(els.sigSub)els.sigSub.textContent=filled?`${filled} 项读数 · 当日口径`:'—';els.sigGrid.innerHTML=sigs.map(s=>`
+function renderSignals(quotes){if(!els.sigGrid)return;const sigs=MC.signals(quotes);const filled=sigs.filter(s=>s.value!==null).length;if(els.sigSub)els.sigSub.textContent=filled?`${filled} 项读数 · 当日口径`:'';els.sigGrid.innerHTML=sigs.map(s=>`
       <div class="sig-card ${s.inverted ? 'inv' : ''}">
         <div class="sig-label">${escapeHTML(s.label)}</div>
         <div class="sig-value num">${s.value === null ? '--' :
@@ -573,7 +575,7 @@ function buildShell(){root.innerHTML=`
         <input id="portCost" class="port-num" type="number" min="0" step="any" placeholder="成本价（可空）" aria-label="成本价">
         <button id="portSave" class="icon-btn">记一笔</button>
         <button id="portCancel" class="pill" hidden>取消编辑</button>
-        <span class="tool-status" id="portStatus">—</span>
+        <span class="tool-status" id="portStatus"></span>
       </div>
 
       <div id="portTable"></div>
@@ -606,7 +608,7 @@ function pick(i){const x=searchItems[i];if(!x)return;els.results.classList.remov
 pending=t;setStatus(`已选 ${t.name}，填数量后记账`);els.shares.focus();}
 function setStatus(msg){if(els.status)els.status.textContent=msg;}
 function startEdit(id){const h=find(id);if(!h)return;editId=id;pending={symbol:h.symbol,name:h.name,code:h.code,market:h.market,secid:h.secid};els.shares.value=h.shares;els.cost.value=(h.cost===null||h.cost===undefined)?'':h.cost;els.save.textContent='保存修改';els.cancel.hidden=false;setStatus(`正在编辑 ${h.name}`);try{els.shares.focus({preventScroll:true});if(els.shares.scrollIntoView)els.shares.scrollIntoView({block:'center'});}catch(e){}}
-function setEdit(id){editId=id;if(!id){pending=null;els.shares.value='';els.cost.value='';els.save.textContent='记一笔';els.cancel.hidden=true;setStatus('—');}}
+function setEdit(id){editId=id;if(!id){pending=null;els.shares.value='';els.cost.value='';els.save.textContent='记一笔';els.cancel.hidden=true;setStatus('');}}
 let delArm=null;function confirmDel(btn){const id=btn.getAttribute('data-portdel');if(delArm&&delArm.id===id){clearTimeout(delArm.timer);delArm=null;window.Store.portfolio.remove(id);if(editId===id)setEdit(null);render();setStatus('已删除');return;}
 if(delArm)clearTimeout(delArm.timer);btn.textContent='确认删除';btn.classList.add('armed');delArm={id,timer:setTimeout(()=>{delArm=null;render();},2600)};}
 function save(){if(!pending){setStatus('先在上面选一个标的');return;}
@@ -629,7 +631,7 @@ function renderStats(val){const t=val.totals;const n=val.rows.length;const cny=t
       <div class="pstat"><div class="pstat-label">持仓只数</div>
         <div class="pstat-value num">${n}</div>
         <div class="pstat-sub">${cny.converted ? '汇率取自离岸人民币实时行情' : '缺汇率档，暂不折算合计'}</div></div>`;}
-function renderTable(val){if(!val.rows.length){els.table.innerHTML=`<div class="empty-hint">还没有持仓记录。在上面搜一个标的、填上数量和成本价，行情到位后这里会实时算出市值与盈亏。所有记录只保存在本机浏览器。</div>`;return;}
+function renderTable(val){if(!val.rows.length){els.table.innerHTML=`<div class="empty-hint">还没有持仓记录。上面搜一个标的、填数量和成本价，行情到位后自动算市值与盈亏。记录只存本机浏览器。</div>`;return;}
 els.table.innerHTML=`<div class="prow-head" aria-hidden="true">
         <span>标的</span><span>现价</span><span>当日</span><span>数量</span><span>成本价</span>
         <span>市值</span><span>持仓盈亏</span><span>当日盈亏</span><span></span>
@@ -650,7 +652,7 @@ els.table.innerHTML=`<div class="prow-head" aria-hidden="true">
         </span>
       </div>`;}).join('');}
 function renderCurve(val){const cny=val.totals.cny;const now=Date.now();if(cny.converted&&cny.value>0&&now-lastSnapAt>5000){lastSnapAt=now;window.Store.portSnaps.push(PM.localDateStr(now),cny.value);}
-const hist=window.Store.portSnaps.all();if(els.curveSub){els.curveSub.textContent=hist.length?`${hist.length} 个快照 · 最新 ${hist[hist.length - 1].d}`:'—';}
+const hist=window.Store.portSnaps.all();if(els.curveSub){els.curveSub.textContent=hist.length?`${hist.length} 个快照 · 最新 ${hist[hist.length - 1].d}`:'';}
 drawCurve(hist);}
 function drawCurve(hist){const cv=els.curve;if(!cv)return;if(!hist||hist.length<2){cv.hidden=true;els.curveEmpty.hidden=false;els.curveEmpty.textContent=hist.length===1?`已有 1 个快照（${hist[0].d}）。明天再打开一次，这里就会开始连线。`:'记录持仓后，每个自然日会落一个总市值快照，两天起连线。';return;}
 cv.hidden=false;els.curveEmpty.hidden=true;const dpr=window.devicePixelRatio||1;const w=cv.clientWidth||cv.parentElement.clientWidth||600;const h=130;cv.width=w*dpr;cv.height=h*dpr;const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const pad={l:8,r:56,t:12,b:18};const vals=hist.map(x=>x.v);const min=Math.min(...vals),max=Math.max(...vals);const span=(max-min)||max*0.01||1;const X=(i)=>pad.l+(w-pad.l-pad.r)*(i/(vals.length-1));const Y=(v)=>pad.t+(h-pad.t-pad.b)*(1-(v-min)/span);const css=getComputedStyle(document.documentElement);const up=css.getPropertyValue('--up').trim()||'#2ebd85';const down=css.getPropertyValue('--down').trim()||'#f6465d';const last=vals[vals.length-1],first=vals[0];const color=last>=first?up:down;ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.fillStyle='rgba(255,255,255,0.45)';ctx.font='11px sans-serif';[min,max].forEach(v=>{const y=Y(v);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText(fmt(v,v>=10000?0:2),w-pad.r+6,y+4);});ctx.beginPath();hist.forEach((pt,i)=>{const x=X(i),y=Y(pt.v);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.stroke();ctx.lineTo(X(vals.length-1),h-pad.b);ctx.lineTo(X(0),h-pad.b);ctx.closePath();ctx.fillStyle=last>=first?'rgba(46,189,133,0.10)':'rgba(246,70,93,0.10)';ctx.fill();ctx.fillStyle='rgba(255,255,255,0.45)';ctx.fillText(hist[0].d,pad.l,h-4);const lastLbl=hist[hist.length-1].d;ctx.fillText(lastLbl,w-pad.r-ctx.measureText(lastLbl).width,h-4);}

@@ -49,7 +49,7 @@ window.PortfolioView = (() => {
         <input id="portCost" class="port-num" type="number" min="0" step="any" placeholder="成本价（可空）" aria-label="成本价">
         <button id="portSave" class="icon-btn">记一笔</button>
         <button id="portCancel" class="pill" hidden>取消编辑</button>
-        <span class="tool-status" id="portStatus">—</span>
+        <span class="tool-status" id="portStatus"></span>
       </div>
 
       <div id="portTable"></div>
@@ -207,7 +207,7 @@ window.PortfolioView = (() => {
       els.cost.value = '';
       els.save.textContent = '记一笔';
       els.cancel.hidden = true;
-      setStatus('—');
+      setStatus('');   // 空串 + CSS .tool-status:empty{display:none}：不把一枚孤零零的「—」挂在工具栏最右
     }
   }
 
@@ -297,7 +297,7 @@ window.PortfolioView = (() => {
 
   function renderTable(val) {
     if (!val.rows.length) {
-      els.table.innerHTML = `<div class="empty-hint">还没有持仓记录。在上面搜一个标的、填上数量和成本价，行情到位后这里会实时算出市值与盈亏。所有记录只保存在本机浏览器。</div>`;
+      els.table.innerHTML = `<div class="empty-hint">还没有持仓记录。上面搜一个标的、填数量和成本价，行情到位后自动算市值与盈亏。记录只存本机浏览器。</div>`;
       return;
     }
     els.table.innerHTML = `<div class="prow-head" aria-hidden="true">
@@ -335,7 +335,7 @@ window.PortfolioView = (() => {
     if (els.curveSub) {
       els.curveSub.textContent = hist.length
         ? `${hist.length} 个快照 · 最新 ${hist[hist.length - 1].d}`
-        : '—';
+        : '';   // 空态留空（.section-sub 为空时不再挂一枚孤零零的破折号）
     }
     drawCurve(hist);
   }

@@ -231,7 +231,9 @@ html[data-theme="daylight"] #globeBar { box-shadow: var(--shadow-1); }
 .qrow-head,
 .qrow {
   display: grid;
-  grid-template-columns: minmax(160px, 1fr) 104px 96px 96px 112px 32px;
+  /* 首列不再 1fr 吞掉全部余量：数字列按比例摊到中部并右对齐（旧版 1376px 下
+     名称/代码与「现价」之间空出 830px，数字全挤在右端 420px 内）。 */
+  grid-template-columns: minmax(180px, 1.35fr) repeat(3, minmax(96px, .7fr)) minmax(112px, .9fr) 32px;
   gap: var(--sp-12); align-items: center;
   padding: 0 var(--sp-8) 0 var(--sp-4);
 }
@@ -362,6 +364,10 @@ html[data-theme="daylight"] #globeBar { box-shadow: var(--shadow-1); }
 }
 .heat-toolbar > .pill::after,
 .heat-toolbar .heat-mkt-switch .pill::after { display: none; }
+/* 带 hidden 的 pill 必须真的消失：上面的 display:inline-flex 压过了 UA 的 [hidden]{display:none}，
+   持仓页「取消编辑」在非编辑态就是这样一直露在工具栏里的。 */
+.heat-toolbar > .pill[hidden],
+.heat-toolbar .heat-mkt-switch .pill[hidden] { display: none; }
 .heat-wrap {
   position: relative; padding: 2px;
   border: 1px solid var(--border); border-radius: var(--r-sm);
@@ -446,7 +452,7 @@ html[data-theme="daylight"] #globeBar { box-shadow: var(--shadow-1); }
     visibility var(--dur-fast);
 }
 #heatReset:hover { border-color: var(--border-hover); color: var(--text); }
-#heatReset[hidden] { display: inline-block; opacity: 0; visibility: hidden; pointer-events: none; }
+#heatReset[hidden] { display: none; }
 
 /* 悬停读数浮层：玻璃面 + --r-lg（浮层是最高海拔的一档），深空靠描边与模糊立住 */
 .heat-tip {
@@ -670,7 +676,9 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
 #view-detail .heat-toolbar .pill:hover,
 .k-toolbar .pill:hover { color: var(--text); border-color: var(--border-hover); background-color: var(--bg-hover); }
 #view-detail .heat-toolbar .pill.active,
-.k-toolbar .pill.active {
+#view-detail .heat-toolbar .pill[aria-pressed="true"],
+.k-toolbar .pill.active,
+.k-toolbar .pill[aria-pressed="true"] {
   color: var(--text); border-color: var(--accent-signature);
   background-color: rgba(var(--accent-rgb), 0.08);
 }
@@ -738,7 +746,8 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
   .kcell-chart { height: 320px; }
   .layout-2x2 #klineChart, .layout-2x2 .kcell-chart { height: 260px; }
   #view-detail .heat-toolbar, .k-toolbar { gap: var(--sp-4); }
-  .k-legend { max-width: calc(100% - var(--sp-16)); }
+  /* 右侧价格轴会吃掉约 60px：图例必须先让出这条轴宽，否则 MA 读数直接压到轴刻度/现价标签上 */
+  .k-legend { max-width: calc(100% - 64px - var(--sp-16)); gap: var(--sp-4) var(--sp-8); }
   .ma-menu { left: auto; right: 0; max-width: calc(100vw - var(--sp-32)); }
 }
 
@@ -747,10 +756,16 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
    标题与主数字之间用一条 hairline 分开，理由是「上面是谁、下面是数据」：
    详情页最常见的误读是把 KPI 当成标题的一部分。 */
 .detail-head {
-  display: flex; align-items: baseline; gap: var(--sp-16); flex-wrap: wrap;
+  display: flex; align-items: center; gap: var(--sp-8) var(--sp-16); flex-wrap: wrap;
   padding-bottom: var(--sp-16); margin-bottom: var(--sp-16);
   border-bottom: 1px solid var(--border);
 }
+/* 三段分组：身份（返回 + 名称 + 代码）/ 报价（现价 + 涨跌）/ 链接；收藏钉在行尾。
+   分组是为了 390px 能稳定排成「返回 名称 收藏 / 报价 / 链接」三行，而不是让星标被挤到下一行独占一行。 */
+.detail-title { display: flex; align-items: baseline; gap: var(--sp-12); min-width: 0; }
+.detail-quote { margin-left: auto; display: flex; align-items: baseline; gap: var(--sp-12); }
+.detail-links { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8) var(--sp-12); }
+.detail-links:not(:has(> :not([hidden]))) { display: none; }
 .back-btn {
   align-self: center; min-height: 32px; padding: var(--sp-4) var(--sp-12);
   border: 1px solid var(--border); border-radius: var(--r-sm);
@@ -764,7 +779,7 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
   color: var(--text-tertiary); letter-spacing: 0.04em;
 }
 .detail-price {
-  margin-left: auto; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  margin-left: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: var(--fs-32); font-weight: 500; letter-spacing: -0.02em; line-height: 1;
 }
 .detail-chg {
@@ -808,6 +823,17 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
   .detail-chg { font-size: var(--fs-13); }
   #detailStar { width: 44px; height: 44px; }
   .back-btn { min-height: 40px; }
+  /* 头部分行：① 返回 | 名称+代码 | 收藏  ② 现价+涨跌  ③ 科普/百科链接。三行共用一条左缘。 */
+  .detail-head {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center; column-gap: var(--sp-12); row-gap: var(--sp-8);
+  }
+  .detail-head > .back-btn { grid-column: 1; grid-row: 1; }
+  .detail-head > .detail-title { grid-column: 2; grid-row: 1; gap: var(--sp-8); }
+  .detail-head > .detail-title .detail-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .detail-head > #detailStar { grid-column: 3; grid-row: 1; justify-self: end; }
+  .detail-head > .detail-quote { grid-column: 1 / -1; grid-row: 2; margin-left: 0; gap: var(--sp-12); }
+  .detail-head > .detail-links { grid-column: 1 / -1; grid-row: 3; }
 }
 
 /* ============================================================ 10. 情绪与市场宽度
@@ -936,6 +962,9 @@ html[data-theme="daylight"] .breadth-grid { box-shadow: var(--shadow-1); }
   #view-market .section-head { flex-wrap: wrap; row-gap: var(--sp-4); }
   #view-market .section-title { flex: none; white-space: nowrap; }
   #view-market .section-sub { flex: 1 1 100%; }
+  /* cardWall 分组头的 "4 / 28" 是计数，不是长元数据：不许被上面那条 100% 挤到下一行单独成行 */
+  #cardWall .section-head .section-sub { flex: 0 0 auto; white-space: nowrap; }
+  #cardWall .sec-line { min-width: var(--sp-16); }
 }
 
 /* ============================================================ v3 减法：指数墙降级为「裸排条」
@@ -1006,3 +1035,28 @@ html[data-theme="daylight"] #globeBar .gcard { box-shadow: none; }
   border-radius: var(--r-sm);
   color: var(--text-tertiary);
 }
+
+/* ============================================================ 12. 窄屏（≤640）工具条与读数的对称性补丁
+   ① 工具条状态位（.tool-status）不再被 margin-left:auto 甩到换行后的最右端只剩一截：
+      统一占满一整行、左对齐、不限宽（与页头 page-sub 同一条左缘）；
+   ② 事件子视图切换（市场预测/平面地图/实时快讯）与期权标的切换（沪深300 / 中证1000 / …）
+      等宽铺满整行，按钮不再是长短不一的糖果块；
+   ③ 详情关键读数（.detail-stats）3 列网格里落单的末项自动补位：
+      7 项时第 7 项整行、5 项时第 5 项占后两列——不留缺角。 */
+@media (max-width: 640px) {
+  .heat-toolbar > .tool-status {
+    flex: 1 1 100%; margin-left: 0; max-width: none; text-align: left;
+    white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.5;
+  }
+  .seg.seg-lg { flex: 1 1 100%; }
+  .seg.seg-lg button { flex: 1 1 0; justify-content: center; text-align: center; }
+  #optKindBar { flex: 1 1 100%; display: flex; }
+  #optKindBar .chip { flex: 1 1 0; min-width: 0; justify-content: center; padding-left: var(--sp-4); padding-right: var(--sp-4); white-space: nowrap; }
+  .detail-stats > :last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+  .detail-stats > :last-child:nth-child(3n+2) { grid-column: 2 / -1; }
+  /* 可折叠小节头（data-fold）：折叠箭头跟着「标题 + 细线」留在第一行右端，
+     副标题整段落到第二行——否则箭头会被 100% 宽的副标题挤到第三行孤零零挂着。 */
+  [data-fold] > .section-head::after { order: 1; }
+  [data-fold] > .section-head .section-sub { order: 2; flex: 1 1 100%; }
+}
+

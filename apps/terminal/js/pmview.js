@@ -107,7 +107,10 @@ const PMView = (() => {
       const on = x.id === selId;
       const pct = x.probability * 100;
       const chg = x.change24h;
-      const chgTxt = (chg === null || chg === undefined || isNaN(chg) || !chg) ? ''
+      // 无 24h 变化的档位也保留一枚空的 .pm-chg 占位：否则该行「概率 %」会向右滑 48px，
+      // 同一张卡里各档位的百分比右缘对不齐（有变化的行被固定宽的变化列挤短）。
+      const chgTxt = (chg === null || chg === undefined || isNaN(chg) || !chg)
+        ? '<span class="pm-chg num" aria-hidden="true"></span>'
         : `<span class="pm-chg num ${chg > 0 ? 'up' : 'down'}" title="24 小时概率变化（百分点）">${chg > 0 ? '▲' : '▼'} ${Math.abs(chg).toFixed(1)}</span>`;
       // 档位色：环图扇区、圆点、概率条、走势线都用它（互斥事件里一一对应扇区；
       // 独立问句事件没有环图，但同一个色系让"点—条—线"仍然成组）
@@ -133,6 +136,7 @@ const PMView = (() => {
         ${e.partition
           ? `<span class="pm-out-bar" style="--pm-bar-c:${C.REST_COLOR}"><i style="width:${Math.max(1, Math.min(100, rp))}%"></i></span><span class="pm-out-p num">${rp.toFixed(1)}%</span>`
           : '<span class="pm-out-p pm-out-na">不可相加</span>'}
+        <span class="pm-chg num" aria-hidden="true"></span>
       </div>`;
     }
 

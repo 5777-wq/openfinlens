@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OpenFinLens">
 <script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='daylight'){document.documentElement.dataset.theme='daylight';document.documentElement.style.colorScheme='light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#F4F4F2';}}catch(e){}})();</script>
-<link rel="stylesheet" href="css/bundle.css?v=20261218f">
+<link rel="stylesheet" href="css/bundle.css?v=20261218g">
 </head>
 <body data-updown="red">
 <a class="skip-link" href="#main">跳到主内容</a>
@@ -345,11 +345,17 @@
   <section class="view tab-panel" id="view-detail" role="tabpanel" tabindex="-1" aria-label="标的详情">
     <div class="detail-head">
       <button class="back-btn" id="detailBack">← 返回</button>
-      <h1 class="detail-name" id="detailName">—</h1>
-      <span class="detail-code num" id="detailCode"></span>
-      <span class="detail-price num" id="detailPrice">--</span>
-      <span class="detail-chg num" id="detailChg">--</span>
-      <a class="detail-gloss" id="detailGloss" href="#" target="_blank" rel="noopener" hidden>在白话金融里看解释 ↗</a>
+      <div class="detail-title">
+        <h1 class="detail-name" id="detailName">—</h1>
+        <span class="detail-code num" id="detailCode"></span>
+      </div>
+      <div class="detail-quote">
+        <span class="detail-price num" id="detailPrice">--</span>
+        <span class="detail-chg num" id="detailChg">--</span>
+      </div>
+      <div class="detail-links">
+        <a class="detail-gloss" id="detailGloss" href="#" target="_blank" rel="noopener" hidden>在白话金融里看解释 ↗</a>
+      </div>
       <button class="star" id="detailStar" title="收藏" aria-label="收藏" aria-pressed="false">☆</button>
     </div>
     <div class="detail-stats num" id="detailStats"></div>
@@ -570,7 +576,7 @@
         <button class="chip crypto-only" data-optkind="BTC-USD">BTC</button>
         <button class="chip crypto-only" data-optkind="ETH-USD">ETH</button>
       </span>
-      <span class="tool-status num" id="optUnder">—</span>
+      <span class="tool-status num" id="optUnder"></span>
     </div>
     <div class="heat-toolbar" id="optMonthBar" role="group" aria-label="到期月切换" hidden></div>
     <div class="section-head">
@@ -592,7 +598,7 @@
 
   <section class="view tab-panel" id="view-portfolio" role="tabpanel" tabindex="-1" aria-label="持仓跟踪">
     <h1 class="page-title">持仓跟踪</h1>
-    <p class="page-sub">记录数量与成本价，行情到位后实时算市值与盈亏 · 数据只存本机浏览器，不上传</p>
+    <p class="page-sub">记录数量与成本价，行情到位后实时算市值与盈亏 · 数据只存<span class="nowrap">本机浏览器</span>，不上传</p>
     <div id="portRoot"></div>
   </section>
 
@@ -606,7 +612,8 @@
       <div class="search-wrap cmp-search">
         <span class="search-icon" aria-hidden="true">⌕</span>
         <input id="cmpInput" class="search-input" type="search" autocomplete="off"
-               placeholder="输入代码或名称后回车（SPY / 510300 / 02800 / 贵州茅台）"
+               placeholder="搜代码或名称，如 SPY / 510300"
+               title="输入代码或名称后回车（示例：SPY / 510300 / 02800 / 贵州茅台）"
                aria-label="添加对比标的" aria-controls="cmpResults" aria-autocomplete="list">
         <div id="cmpResults" class="search-results" role="listbox"></div>
       </div>
@@ -615,10 +622,13 @@
       <button id="cmpRetry" class="pill cmp-retry" title="重新取数（数据源限流时用）">重新取数</button>
     </div>
 
-    <div class="heat-toolbar" id="cmpModeBar" role="tablist" aria-label="基金页子视图切换">
-      <button class="pill active" data-cmpmode="compare" role="tab" aria-selected="true">对比</button>
-      <button class="pill" data-cmpmode="profile" role="tab" aria-selected="false">画像</button>
-      <button class="pill" data-cmpmode="quiz" role="tab" aria-selected="false">风格测评</button>
+    <div class="heat-toolbar cmp-toolbar" id="cmpModeBar" role="tablist" aria-label="基金页子视图切换">
+      <span class="cmp-ctl-cap">视图</span>
+      <div class="cmp-seg cmp-seg-fill" role="presentation">
+        <button class="pill active" data-cmpmode="compare" role="tab" aria-selected="true">对比</button>
+        <button class="pill" data-cmpmode="profile" role="tab" aria-selected="false">画像</button>
+        <button class="pill" data-cmpmode="quiz" role="tab" aria-selected="false">风格测评</button>
+      </div>
     </div>
 
     <div id="cmpComparePane">
@@ -629,36 +639,56 @@
     </div>
     <div class="cmp-chips" id="cmpChips"></div>
 
-    <div class="heat-toolbar cmp-toolbar">
-      <span class="cmp-field"><label for="cmpStart">起</label><input type="date" id="cmpStart" class="cmp-date"></span>
-      <span class="cmp-field"><label for="cmpEnd">止</label><input type="date" id="cmpEnd" class="cmp-date"></span>
-      <span class="cmp-quick" id="cmpQuick" role="group" aria-label="快速区间">
-        <button class="pill" data-range="1">近 1 年</button>
-        <button class="pill" data-range="3">近 3 年</button>
-        <button class="pill" data-range="5">近 5 年</button>
-        <button class="pill" data-range="10">近 10 年</button>
-        <button class="pill" data-range="0">全部</button>
-      </span>
-    </div>
-
-    <div class="heat-toolbar cmp-toolbar">
-      <span class="cmp-seg" id="cmpGran" role="group" aria-label="粒度">
-        <button class="pill active" data-cmpgran="auto">自动</button>
-        <button class="pill" data-cmpgran="day">日线</button>
-        <button class="pill" data-cmpgran="week">周线</button>
-        <button class="pill" data-cmpgran="month">月线</button>
-      </span>
-      <span class="cmp-seg" id="cmpNorm" role="group" aria-label="归一方式">
-        <button class="pill active" data-cmpnorm="index">归一 100</button>
-        <button class="pill" data-cmpnorm="pct">累计收益 %</button>
-        <button class="pill" data-cmpnorm="mult">增长倍数</button>
-      </span>
-      <span class="cmp-seg" id="cmpAlign" role="group" aria-label="起点对齐">
-        <button class="pill active" data-cmpalign="own">各自起点</button>
-        <button class="pill" data-cmpalign="common">共同起点</button>
-      </span>
-      <button class="pill" id="cmpLog" aria-pressed="false">对数轴</button>
-      <span class="tool-status" id="cmpNormHint">起点 = 100</span>
+    <div class="cmp-controls" id="cmpControls">
+      <div class="cmp-ctl-row cmp-ctl-range">
+        <span class="cmp-ctl-cap">区间</span>
+        <div class="cmp-ctl-body">
+          <div class="cmp-datepair">
+            <span class="cmp-field"><label for="cmpStart">起</label><input type="date" id="cmpStart" class="cmp-date"></span>
+            <span class="cmp-field"><label for="cmpEnd">止</label><input type="date" id="cmpEnd" class="cmp-date"></span>
+          </div>
+          <span class="cmp-quick" id="cmpQuick" role="group" aria-label="快速区间">
+            <button class="pill" data-range="1">近 1 年</button>
+            <button class="pill" data-range="3">近 3 年</button>
+            <button class="pill" data-range="5">近 5 年</button>
+            <button class="pill" data-range="10">近 10 年</button>
+            <button class="pill" data-range="0">全部</button>
+          </span>
+        </div>
+      </div>
+      <div class="cmp-ctl-opts">
+        <div class="cmp-ctl-row">
+          <span class="cmp-ctl-cap">粒度</span>
+          <span class="cmp-seg" id="cmpGran" role="group" aria-label="粒度">
+            <button class="pill active" data-cmpgran="auto">自动</button>
+            <button class="pill" data-cmpgran="day">日线</button>
+            <button class="pill" data-cmpgran="week">周线</button>
+            <button class="pill" data-cmpgran="month">月线</button>
+          </span>
+        </div>
+        <div class="cmp-ctl-row">
+          <span class="cmp-ctl-cap">归一</span>
+          <span class="cmp-seg" id="cmpNorm" role="group" aria-label="归一方式">
+            <button class="pill active" data-cmpnorm="index">归一 100</button>
+            <button class="pill" data-cmpnorm="pct">累计收益 %</button>
+            <button class="pill" data-cmpnorm="mult">增长倍数</button>
+          </span>
+        </div>
+        <div class="cmp-ctl-row">
+          <span class="cmp-ctl-cap">起点</span>
+          <span class="cmp-seg" id="cmpAlign" role="group" aria-label="起点对齐">
+            <button class="pill active" data-cmpalign="own">各自起点</button>
+            <button class="pill" data-cmpalign="common">共同起点</button>
+          </span>
+        </div>
+        <div class="cmp-ctl-row">
+          <span class="cmp-ctl-cap">坐标</span>
+          <div class="cmp-ctl-body cmp-ctl-axis">
+            <button class="pill" id="cmpLog" aria-pressed="false">对数轴</button>
+            <span class="tool-status" id="cmpNormHint">起点 = 100</span>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="chart-box cmp-chart" id="cmpChartBox">
@@ -880,6 +910,6 @@
   </div>
 </div>
 
-<script defer src="js/bundle.js?v=20261218f"></script>
+<script defer src="js/bundle.js?v=20261218g"></script>
 </body>
 </html>

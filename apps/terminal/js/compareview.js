@@ -179,6 +179,15 @@ window.CompareView = (() => {
       el.chartBox.classList.add('off');
       return;
     }
+    // 冷启动直达对比页：图表库还没按需加载（loadChartVendor 原本只在进详情时触发）。
+    // 先拉起 vendor，到位后带着同一批 lines 重画一次；期间保持 off 不露空画布。
+    if (!chart && !window.LightweightCharts && window.Charts && typeof window.Charts.ensureVendor === 'function') {
+      el.chartBox.classList.add('off');
+      window.Charts.ensureVendor().then(function () {
+        if (!chart && lines.length) renderChart(lines, excluded);
+      }).catch(function () { /* 加载失败保持 off；用户重试会再走这里 */ });
+      return;
+    }
     el.chartBox.classList.remove('off');
     if (!chart) {
       chart = window.Charts.createCompare(el.chart, { onHover: onHover });

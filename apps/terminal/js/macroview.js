@@ -135,7 +135,7 @@ window.MacroView = (() => {
     if (!els.sigGrid) return;
     const sigs = MC.signals(quotes);
     const filled = sigs.filter(s => s.value !== null).length;
-    if (els.sigSub) els.sigSub.textContent = filled ? `${filled} 项读数 · 当日口径` : '—';
+    if (els.sigSub) els.sigSub.textContent = filled ? `${filled} 项读数 · 当日口径` : '';
     els.sigGrid.innerHTML = sigs.map(s => `
       <div class="sig-card ${s.inverted ? 'inv' : ''}">
         <div class="sig-label">${escapeHTML(s.label)}</div>
