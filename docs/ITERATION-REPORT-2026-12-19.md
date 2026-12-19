@@ -1,0 +1,76 @@
+# OpenFinLens · 2026-12-19 持续迭代报告（「一直在优化迭代」）
+
+> 时间窗：2026-12-18 13:24 → 2026-12-19 19:00（Round 1 → Round 17，含 4 轮 verifier 真实用户点击流验收）
+> 线上地址：https://5777-wq.github.io/openfinlens/ ｜ 仓库：https://github.com/5777-wq/openfinlens
+> 最终线上版本：**20261218n / ofl-v21**（2026-12-19 17:25 部署，run 50470313293）
+> 主线：排版对称性整修 + 「真实用户点击流验收 → 修复 → 复测」闭环 + 能力扩张（MCP 工具 13 → 17；A 股详情页从行情/K线扩展到 财报三表 / 资金流 / 估值 / 公告）。
+
+## 一、今天做成了什么（硬指标）
+
+| 指标 | 早上起点（Round 4 前） | 收尾（Round 17） |
+| --- | --- | --- |
+| MCP 工具 | 13 个 | **17 个**（+ get_stock_brief / get_money_flow / get_announcements / get_valuation / get_earnings_calendar） |
+| 自动化测试 | 62 组（离线 58 绿 / 实网 4 跳过） | **77 组（离线 71 绿 / 实网 6 跳过）** |
+| 终端 A 股详情页 | 行情 + K线 + 关键读数 + 财报摘要（6 格 KPI） | 关键读数 → **财报摘要（5 页签：关键指标/利润表/资产负债表/现金流量表/资金流）** → **估值快照（6 格读数）** → **最新公告（6 条）** |
+| 终端静态数据视图 | data/financials.json | + financials-statements.json（102KB）、moneyflow.json（40KB）、announcements.json（25KB）、valuation.json（6.4KB） |
+| MCP 离线快照 | financials-snapshot.json | + moneyflow-snapshot.json（142KB）、announcements-snapshot.json（39KB）、valuation-snapshot.json（10KB）、earnings-snapshot.json（52KB） |
+| GitHub Pages 部署 | — | 今日成功部署 16 次（见第四节，全部 success） |
+| 提交 | — | 今日 21 个提交；相对 Round 3 末（6266160）累计 28 提交、80 文件、+8,017 / -900 行 |
+
+## 二、逐轮主线（Round 4 → Round 17）
+
+- **Round 4（5bdd428）**：build-api 部分源失败时按数据集合并旧快照并统一 stale 标注；新增第 13 个 MCP 工具 get_stock_brief（一页纸事实简报）；A 股详情页新增「财报摘要」6 格 KPI + 近 4 期营收同比；修复主题切换后图表不重绘。64 组测试。
+- **Round 5（bbfc7e3，排版对称性大整修）**：三轮子智能体排版审计 → 逐条根因修复：详情头三段分组（390px 不落单星标）、财报 6 格对齐（padding 一致、3 列规则收进 ≥861px）、对比页控件重排为「40px 标签列 + 控件列」两列网格与全方钮化、持仓工具条统一 32px 高与搜索独占行、宏观 6 轨芯片、美股信号 ≤640 卡片行、热力工具条成对半行、行情 qrow 列宽、K 线价格轴边距、预测档位 44/48px 定宽、对比图横轴年刻度与冷启动 vendor、事件图例铺满等。65 组。
+- **Round 6（3fc1fd7）+ 6.5（2c81905）**：详情页「财报摘要」升级为四页签（关键指标 / 利润表 / 资产负债表 / 现金流量表），静态三表快照 data/financials-statements.json（100,820 bytes）+ 空闲预取；修复搜索直达 EM:1.600519 取不到财报（finKeyOf 归一）；页签 aria/方向键、窄屏右缘渐隐；移动持仓行改「标签在上、数值在下」读数格 + 操作钮等分。66 组。
+- **Round 7（5eccad0）**：MCP 第 14 个工具 get_money_flow（A 股个股资金流日线：主力/超大单/大单/中单/小单净流入与净占比 + 区间汇总，离线回退快照）；抽 fetchJsonTimed 去掉重复请求层。67 组。
+- **Round 8（a4e3ef6）**：详情页第五页签「资金流」（data/moneyflow.json 28 只 × 10 日 × 7 列；汇总行 + 7 列网格表；窄屏五页签 3+2 铺满）。68 组。
+- **第 1 轮 verifier 真实用户点击流（桌面 1440 + 移动 390，线上站）**：抓出 6 项缺陷 → **Round 8.5（201beff）**修复：预测档位百分比列定宽（被后置 flex:none 覆盖）、对比图跟随日光重绘（CompareView.retheme）、联动按钮三态（1×1 禁用不残留选中）、对比页快捷区间按 start/end 反推选中、持仓保存提示被 setEdit(null) 清空、持仓统计副文案（行情/汇率未到位）。69 组，部署 k/v18。
+- **Round 9（e0f4254）+ 9.5（a08c874）**：MCP 第 15 个工具 get_announcements（A 股公告检索：披露日期/标题/分类，limit 1~20、since 过滤，离线回退 28 只 × 10 条快照）；补真实日历校验（剔除 2026-13-99 类脏行）；按顾问复核把 since 改成「先扩窗 20 条再过滤截取」、标题前缀仅在冒号前像证券简称时才剥离。70 组（round9 7 项）。
+- **Round 10（762a20e）**：精简——把 collect-moneyflow / collect-announcements 重复的采集骨架抽成 `_scripts/lib/collect-universe.mjs`（重试/旧快照合并/无新数据不覆盖）；详情页新增「最新公告」区块（data/announcements.json 25KB，桌面三列 / 移动两行，finKeyOf 复用，竞态与离页守卫）。71 组。
+- **Round 11（6afcdce）**：MCP 第 16 个工具 get_valuation（A 股估值快照：总/流通市值、PE 动态/静态/TTM、PB、换手率、ROE、毛利率/净利率/负债率、营收/净利同比；离线回退 28 只快照）；PE 口径用 data/financials.json 反推自证（静态 23.03 ↔ 2025 年报 823.2 亿、TTM 23.07 ↔ 821.6 亿、动态 22.05 ↔ 前三季年化 859.6 亿）；采集复用 collect-universe 骨架。72 组。
+- **Round 12（8ed116e）**：详情页新增「估值快照」区块（data/valuation.json，位于财报摘要与最新公告之间），6 格读数复用 finKpi 与 .tech-kpi 网格（桌面 3×2 / 移动 2×3）；亏损股 PE 显示「亏损」并注明为负；副文案 word-break: keep-all + 不换行空格绑定，窄屏只在「·」换行。73 组。
+- **Round 13（d8dbe86）**：get_stock_brief 并入估值快照分项（复用 get_valuation，分项 via/stale）。73 组。
+- **第 2 轮 verifier 真实用户点击流（线上 k/v18）**：Round 8.5 六项中 5 项通过；第 1 项部分通过——独立问句卡尾行「不可相加」偏 231.6px/138.95px；另发现 4 项（持仓 BTCUSDT/ETHUSDT 正则、K 线失败时联动钮初始态、布局菜单不自动收起、移动触控目标偏小）→ **Round 14（a040434）**修复 5 项：`.pm-out-rest .pm-out-na { margin-left:auto }`、USDT 正则 {3,11}、HTML 初始 disabled + openDetail 早段 applyMultiLayoutUi、layoutMenu 选完 setDetailMenu(false)、≤640 顶栏/页签 ≥36px。74 组，部署 m/v20。
+- **Round 15（e5480a6）**：MCP 第 17 个工具 get_earnings_calendar（A 股财报预约披露日历：个股最近 8 期或按日期窗口全市场预约披露，缺省今天起 90 天；已披露以实际披露日为准，剔除非法日期与重复）；离线回退 mcp/earnings-snapshot.json（28 只 × 8 期，52,475 bytes）。75 组。
+- **Round 16（007ce14）**：get_stock_brief 再补两个分项：announcements（最近 5 条公告）与 earnings（最近 4 期财报披露安排），复用现有工具、分项 via/stale。76 组。
+- **第 3 轮 verifier（线上 m/v20，桌面+移动全站探索）**：**11 项 9 过**——预测独立问句尾行真实 3 张卡差 0px、布局菜单选完收起、移动顶栏/页签 36px 触控、详情三区块与估值 6 格（桌面 3×2 / 移动 2×3、PE 副文案不拆字）、公告 6 行（桌面左缘 32/136/252、移动两行）、亏损股「亏损」、美股无区块 + EM 直达、暗/日光对比度、MCP 离线冒烟均通过；0 站内 JS 异常 / 0 console.error / 0 同源 4xx；未通过 2 项：币对候选缺「币安币对（按回车选中）」提示、预存 1×2 + K 线源失败时联动钮仍 enabled/active；另记低级观察 D3（顶栏/页签之外密集控件高度 22–34px）、D4（主站未注册 Service Worker）。
+- **Round 17（865e2ad）**：修复上述 2 项：① `paintResults(emptyMsg, hintMsg)` 非空分支渲染 `.sr-hint`「币安币对（按回车选中）」（style.css 全令牌样式）；② 新增 `syncToggleNoChart()`（disabled / aria-pressed=false / 去 active / title「联动：K 线数据未加载，暂不可用」），`applyMultiLayoutUi` 检测 `chartBox.off` 走该函数，K 线无数据分支与图表库加载失败分支均调用。77 组（离线 71 绿）。部署 **n/v21**。
+- **第 4 轮 verifier（线上 n/v21，快速复验）**：**PASS**（桌面 37/37、移动 30/30 断言全过）：版本 `20261218n` / `ofl-v21`；BTCUSDT/ETHUSDT 候选 + `.sr-hint` 提示「币安币对（按回车选中）」可见且回车选中「已选 …，填数量后记账」；预存 1×2 + 阻断 K 线源时 chartBox `chart-box off` / 无 canvas / 联动 disabled+aria=false+无 active+title「联动：K 线数据未加载，暂不可用」/ radio 回显 1×2（另附预存 multiSync=true 严格变体同样正确）；正常 1×1 联动禁用 → 选 1×2 菜单收起且联动启用 → 切回 1×1 恢复禁用；详情三区块顺序 fin→val→ann 回归通过、0 横向溢出、0 站内 JS/console 异常（仅上游 push2delay 空响应）。
+
+## 三、真实用户点击流闭环（4 轮 verifier，全程只读独立验收）
+
+| 轮次 | 被测线上版本 | 验收结果 | 产出 |
+| --- | --- | --- | --- |
+| 第 1 轮 | g/h/i/j 演进中 | 6 项缺陷（档位列不齐/对比图不换肤/联动禁用态残留选中/快捷区间无选中/持仓保存提示被覆盖/统计副文案） | Round 8.5 修复 → k/v18 |
+| 第 2 轮 | k/v18 | 5/6 通过；1 项部分 + 4 项新问题（尾行对齐/币对正则/联动初始态/布局菜单/触控目标） | Round 14 修复 → m/v20 |
+| 第 3 轮 | m/v20 | 11 项 9 过；2 项未通过（币对提示文案、预存多图+K线失败联动钮边界）；全站探索 0 JS 异常 | Round 17 修复 → n/v21 |
+| 第 4 轮 | n/v21 | **PASS**：桌面 37/37、移动 30/30 断言全过；两项修复 + 正常路径 + 三区块回归全通过，无新增问题 | 无需修复；最终线上 n/v21 通过 |
+
+## 四、发布与线上核验（今日 Pages 部署，全部 success）
+
+- Round 5：bbfc7e3 → 50452511571（g/v14）
+- Round 6：3fc1fd7 → 50455049520（h/v15）；Round 6.5：2c81905 → 50456587381（i/v16）
+- Round 7：5eccad0 → 50458053675；Round 8：a4e3ef6 → 50458983188（j/v17）
+- Round 8.5：201beff → 50460307626（k/v18）
+- Round 9：e0f4254 → 50460847918；9.5：a08c874 → 50461162261
+- Round 10–13：d8dbe86 → 50464416611（l/v19）
+- Round 14：a040434 → 50464965486（m/v20）
+- Round 15：e5480a6 → 50465997090（CI 绿）
+- Round 16：007ce14 / 77bd000 → 50467017506（CI 绿）
+- Round 17：865e2ad → 50470313293（**n/v21**，线上无头 Edge 核验：版本 n / sw ofl-v21；BTCUSDT 提示可见且回车可选；正常 1×2 联动启用、1×1 禁用；阻断 K 线 + 预存 1×2 时联动 disabled/aria=false/无 active/title「K 线数据未加载，暂不可用」；0 JS 异常）
+
+## 五、设计宪法与诚信红线（AGENTS.md）
+
+- 令牌体系：炭灰 #0D0D0D + 琥珀 #F0A500、日光 #F4F4F2、2/4/6px 锐角、暗色零阴影；所有新样式只消费 tokens（tokens.test 70 项全绿，含「间距只走 --sp-*」守卫——Round 10 首次触发并修正）。
+- 数据诚实：实时 → 静态快照（via=static / meta.stale=true）→ 可读错误；缺失一律 null 不补 0；亏损股 PE 原样保留并在 UI 显示「亏损」；工具结果不含 volume 字段；所有 note 标注「不构成投资建议」。
+- 口径自证：PE 动/静/TTM 字段先用自家财报快照反推核对；公告「是否已披露」以实际披露日存在为准（放弃不可靠的 IS_PUBLISH 过滤）。
+- 零第三方依赖：全部新能力只用 Node 内置 fetch/fs 与仓库既有模块。
+
+## 六、仍待做 / 下一步候选（backlog）
+
+- 公告正文（当前只收录 披露日期/标题/分类，不含正文与链接——刻意合规克制）。
+- PE/PB 历史分位、行业对比、北向资金（M2 剩余）。
+- 公告与全球事件合并时间线（终端详情）；财报日历的终端视图。
+- D3：移动端顶栏/二级页签之外的密集控件（一级导航 32px、筛选 chip 26–28px、输入框 32px、分享 22px 等）触控高度偏小——需要专项权衡密度与触控规范。
+- D4：主站 index.html 未注册 Service Worker（离线壳仅 desktop.html 注册；TV-ROADMAP PWA 离线壳仍为未勾选待办）。
+- 已知环境限制：无头/本机网络下东财 push2delay/push2his、腾讯 K 线 CORS/空响应会导致行情/热力偶发降级；页面按既有链路诚实提示与自动重试，非站内 JS 异常。
