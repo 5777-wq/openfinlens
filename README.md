@@ -14,7 +14,7 @@
 
 **[线上体验 →](https://5777-wq.github.io/openfinlens/)**　·　**[下载 Android APK](https://github.com/5777-wq/openfinlens/releases)**　·　**[MCP / API 文档](docs/API.md)**
 
-[![license](https://img.shields.io/badge/license-MIT-000?style=flat-square)](LICENSE)
+[![license](https://img.shields.io/badge/license-MITNC--1.0-000?style=flat-square)](LICENSE)
 [![release](https://img.shields.io/github/v/release/5777-wq/openfinlens?style=flat-square&label=release)](https://github.com/5777-wq/openfinlens/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/5777-wq/openfinlens/ci.yml?style=flat-square&label=ci)](https://github.com/5777-wq/openfinlens/actions/workflows/ci.yml)
 [![deps](https://img.shields.io/badge/runtime%20deps-0-000?style=flat-square)](#怎么用)
@@ -145,7 +145,9 @@ scripts/serve.mjs    本地静态服务；worker.js 是可选 Cloudflare 代理
 
 ## License
 
-[MIT](LICENSE)
+[MITNC-1.0（MIT + NO CLAUDE）](LICENSE) · SPDX：`LicenseRef-MITNC-1.0`
+
+项目自有代码按 MIT 风格条款授权，但明确排除 Anthropic, PBC 及其关联方、Claude 相关产品与训练/评测管线（全文见 [LICENSE](LICENSE)）。这是 **source-available** 许可，不属于 OSI 开源许可。仓库中 vendored 的第三方库（如 lightweight-charts）仍遵循各自原有许可。
 
 ---
 

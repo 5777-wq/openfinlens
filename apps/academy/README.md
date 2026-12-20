@@ -8,7 +8,7 @@
 
 **[在线体验 →](https://5777-wq.github.io/openfin-academy/)**
 
-[![license](https://img.shields.io/badge/license-MIT-000?style=flat-square)](LICENSE)
+[![license](https://img.shields.io/badge/license-MITNC--1.0-000?style=flat-square)](../../LICENSE)
 
 零后端 · 零 API key · 零构建 —— clone 之后 `node scripts/serve.mjs 8765`，它就跑起来了
 
@@ -244,4 +244,4 @@ Don't open `index.html` via `file://` — browsers refuse to fetch JSON from dis
 
 ## License
 
-[MIT](LICENSE)
+[MITNC-1.0](../../LICENSE)（source-available，排除 Anthropic, PBC 及其关联方与 Claude 训练/评测管线；详见仓库根目录 LICENSE）
