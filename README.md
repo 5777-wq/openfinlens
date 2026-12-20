@@ -12,7 +12,7 @@
 
 没有后端，没有 API key，不用 `npm install`。克隆下来跑 `node scripts/serve.mjs`，或者直接开线上站。
 
-**[线上体验 →](https://5777-wq.github.io/openfinlens/)**　·　**[下载 Android APK](https://github.com/5777-wq/openfinlens/releases)**　·　**[MCP / API 文档](docs/API.md)**
+**[产品主页（真实 K 线封面）→](https://5777-wq.github.io/openfinlens/landing.html)**　·　**[直接进终端 →](https://5777-wq.github.io/openfinlens/)**　·　**[下载 Android APK](https://github.com/5777-wq/openfinlens/releases)**　·　**[MCP / API 文档](docs/API.md)**
 
 [![license](https://img.shields.io/badge/license-MITNC--1.0-000?style=flat-square)](LICENSE)
 [![release](https://img.shields.io/github/v/release/5777-wq/openfinlens?style=flat-square&label=release)](https://github.com/5777-wq/openfinlens/releases)
@@ -37,7 +37,8 @@
 
 | 方式 | 做法 |
 |---|---|
-| 在线 | 打开 [5777-wq.github.io/openfinlens](https://5777-wq.github.io/openfinlens/)，支持装成 PWA；带 Service Worker 离线壳，断网时缓存过的页面还能打开，数据接口返回 `503` JSON，页面按降级状态显示 |
+| 产品主页 | 先看 [landing.html](https://5777-wq.github.io/openfinlens/landing.html)：TradingView 风格的真实 K 线首屏封面；右上「打开终端」一步进入行情页 |
+| 在线 | 打开 [5777-wq.github.io/openfinlens](https://5777-wq.github.io/openfinlens/)（直达行情终端，老用户不会多一次点击），支持装成 PWA；带 Service Worker 离线壳，断网时缓存过的页面还能打开，数据接口返回 `503` JSON，页面按降级状态显示 |
 | 本地 | `git clone` 后跑 `node scripts/serve.mjs`（需要 Node.js ≥ 18.17，默认 `http://127.0.0.1:8765`）；同一个服务也挂着 `/academy/` 科普子站，并兼容 `/openfinlens/` 前缀 |
 | Android | [Releases](https://github.com/5777-wq/openfinlens/releases) 里下载签名 APK（GitHub Actions 构建上传，不入库），只申请 `INTERNET` 一个权限；`cd android && bash build.sh` 可以自己打 |
 | 自部署 | 推到自己仓库 → Settings → Pages → Source 选 **GitHub Actions**，`deploy-pages.yml` 会把 main 和 data 分支拼起来。直连不了币安 / OKX 时，再考虑 `wrangler deploy worker.js` 起个代理 |

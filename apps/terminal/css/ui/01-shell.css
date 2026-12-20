@@ -167,6 +167,21 @@
 }
 .topbar-link:hover { background: var(--bg-hover); border-color: var(--border-soft); }
 .topbar-link:active { transform: scale(0.97); transition: none; }
+/* 产品主页入口：顶栏唯一琥珀强调文字入口；手机端也保留（其余 .topbar-link ≤860 隐藏） */
+.topbar-link.topbar-cta {
+  display: inline-flex;
+  color: var(--accent-signature);
+  border-color: var(--accent-signature);
+  background: var(--accent-soft);
+  font-weight: 600;
+  transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out),
+              border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.topbar-link.topbar-cta:hover {
+  color: var(--bg);
+  background: var(--accent-signature);
+  border-color: var(--accent-signature);
+}
 .topbar .icon-btn {
   height: 28px;
   padding: 0 var(--sp-8);
@@ -634,6 +649,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; 
   .nav-primary { padding: 0 var(--sp-8); }
   .live-stat { display: none; }
   .topbar-actions { margin-left: auto; gap: var(--sp-8); }
+  .topbar-link.topbar-cta { display: inline-flex; min-height: 36px; padding: 0 var(--sp-8); justify-content: center; }
   /* 触控目标：顶栏动作钮 / 命令钮 / 二级页签 ≥36px（此前 28~31px，移动端偏小；只放大可点区域，不改图标与字号） */
   .topbar .icon-btn { min-height: 36px; min-width: 36px; justify-content: center; }
   .topbar .cmd-btn { min-height: 36px; }

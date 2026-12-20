@@ -28,14 +28,14 @@ await test('对比条移动规则显式 height:36px，压过 pointer:coarse 的 
   assert.ok(rule.includes('.cmp-bar .icon-btn') && rule.includes('height: 36px'), '需用更高特异性 .cmp-bar .icon-btn 显式压回 36px');
 });
 
-await test('发版版本：20261218t / ofl-v27（index/desktop/sw 一致，残留 r 清零）', () => {
+await test('发版版本：20261220a / ofl-v28（index/desktop/sw 一致，残留 r 清零）', () => {
   for (const f of ['index.html', 'desktop.html']) {
     const h = read('apps/terminal/' + f);
-    assert.ok(h.includes('20261218t'), f + ' 未 bump 到 20261218t');
+    assert.ok(h.includes('20261220a'), f + ' 未 bump 到 20261220a');
     assert.ok(!h.includes('20261218r'), f + ' 仍有旧版本 r');
   }
   const sw = read('apps/terminal/sw.js');
-  assert.ok(sw.includes("const CACHE = 'ofl-v27';") && sw.includes('20261218t'), 'sw.js 需 bump 到 ofl-v27 并注明 20261218t');
+  assert.ok(sw.includes("const CACHE = 'ofl-v28';") && sw.includes('20261220a'), 'sw.js 需 bump 到 ofl-v28 并注明 20261220a');
   assert.ok(!sw.includes('ofl-v25'), 'sw.js 不应残留 ofl-v25');
 });
 
@@ -48,6 +48,31 @@ await test('Round 23 补修：移动 .cmp-chip-x 36×36 不收缩（flex: 0 0 36
   const seg = panels.slice(iOpen, iRule);
   const depth = (seg.match(/\{/g) || []).length - (seg.match(/\}/g) || []).length;
   assert.ok(depth >= 1, '规则应在 ≤640 断点块内');
+});
+
+await test('Round 24：产品主页入口显性化（README 首链 + 顶栏琥珀 CTA 手机可见 + landing 17 个 MCP 工具）', () => {
+  const readme = read('README.md').replace(/\r\n/g, '\n');
+  const iLanding = readme.indexOf('https://5777-wq.github.io/openfinlens/landing.html');
+  const iRoot = readme.indexOf('https://5777-wq.github.io/openfinlens/)**');
+  assert.ok(iLanding >= 0 && iRoot > iLanding, 'README 首行应把产品主页排在直达终端之前');
+  assert.ok(readme.includes('| 产品主页 |'), 'README 怎么用表格应有产品主页行');
+  const idx = read('apps/terminal/index.html');
+  assert.ok(idx.includes('class="topbar-link topbar-cta" id="landingLink" href="landing.html"'), '顶栏 landingLink 需带 topbar-cta 强调类');
+  assert.ok(idx.includes('>产品主页</a>'), '顶栏入口文案应为产品主页');
+  const shell = read('apps/terminal/css/ui/01-shell.css').replace(/\r\n/g, '\n');
+  const baseRule = shell.indexOf('.topbar-link.topbar-cta {');
+  assert.ok(baseRule >= 0, '缺 .topbar-link.topbar-cta 强调规则');
+  const baseSeg = shell.slice(baseRule, baseRule + 360);
+  assert.ok(baseSeg.includes('display: inline-flex') && baseSeg.includes('var(--accent-signature)') && baseSeg.includes('var(--accent-soft)'), 'CTA 应用 inline-flex 显示并消费琥珀强调令牌（641–860 平板段也可见）');
+  const mobileRule = '.topbar-link.topbar-cta { display: inline-flex; min-height: 36px; padding: 0 var(--sp-8); justify-content: center; }';
+  const iRule = shell.indexOf(mobileRule);
+  assert.ok(iRule >= 0, '缺手机端 CTA 36px 可见规则');
+  const iOpen = shell.lastIndexOf('@media (max-width: 640px)', iRule);
+  const depth = (shell.slice(iOpen, iRule).match(/\{/g) || []).length - (shell.slice(iOpen, iRule).match(/\}/g) || []).length;
+  assert.ok(iOpen >= 0 && depth >= 1, '手机端 CTA 规则必须在 ≤640 断点块内');
+  const landing = read('apps/terminal/landing.html');
+  assert.ok(landing.includes('<strong>17</strong> 只读 MCP 工具') && landing.includes('MCP Server · 17 只读数据工具') && landing.includes('stdio MCP 服务 · 17 只读数据工具'), 'landing 三处 MCP 工具数应为 17');
+  assert.ok(!landing.includes('11</strong> 只读 MCP 工具') && !landing.includes('· 11 只读数据工具'), 'landing 不应残留 11 工具旧数字');
 });
 
 console.log(pass + ' passed, ' + fail + ' failed');

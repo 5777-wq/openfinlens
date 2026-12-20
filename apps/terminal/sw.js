@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v27';                // ← 发版时修改这个版本号（20261218t Round22：离线壳加固——预缓存 css/js/lazy/vendor + 静态 cache-first(ignoreSearch) + 缓存写入 await 保落盘）
+const CACHE = 'ofl-v28';                // ← 发版时修改这个版本号（20261220a Round24：顶栏「产品主页」入口显性化 + 落地页 17 工具同步——预缓存 css/js/lazy/vendor + 静态 cache-first(ignoreSearch) + 缓存写入 await 保落盘）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [
