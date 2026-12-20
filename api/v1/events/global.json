@@ -1,7 +1,7 @@
 {
   "ok": true,
   "data": {
-    "count": 66,
+    "count": 47,
     "windowHours": 6,
     "categories": [
       {
@@ -10,56 +10,52 @@
       },
       {
         "id": "conflict",
-        "count": 15
-      },
-      {
-        "id": "macro",
-        "count": 10
+        "count": 9
       },
       {
         "id": "geopolitics",
-        "count": 8
+        "count": 5
+      },
+      {
+        "id": "macro",
+        "count": 4
+      },
+      {
+        "id": "central_bank",
+        "count": 2
       },
       {
         "id": "trade",
-        "count": 7
+        "count": 1
       }
     ],
     "countries": [
       {
         "name": "伊朗",
-        "count": 12
-      },
-      {
-        "name": "乌克兰",
-        "count": 8
-      },
-      {
-        "name": "以色列",
-        "count": 7
+        "count": 13
       },
       {
         "name": "美国",
+        "count": 7
+      },
+      {
+        "name": "乌克兰",
+        "count": 7
+      },
+      {
+        "name": "以色列",
         "count": 5
       },
       {
         "name": "中国",
-        "count": 4
-      },
-      {
-        "name": "印度",
-        "count": 4
+        "count": 3
       },
       {
         "name": "日本",
         "count": 2
       },
       {
-        "name": "加拿大",
-        "count": 2
-      },
-      {
-        "name": "俄罗斯",
+        "name": "印度",
         "count": 2
       },
       {
@@ -75,7 +71,7 @@
         "count": 1
       },
       {
-        "name": "瑞士",
+        "name": "俄罗斯",
         "count": 1
       },
       {
@@ -85,17 +81,114 @@
       {
         "name": "韩国",
         "count": 1
-      },
-      {
-        "name": "沙特",
-        "count": 1
-      },
-      {
-        "name": "澳大利亚",
-        "count": 1
       }
     ],
     "events": [
+      {
+        "id": "美国参议院否决特朗普对联邦贸易委员会委员的提名 美国参议院否决了特朗普提名克里斯 穆法里奇出任美国联邦贸易委员会 ftc 委员的任命 四名共和党参议员与民主党人共同反对该提名 ftc依法由五名委员组成 同一政党成员不得超过三人 目前该机构没有任何民主党委员 民主党此举旨在迫使特朗普同时提名一名民主党人或独立人士||1797777208000",
+        "category": "market",
+        "title": "【美国参议院否决特朗普对联邦贸易委员会委员的提名】美国参议院否决了特朗普提名克里斯·穆法里奇出任美国联邦贸易委员会（FTC）委员的任命，四名共和党参议员与民主党人共同反对该提名。FTC依法由五名委员组成，同一政党成员不得超过三人，目前该机构没有任何民主党委员。民主党此举旨在迫使特朗普同时提名一名民主党人或独立人士，恢复FTC长期以来的两党共同领导机制。穆法里奇现任FTC消费者保护部门负责人，此前被视为现任主席安德鲁·弗格森的潜在继任者。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-20T14:33:28.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "乌克兰总统泽连斯基表示 我们将为今年的国防预算提供全额资金||1797776785000",
+        "category": "market",
+        "title": "乌克兰总统泽连斯基表示，我们将为今年的国防预算提供全额资金。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-20T14:26:25.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "乌克兰总统泽连斯基 我们就1月份的新一批援助达成了协议||1797776777000",
+        "category": "market",
+        "title": "乌克兰总统泽连斯基：我们就1月份的新一批援助达成了协议。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-20T14:26:17.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "国泰海通 在收官即将收尾之际 我们建议以稳健为要 国泰海通发表研报指出 国泰海通策略在 11 月 29 日提出市场政策底线明确 短期单边无序下跌结束|11,29|1797775867000",
+        "category": "central_bank",
+        "title": "【国泰海通： 在收官即将收尾之际，我们建议以稳健为要 】国泰海通发表研报指出，国泰海通策略在 11 月 29 日提出市场政策底线明确，短期单边无序下跌结束，指数先脉冲后震荡；中国市场的实际走势与我们的看法总体贴合。下一阶段，我们的看法是需要更稳健：第一，海外政治/经济预期下修。最新 AI的技术进步并未带动整体营收预期上修且未改变存量替代竞争的局面；美国新一届国会即将就任，美国两党分歧与 AI 的监管风险提高；第二，全球金融条件仍然偏紧。尽管市场对加息次数的预期已有充分预期，但不可避免的是全球仍处于加息周期，会限制全球投资人提高风险偏好；也会约束自由现金流已转负的海外云厂商在远期资本支出的激进规划，以及局部信用风险的上升。第三，由于国内风险偏好的不足，当前沪深两市成交持续收缩，偏低的增量流入仍会构成微观结构的不稳定。在重要会议后，国内外假期临近，新的总量和产业催化减少，预期层面的提升需要观察和耐心等待。因此，在收官即将收尾之际，我们建议以稳健为要。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-20T14:11:07.000Z",
+        "country": "中国",
+        "lat": 39.904,
+        "lng": 116.407,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "兴业证券 债市的脆弱性显现 利空变化接踵而来 对应至策略维度 年末依旧建议落袋为安 兴业证券发布研报指出 对应至策略维度 年末依旧建议落袋为安 一是当下信用风险出清路径暂不明确 这也意味着理财负债端难言稳定|1,50,90|1797775799000",
+        "category": "central_bank",
+        "title": "【兴业证券： 债市的脆弱性显现，利空变化接踵而来；对应至策略维度，年末依旧建议落袋为安 】兴业证券发布研报指出，对应至策略维度，年末依旧建议落袋为安。一是当下信用风险出清路径暂不明确，这也意味着理财负债端难言稳定，债市或仍面临抛售压力；二是债基久期仍处相对高位，利率债基久期中枢从11月初的高点6.09年降至5.1年。当前利率债长端与超长端定价，尚且隐含2027年的降息预期，若短期缺乏新的增量催化，交易盘对行情的推升动能或趋于减弱。跨年前夕，资金价格或是影响债市定价的关键变量，倘若流动性偏紧状态维持，债市调整可能会持续，但若资金面边际转松，10年、30年国债收益率可能会转围绕1.50%、1.90%震荡。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-20T14:09:59.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗总统 伊朗正规划替代路线以维持石油出口 伊朗总统佩泽希齐扬表示 尽管面临美国的封锁与制裁 政府目前正致力于规划替代路线 以维持国家的石油出口 他强调 加强国内石油加工能力以及保持全国团结 是克服当前挑战的关键||1797775194000",
+        "category": "geopolitics",
+        "title": "【伊朗总统：伊朗正规划替代路线以维持石油出口】伊朗总统佩泽希齐扬表示，尽管面临美国的封锁与制裁，政府目前正致力于规划替代路线，以维持国家的石油出口。他强调，加强国内石油加工能力以及保持全国团结，是克服当前挑战的关键。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-20T13:59:54.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "美国参议院共和党人以特朗普提名的上诉法院法官候选人结束法官批准竞跑||1797774729000",
+        "category": "market",
+        "title": "美国参议院共和党人以特朗普提名的上诉法院法官候选人结束法官批准竞跑。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-20T13:52:09.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
       {
         "id": "王毅会见吉尔吉斯斯坦外长库鲁巴耶夫 2026年12月20日 中共中央政治局委员 外交部长王毅在福建泉州会见来华出席中国 中亚外长第七次会晤的吉尔吉斯斯坦外长库鲁巴耶夫 王毅表示 今年是中吉关系史上具有里程碑意义的一年 8月底 习近平主席对吉尔吉斯斯坦成功进行国事访问 两国元首就深化中吉全方位战略合作达成重要共识||1797773185000",
         "category": "geopolitics",
@@ -331,304 +424,6 @@
         "country": "美国",
         "lat": 38.895,
         "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "a look back at 26 years of swissinfo reporting in|26|1797768900000",
-        "category": "trade",
-        "title": "A look back at 26 years of Swissinfo reporting in Japanese",
-        "source": "swissinfo.ch",
-        "sourceUrl": "https://www.swissinfo.ch/eng/various/a-look-back-at-26-years-of-swissinfos-reporting-in-japanese/92552505",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": "瑞士",
-        "lat": 46.94,
-        "lng": 7.45,
-        "severity": 85,
-        "importance": "high",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "mkp condemns nersa 2027 28 electricity tariff hikes|2027,28|1797768900000",
-        "category": "macro",
-        "title": "MKP condemns NERSA 2027 / 28 electricity tariff hikes",
-        "source": "politicsweb.co.za",
-        "sourceUrl": "https://www.politicsweb.co.za/news/mkp-condemns-nersas-2027-28-electricity-tariff-hikes",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": [
-          {
-            "sym": "sh000001",
-            "rel": "RELATED"
-          },
-          {
-            "sym": "EM:133.USDCNH",
-            "rel": "RELATED"
-          }
-        ]
-      },
-      {
-        "id": "4 million americans have no vote in congress who represents|4|1797768900000",
-        "category": "trade",
-        "title": "4 million Americans have no vote in Congress . Who represents them ?",
-        "source": "krwg.org",
-        "sourceUrl": "https://www.krwg.org/national-news/2026-12-20/4-million-americans-have-no-vote-in-congress-who-represents-them",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "non u s exports soar as canada works to diversify||1797768900000",
-        "category": "trade",
-        "title": "Non - U . S . exports soar as Canada works to diversify its global trade tries",
-        "source": "niagarafallsreview.ca",
-        "sourceUrl": "https://www.niagarafallsreview.ca/business/non-u-s-exports-soar-as-canada-works-to-diversify-its-global-trade-tries/article_002124d2-596e-5da4-86b3-cd93591f980e.html",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": "加拿大",
-        "lat": 45.42,
-        "lng": -75.7,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "canada brazil mexico partnership puts very different players on 1|1|1797768900000",
-        "category": "trade",
-        "title": "Canada - Brazil - Mexico partnership puts very different players on 1 team",
-        "source": "cbc.ca",
-        "sourceUrl": "https://www.cbc.ca/news/politics/carney-sheinbaum-lula-carney-analysis-9.7466437",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": "加拿大",
-        "lat": 45.42,
-        "lng": -75.7,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "india concludes 2026 brics chairship formally hands over gavel to|2026,2027|1797768900000",
-        "category": "geopolitics",
-        "title": "India concludes 2026 BRICS Chairship , formally hands over gavel to China for 2027 at Jaipur Sherpa meet",
-        "source": "taiwansun.com",
-        "sourceUrl": "http://www.taiwansun.com/news/279514795/india-concludes-2026-brics-chairship-formally-hands-over-gavel-to-china-for-2027-at-jaipur-sherpa-meet",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": "中国",
-        "lat": 39.904,
-        "lng": 116.407,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [
-          "sh000001"
-        ],
-        "relatedAssets": []
-      },
-      {
-        "id": "4 major dwp state pension changes in 2027 and what|2027,4|1797768900000",
-        "category": "macro",
-        "title": "4 major DWP State Pension changes in 2027 and what they mean for you - full list",
-        "source": "somersetlive.co.uk",
-        "sourceUrl": "https://www.somersetlive.co.uk/news/uk-world-news/4-major-dwp-state-pension-11286798",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "ghana political economy at the midpoint macroeconomic healing meets the||1797768900000",
-        "category": "macro",
-        "title": "Ghana political economy at the midpoint : Macroeconomic healing meets the street - level test – Ghanamma . com",
-        "source": "ghanamma.com",
-        "sourceUrl": "https://www.ghanamma.com/2026/12/20/ghanas-political-economy-at-the-midpoint-macroeconomic-healing-meets-the-street-level-test-103/",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "dswd davao aids 168 335 disaster hit families in 2026|168,2026,335|1797768900000",
-        "category": "macro",
-        "title": "DSWD - Davao Aids 168 , 335 Disaster - Hit Families in 2026",
-        "source": "sunstar.com.ph",
-        "sourceUrl": "https://www.sunstar.com.ph/davao/dswd-davao-aids-168335-disaster-hit-families-in-2026",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "polis cites 2 9 billion in health insurance savings since|2,2019,9|1797768900000",
-        "category": "macro",
-        "title": "Polis cites $2 . 9 billion in health insurance savings since 2019",
-        "source": "timescall.com",
-        "sourceUrl": "https://www.timescall.com/2026/12/20/polis-colorado-health-insurance-savings-reinsurance-option/",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "five ways mark carney made his mark in 2026|2026|1797768900000",
-        "category": "trade",
-        "title": "Five ways Mark Carney made his mark in 2026",
-        "source": "niagarafallsreview.ca",
-        "sourceUrl": "https://www.niagarafallsreview.ca/politics/political-opinion/five-ways-mark-carney-made-his-mark-during-a-year-that-made-marks-on-him/article_9502eeb0-10cb-50dc-88ff-f60bf8603510.html",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "russell brand bombshell update as he faces us trial over||1797768900000",
-        "category": "trade",
-        "title": "Russell Brand bombshell update as he faces US trial over assault claims on Hollywood set",
-        "source": "aol.co.uk",
-        "sourceUrl": "https://www.aol.co.uk/articles/russell-brand-bombshell-faces-us-114300000.html",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [
-          "usINX"
-        ],
-        "relatedAssets": []
-      },
-      {
-        "id": "4 dead and dozens injured following russian strikes on ukrainian|4|1797768900000",
-        "category": "conflict",
-        "title": "4 dead and dozens injured following Russian strikes on Ukrainian city",
-        "source": "politico.eu",
-        "sourceUrl": "https://www.politico.eu/article/4-dead-dozens-injured-following-russian-strikes-ukrainian-city/",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": "俄罗斯",
-        "lat": 55.76,
-        "lng": 37.62,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "at least 57 palestinians killed since eisenkot took office 10|10,57|1797768900000",
-        "category": "conflict",
-        "title": "At least 57 Palestinians killed since Eisenkot took office 10 days ago",
-        "source": "middleeasteye.net",
-        "sourceUrl": "https://www.middleeasteye.net/news/least-57-palestinians-killed-eisenkot-took-office-10-days-ago",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "russia kills four as ukraine attacks crimean bridge||1797768900000",
-        "category": "conflict",
-        "title": "Russia kills four as Ukraine attacks Crimean bridge",
-        "source": "dailyliberal.com.au",
-        "sourceUrl": "https://www.dailyliberal.com.au/story/9412558/russia-kills-four-as-ukraine-attacks-crimean-bridge/",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "in kharkiv some people collective keeps culture alive despite war||1797768900000",
-        "category": "conflict",
-        "title": "In Kharkiv , Some People collective keeps culture alive despite war – Ghanamma . com",
-        "source": "ghanamma.com",
-        "sourceUrl": "https://www.ghanamma.com/2026/12/20/in-kharkiv-some-people-collective-keeps-culture-alive-despite-war-3/",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "india electronics exports could expand beyond smartphones under new trade||1797768900000",
-        "category": "geopolitics",
-        "title": "India electronics exports could expand beyond smartphones under new trade deals : ESC",
-        "source": "news.webindia123.com",
-        "sourceUrl": "https://news.webindia123.com/news/Articles/Business/20261220/4535326.html",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "invest in these cyber security firms and you would have||1797768900000",
-        "category": "geopolitics",
-        "title": "Invest in these cyber - security firms and you would have doubled your money : Now financial legend ANNE ASHWORTH reveals which shed pick now ...",
-        "source": "dailymail.com",
-        "sourceUrl": "https://www.dailymail.com/money/comment/article-16380501/AI-hacks-invest-cyber-security-firms.html",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "french foreign minister barrot visits israel in bid to reset||1797768900000",
-        "category": "geopolitics",
-        "title": "French foreign minister Barrot visits Israel in bid to reset strained ties – Ghanamma . com",
-        "source": "ghanamma.com",
-        "sourceUrl": "https://www.ghanamma.com/2026/12/20/french-foreign-minister-barrot-visits-israel-in-bid-to-reset-strained-ties-3/",
-        "publishedAt": "2026-12-20T12:15:00.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
         "severity": 30,
         "importance": "low",
         "relatedSymbols": [],
@@ -993,119 +788,14 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "乌克兰总统泽连斯基 过去一周 俄罗斯共发射约2200架攻击型无人机 投下1000多枚航空炸弹 并发射25枚各类导弹 包括弹道导弹||1797755947000",
-        "category": "conflict",
-        "title": "乌克兰总统泽连斯基：过去一周，俄罗斯共发射约2200架攻击型无人机，投下1000多枚航空炸弹，并发射25枚各类导弹，包括弹道导弹。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-20T08:39:07.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "transline technologies的印度ipo将于12月28日至30日开放申购||1797755702000",
-        "category": "market",
-        "title": "Transline Technologies的印度IPO将于12月28日至30日开放申购。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-20T08:35:02.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "沙特主导联军称吉达一天然气公司遭胡塞武装袭击 沙特阿拉伯主导的多国联军发言人图尔基 马利基20日说 沙特西部港口城市吉达的一家天然气公司当天遭也门胡塞武装无人机袭击 马利基在社交媒体上发文说 联军将对 胡塞武装针对平民和民用设施的袭击 予以坚决回应 马利基未透露此次袭击造成的人员伤亡及财产损失情况 胡塞武装19日发表声明||1797753912000",
-        "category": "conflict",
-        "title": "【沙特主导联军称吉达一天然气公司遭胡塞武装袭击】沙特阿拉伯主导的多国联军发言人图尔基·马利基20日说，沙特西部港口城市吉达的一家天然气公司当天遭也门胡塞武装无人机袭击。马利基在社交媒体上发文说，联军将对“胡塞武装针对平民和民用设施的袭击”予以坚决回应。马利基未透露此次袭击造成的人员伤亡及财产损失情况。胡塞武装19日发表声明，威胁袭击包括吉达港在内的沙特所有红海沿岸港口，以报复沙特当天对也门港口发动的袭击。2014年，胡塞武装夺取萨那，也门政府被迫迁至南部城市亚丁。2015年，沙特主导的多国联军介入也门冲突，支持也门政府打击胡塞武装。近期，沙特与胡塞武装互袭力度增强。与此同时，胡塞武装与沙特支持的也门政府军在多条战线的交火也日趋激烈。(新华社)",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-20T08:05:12.000Z",
-        "country": "沙特",
-        "lat": 24.71,
-        "lng": 46.68,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "中国社科院 基准情形下明年我国gdp增速约为4 5 4 6 中国社会科学院副院长 中国国际经济交流中心副理事长李雪松12月20日在第18届中国经济年会 2026 2027 上表示|2026,2027,4,5,6,7,8|1797752961000",
-        "category": "macro",
-        "title": "【中国社科院：基准情形下明年我国GDP增速约为4.5%-4.6%】中国社会科学院副院长、中国国际经济交流中心副理事长李雪松12月20日在第18届中国经济年会（2026—2027）上表示。基准情形下，若出口保持一定韧性、增量政策尤其是基建投资对冲内外部压力、房地产在底部缓慢筑底、居民消费和企业投资延续弱修复，那么2027年我国GDP增速约为4.5%—4.6%。乐观情形下，如果外需韧性、政策落地效果和房地产修复均好于预期，GDP增速有望达到4.7%—4.8%。2027年物价将温和修复，低通胀格局延续。 (新华财经)",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-20T07:49:21.000Z",
-        "country": "中国",
-        "lat": 39.904,
-        "lng": 116.407,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "澳媒 澳大利亚维多利亚州一工业区突发大火 产生大量有毒烟雾 据澳大利亚广播公司 abc 报道 澳大利亚维多利亚州西北部一处工业区当地时间20日突发大火 产生大量有毒烟雾 消防员正在现场扑救 当地居民已被告知待在室内避险||1797752861000",
-        "category": "market",
-        "title": "【澳媒：澳大利亚维多利亚州一工业区突发大火，产生大量有毒烟雾】据澳大利亚广播公司（ABC）报道，澳大利亚维多利亚州西北部一处工业区当地时间20日突发大火，产生大量有毒烟雾。消防员正在现场扑救，当地居民已被告知待在室内避险。报道称，当地时间20日将近13时，紧急救援部门接到火灾报告。随后，约22辆消防车和60名消防员前往现场进行扑救。报道说，相关部门在火灾后发布预警，维多利亚州警方疏散了周边住宅区居民。当日16时15分左右，相关部门下调预警级别，并提醒附近居民关闭门窗，避免接触烟雾，消防人员仍在灭火。ABC称，外界担忧这起火灾可能涉及潜在危险化学品，有毒化学物质可能会流入附近排水沟。事发区域可见黑黄相间的烟雾，专业救援队和危险品处理设备被调往现场协助救援。维多利亚州消防与救援局一名发言人表示，已通知环境保护局，将由其负责处理径流问题。相关部门目前无法确认起火原因和区域，也无法靠近辨认燃烧物成分。ABC提到，截至当天16时15分，火势仍未得到控制，高温多风的天气状况给救援工作带来挑战。(环球网)",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-20T07:47:41.000Z",
-        "country": "澳大利亚",
-        "lat": -35.28,
-        "lng": 149.13,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "以部长指责内塔尼亚胡煽动针对警察的暴力 要求其承担责任 以色列公共安全部长亚伊尔 戈兰12月20日表示 19日晚右翼抗议活动演变为骚乱 造成43名警察受伤 反对党领袖内塔尼亚胡应对针对警察的暴力行为承担责任 戈兰称 内塔尼亚胡 煽动针对以色列警察的敌意||1797752719000",
-        "category": "market",
-        "title": "【以部长指责内塔尼亚胡煽动针对警察的暴力，要求其承担责任】以色列公共安全部长亚伊尔·戈兰12月20日表示，19日晚右翼抗议活动演变为骚乱，造成43名警察受伤，反对党领袖内塔尼亚胡应对针对警察的暴力行为承担责任。戈兰称，内塔尼亚胡“煽动针对以色列警察的敌意，危及他们的生命”。戈兰表示，内塔尼亚胡应对其煽动行为造成的后果，以及由此导致的任何警察受伤事件负责。19日晚的抗议是近期以色列右翼反对新政府的系列示威之一。内塔尼亚胡通过现场播放的讲话呼吁支持者推动新政府下台，同时要求抗议者停止暴力。（央视新闻）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-20T07:45:19.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "俄罗斯在克里米亚拘留两名乌克兰国家安全局特工 俄罗斯联邦安全局指出 这两人在该半岛设置藏匿点以实施破坏活动||1797752627000",
-        "category": "market",
-        "title": "【俄罗斯在克里米亚拘留两名乌克兰国家安全局特工】俄罗斯联邦安全局指出，这两人在该半岛设置藏匿点以实施破坏活动。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-20T07:43:47.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
       }
     ]
   },
   "meta": {
     "dataset": "events.global",
-    "asof": "2026-12-20T13:39:11.061Z",
-    "generatedAt": "2026-12-20T13:39:42.170Z",
-    "source": "GDELT DOC 2.0 (artlist) + 新浪财经7x24",
+    "asof": "2026-12-20T14:42:56.350Z",
+    "generatedAt": "2026-12-20T14:44:53.989Z",
+    "source": "新浪财经7x24",
     "stale": false,
     "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
     "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
