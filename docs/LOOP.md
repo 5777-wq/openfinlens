@@ -249,3 +249,10 @@
 - **验证**：`node _test/run-all.mjs --offline` → 共 82 组（离线 76 全绿 / 实网 6 跳过）；本地无头 Edge 1440 + 390 深/日光实测 `#landingLink` 可见可点（1440 74×28、390 66×36、琥珀 `rgb(240,165,0)` / 日光 `rgb(159,72,7)`），1920→320px 关键宽度 `overflowX=0`、顶栏元素零重叠、0 JS 异常；`/` 仍为终端「OpenFinLens · 全球金融看板」。
 - **发布与线上核验**：提交 `6130e32` → `deploy-pages` run `50626566490` success；线上 HTTP `/index.html` 含 `20261220a`、`topbar-link topbar-cta`、`>产品主页</a>` 且无旧版本；`sw.js` 含 `ofl-v28`；`landing.html` 200 且三处 17 工具、无旧 11 文案；raw README 首链 landing 且含「产品主页」表格行。
 - **下一轮候选**：落地页 v4 时代旧数字（`186.8 KB`、`52/52`、`33+37 模块`）与现版本对齐；余下 D3 尾巴（热力图例 `.heat-band` 命中区、行内文字链）；公告×事件时间线；财报日历终端视图；行业估值对比。
+
+### Round 25 — 2026-12-20（落地页口径对齐现版本 + 产品界面移除 OSI「开源」措辞，版本 20261220b / ofl-v29）
+- **背景**：Round 24 把落地页推到入口后，页面仍残留 v4 时代旧数字（186.8 KB / 52/52 / 37 扩展模块）并多处自称「开源」，与当前 17 工具、82 组测试和 MITNC-1.0（source-available，非 OSI 开源）不一致。
+- **改动**：`apps/terminal/landing.html` 首屏关键传输 186.8→199.2 KB（index+bundle.css+bundle.js 的 gzip level 6 实测 199.2 KB）、离线测试门禁 52/52→76/76（另 6 组实网按需，总 82 组）、扩展懒加载模块 37→39（manifest files 72 / lazy 39 / 首屏 33）；标题 / meta / eyebrow / H1 / 页脚去除 OSI「开源」措辞（OPEN-SOURCE→SOURCE-AVAILABLE，公开源→公开数据源）；`apps/terminal/index.html` meta description、页脚「GitHub 开源仓库」→「GitHub 仓库」、设置提示「开源」→「源码可用」；版本 bump `20261220a → 20261220b` / `ofl-v28 → ofl-v29`，round10/12/14/17/18/19/20/21/22 版本断言同步，`round22.test.mjs` 增 Round 25 回归断言（总组数仍 82）。
+- **验证**：`node _test/run-all.mjs --offline` → 共 82 组（离线 76 全绿 / 实网 6 跳过）；本地无头 Edge 1440/390 实测 landing/index：`overflowX=0`、eyebrow 无溢出、0 JS 异常、旧数字与「开源」零命中；`index` 资源版本统一 `?v=20261220b`。
+- **发布与线上核验**：提交 `2496f0a` → `deploy-pages` run `50635368716` success；线上 `index.html` 含 `20261220b` / `GitHub 仓库` / `源码可用` 且无旧 20261220a；`sw.js` 含 `ofl-v29`；`landing.html` 200 含 199.2 KB / 76/76 / 39 扩展模块 / SOURCE-AVAILABLE，无 186.8 / 52/52 / 37 / OPEN-SOURCE / 开源。
+- **下一轮候选**：余下 D3 尾巴（热力图例 `.heat-band` 命中区、行内文字链）；公告×事件时间线；财报日历终端视图；行业估值对比；PE/PB 分位与北向资金。
