@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-20T07:27:25.476Z",
+          "generatedAt": "2026-12-20T08:22:09.608Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-20T07:27:25.476Z",
+        "asof": "2026-12-20T08:22:09.608Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-20T07:27:25.476Z",
+          "generatedAt": "2026-12-20T08:22:09.608Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-20T07:27:25.476Z",
+        "asof": "2026-12-20T08:22:09.608Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-20T07:27:25.476Z",
+        "asof": "2026-12-20T08:22:09.608Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,10 +314,10 @@
           "change": 0.07,
           "changePct": 1.25,
           "quoteAt": 1797581693000,
-          "updatedAt": 1797751646397,
+          "updatedAt": 1797754933139,
           "source": "tencent"
         },
-        "asof": "2026-12-20T07:27:26.723Z",
+        "asof": "2026-12-20T08:22:13.998Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "民调显示 日本高市早苗内阁支持率为50||1797751291000",
-          "category": "market",
-          "title": "民调显示，日本高市早苗内阁支持率为50%。",
+          "id": "沙特主导联军称吉达一天然气公司遭胡塞武装袭击 沙特阿拉伯主导的多国联军发言人图尔基 马利基20日说 沙特西部港口城市吉达的一家天然气公司当天遭也门胡塞武装无人机袭击 马利基在社交媒体上发文说 联军将对 胡塞武装针对平民和民用设施的袭击 予以坚决回应 马利基未透露此次袭击造成的人员伤亡及财产损失情况 胡塞武装19日发表声明||1797753912000",
+          "category": "conflict",
+          "title": "【沙特主导联军称吉达一天然气公司遭胡塞武装袭击】沙特阿拉伯主导的多国联军发言人图尔基·马利基20日说，沙特西部港口城市吉达的一家天然气公司当天遭也门胡塞武装无人机袭击。马利基在社交媒体上发文说，联军将对“胡塞武装针对平民和民用设施的袭击”予以坚决回应。马利基未透露此次袭击造成的人员伤亡及财产损失情况。胡塞武装19日发表声明，威胁袭击包括吉达港在内的沙特所有红海沿岸港口，以报复沙特当天对也门港口发动的袭击。2014年，胡塞武装夺取萨那，也门政府被迫迁至南部城市亚丁。2015年，沙特主导的多国联军介入也门冲突，支持也门政府打击胡塞武装。近期，沙特与胡塞武装互袭力度增强。与此同时，胡塞武装与沙特支持的也门政府军在多条战线的交火也日趋激烈。(新华社)",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-20T07:21:31.000Z",
-          "country": "日本",
-          "lat": 35.68,
-          "lng": 139.69,
-          "severity": 30,
-          "importance": "low",
+          "publishedAt": "2026-12-20T08:05:12.000Z",
+          "country": "沙特",
+          "lat": 24.71,
+          "lng": 46.68,
+          "severity": 55,
+          "importance": "med",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-20T07:26:48.116Z",
+        "asof": "2026-12-20T08:21:50.061Z",
         "stale": false,
-        "count": 34,
+        "count": 38,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -654,22 +654,22 @@
           "category": "election",
           "partition": true,
           "endDate": 1857272340000,
-          "updatedAt": 1797751354551,
+          "updatedAt": 1797754833801,
           "outcomeCount": 61,
           "outcomes": [
             {
               "id": "pm:561261",
               "label": "Jon Ossoff",
               "labelZh": "乔恩·奥索夫",
-              "probability": 0.158,
-              "change24h": 1.3
+              "probability": 0.159,
+              "change24h": 1.4
             },
             {
               "id": "pm:561234",
               "label": "Marco Rubio",
               "labelZh": "马可·鲁比奥",
-              "probability": 0.094,
-              "change24h": 0.1
+              "probability": 0.095,
+              "change24h": 0.2
             },
             {
               "id": "pm:561229",
@@ -683,7 +683,7 @@
               "label": "Gavin Newsom",
               "labelZh": "加文·纽森",
               "probability": 0.082,
-              "change24h": 0.1
+              "change24h": null
             },
             {
               "id": "pm:561246",
@@ -701,11 +701,11 @@
             }
           ],
           "rest": {
-            "probability": 0.394,
+            "probability": 0.396,
             "count": 55
           }
         },
-        "asof": "2026-12-20T07:27:13.281Z",
+        "asof": "2026-12-20T08:22:09.057Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -937,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-20T07:27:25.476Z",
+          "generatedAt": "2026-12-20T08:22:09.608Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-20T07:27:25.476Z",
+              "lastBuilt": "2026-12-20T08:22:09.608Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-20T07:27:25.476Z",
+        "asof": "2026-12-20T08:22:09.608Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -959,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-20T07:27:25.476Z",
-    "generatedAt": "2026-12-20T07:27:25.476Z",
+    "asof": "2026-12-20T08:22:09.608Z",
+    "generatedAt": "2026-12-20T08:22:09.608Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
