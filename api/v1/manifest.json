@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-20T18:52:38.613Z",
+          "generatedAt": "2026-12-20T20:55:28.253Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-20T18:52:38.613Z",
+        "asof": "2026-12-20T20:55:28.253Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-20T18:52:38.613Z",
+          "generatedAt": "2026-12-20T20:55:28.253Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-20T18:52:38.613Z",
+        "asof": "2026-12-20T20:55:28.253Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-20T18:52:38.613Z",
+        "asof": "2026-12-20T20:55:28.253Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,10 +314,10 @@
           "change": 0.07,
           "changePct": 1.25,
           "quoteAt": 1797581693000,
-          "updatedAt": 1797792759816,
+          "updatedAt": 1797800129651,
           "source": "tencent"
         },
-        "asof": "2026-12-20T18:52:39.921Z",
+        "asof": "2026-12-20T20:55:30.212Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "黎首都大规模集会抗议政府措施并要求驱逐美驻黎大使 当地时间20日 数万名黎巴嫩真主党支持者在黎首都贝鲁特市中心举行大规模集会 抗议黎政府近期针对该组织采取的一系列措施 包括将一起涉及真主党的爆炸物运输案移交司法委员会审理 集会期间 真主党领导人还呼吁驱逐美国驻黎大使 新华社||1797792264000",
-          "category": "conflict",
-          "title": "【黎首都大规模集会抗议政府措施并要求驱逐美驻黎大使】当地时间20日，数万名黎巴嫩真主党支持者在黎首都贝鲁特市中心举行大规模集会，抗议黎政府近期针对该组织采取的一系列措施，包括将一起涉及真主党的爆炸物运输案移交司法委员会审理。集会期间，真主党领导人还呼吁驱逐美国驻黎大使。（新华社）",
-          "source": "新浪财经7x24",
-          "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-20T18:44:24.000Z",
-          "country": "美国",
-          "lat": 38.895,
-          "lng": -77.036,
-          "severity": 30,
-          "importance": "low",
+          "id": "drum tidbit post courier||1797788700000",
+          "category": "central_bank",
+          "title": "Drum - Tidbit - Post Courier",
+          "source": "postcourier.com.pg",
+          "sourceUrl": "https://www.postcourier.com.pg/drum21-12-26/",
+          "publishedAt": "2026-12-20T17:45:00.000Z",
+          "country": null,
+          "lat": null,
+          "lng": null,
+          "severity": 85,
+          "importance": "high",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-20T18:52:20.837Z",
+        "asof": "2026-12-20T20:55:03.943Z",
         "stale": false,
-        "count": 75,
+        "count": 37,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -654,7 +654,7 @@
           "category": "election",
           "partition": true,
           "endDate": 1857272340000,
-          "updatedAt": 1797792628635,
+          "updatedAt": 1797799948622,
           "outcomeCount": 61,
           "outcomes": [
             {
@@ -662,7 +662,7 @@
               "label": "Jon Ossoff",
               "labelZh": "乔恩·奥索夫",
               "probability": 0.163,
-              "change24h": 1.4
+              "change24h": 0.7
             },
             {
               "id": "pm:561234",
@@ -672,18 +672,18 @@
               "change24h": 0.2
             },
             {
+              "id": "pm:561230",
+              "label": "Gavin Newsom",
+              "labelZh": "加文·纽森",
+              "probability": 0.087,
+              "change24h": 0.4
+            },
+            {
               "id": "pm:561229",
               "label": "JD Vance",
               "labelZh": "JD万斯",
               "probability": 0.083,
               "change24h": 0
-            },
-            {
-              "id": "pm:561230",
-              "label": "Gavin Newsom",
-              "labelZh": "加文·纽森",
-              "probability": 0.08,
-              "change24h": -0.2
             },
             {
               "id": "pm:561246",
@@ -701,11 +701,11 @@
             }
           ],
           "rest": {
-            "probability": 0.396,
+            "probability": 0.4,
             "count": 55
           }
         },
-        "asof": "2026-12-20T18:52:37.787Z",
+        "asof": "2026-12-20T20:55:16.605Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -744,7 +744,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-20T13:39:41.501Z",
+          "asOf": "2026-12-20T20:55:27.459Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -814,7 +814,7 @@
             ]
           }
         },
-        "asof": "2026-12-20T13:39:41.501Z",
+        "asof": "2026-12-20T20:55:27.459Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -937,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-20T18:52:38.613Z",
+          "generatedAt": "2026-12-20T20:55:28.253Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-20T18:52:38.613Z",
+              "lastBuilt": "2026-12-20T20:55:28.253Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-20T18:52:38.613Z",
+        "asof": "2026-12-20T20:55:28.253Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -959,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-20T18:52:38.613Z",
-    "generatedAt": "2026-12-20T18:52:38.613Z",
+    "asof": "2026-12-20T20:55:28.253Z",
+    "generatedAt": "2026-12-20T20:55:28.253Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
