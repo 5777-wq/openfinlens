@@ -28,14 +28,14 @@ await test('对比条移动规则显式 height:36px，压过 pointer:coarse 的 
   assert.ok(rule.includes('.cmp-bar .icon-btn') && rule.includes('height: 36px'), '需用更高特异性 .cmp-bar .icon-btn 显式压回 36px');
 });
 
-await test('发版版本：20261220a / ofl-v28（index/desktop/sw 一致，残留 r 清零）', () => {
+await test('发版版本：20261220b / ofl-v29（index/desktop/sw 一致，残留 r 清零）', () => {
   for (const f of ['index.html', 'desktop.html']) {
     const h = read('apps/terminal/' + f);
-    assert.ok(h.includes('20261220a'), f + ' 未 bump 到 20261220a');
+    assert.ok(h.includes('20261220b'), f + ' 未 bump 到 20261220b');
     assert.ok(!h.includes('20261218r'), f + ' 仍有旧版本 r');
   }
   const sw = read('apps/terminal/sw.js');
-  assert.ok(sw.includes("const CACHE = 'ofl-v28';") && sw.includes('20261220a'), 'sw.js 需 bump 到 ofl-v28 并注明 20261220a');
+  assert.ok(sw.includes("const CACHE = 'ofl-v29';") && sw.includes('20261220b'), 'sw.js 需 bump 到 ofl-v29 并注明 20261220b');
   assert.ok(!sw.includes('ofl-v25'), 'sw.js 不应残留 ofl-v25');
 });
 
@@ -73,6 +73,16 @@ await test('Round 24：产品主页入口显性化（README 首链 + 顶栏琥�
   const landing = read('apps/terminal/landing.html');
   assert.ok(landing.includes('<strong>17</strong> 只读 MCP 工具') && landing.includes('MCP Server · 17 只读数据工具') && landing.includes('stdio MCP 服务 · 17 只读数据工具'), 'landing 三处 MCP 工具数应为 17');
   assert.ok(!landing.includes('11</strong> 只读 MCP 工具') && !landing.includes('· 11 只读数据工具'), 'landing 不应残留 11 工具旧数字');
+});
+
+await test('Round 25：落地页口径对齐现版本（199.2KB / 76/76 / 39 懒加载）且产品界面移除 OSI 开源措辞', () => {
+  const landing = read('apps/terminal/landing.html');
+  assert.ok(landing.includes('199.2 KB') && landing.includes('199.2<span class="unit">KB</span>'), '落地页首屏关键传输应更新为 199.2 KB');
+  assert.ok(landing.includes('76/76<span class="unit">pass</span>') && landing.includes('39 扩展模块按需懒加载'), '测试门禁与懒加载模块数应更新为 76/76 与 39');
+  assert.ok(!landing.includes('186.8') && !landing.includes('52/52') && !landing.includes('37 扩展模块'), '不应残留旧数字 186.8 / 52/52 / 37');
+  assert.ok(!landing.includes('开源') && !landing.includes('OPEN-SOURCE'), 'landing 不应再自称 OSI 开源');
+  const idx = read('apps/terminal/index.html');
+  assert.ok(!idx.includes('开源') && idx.includes('GitHub 仓库') && idx.includes('源码可用 · 纯本地运行'), '终端页面应移除开源措辞并保留仓库/设置提示');
 });
 
 console.log(pass + ' passed, ' + fail + ' failed');
