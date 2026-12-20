@@ -1,30 +1,30 @@
 {
   "ok": true,
   "data": {
-    "count": 36,
+    "count": 32,
     "windowHours": 6,
     "categories": [
       {
         "id": "market",
-        "count": 27
+        "count": 23
       },
       {
-        "id": "conflict",
-        "count": 4
+        "id": "macro",
+        "count": 3
       },
       {
         "id": "geopolitics",
         "count": 3
       },
       {
-        "id": "macro",
-        "count": 2
+        "id": "conflict",
+        "count": 3
       }
     ],
     "countries": [
       {
         "name": "以色列",
-        "count": 7
+        "count": 5
       },
       {
         "name": "美国",
@@ -35,10 +35,6 @@
         "count": 5
       },
       {
-        "name": "俄罗斯",
-        "count": 3
-      },
-      {
         "name": "澳大利亚",
         "count": 3
       },
@@ -47,19 +43,19 @@
         "count": 3
       },
       {
+        "name": "伊朗",
+        "count": 2
+      },
+      {
+        "name": "俄罗斯",
+        "count": 2
+      },
+      {
         "name": "智利",
-        "count": 2
-      },
-      {
-        "name": "巴西",
-        "count": 2
-      },
-      {
-        "name": "中国",
         "count": 1
       },
       {
-        "name": "伊朗",
+        "name": "中国",
         "count": 1
       },
       {
@@ -76,6 +72,36 @@
       }
     ],
     "events": [
+      {
+        "id": "美国国务卿鲁比奥谈霍尔木兹海峡 好消息是 这条对世界许多地区至关重要的动脉已在很大程度上恢复 恢复程度达80 唯一未能运出的石油是伊朗石油 这要归功于美国总统特朗普和美国军方的努力||1797733095000",
+        "category": "macro",
+        "title": "美国国务卿鲁比奥谈霍尔木兹海峡：好消息是，这条对世界许多地区至关重要的动脉已在很大程度上恢复，恢复程度达80%，唯一未能运出的石油是伊朗石油，这要归功于美国总统特朗普和美国军方的努力。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-20T02:18:15.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "南桑威奇群岛发生5 8级地震 根据欧洲 地中海地震中心报告 当地时间12月19日23时 南大西洋南桑威奇群岛发生5 8级地震 震源深度10公里 目前暂无海啸预警报告 央视新闻||1797732210000",
+        "category": "market",
+        "title": "【南桑威奇群岛发生5.8级地震】根据欧洲-地中海地震中心报告，当地时间12月19日23时，南大西洋南桑威奇群岛发生5.8级地震，震源深度10公里。目前暂无海啸预警报告。（央视新闻）",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-20T02:03:30.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
       {
         "id": "内塔尼亚胡呼吁推翻以色列新政府 当地时间12月19日晚 数千名示威者在以色列特拉维夫市中心举行反对新政府的示威活动 其中数百人与警方发生激烈冲突 示威期间 以色列前总理 利库德集团领导人内塔尼亚胡通过视频向聚集在市中心的示威者发表讲话 号召在野阵营在议会和街头持续抗争以推翻新政府 当地时间今天 20日||1797731463000",
         "category": "market",
@@ -525,103 +551,13 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "阿联酋总统与以色列总理在电话中讨论双边关系||1797711519000",
-        "category": "market",
-        "title": "阿联酋总统与以色列总理在电话中讨论双边关系。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T20:18:39.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "阿联酋总统与以色列新任总理艾森科特通电话||1797711472000",
-        "category": "market",
-        "title": "阿联酋总统与以色列新任总理艾森科特通电话。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T20:17:52.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "消息人士 巴西燃料分销商ra zen将于下周初公布负责其分销部门出售业务的银行||1797711373000",
-        "category": "market",
-        "title": "消息人士：巴西燃料分销商Raízen将于下周初公布负责其分销部门出售业务的银行。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T20:16:13.000Z",
-        "country": "巴西",
-        "lat": -15.79,
-        "lng": -47.88,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "消息人士 巴西燃料分销商raizen拟聘请moelis和花旗集团负责其燃料分销部门的出售事宜||1797711348000",
-        "category": "market",
-        "title": "消息人士：巴西燃料分销商Raizen拟聘请Moelis和花旗集团负责其燃料分销部门的出售事宜。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T20:15:48.000Z",
-        "country": "巴西",
-        "lat": -15.79,
-        "lng": -47.88,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "俄罗斯别尔哥罗德州行动指挥部 一架fpv无人机袭击该州一辆汽车 造成一名平民死亡||1797710958000",
-        "category": "conflict",
-        "title": "俄罗斯别尔哥罗德州行动指挥部：一架FPV无人机袭击该州一辆汽车，造成一名平民死亡。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T20:09:18.000Z",
-        "country": "俄罗斯",
-        "lat": 55.76,
-        "lng": 37.62,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "英美资源集团 暂停智利铜矿的运营10天 与环境监管机构保持一致 致力于确保各项安全措施有效实施 将评估对铜产量和成本的影响||1797710706000",
-        "category": "market",
-        "title": "英美资源集团：暂停智利铜矿的运营10天，与环境监管机构保持一致，致力于确保各项安全措施有效实施，将评估对铜产量和成本的影响。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-19T20:05:06.000Z",
-        "country": "智利",
-        "lat": -33.45,
-        "lng": -70.67,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
       }
     ]
   },
   "meta": {
     "dataset": "events.global",
-    "asof": "2026-12-20T01:59:14.892Z",
-    "generatedAt": "2026-12-20T02:00:43.196Z",
+    "asof": "2026-12-20T02:19:18.443Z",
+    "generatedAt": "2026-12-20T02:19:22.230Z",
     "source": "新浪财经7x24",
     "stale": false,
     "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
