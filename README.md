@@ -148,7 +148,7 @@ scripts/serve.mjs    本地静态服务；worker.js 是可选 Cloudflare 代理
 
 [MITNC-1.0（MIT + NO CLAUDE）](LICENSE) · SPDX：`LicenseRef-MITNC-1.0`
 
-项目自有代码按 MIT 风格条款授权，但明确排除 Anthropic, PBC 及其关联方、Claude 相关产品与训练/评测管线（全文见 [LICENSE](LICENSE)）。这是 **source-available** 许可，不属于 OSI 开源许可。仓库中 vendored 的第三方库（如 lightweight-charts）仍遵循各自原有许可。
+项目自有代码按 MIT 风格条款授权，但明确排除 Anthropic, PBC 及其关联方、Claude 相关产品与训练/评测管线（全文见 [LICENSE](LICENSE)）。这是 **source-available** 许可，不属于 OSI 开源许可。仓库中 vendored 的第三方库（lightweight-charts、d3-geo/d3-array/topojson-client、world-atlas 与加密货币图标）仍遵循各自原有许可，完整清单与许可证正文在 [core/vendor/THIRD_PARTY.md](core/vendor/THIRD_PARTY.md)。
 
 ---
 

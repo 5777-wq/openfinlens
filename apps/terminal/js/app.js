@@ -371,7 +371,7 @@
     watchSet = new Set(window.Store.watchlist.all().map(x => x.symbol));
   }
 
-  /* ---- LOGO：加密=本地化开源图标集(MIT)；美股=本地化 favicon(抓取自域名 favicon 源，零运行时外部请求)；
+  /* ---- LOGO：加密=本地化加密货币图标集(真实图标 CC0-1.0 + 缺失币项目自绘文字占位)；美股=本地化 favicon(抓取自域名 favicon 源，零运行时外部请求)；
        A股无稳定免费源，不造假 ----
      美股 logo 原先走 https://www.google.com/s2/favicons：**国内不可达**，而且每个可见行
      都会触发一次跨域请求（失败后 onerror 移除，界面一直缺 logo）。改为一次性抓取到

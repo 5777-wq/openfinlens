@@ -68,11 +68,31 @@ await test('vendor：lightweight-charts 唯一 canonical = v4.2.3（lib/ 已随 
   assert.ok(!existsSync(path.join(ROOT, 'lib')), '根 lib/ 已退役（全仓唯一第三方库副本在 core/vendor）');
 });
 
-await test('vendor：d3-geo/d3-array/topojson/THIRD_PARTY 就位', () => {
+await test('vendor：d3-geo/d3-array/topojson/THIRD_PARTY + 完整许可证正文就位', () => {
   for (const f of ['core/vendor/d3-geo.min.js', 'core/vendor/d3-array.min.js',
-    'core/vendor/topojson-client.min.js', 'core/vendor/THIRD_PARTY.md']) {
+    'core/vendor/topojson-client.min.js', 'core/vendor/THIRD_PARTY.md',
+    'core/vendor/LICENSE-Apache-2.0.txt', 'core/vendor/LICENSE-ISC.txt',
+    'core/vendor/LICENSE-MIT.txt', 'core/vendor/LICENSE-CC0-1.0.txt']) {
     assert.ok(existsSync(path.join(ROOT, f)), f + ' 缺失');
   }
+  const tp = read('core/vendor/THIRD_PARTY.md');
+  for (const p of ['core/vendor/lightweight-charts.standalone.production.js',
+    'core/vendor/topojson-client.min.js', 'core/vendor/d3-geo.min.js', 'core/vendor/d3-array.min.js',
+    'apps/terminal/assets/globe/countries-110m.json', 'apps/terminal/assets/icons/crypto/*.svg']) {
+    assert.ok(tp.includes(p), 'THIRD_PARTY 实际路径应包含 ' + p);
+  }
+  assert.ok(!tp.includes('`lib/lightweight') && !tp.includes('`assets/globe/') && !tp.includes('`assets/icons/'), 'THIRD_PARTY 不应残留旧路径');
+  const apache = read('core/vendor/LICENSE-Apache-2.0.txt');
+  assert.ok(apache.includes('Apache License') && apache.includes('Version 2.0, January 2004') && apache.includes('END OF TERMS AND CONDITIONS'), 'Apache-2.0 正文不完整');
+  const isc = read('core/vendor/LICENSE-ISC.txt');
+  for (const h of ['Copyright 2012-2019 Michael Bostock', 'Copyright 2010-2024 Mike Bostock', 'Copyright 2010-2023 Mike Bostock', 'Copyright 2013-2019 Michael Bostock', 'Permission to use, copy, modify, and/or distribute']) {
+    assert.ok(isc.includes(h), 'ISC 正文缺 ' + h);
+  }
+  const mit = read('core/vendor/LICENSE-MIT.txt');
+  assert.ok(mit.includes('Copyright 2008-2012 Charles Karney') && mit.includes('Permission is hereby granted, free of charge'), 'MIT 正文不完整');
+  const cc0 = read('core/vendor/LICENSE-CC0-1.0.txt');
+  assert.ok(cc0.includes('CC0 1.0 Universal'), 'CC0 正文不完整');
+  assert.ok(tp.includes('CC0-1.0') && !/cryptocurrency icon set \| — \| MIT/.test(tp), '图标许可应更正为 CC0-1.0，不再标 MIT');
 });
 
 await test('engine/sources 不依赖 window（ESM 纯净性：直接 import 不炸）', () => {
