@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-20T22:01:06.549Z",
+          "generatedAt": "2026-12-21T00:02:19.471Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-20T22:01:06.549Z",
+        "asof": "2026-12-21T00:02:19.471Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-20T22:01:06.549Z",
+          "generatedAt": "2026-12-21T00:02:19.471Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-20T22:01:06.549Z",
+        "asof": "2026-12-21T00:02:19.471Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-20T22:01:06.549Z",
+        "asof": "2026-12-21T00:02:19.471Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,14 +314,14 @@
           "change": 0.07,
           "changePct": 1.25,
           "quoteAt": 1797581693000,
-          "updatedAt": 1797804067347,
+          "updatedAt": 1797811340352,
           "source": "tencent"
         },
-        "asof": "2026-12-20T22:01:07.540Z",
-        "stale": false,
+        "asof": "2026-12-21T00:02:20.709Z",
+        "stale": true,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
-        "note": "实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。"
+        "note": "本轮构建有 1 个标的未取到实时行情，已沿用上一次提交的快照补齐；其余 193 个标的为本次实时抓取。请结合各条 quoteAt 与 meta.asof 判断时效。"
       },
       {
         "id": "klines.catalog",
@@ -384,7 +384,7 @@
             }
           ]
         },
-        "asof": "2026-12-20T00:00:00.000Z",
+        "asof": "2026-12-21T00:00:00.000Z",
         "stale": false,
         "count": 19,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -445,7 +445,7 @@
             }
           }
         },
-        "asof": "2026-12-20T00:00:00.000Z",
+        "asof": "2026-12-21T00:00:00.000Z",
         "stale": false,
         "count": 19,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "伊朗副外长 我们为印度船只过境提供了便利 并正与新德里一道努力在各领域扩大合作||1797803789000",
+          "id": "韩国综合股价指数 kospi 开盘上涨1 2 至5212 94点|2|1797811240000",
           "category": "market",
-          "title": "伊朗副外长：我们为印度船只过境提供了便利，并正与新德里一道努力在各领域扩大合作。",
+          "title": "韩国综合股价指数（KOSPI）开盘上涨1.2%，至5212.94点。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-20T21:56:29.000Z",
-          "country": "伊朗",
-          "lat": 35.69,
-          "lng": 51.39,
+          "publishedAt": "2026-12-21T00:00:40.000Z",
+          "country": "韩国",
+          "lat": 37.57,
+          "lng": 126.98,
           "severity": 30,
           "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-20T22:00:46.736Z",
+        "asof": "2026-12-21T00:01:43.652Z",
         "stale": false,
-        "count": 79,
+        "count": 51,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -648,64 +648,29 @@
           }
         ],
         "sample": {
-          "id": "ev:1486517",
-          "title": "US-Iran effective ceasefire continues through...?",
-          "titleZh": "美伊有效停火持续至... ？",
+          "id": "ev:906699",
+          "title": "Will Russia announce a new forced mobilization by...?",
+          "titleZh": "俄罗斯是否会在……之前宣布新一轮强制动员？",
           "category": "geopolitics",
           "partition": false,
-          "endDate": 1801457940000,
-          "updatedAt": 1797804039090,
-          "outcomeCount": 7,
+          "endDate": 1798779540000,
+          "updatedAt": 1797811104070,
+          "outcomeCount": 1,
           "outcomes": [
             {
-              "id": "pm:7745904",
-              "label": "December 18, 2026",
-              "labelZh": "2026年12月18日",
-              "probability": 0.995,
-              "change24h": 0.4
-            },
-            {
-              "id": "pm:7503886",
-              "label": "December 22, 2026",
-              "labelZh": "2026年12月22日",
-              "probability": 0.945,
-              "change24h": 8
-            },
-            {
-              "id": "pm:7745903",
-              "label": "December 25, 2026",
-              "labelZh": "2026年12月25日",
-              "probability": 0.88,
-              "change24h": 11.5
-            },
-            {
-              "id": "pm:7488575",
-              "label": "December 31, 2026",
-              "labelZh": "2026年12月31日",
-              "probability": 0.765,
-              "change24h": 9
-            },
-            {
-              "id": "pm:7745901",
-              "label": "January 8, 2027",
-              "labelZh": "2027 年 1 月 8 日",
-              "probability": 0.615,
-              "change24h": 10
-            },
-            {
-              "id": "pm:7503885",
-              "label": "January 15, 2027",
-              "labelZh": "2027 年 1 月 15 日",
-              "probability": 0.5,
-              "change24h": 7
+              "id": "pm:3860600",
+              "label": "December 31",
+              "labelZh": "12月31日",
+              "probability": 0.015,
+              "change24h": -13.9
             }
           ],
           "rest": {
-            "probability": 0.375,
-            "count": 1
+            "probability": 0,
+            "count": 0
           }
         },
-        "asof": "2026-12-20T22:01:05.816Z",
+        "asof": "2026-12-21T00:01:58.093Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -744,7 +709,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-20T20:55:27.459Z",
+          "asOf": "2026-12-21T00:02:18.900Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -779,7 +744,7 @@
           "fundHoldings": {
             "reportDate": "2026-09-30",
             "reportDateName": "2026年三季报",
-            "lagDays": 81,
+            "lagDays": 82,
             "topAdd": [
               {
                 "code": "688825",
@@ -814,7 +779,7 @@
             ]
           }
         },
-        "asof": "2026-12-20T20:55:27.459Z",
+        "asof": "2026-12-21T00:02:18.900Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -937,19 +902,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-20T22:01:06.549Z",
+          "generatedAt": "2026-12-21T00:02:19.471Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-20T22:01:06.549Z",
+              "lastBuilt": "2026-12-21T00:02:19.471Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-20T22:01:06.549Z",
+        "asof": "2026-12-21T00:02:19.471Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -959,8 +924,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-20T22:01:06.549Z",
-    "generatedAt": "2026-12-20T22:01:06.549Z",
+    "asof": "2026-12-21T00:02:19.471Z",
+    "generatedAt": "2026-12-21T00:02:19.471Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
