@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-21T21:02:31.745Z",
+          "generatedAt": "2026-12-21T23:10:38.550Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-21T21:02:31.745Z",
+        "asof": "2026-12-21T23:10:38.550Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-21T21:02:31.745Z",
+          "generatedAt": "2026-12-21T23:10:38.550Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-21T21:02:31.745Z",
+        "asof": "2026-12-21T23:10:38.550Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-21T21:02:31.745Z",
+        "asof": "2026-12-21T23:10:38.550Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,14 +314,14 @@
           "change": 0.07,
           "changePct": 1.23,
           "quoteAt": 1797840898000,
-          "updatedAt": 1797886953339,
+          "updatedAt": 1797894639839,
           "source": "tencent"
         },
-        "asof": "2026-12-21T21:02:33.619Z",
-        "stale": false,
+        "asof": "2026-12-21T23:10:40.169Z",
+        "stale": true,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
-        "note": "实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。"
+        "note": "本轮构建有 6 个标的未取到实时行情，已沿用上一次提交的快照补齐；其余 188 个标的为本次实时抓取。请结合各条 quoteAt 与 meta.asof 判断时效。"
       },
       {
         "id": "klines.catalog",
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "美联储 摩根大通 美国银行将在2027年面临更高的全球系统重要性银行 gsib 附加资本要求||1797886904000",
-          "category": "central_bank",
-          "title": "美联储：摩根大通、美国银行将在2027年面临更高的全球系统重要性银行（GSIB）附加资本要求。",
+          "id": "翰森制药 阿美替尼获欧盟委员会批准 可在欧盟上市||1797894342000",
+          "category": "market",
+          "title": "翰森制药：阿美替尼获欧盟委员会批准，可在欧盟上市。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-21T21:01:44.000Z",
-          "country": "美国",
-          "lat": 38.895,
-          "lng": -77.036,
-          "severity": 55,
-          "importance": "med",
+          "publishedAt": "2026-12-21T23:05:42.000Z",
+          "country": "欧元区",
+          "lat": 50.11,
+          "lng": 8.68,
+          "severity": 30,
+          "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-21T21:01:54.749Z",
+        "asof": "2026-12-21T23:10:11.299Z",
         "stale": false,
-        "count": 109,
+        "count": 95,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -654,7 +654,7 @@
           "category": "election",
           "partition": true,
           "endDate": 1857272340000,
-          "updatedAt": 1797886722961,
+          "updatedAt": 1797894521713,
           "outcomeCount": 45,
           "outcomes": [
             {
@@ -683,29 +683,29 @@
               "label": "Ron DeSantis",
               "labelZh": "荣·德桑提斯：",
               "probability": 0.126,
-              "change24h": -1.8
+              "change24h": -2.7
             },
             {
               "id": "pm:562016",
               "label": "John McEntee",
               "labelZh": "约翰·麦肯蒂",
-              "probability": 0.063,
+              "probability": 0.065,
               "change24h": 0.8
             },
             {
-              "id": "pm:561996",
-              "label": "Tucker Carlson",
-              "labelZh": "塔克·卡森：",
-              "probability": 0.029,
-              "change24h": null
+              "id": "pm:562005",
+              "label": "Thomas Massie",
+              "labelZh": "托马斯·马西",
+              "probability": 0.034,
+              "change24h": 0.9
             }
           ],
           "rest": {
-            "probability": 0.218,
+            "probability": 0.221,
             "count": 39
           }
         },
-        "asof": "2026-12-21T21:02:18.802Z",
+        "asof": "2026-12-21T23:10:37.928Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -937,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-21T21:02:31.745Z",
+          "generatedAt": "2026-12-21T23:10:38.550Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-21T21:02:31.745Z",
+              "lastBuilt": "2026-12-21T23:10:38.550Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-21T21:02:31.745Z",
+        "asof": "2026-12-21T23:10:38.550Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -959,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-21T21:02:31.745Z",
-    "generatedAt": "2026-12-21T21:02:31.745Z",
+    "asof": "2026-12-21T23:10:38.550Z",
+    "generatedAt": "2026-12-21T23:10:38.550Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
