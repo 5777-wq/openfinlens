@@ -256,3 +256,7 @@
 - **验证**：`node _test/run-all.mjs --offline` → 共 82 组（离线 76 全绿 / 实网 6 跳过）；本地无头 Edge 1440/390 实测 landing/index：`overflowX=0`、eyebrow 无溢出、0 JS 异常、旧数字与「开源」零命中；`index` 资源版本统一 `?v=20261220b`。
 - **发布与线上核验**：提交 `2496f0a` → `deploy-pages` run `50635368716` success；线上 `index.html` 含 `20261220b` / `GitHub 仓库` / `源码可用` 且无旧 20261220a；`sw.js` 含 `ofl-v29`；`landing.html` 200 含 199.2 KB / 76/76 / 39 扩展模块 / SOURCE-AVAILABLE，无 186.8 / 52/52 / 37 / OPEN-SOURCE / 开源。
 - **下一轮候选**：余下 D3 尾巴（热力图例 `.heat-band` 命中区、行内文字链）；公告×事件时间线；财报日历终端视图；行业估值对比；PE/PB 分位与北向资金。
+
+### 2026-12-21 — 第三方许可合规补齐（提交 4b81395）
+- **修正**：`core/vendor/THIRD_PARTY.md` 路径对齐实际位置（`core/vendor/*`、`apps/terminal/assets/globe/countries-110m.json`、`apps/terminal/assets/icons/crypto/*.svg`）；`core/vendor/` 补全四份完整许可证正文：`LICENSE-Apache-2.0.txt`（lightweight-charts）、`LICENSE-ISC.txt`（topojson-client / d3-geo / d3-array / world-atlas，含各自版权行）、`LICENSE-MIT.txt`（d3-geo 上游 LICENSE 内 GeographicLib 的 MIT 条款）、`LICENSE-CC0-1.0.txt`（crypto icons）。查证 80 个加密图标中 43 个真实图标与 `spothq/cryptocurrency-icons` 字节级一致（CC0-1.0），37 个缺失币 `<text>` 占位为项目自绘（MITNC-1.0）；修正旧「MIT」误标、`app.js` 注释与 README License 说明；`core-registry.test.mjs` 增加路径与正文守卫。
+- **验证**：`node _test/run-all.mjs --offline` → 82 组（离线 76 全绿 / 实网 6 跳过）；`git diff --check` 干净；远端 raw `THIRD_PARTY.md` 与四份许可证均 200；`deploy-pages` run `50714879166` success。
