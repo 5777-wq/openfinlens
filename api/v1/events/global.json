@@ -1,16 +1,16 @@
 {
   "ok": true,
   "data": {
-    "count": 66,
+    "count": 70,
     "windowHours": 6,
     "categories": [
       {
         "id": "market",
-        "count": 38
+        "count": 42
       },
       {
         "id": "conflict",
-        "count": 14
+        "count": 15
       },
       {
         "id": "macro",
@@ -26,7 +26,7 @@
       },
       {
         "id": "trade",
-        "count": 2
+        "count": 1
       }
     ],
     "countries": [
@@ -35,31 +35,35 @@
         "count": 16
       },
       {
+        "name": "俄罗斯",
+        "count": 7
+      },
+      {
         "name": "美国",
         "count": 7
       },
       {
-        "name": "俄罗斯",
-        "count": 6
+        "name": "伊朗",
+        "count": 5
       },
       {
         "name": "秘鲁",
         "count": 5
       },
       {
+        "name": "土耳其",
+        "count": 3
+      },
+      {
         "name": "以色列",
-        "count": 5
+        "count": 3
       },
       {
-        "name": "伊朗",
-        "count": 4
-      },
-      {
-        "name": "印度",
+        "name": "韩国",
         "count": 2
       },
       {
-        "name": "中国",
+        "name": "英国",
         "count": 2
       },
       {
@@ -75,11 +79,23 @@
         "count": 2
       },
       {
-        "name": "英国",
+        "name": "意大利",
+        "count": 1
+      },
+      {
+        "name": "智利",
+        "count": 1
+      },
+      {
+        "name": "印度",
         "count": 1
       },
       {
         "name": "荷兰",
+        "count": 1
+      },
+      {
+        "name": "中国",
         "count": 1
       },
       {
@@ -92,10 +108,6 @@
       },
       {
         "name": "西班牙",
-        "count": 1
-      },
-      {
-        "name": "韩国",
         "count": 1
       },
       {
@@ -113,13 +125,144 @@
       {
         "name": "日本",
         "count": 1
-      },
-      {
-        "name": "土耳其",
-        "count": 1
       }
     ],
     "events": [
+      {
+        "id": "土耳其劳工部长表示 土耳其将2027年每月最低工资净额上调30||1797961367000",
+        "category": "market",
+        "title": "土耳其劳工部长表示，土耳其将2027年每月最低工资净额上调30%。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-22T17:42:47.000Z",
+        "country": "土耳其",
+        "lat": 39.93,
+        "lng": 32.86,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "土耳其劳工部长表示 土耳其将2027年净月最低工资提高至36521里拉||1797961339000",
+        "category": "market",
+        "title": "土耳其劳工部长表示，土耳其将2027年净月最低工资提高至36521里拉。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-22T17:42:19.000Z",
+        "country": "土耳其",
+        "lat": 39.93,
+        "lng": 32.86,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "消息人士称 由于国家支持的企业犹豫不决 意大利争取欧盟支持的ai超级工厂的计划面临风险||1797961144000",
+        "category": "market",
+        "title": "消息人士称，由于国家支持的企业犹豫不决，意大利争取欧盟支持的AI超级工厂的计划面临风险。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-22T17:39:04.000Z",
+        "country": "意大利",
+        "lat": 41.9,
+        "lng": 12.5,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "特朗普 非常接近结束伊朗问题||1797960720000",
+        "category": "market",
+        "title": "特朗普：非常接近结束伊朗问题。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-22T17:32:00.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "花旗 标普500反弹后投资者仍看空 花旗表示 尽管标普500指数反弹 投资者仍看空 花旗在其股票市场仓位报告中表示 此前做空美股的投资者在截至12月18日的一周内进行了约160亿美元的回补操作 买回了此前做空的头寸 但他们仍持有大量押注标普500指数将下跌的头寸 花旗估计|1,2,4,5,8|1797960532000",
+        "category": "market",
+        "title": "【花旗：标普500反弹后投资者仍看空】花旗表示：尽管标普500指数反弹，投资者仍看空。花旗在其股票市场仓位报告中表示，此前做空美股的投资者在截至12月18日的一周内进行了约160亿美元的回补操作，买回了此前做空的头寸，但他们仍持有大量押注标普500指数将下跌的头寸。花旗估计，目前针对该指数的做空头寸仍有约770亿美元未平仓。 “全球股市头寸仍以看跌为主，”花旗策略师表示，若市场延续反弹势头，剩余的看跌头寸将使标普500指数和罗素2000指数面临进一步被挤压的风险。这两个指数在花旗的头寸评分中均为-2.8，该评分范围从-5（重仓做空）到+5（重仓做多）。花旗表示，纳斯达克指数的持仓状况接近中性。花旗将亚洲列为表现最弱的地区，其中韩国综合股价指数(KOSPI) 的仓位评分为-4.1。该行指出，KOSPI空头头寸接近三年高点，其中46%处于亏损状态，存在潜在的逼空风险。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-22T17:28:52.000Z",
+        "country": "韩国",
+        "lat": 37.57,
+        "lng": 126.98,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "以色列前总理内塔尼亚胡 哈马斯解除武装 加沙实现非军事化是取得实质性进展的前提 以方同意有限规模国际稳定部队进入加沙 任务仅限解除哈马斯武装 若任务失败 以色列将自行采取行动||1797960050000",
+        "category": "conflict",
+        "title": "以色列前总理内塔尼亚胡：哈马斯解除武装、加沙实现非军事化是取得实质性进展的前提。以方同意有限规模国际稳定部队进入加沙，任务仅限解除哈马斯武装，若任务失败，以色列将自行采取行动。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-22T17:20:50.000Z",
+        "country": "以色列",
+        "lat": 32.08,
+        "lng": 34.78,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "周三 8月6日 欧市尾盘 英国10年期国债收益率涨0 7个基点 报5 034 两年期英债收益率涨0 4个基点 报4|034,2,36,666|1797959783000",
+        "category": "market",
+        "title": "周三（8月6日）欧市尾盘，英国10年期国债收益率涨0.7个基点，报5.034%。两年期英债收益率涨0.4个基点，报4.666%。30年期英债收益率涨0.5个基点，50年期英债收益率涨0.2个基点。2/10年期英债收益率利差涨0.425个基点，报+36.860个基点。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-22T17:16:23.000Z",
+        "country": "英国",
+        "lat": 51.51,
+        "lng": -0.13,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "智利矿业部长称 现有信息并未显示英美资源集团洛斯布朗塞斯铜矿的尾矿库即将发生溃坝||1797959573000",
+        "category": "market",
+        "title": "智利矿业部长称，现有信息并未显示英美资源集团洛斯布朗塞斯铜矿的尾矿库即将发生溃坝。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-22T17:12:53.000Z",
+        "country": "智利",
+        "lat": -33.45,
+        "lng": -70.67,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "俄罗斯总统普京在圣彼得堡举行的欧亚经济最高理事会会议结束后会见了托卡耶夫||1797959342000",
+        "category": "market",
+        "title": "俄罗斯总统普京在圣彼得堡举行的欧亚经济最高理事会会议结束后会见了托卡耶夫。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-22T17:09:02.000Z",
+        "country": "俄罗斯",
+        "lat": 55.76,
+        "lng": 37.62,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
       {
         "id": "标普 英伟达的业务和财务基本面强劲 但潜在的出口管制违规及正在进行的调查构成信用下行风险||1797959109000",
         "category": "trade",
@@ -1036,88 +1179,13 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "内塔尼亚胡表示 仅靠封锁不会推翻伊朗政权||1797946495000",
-        "category": "market",
-        "title": "内塔尼亚胡表示，仅靠封锁不会推翻伊朗政权。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-22T13:34:55.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "内塔尼亚胡接受采访时表示 美国总统特朗普是以色列在白宫有过的最好朋友 优势明显 但以色列需要为可能在伊朗问题上单独行动做好准备 他已将这一判断告知艾森科特||1797946365000",
-        "category": "market",
-        "title": "内塔尼亚胡接受采访时表示，美国总统特朗普是以色列在白宫有过的最好朋友，优势明显，但以色列需要为可能在伊朗问题上单独行动做好准备，他已将这一判断告知艾森科特。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-22T13:32:45.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "中国半导体行业协会 全力支持政府采取一切必要措施 维护我国半导体产业合法权益 12月22日 中国半导体行业协会发布声明 今日冬至 北半球迎来一年中黑夜最长的一天 美国也即将出台 出口管制现代化法案 s|6088|1797946288000",
-        "category": "trade",
-        "title": "【中国半导体行业协会：全力支持政府采取一切必要措施，维护我国半导体产业合法权益】12月22日，中国半导体行业协会发布声明：今日冬至，北半球迎来一年中黑夜最长的一天。美国也即将出台《出口管制现代化法案》（S.6088）。它不仅给中国半导体产业带来压力，也必将对全球半导体产业链带来巨大的冲击。协会全力支持政府采取一切必要措施，维护我国半导体产业合法权益。同时，我们代表行业恳请政府：一、在相关极端法案严重损害我国企业合法权益时，采取必要、有力的反制措施；二、对推动单边限制、胁迫合作的境外机构和企业，采取精准制裁措施；三、重新审定来自美国半导体产品的进口关税，维护公平竞争和对等原则，维护市场化、国际化竞争秩序，保护产业链供应链安全。协会呼吁业界同仁：不要再抱有任何幻想！外部挑战越大，越要坚定信心、团结协同发展！冬至，夜长思进！我们要相信“冬至阳生”：寒气最盛之时，生机也在悄然积蓄！",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-22T13:31:28.000Z",
-        "country": "中国",
-        "lat": 39.904,
-        "lng": 116.407,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度证券交易委员会主席表示 正在审查保证金交易工具的规模||1797946162000",
-        "category": "market",
-        "title": "印度证券交易委员会主席表示，正在审查保证金交易工具的规模。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-22T13:29:22.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "以色列国防部长阿维格多 利伯曼表示 我们正在为哈马斯解除武装可能失败做准备||1797946136000",
-        "category": "market",
-        "title": "以色列国防部长阿维格多·利伯曼表示，我们正在为哈马斯解除武装可能失败做准备。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-22T13:28:56.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
       }
     ]
   },
   "meta": {
     "dataset": "events.global",
-    "asof": "2026-12-22T17:06:16.078Z",
-    "generatedAt": "2026-12-22T17:06:55.349Z",
+    "asof": "2026-12-22T17:47:29.921Z",
+    "generatedAt": "2026-12-22T17:47:48.919Z",
     "source": "新浪财经7x24",
     "stale": false,
     "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",

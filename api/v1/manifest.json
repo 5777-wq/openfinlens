@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-22T17:06:55.349Z",
+          "generatedAt": "2026-12-22T17:47:48.919Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-22T17:06:55.349Z",
+        "asof": "2026-12-22T17:47:48.919Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-22T17:06:55.349Z",
+          "generatedAt": "2026-12-22T17:47:48.919Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-22T17:06:55.349Z",
+        "asof": "2026-12-22T17:47:48.919Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-22T17:06:55.349Z",
+        "asof": "2026-12-22T17:47:48.919Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,10 +314,10 @@
           "change": 0.03,
           "changePct": 0.52,
           "quoteAt": 1797927292000,
-          "updatedAt": 1797959216575,
+          "updatedAt": 1797961670759,
           "source": "tencent"
         },
-        "asof": "2026-12-22T17:06:56.999Z",
+        "asof": "2026-12-22T17:47:51.087Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "标普 英伟达的业务和财务基本面强劲 但潜在的出口管制违规及正在进行的调查构成信用下行风险||1797959109000",
-          "category": "trade",
-          "title": "标普：英伟达的业务和财务基本面强劲，但潜在的出口管制违规及正在进行的调查构成信用下行风险。",
+          "id": "土耳其劳工部长表示 土耳其将2027年每月最低工资净额上调30||1797961367000",
+          "category": "market",
+          "title": "土耳其劳工部长表示，土耳其将2027年每月最低工资净额上调30%。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-22T17:05:09.000Z",
-          "country": null,
-          "lat": null,
-          "lng": null,
+          "publishedAt": "2026-12-22T17:42:47.000Z",
+          "country": "土耳其",
+          "lat": 39.93,
+          "lng": 32.86,
           "severity": 30,
           "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-22T17:06:16.078Z",
+        "asof": "2026-12-22T17:47:29.921Z",
         "stale": false,
-        "count": 66,
+        "count": 70,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -654,7 +654,7 @@
           "category": "election",
           "partition": true,
           "endDate": 1857272340000,
-          "updatedAt": 1797959143537,
+          "updatedAt": 1797961537415,
           "outcomeCount": 45,
           "outcomes": [
             {
@@ -668,7 +668,7 @@
               "id": "pm:561974",
               "label": "J.D. Vance",
               "labelZh": "J·D·万斯",
-              "probability": 0.295,
+              "probability": 0.292,
               "change24h": 1.2
             },
             {
@@ -682,21 +682,21 @@
               "id": "pm:561979",
               "label": "Ron DeSantis",
               "labelZh": "荣·德桑提斯：",
-              "probability": 0.134,
-              "change24h": 0.1
+              "probability": 0.138,
+              "change24h": 1
             },
             {
               "id": "pm:562016",
               "label": "John McEntee",
               "labelZh": "约翰·麦肯蒂",
-              "probability": 0.086,
-              "change24h": 3
+              "probability": 0.087,
+              "change24h": 2.9
             },
             {
               "id": "pm:562005",
               "label": "Thomas Massie",
               "labelZh": "托马斯·马西",
-              "probability": 0.035,
+              "probability": 0.036,
               "change24h": 1.1
             }
           ],
@@ -705,7 +705,7 @@
             "count": 39
           }
         },
-        "asof": "2026-12-22T17:06:40.441Z",
+        "asof": "2026-12-22T17:47:48.223Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -937,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-22T17:06:55.349Z",
+          "generatedAt": "2026-12-22T17:47:48.919Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-22T17:06:55.349Z",
+              "lastBuilt": "2026-12-22T17:47:48.919Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-22T17:06:55.349Z",
+        "asof": "2026-12-22T17:47:48.919Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -959,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-22T17:06:55.349Z",
-    "generatedAt": "2026-12-22T17:06:55.349Z",
+    "asof": "2026-12-22T17:47:48.919Z",
+    "generatedAt": "2026-12-22T17:47:48.919Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
