@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-22T09:33:03.122Z",
+ "generatedAt": "2026-12-23T15:33:25.397Z",
  "source": "Invesco 官网持仓接口（日更，免密钥）",
  "confidence": "REPORTED",
- "asOf": "2026-12-18",
- "published": "2026-12-20",
- "lagDays": 4,
+ "asOf": "2026-12-22",
+ "published": "2026-12-22",
+ "lagDays": 1,
  "weightBasis": "official-pct",
  "note": "规则化因子 ETF 的**每日全量持仓**（官方发布，非申赎推算）：动量 ETF 的持仓回答\"趋势资金集中在哪\"，低波 ETF 回答\"防御资金在哪\"，交集是同时被两类因子选中的股票。这是编制规则定期调整（动量/低波指数半年或季度调仓）后的被动持仓，**不是某位基金经理的主观判断**，也不代表机构观点。持仓基准日到官网发布日有一到两天延迟。已剔除官方 feed 里的现金/货币基金/指数期货等非股票行。权重为官方持仓股数 × 该股最新收盘价，占全部股票行的合计市值——2026-12 起 Invesco 接口不再下发官方权重字段，故改用此法复算，与改版前官方权重实测偏差在 0.1 个百分点量级（分母不含现金，故口径为\"占股票市值\"）。全部为历史事实陈述，不构成任何建议。",
  "funds": [
@@ -15,11 +15,11 @@
    "name": "Invesco S&P 500 Momentum ETF",
    "indexName": "S&P 500 Momentum",
    "cusip": "46138E339",
-   "effectiveDate": "2026-12-20",
+   "effectiveDate": "2026-12-22",
    "total": 108,
    "equityCount": 99,
    "shownCount": 40,
-   "shownPct": 84.24,
+   "shownPct": 84.02,
    "holdings": [
     {
      "zh": "苹果",
@@ -27,9 +27,9 @@
      "sym": "usAAPL",
      "cusip": "037833100",
      "type": "COM",
-     "pct": 10.65658,
-     "valueUsd": 2163095426.88,
-     "units": 6404238
+     "pct": 10.894002,
+     "valueUsd": 2192445331.22,
+     "units": 6419293
     },
     {
      "zh": "美光科技",
@@ -37,9 +37,9 @@
      "sym": "usMU",
      "cusip": "595112103",
      "type": "COM",
-     "pct": 8.407993,
-     "valueUsd": 1706672428.56,
-     "units": 2116488
+     "pct": 8.158112,
+     "valueUsd": 1641840550.71,
+     "units": 2121474
     },
     {
      "zh": "超威半导体",
@@ -47,9 +47,9 @@
      "sym": "usAMD",
      "cusip": "007903107",
      "type": "COM",
-     "pct": 5.515708,
-     "valueUsd": 1119590235.12,
-     "units": 2183118
+     "pct": 5.171698,
+     "valueUsd": 1040817327.44,
+     "units": 2188246
     },
     {
      "zh": "强生",
@@ -57,9 +57,9 @@
      "sym": "usJNJ",
      "cusip": "478160104",
      "type": "COM",
-     "pct": 5.05806,
-     "valueUsd": 1026695879.6,
-     "units": 4040360
+     "pct": 5.119808,
+     "valueUsd": 1030374285.9,
+     "units": 4049895
     },
     {
      "zh": "谷歌-A",
@@ -67,9 +67,9 @@
      "sym": "usGOOGL",
      "cusip": "02079K305",
      "type": "COM",
-     "pct": 4.616423,
-     "valueUsd": 937051533.86,
-     "units": 3317114
+     "pct": 4.789768,
+     "valueUsd": 963952978.56,
+     "units": 3324893
     },
     {
      "zh": "谷歌-C",
@@ -77,9 +77,9 @@
      "sym": "usGOOG",
      "cusip": "02079K107",
      "type": "COM",
-     "pct": 3.697461,
-     "valueUsd": 750518503.56,
-     "units": 2693796
+     "pct": 3.837456,
+     "valueUsd": 772297761.06,
+     "units": 2700153
     },
     {
      "zh": "埃克森美孚",
@@ -87,9 +87,9 @@
      "sym": "usXOM",
      "cusip": "30233Q108",
      "type": "COM",
-     "pct": 3.369518,
-     "valueUsd": 683952070.75,
-     "units": 4432325
+     "pct": 3.502745,
+     "valueUsd": 704936378.61,
+     "units": 4442783
     },
     {
      "zh": "思科",
@@ -97,9 +97,9 @@
      "sym": "usCSCO",
      "cusip": "17275R102",
      "type": "COM",
-     "pct": 3.267518,
-     "valueUsd": 663247796.4,
-     "units": 5064120
+     "pct": 3.294535,
+     "valueUsd": 663033389.76,
+     "units": 5076048
     },
     {
      "zh": "英特尔",
@@ -107,9 +107,9 @@
      "sym": "usINTC",
      "cusip": "458140100",
      "type": "COM",
-     "pct": 3.174988,
-     "valueUsd": 644465816.4,
-     "units": 10960303
+     "pct": 3.10446,
+     "valueUsd": 624780360.05,
+     "units": 10986115
     },
     {
      "zh": "派拓网络",
@@ -117,9 +117,9 @@
      "sym": "usPANW",
      "cusip": "697435105",
      "type": "COM",
-     "pct": 2.487938,
-     "valueUsd": 505006974.1,
-     "units": 1036018
+     "pct": 2.543239,
+     "valueUsd": 511833207.52,
+     "units": 1038454
     },
     {
      "zh": "默沙东",
@@ -127,9 +127,9 @@
      "sym": "usMRK",
      "cusip": "58933Y105",
      "type": "COM",
-     "pct": 2.357973,
-     "valueUsd": 475541698.32,
-     "units": 3496116
+     "pct": 2.386764,
+     "valueUsd": 477257698.88,
+     "units": 3504352
     },
     {
      "zh": "泛林集团",
@@ -137,19 +137,9 @@
      "sym": "usLRCX",
      "cusip": "512807306",
      "type": "COM",
-     "pct": 2.102482,
-     "valueUsd": 426050572.42,
-     "units": 2160719
-    },
-    {
-     "zh": "应用材料",
-     "ticker": "AMAT",
-     "sym": "usAMAT",
-     "cusip": "038222105",
-     "type": "COM",
-     "pct": 2.080287,
-     "valueUsd": 422261190.12,
-     "units": 1286362
+     "pct": 1.941523,
+     "valueUsd": 390020865.6,
+     "units": 2165820
     },
     {
      "zh": "可口可乐",
@@ -157,9 +147,19 @@
      "sym": "usKO",
      "cusip": "191216100",
      "type": "COM",
-     "pct": 1.912632,
-     "valueUsd": 388230058.02,
-     "units": 4157529
+     "pct": 1.931537,
+     "valueUsd": 388726770.08,
+     "units": 4167311
+    },
+    {
+     "zh": "应用材料",
+     "ticker": "AMAT",
+     "sym": "usAMAT",
+     "cusip": "038222105",
+     "type": "COM",
+     "pct": 1.921694,
+     "valueUsd": 386745783.61,
+     "units": 1289389
     },
     {
      "zh": "希捷科技",
@@ -167,9 +167,9 @@
      "sym": "usSTX",
      "cusip": "G7997R103",
      "type": "COM",
-     "pct": 1.763894,
-     "valueUsd": 358038956.38,
-     "units": 583534
+     "pct": 1.711653,
+     "valueUsd": 344474499.2,
+     "units": 584896
     },
     {
      "zh": "联合健康",
@@ -177,19 +177,9 @@
      "sym": "usUNH",
      "cusip": "91324P102",
      "type": "COM",
-     "pct": 1.701132,
-     "valueUsd": 345299462.16,
-     "units": 994297
-    },
-    {
-     "zh": "西部数据",
-     "ticker": "WDC",
-     "sym": "usWDC",
-     "cusip": "958102105",
-     "type": "COM",
-     "pct": 1.669708,
-     "valueUsd": 338920869.6,
-     "units": 928296
+     "pct": 1.704052,
+     "valueUsd": 342944843.54,
+     "units": 996614
     },
     {
      "zh": "卡特彼勒",
@@ -197,19 +187,19 @@
      "sym": "usCAT",
      "cusip": "149123101",
      "type": "COM",
-     "pct": 1.654781,
-     "valueUsd": 335890922.07,
-     "units": 588137
+     "pct": 1.68225,
+     "valueUsd": 338557045.44,
+     "units": 589492
     },
     {
-     "zh": "闪迪",
-     "ticker": "SNDK",
-     "sym": "usSNDK",
-     "cusip": "80004C200",
+     "zh": "西部数据",
+     "ticker": "WDC",
+     "sym": "usWDC",
+     "cusip": "958102105",
      "type": "COM",
-     "pct": 1.367842,
-     "valueUsd": 277647599.36,
-     "units": 3007448
+     "pct": 1.625123,
+     "valueUsd": 327060205,
+     "units": 930470
     },
     {
      "zh": "雷神技术",
@@ -217,19 +207,19 @@
      "sym": "usRTX",
      "cusip": "75513E101",
      "type": "COM",
-     "pct": 1.313461,
-     "valueUsd": 266609077,
-     "units": 1321810
+     "pct": 1.361689,
+     "valueUsd": 274043350.2,
+     "units": 1324905
     },
     {
-     "zh": "高盛",
-     "ticker": "GS",
-     "sym": "usGS",
-     "cusip": "38141G104",
+     "zh": "闪迪",
+     "ticker": "SNDK",
+     "sym": "usSNDK",
+     "cusip": "80004C200",
      "type": "COM",
-     "pct": 1.104534,
-     "valueUsd": 222841798.48,
-     "units": 270794
+     "pct": 1.293279,
+     "valueUsd": 260275642.62,
+     "units": 3014543
     },
     {
      "zh": "摩根士丹利",
@@ -237,19 +227,19 @@
      "sym": "usMS",
      "cusip": "617446448",
      "type": "COM",
-     "pct": 1.101454,
-     "valueUsd": 223575480.45,
-     "units": 1329145
+     "pct": 1.107458,
+     "valueUsd": 222878794.1,
+     "units": 1332290
     },
     {
-     "zh": "科磊",
-     "ticker": "KLAC",
-     "sym": "usKLAC",
-     "cusip": "482480100",
+     "zh": "高盛",
+     "ticker": "GS",
+     "sym": "usGS",
+     "cusip": "38141G104",
      "type": "COM",
-     "pct": 1.095351,
-     "valueUsd": 222336595.44,
-     "units": 1454892
+     "pct": 1.101141,
+     "valueUsd": 220248655.68,
+     "units": 271416
     },
     {
      "zh": "Welltower Inc.",
@@ -257,19 +247,19 @@
      "sym": "usWELL",
      "cusip": "95040Q104",
      "type": "REIT",
-     "pct": 1.055918,
-     "valueUsd": 214332457.71,
-     "units": 845593
+     "pct": 1.089322,
+     "valueUsd": 219228894.85,
+     "units": 847589
     },
     {
-     "zh": "亚德诺",
-     "ticker": "ADI",
-     "sym": "usADI",
-     "cusip": "032654105",
+     "zh": "科磊",
+     "ticker": "KLAC",
+     "sym": "usKLAC",
+     "cusip": "482480100",
      "type": "COM",
-     "pct": 0.992994,
-     "valueUsd": 200955513.85,
-     "units": 547339
+     "pct": 1.002849,
+     "valueUsd": 201825857.14,
+     "units": 1458332
     },
     {
      "zh": "瓦莱罗能源",
@@ -277,9 +267,19 @@
      "sym": "usVLO",
      "cusip": "91913Y100",
      "type": "COM",
-     "pct": 0.953502,
-     "valueUsd": 192895423.44,
-     "units": 539779
+     "pct": 0.98308,
+     "valueUsd": 197847432.25,
+     "units": 541025
+    },
+    {
+     "zh": "亚德诺",
+     "ticker": "ADI",
+     "sym": "usADI",
+     "cusip": "032654105",
+     "type": "COM",
+     "pct": 0.972099,
+     "valueUsd": 195637398.06,
+     "units": 548634
     },
     {
      "zh": "花旗集团",
@@ -287,9 +287,9 @@
      "sym": "usC",
      "cusip": "172967424",
      "type": "COM",
-     "pct": 0.901668,
-     "valueUsd": 183022603.72,
-     "units": 1657213
+     "pct": 0.911487,
+     "valueUsd": 183439138.05,
+     "units": 1661135
     },
     {
      "zh": "戴尔科技",
@@ -297,29 +297,9 @@
      "sym": "usDELL",
      "cusip": "24703L202",
      "type": "COM",
-     "pct": 0.832604,
-     "valueUsd": 169003818.75,
-     "units": 477075
-    },
-    {
-     "zh": "迈威尔科技",
-     "ticker": "MRVL",
-     "sym": "usMRVL",
-     "cusip": "573874104",
-     "type": "COM",
-     "pct": 0.805939,
-     "valueUsd": 163591248,
-     "units": 933740
-    },
-    {
-     "zh": "Lumentum",
-     "ticker": "LITE",
-     "sym": "usLITE",
-     "cusip": "55024U109",
-     "type": "COM",
-     "pct": 0.776986,
-     "valueUsd": 157714351.82,
-     "units": 228178
+     "pct": 0.828554,
+     "valueUsd": 166748488.56,
+     "units": 478173
     },
     {
      "zh": "马拉松石油",
@@ -327,9 +307,29 @@
      "sym": "usMPC",
      "cusip": "56585A102",
      "type": "COM",
-     "pct": 0.738191,
-     "valueUsd": 149839636.21,
-     "units": 416441
+     "pct": 0.761749,
+     "valueUsd": 153303970.76,
+     "units": 417449
+    },
+    {
+     "zh": "迈威尔科技",
+     "ticker": "MRVL",
+     "sym": "usMRVL",
+     "cusip": "573874104",
+     "type": "COM",
+     "pct": 0.751229,
+     "valueUsd": 151186749.51,
+     "units": 935967
+    },
+    {
+     "zh": "Lumentum",
+     "ticker": "LITE",
+     "sym": "usLITE",
+     "cusip": "55024U109",
+     "type": "COM",
+     "pct": 0.719318,
+     "valueUsd": 144764582.41,
+     "units": 228743
     },
     {
      "zh": "Phillips 66",
@@ -337,29 +337,9 @@
      "sym": "usPSX",
      "cusip": "718546104",
      "type": "COM",
-     "pct": 0.681227,
-     "valueUsd": 138276817.63,
-     "units": 561029
-    },
-    {
-     "zh": "纽约梅隆银行",
-     "ticker": "BNY",
-     "sym": "usBNY",
-     "cusip": "064058100",
-     "type": "COM",
-     "pct": 0.681044,
-     "valueUsd": 138239737.23,
-     "units": 983143
-    },
-    {
-     "zh": "西维斯健康",
-     "ticker": "CVS",
-     "sym": "usCVS",
-     "cusip": "126650100",
-     "type": "COM",
-     "pct": 0.673323,
-     "valueUsd": 136672604.14,
-     "units": 1729814
+     "pct": 0.702241,
+     "valueUsd": 141327696.84,
+     "units": 562364
     },
     {
      "zh": "施贵宝",
@@ -367,19 +347,29 @@
      "sym": "usBMY",
      "cusip": "110122108",
      "type": "COM",
-     "pct": 0.672389,
-     "valueUsd": 136482901.8,
-     "units": 2482410
+     "pct": 0.693112,
+     "valueUsd": 139490566.22,
+     "units": 2488237
     },
     {
-     "zh": "安博",
-     "ticker": "PLD",
-     "sym": "usPLD",
-     "cusip": "74340W103",
-     "type": "REIT",
-     "pct": 0.662895,
-     "valueUsd": 133449220.04,
-     "units": 1035614
+     "zh": "纽约梅隆银行",
+     "ticker": "BNY",
+     "sym": "usBNY",
+     "cusip": "064058100",
+     "type": "COM",
+     "pct": 0.688626,
+     "valueUsd": 138587630.51,
+     "units": 985477
+    },
+    {
+     "zh": "西维斯健康",
+     "ticker": "CVS",
+     "sym": "usCVS",
+     "cusip": "126650100",
+     "type": "COM",
+     "pct": 0.68208,
+     "valueUsd": 137270408.73,
+     "units": 1733869
     },
     {
      "zh": "安达保险",
@@ -387,9 +377,19 @@
      "sym": "usCB",
      "cusip": "H1467J104",
      "type": "COM",
-     "pct": 0.660399,
-     "valueUsd": 133663447.04,
-     "units": 376984
+     "pct": 0.676197,
+     "valueUsd": 135700674.4,
+     "units": 377870
+    },
+    {
+     "zh": "安博",
+     "ticker": "PLD",
+     "sym": "usPLD",
+     "cusip": "74340W103",
+     "type": "REIT",
+     "pct": 0.675052,
+     "valueUsd": 134749270.5,
+     "units": 1038050
     },
     {
      "zh": "洛克希德马丁",
@@ -397,19 +397,9 @@
      "sym": "usLMT",
      "cusip": "539830109",
      "type": "COM",
-     "pct": 0.602195,
-     "valueUsd": 121505256.88,
-     "units": 202118
-    },
-    {
-     "zh": "罗斯百货",
-     "ticker": "ROST",
-     "sym": "usROST",
-     "cusip": "778296103",
-     "type": "COM",
-     "pct": 0.538588,
-     "valueUsd": 109079189.31,
-     "units": 547339
+     "pct": 0.622484,
+     "valueUsd": 124546938.74,
+     "units": 202601
     },
     {
      "zh": "派克汉尼汾",
@@ -417,9 +407,19 @@
      "sym": "usPH",
      "cusip": "701094104",
      "type": "COM",
-     "pct": 0.533425,
-     "valueUsd": 108275780.25,
-     "units": 115225
+     "pct": 0.540541,
+     "valueUsd": 108785320.56,
+     "units": 115476
+    },
+    {
+     "zh": "Howmet Aerospace Inc.",
+     "ticker": "HWM",
+     "sym": "usHWM",
+     "cusip": "443201108",
+     "type": "COM",
+     "pct": 0.538327,
+     "valueUsd": 108339596.35,
+     "units": 444215
     }
    ]
   },
@@ -430,11 +430,11 @@
    "name": "Invesco S&P 500 Low Volatility ETF",
    "indexName": "S&P 500 Low Volatility",
    "cusip": "46138E354",
-   "effectiveDate": "2026-12-20",
+   "effectiveDate": "2026-12-22",
    "total": 113,
    "equityCount": 100,
    "shownCount": 40,
-   "shownPct": 45.48,
+   "shownPct": 45.47,
    "holdings": [
     {
      "zh": "伯克希尔B",
@@ -442,9 +442,9 @@
      "sym": "usBRK.B",
      "cusip": "084670702",
      "type": "COM",
-     "pct": 1.428988,
-     "valueUsd": 103750355.73,
-     "units": 180069
+     "pct": 1.433061,
+     "valueUsd": 105636629.44,
+     "units": 180832
     },
     {
      "zh": "Regency Centers Corporation",
@@ -452,9 +452,9 @@
      "sym": "usREG",
      "cusip": "758849103",
      "type": "REIT",
-     "pct": 1.301298,
-     "valueUsd": 93442945.68,
-     "units": 1284969
+     "pct": 1.289549,
+     "valueUsd": 94021154.82,
+     "units": 1291322
     },
     {
      "zh": "第一能源",
@@ -462,9 +462,9 @@
      "sym": "usFE",
      "cusip": "337932107",
      "type": "COM",
-     "pct": 1.259302,
-     "valueUsd": 91430426.52,
-     "units": 2046339
+     "pct": 1.25786,
+     "valueUsd": 92721858.57,
+     "units": 2056373
     },
     {
      "zh": "杜克能源",
@@ -472,9 +472,9 @@
      "sym": "usDUK",
      "cusip": "26441C204",
      "type": "COM",
-     "pct": 1.245815,
-     "valueUsd": 90451254.16,
-     "units": 720842
+     "pct": 1.246363,
+     "valueUsd": 91874315.52,
+     "units": 724104
     },
     {
      "zh": "ATMOS能源公司",
@@ -482,29 +482,9 @@
      "sym": "usATO",
      "cusip": "049560105",
      "type": "COM",
-     "pct": 1.237427,
-     "valueUsd": 89842206.87,
-     "units": 551213
-    },
-    {
-     "zh": "FRT信托",
-     "ticker": "FRT",
-     "sym": "usFRT",
-     "cusip": "313745101",
-     "type": "REIT",
-     "pct": 1.236507,
-     "valueUsd": 89775452.55,
-     "units": 824763
-    },
-    {
-     "zh": "威州能源",
-     "ticker": "WEC",
-     "sym": "usWEC",
-     "cusip": "92939U106",
-     "type": "COM",
-     "pct": 1.228077,
-     "valueUsd": 89163340.68,
-     "units": 777836
+     "pct": 1.23805,
+     "valueUsd": 91261552.56,
+     "units": 553906
     },
     {
      "zh": "洛斯公司",
@@ -512,9 +492,29 @@
      "sym": "usL",
      "cusip": "540424108",
      "type": "COM",
-     "pct": 1.224556,
-     "valueUsd": 88907754.22,
-     "units": 862094
+     "pct": 1.235022,
+     "valueUsd": 91038355.7,
+     "units": 866207
+    },
+    {
+     "zh": "威州能源",
+     "ticker": "WEC",
+     "sym": "usWEC",
+     "cusip": "92939U106",
+     "type": "COM",
+     "pct": 1.227561,
+     "valueUsd": 90488349.7,
+     "units": 781082
+    },
+    {
+     "zh": "FRT信托",
+     "ticker": "FRT",
+     "sym": "usFRT",
+     "cusip": "313745101",
+     "type": "REIT",
+     "pct": 1.22477,
+     "valueUsd": 90282608.78,
+     "units": 828737
     },
     {
      "zh": "Realty Income Corporation",
@@ -522,19 +522,9 @@
      "sym": "usO",
      "cusip": "756109104",
      "type": "REIT",
-     "pct": 1.219222,
-     "valueUsd": 88520475.6,
-     "units": 1522540
-    },
-    {
-     "zh": "CMS能源",
-     "ticker": "CMS",
-     "sym": "usCMS",
-     "cusip": "125896100",
-     "type": "COM",
-     "pct": 1.195944,
-     "valueUsd": 86830378.24,
-     "units": 1259872
+     "pct": 1.222345,
+     "valueUsd": 90103924.2,
+     "units": 1529778
     },
     {
      "zh": "Evergy, Inc.",
@@ -542,19 +532,19 @@
      "sym": "usEVRG",
      "cusip": "30034W106",
      "type": "COM",
-     "pct": 1.190371,
-     "valueUsd": 86425792.08,
-     "units": 1060179
+     "pct": 1.201621,
+     "valueUsd": 88576219.32,
+     "units": 1064874
     },
     {
-     "zh": "中点能源",
-     "ticker": "CNP",
-     "sym": "usCNP",
-     "cusip": "15189T107",
+     "zh": "CMS能源",
+     "ticker": "CMS",
+     "sym": "usCMS",
+     "cusip": "125896100",
      "type": "COM",
-     "pct": 1.1742,
-     "valueUsd": 85251687.86,
-     "units": 2143618
+     "pct": 1.196172,
+     "valueUsd": 88174583.1,
+     "units": 1265785
     },
     {
      "zh": "美国联合能源",
@@ -562,9 +552,19 @@
      "sym": "usLNT",
      "cusip": "018802108",
      "type": "COM",
-     "pct": 1.16725,
-     "valueUsd": 84747050.76,
-     "units": 1222372
+     "pct": 1.172597,
+     "valueUsd": 86436737.66,
+     "units": 1228318
+    },
+    {
+     "zh": "中点能源",
+     "ticker": "CNP",
+     "sym": "usCNP",
+     "cusip": "15189T107",
+     "type": "COM",
+     "pct": 1.172333,
+     "valueUsd": 86417306.42,
+     "units": 2153434
     },
     {
      "zh": "美国南方公司",
@@ -572,19 +572,9 @@
      "sym": "usSO",
      "cusip": "842587107",
      "type": "COM",
-     "pct": 1.159405,
-     "valueUsd": 84177495.48,
-     "units": 917166
-    },
-    {
-     "zh": "爱迪生联合电气",
-     "ticker": "ED",
-     "sym": "usED",
-     "cusip": "209115104",
-     "type": "COM",
-     "pct": 1.149279,
-     "valueUsd": 83442336.48,
-     "units": 725838
+     "pct": 1.159757,
+     "valueUsd": 85490260.92,
+     "units": 921132
     },
     {
      "zh": "DTE能源",
@@ -592,9 +582,19 @@
      "sym": "usDTE",
      "cusip": "233331107",
      "type": "COM",
-     "pct": 1.148753,
-     "valueUsd": 83404093.74,
-     "units": 619322
+     "pct": 1.147727,
+     "valueUsd": 83832913.17,
+     "units": 622229
+    },
+    {
+     "zh": "爱迪生联合电气",
+     "ticker": "ED",
+     "sym": "usED",
+     "cusip": "209115104",
+     "type": "COM",
+     "pct": 1.145816,
+     "valueUsd": 84462665.01,
+     "units": 729321
     },
     {
      "zh": "阿曼瑞恩",
@@ -602,9 +602,9 @@
      "sym": "usAEE",
      "cusip": "023608102",
      "type": "COM",
-     "pct": 1.142443,
-     "valueUsd": 82364788.48,
-     "units": 771784
+     "pct": 1.142201,
+     "valueUsd": 83614949.1,
+     "units": 775505
     },
     {
      "zh": "西帕纳卡资本",
@@ -612,9 +612,9 @@
      "sym": "usPNW",
      "cusip": "723484101",
      "type": "COM",
-     "pct": 1.137024,
-     "valueUsd": 82552561.88,
-     "units": 837332
+     "pct": 1.141855,
+     "valueUsd": 84170664.3,
+     "units": 841286
     },
     {
      "zh": "公务集团",
@@ -622,49 +622,9 @@
      "sym": "usPEG",
      "cusip": "744573106",
      "type": "COM",
-     "pct": 1.131766,
-     "valueUsd": 81420996.87,
-     "units": 1108221
-    },
-    {
-     "zh": "金科",
-     "ticker": "KIM",
-     "sym": "usKIM",
-     "cusip": "49446R109",
-     "type": "REIT",
-     "pct": 1.123491,
-     "valueUsd": 81570007.23,
-     "units": 3303767
-    },
-    {
-     "zh": "麦当劳",
-     "ticker": "MCD",
-     "sym": "usMCD",
-     "cusip": "580135101",
-     "type": "COM",
-     "pct": 1.110206,
-     "valueUsd": 80605432.8,
-     "units": 285228
-    },
-    {
-     "zh": "印北瓦电",
-     "ticker": "NI",
-     "sym": "usNI",
-     "cusip": "65473P105",
-     "type": "COM",
-     "pct": 1.105847,
-     "valueUsd": 80288938.75,
-     "units": 1881625
-    },
-    {
-     "zh": "美国电力",
-     "ticker": "AEP",
-     "sym": "usAEP",
-     "cusip": "025537101",
-     "type": "COM",
-     "pct": 1.105776,
-     "valueUsd": 80283800,
-     "units": 647450
+     "pct": 1.132183,
+     "valueUsd": 82707883.08,
+     "units": 1113461
     },
     {
      "zh": "MAA房产信托",
@@ -672,29 +632,49 @@
      "sym": "usMAA",
      "cusip": "59522J103",
      "type": "REIT",
-     "pct": 1.094527,
-     "valueUsd": 79467102,
-     "units": 679206
+     "pct": 1.108107,
+     "valueUsd": 81682920.9,
+     "units": 682397
     },
     {
-     "zh": "宾州电力",
-     "ticker": "PPL",
-     "sym": "usPPL",
-     "cusip": "69351T106",
-     "type": "COM",
-     "pct": 1.089785,
-     "valueUsd": 78435236.39,
-     "units": 2389133
+     "zh": "金科",
+     "ticker": "KIM",
+     "sym": "usKIM",
+     "cusip": "49446R109",
+     "type": "REIT",
+     "pct": 1.106032,
+     "valueUsd": 81529992.18,
+     "units": 3318274
     },
     {
-     "zh": "美国家庭寿险",
-     "ticker": "AFL",
-     "sym": "usAFL",
-     "cusip": "001055102",
+     "zh": "麦当劳",
+     "ticker": "MCD",
+     "sym": "usMCD",
+     "cusip": "580135101",
      "type": "COM",
-     "pct": 1.086641,
-     "valueUsd": 78894558.93,
-     "units": 694311
+     "pct": 1.103735,
+     "valueUsd": 81360656.52,
+     "units": 286572
+    },
+    {
+     "zh": "美国电力",
+     "ticker": "AEP",
+     "sym": "usAEP",
+     "cusip": "025537101",
+     "type": "COM",
+     "pct": 1.101332,
+     "valueUsd": 81183538.17,
+     "units": 650457
+    },
+    {
+     "zh": "印北瓦电",
+     "ticker": "NI",
+     "sym": "usNI",
+     "cusip": "65473P105",
+     "type": "COM",
+     "pct": 1.101203,
+     "valueUsd": 81174039.7,
+     "units": 1889966
     },
     {
      "zh": "卡姆登物业信托",
@@ -702,29 +682,29 @@
      "sym": "usCPT",
      "cusip": "133131102",
      "type": "REIT",
-     "pct": 1.083228,
-     "valueUsd": 77789299.18,
-     "units": 802862
+     "pct": 1.094292,
+     "valueUsd": 79807133,
+     "units": 806540
     },
     {
-     "zh": "可口可乐",
-     "ticker": "KO",
-     "sym": "usKO",
-     "cusip": "191216100",
+     "zh": "美国家庭寿险",
+     "ticker": "AFL",
+     "sym": "usAFL",
+     "cusip": "001055102",
      "type": "COM",
-     "pct": 1.070298,
-     "valueUsd": 77707941.22,
-     "units": 832169
+     "pct": 1.088946,
+     "valueUsd": 80270530.6,
+     "units": 697580
     },
     {
-     "zh": "宝洁",
-     "ticker": "PG",
-     "sym": "usPG",
-     "cusip": "742718109",
+     "zh": "宾州电力",
+     "ticker": "PPL",
+     "sym": "usPPL",
+     "cusip": "69351T106",
      "type": "COM",
-     "pct": 1.063209,
-     "valueUsd": 77193317.56,
-     "units": 442927
+     "pct": 1.084803,
+     "valueUsd": 79277582.07,
+     "units": 2400169
     },
     {
      "zh": "UDR不动产信托",
@@ -732,59 +712,9 @@
      "sym": "usUDR",
      "cusip": "902653104",
      "type": "REIT",
-     "pct": 1.062816,
-     "valueUsd": 76861271.63,
-     "units": 2073409
-    },
-    {
-     "zh": "西蒙地产",
-     "ticker": "SPG",
-     "sym": "usSPG",
-     "cusip": "828806109",
-     "type": "REIT",
-     "pct": 1.062402,
-     "valueUsd": 76335373.4,
-     "units": 344396
-    },
-    {
-     "zh": "Vici Properties Inc.",
-     "ticker": "VICI",
-     "sym": "usVICI",
-     "cusip": "925652109",
-     "type": "REIT",
-     "pct": 1.055853,
-     "valueUsd": 75175211.6,
-     "units": 3201670
-    },
-    {
-     "zh": "安达保险",
-     "ticker": "CB",
-     "sym": "usCB",
-     "cusip": "H1467J104",
-     "type": "COM",
-     "pct": 1.055706,
-     "valueUsd": 76426826.24,
-     "units": 215554
-    },
-    {
-     "zh": "桑普拉能源",
-     "ticker": "SRE",
-     "sym": "usSRE",
-     "cusip": "816851109",
-     "type": "COM",
-     "pct": 1.055412,
-     "valueUsd": 75980424,
-     "units": 974108
-    },
-    {
-     "zh": "埃克西尔能源",
-     "ticker": "XEL",
-     "sym": "usXEL",
-     "cusip": "98389B100",
-     "type": "COM",
-     "pct": 1.054826,
-     "valueUsd": 76584629.68,
-     "units": 982358
+     "pct": 1.061859,
+     "valueUsd": 77970372.48,
+     "units": 2082542
     },
     {
      "zh": "林德",
@@ -792,9 +722,49 @@
      "sym": "usLIN",
      "cusip": "G54950103",
      "type": "COM",
-     "pct": 1.054298,
-     "valueUsd": 76546305.75,
-     "units": 154905
+     "pct": 1.061135,
+     "valueUsd": 78220448.64,
+     "units": 155644
+    },
+    {
+     "zh": "安达保险",
+     "ticker": "CB",
+     "sym": "usCB",
+     "cusip": "H1467J104",
+     "type": "COM",
+     "pct": 1.058051,
+     "valueUsd": 77771386.32,
+     "units": 216561
+    },
+    {
+     "zh": "可口可乐",
+     "ticker": "KO",
+     "sym": "usKO",
+     "cusip": "191216100",
+     "type": "COM",
+     "pct": 1.057639,
+     "valueUsd": 77962771.04,
+     "units": 835793
+    },
+    {
+     "zh": "埃克西尔能源",
+     "ticker": "XEL",
+     "sym": "usXEL",
+     "cusip": "98389B100",
+     "type": "COM",
+     "pct": 1.056662,
+     "valueUsd": 77890728.69,
+     "units": 986833
+    },
+    {
+     "zh": "Vici Properties Inc.",
+     "ticker": "VICI",
+     "sym": "usVICI",
+     "cusip": "925652109",
+     "type": "REIT",
+     "pct": 1.056308,
+     "valueUsd": 76380712.5,
+     "units": 3216030
     },
     {
      "zh": "Vivmark Residential",
@@ -802,9 +772,19 @@
      "sym": "usVMRK",
      "cusip": "29476L107",
      "type": "REIT",
-     "pct": 1.051314,
-     "valueUsd": 76329639.64,
-     "units": 1161437
+     "pct": 1.055727,
+     "valueUsd": 77821817.99,
+     "units": 1166569
+    },
+    {
+     "zh": "桑普拉能源",
+     "ticker": "SRE",
+     "sym": "usSRE",
+     "cusip": "816851109",
+     "type": "COM",
+     "pct": 1.053852,
+     "valueUsd": 77036832.62,
+     "units": 978494
     },
     {
      "zh": "埃塞克斯信托",
@@ -812,9 +792,29 @@
      "sym": "usESS",
      "cusip": "297178105",
      "type": "REIT",
-     "pct": 1.045474,
-     "valueUsd": 75905628.8,
-     "units": 280768
+     "pct": 1.051931,
+     "valueUsd": 77542010.76,
+     "units": 282053
+    },
+    {
+     "zh": "西蒙地产",
+     "ticker": "SPG",
+     "sym": "usSPG",
+     "cusip": "828806109",
+     "type": "REIT",
+     "pct": 1.050971,
+     "valueUsd": 76671912.72,
+     "units": 346008
+    },
+    {
+     "zh": "宝洁",
+     "ticker": "PG",
+     "sym": "usPG",
+     "cusip": "742718109",
+     "type": "COM",
+     "pct": 1.050328,
+     "valueUsd": 77423824.92,
+     "units": 445118
     },
     {
      "zh": "金德尔摩根",
@@ -822,19 +822,19 @@
      "sym": "usKMI",
      "cusip": "49456B101",
      "type": "COM",
-     "pct": 1.034523,
-     "valueUsd": 75110598.92,
-     "units": 2308964
+     "pct": 1.047587,
+     "valueUsd": 77221770.86,
+     "units": 2321761
     },
     {
-     "zh": "安博",
-     "ticker": "PLD",
-     "sym": "usPLD",
-     "cusip": "74340W103",
-     "type": "REIT",
-     "pct": 1.033961,
-     "valueUsd": 74446932.1,
-     "units": 577735
+     "zh": "实耐宝",
+     "ticker": "SNA",
+     "sym": "usSNA",
+     "cusip": "833034101",
+     "type": "COM",
+     "pct": 1.035523,
+     "valueUsd": 76332469.5,
+     "units": 220010
     }
    ]
   }
@@ -856,8 +856,8 @@
     "cusip": "037833100",
     "type": "COM",
     "pcts": {
-     "spmo": 10.65658,
-     "splv": 0.839924
+     "spmo": 10.894002,
+     "splv": 0.841299
     }
    },
    {
@@ -867,8 +867,8 @@
     "cusip": "478160104",
     "type": "COM",
     "pcts": {
-     "spmo": 5.05806,
-     "splv": 0.931352
+     "spmo": 5.119808,
+     "splv": 0.922752
     }
    },
    {
@@ -878,8 +878,8 @@
     "cusip": "191216100",
     "type": "COM",
     "pcts": {
-     "spmo": 1.912632,
-     "splv": 1.070298
+     "spmo": 1.931537,
+     "splv": 1.057639
     }
    },
    {
@@ -889,8 +889,8 @@
     "cusip": "95040Q104",
     "type": "REIT",
     "pcts": {
-     "spmo": 1.055918,
-     "splv": 0.93587
+     "spmo": 1.089322,
+     "splv": 0.945048
     }
    },
    {
@@ -900,8 +900,8 @@
     "cusip": "H1467J104",
     "type": "COM",
     "pcts": {
-     "spmo": 0.660399,
-     "splv": 1.055706
+     "spmo": 0.676197,
+     "splv": 1.058051
     }
    },
    {
@@ -911,8 +911,8 @@
     "cusip": "74340W103",
     "type": "REIT",
     "pcts": {
-     "spmo": 0.662895,
-     "splv": 1.033961
+     "spmo": 0.675052,
+     "splv": 1.031398
     }
    },
    {
@@ -922,8 +922,8 @@
     "cusip": "064058100",
     "type": "COM",
     "pcts": {
-     "spmo": 0.681044,
-     "splv": 0.903456
+     "spmo": 0.688626,
+     "splv": 0.89484
     }
    },
    {
@@ -933,8 +933,8 @@
     "cusip": "828806109",
     "type": "REIT",
     "pcts": {
-     "spmo": 0.480227,
-     "splv": 1.062402
+     "spmo": 0.48537,
+     "splv": 1.050971
     }
    },
    {
@@ -944,8 +944,8 @@
     "cusip": "89417E109",
     "type": "COM",
     "pcts": {
-     "spmo": 0.499648,
-     "splv": 0.983582
+     "spmo": 0.509724,
+     "splv": 0.982044
     }
    },
    {
@@ -955,8 +955,8 @@
     "cusip": "126408103",
     "type": "COM",
     "pcts": {
-     "spmo": 0.500776,
-     "splv": 0.879515
+     "spmo": 0.509745,
+     "splv": 0.876999
     }
    },
    {
@@ -966,8 +966,8 @@
     "cusip": "001055102",
     "type": "COM",
     "pcts": {
-     "spmo": 0.275773,
-     "splv": 1.086641
+     "spmo": 0.282317,
+     "splv": 1.088946
     }
    },
    {
@@ -977,8 +977,8 @@
     "cusip": "540424108",
     "type": "COM",
     "pcts": {
-     "spmo": 0.089699,
-     "splv": 1.224556
+     "spmo": 0.092407,
+     "splv": 1.235022
     }
    },
    {
@@ -988,19 +988,8 @@
     "cusip": "902973304",
     "type": "COM",
     "pcts": {
-     "spmo": 0.477364,
-     "splv": 0.829262
-    }
-   },
-   {
-    "zh": "FRT信托",
-    "ticker": "FRT",
-    "sym": "usFRT",
-    "cusip": "313745101",
-    "type": "REIT",
-    "pcts": {
-     "spmo": 0.056194,
-     "splv": 1.236507
+     "spmo": 0.485549,
+     "splv": 0.826172
     }
    },
    {
@@ -1010,8 +999,19 @@
     "cusip": "30034W106",
     "type": "COM",
     "pcts": {
-     "spmo": 0.083919,
-     "splv": 1.190371
+     "spmo": 0.086559,
+     "splv": 1.201621
+    }
+   },
+   {
+    "zh": "FRT信托",
+    "ticker": "FRT",
+    "sym": "usFRT",
+    "cusip": "313745101",
+    "type": "REIT",
+    "pcts": {
+     "spmo": 0.056868,
+     "splv": 1.22477
     }
    },
    {
@@ -1021,8 +1021,8 @@
     "cusip": "693475105",
     "type": "COM",
     "pcts": {
-     "spmo": 0.403315,
-     "splv": 0.866023
+     "spmo": 0.409754,
+     "splv": 0.861693
     }
    },
    {
@@ -1032,8 +1032,8 @@
     "cusip": "92276F100",
     "type": "REIT",
     "pcts": {
-     "spmo": 0.267224,
-     "splv": 0.895247
+     "spmo": 0.273089,
+     "splv": 0.896289
     }
    },
    {
@@ -1043,8 +1043,8 @@
     "cusip": "74834L100",
     "type": "COM",
     "pcts": {
-     "spmo": 0.158618,
-     "splv": 0.934705
+     "spmo": 0.159015,
+     "splv": 0.917202
     }
    },
    {
@@ -1054,8 +1054,8 @@
     "cusip": "655663102",
     "type": "COM",
     "pcts": {
-     "spmo": 0.096731,
-     "splv": 0.94601
+     "spmo": 0.098332,
+     "splv": 0.941984
     }
    },
    {
@@ -1065,8 +1065,8 @@
     "cusip": "45167R104",
     "type": "COM",
     "pcts": {
-     "spmo": 0.093342,
-     "splv": 0.929665
+     "spmo": 0.094195,
+     "splv": 0.919152
     }
    },
    {
@@ -1076,8 +1076,8 @@
     "cusip": "04621X108",
     "type": "COM",
     "pcts": {
-     "spmo": 0.089585,
-     "splv": 0.889574
+     "spmo": 0.091054,
+     "splv": 0.885778
     }
    },
    {
@@ -1087,8 +1087,8 @@
     "cusip": "74251V102",
     "type": "COM",
     "pcts": {
-     "spmo": 0.120593,
-     "splv": 0.800071
+     "spmo": 0.124046,
+     "splv": 0.806171
     }
    }
   ]
