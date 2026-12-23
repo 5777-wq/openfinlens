@@ -1,69 +1,69 @@
 {
   "ok": true,
   "data": {
-    "count": 86,
+    "count": 117,
     "windowHours": 6,
     "categories": [
       {
         "id": "market",
-        "count": 41
+        "count": 50
       },
       {
         "id": "macro",
-        "count": 18
-      },
-      {
-        "id": "geopolitics",
-        "count": 11
+        "count": 26
       },
       {
         "id": "conflict",
-        "count": 10
+        "count": 15
+      },
+      {
+        "id": "geopolitics",
+        "count": 14
       },
       {
         "id": "central_bank",
-        "count": 6
+        "count": 11
+      },
+      {
+        "id": "trade",
+        "count": 1
       }
     ],
     "countries": [
       {
         "name": "美国",
-        "count": 20
-      },
-      {
-        "name": "印度",
-        "count": 8
+        "count": 25
       },
       {
         "name": "乌克兰",
-        "count": 7
-      },
-      {
-        "name": "日本",
-        "count": 5
-      },
-      {
-        "name": "伊朗",
-        "count": 4
+        "count": 17
       },
       {
         "name": "以色列",
-        "count": 4
+        "count": 6
+      },
+      {
+        "name": "日本",
+        "count": 6
       },
       {
         "name": "俄罗斯",
-        "count": 4
+        "count": 6
+      },
+      {
+        "name": "伊朗",
+        "count": 6
+      },
+      {
+        "name": "印度",
+        "count": 5
       },
       {
         "name": "法国",
-        "count": 3
+        "count": 4
       },
       {
         "name": "英国",
-        "count": 3
-      },
-      {
-        "name": "中国",
         "count": 3
       },
       {
@@ -71,12 +71,20 @@
         "count": 2
       },
       {
+        "name": "中国",
+        "count": 2
+      },
+      {
         "name": "加拿大",
         "count": 2
       },
       {
-        "name": "土耳其",
-        "count": 2
+        "name": "墨西哥",
+        "count": 1
+      },
+      {
+        "name": "葡萄牙",
+        "count": 1
       },
       {
         "name": "希腊",
@@ -84,6 +92,10 @@
       },
       {
         "name": "阿根廷",
+        "count": 1
+      },
+      {
+        "name": "卡塔尔",
         "count": 1
       },
       {
@@ -96,6 +108,10 @@
       },
       {
         "name": "芬兰",
+        "count": 1
+      },
+      {
+        "name": "土耳其",
         "count": 1
       },
       {
@@ -117,25 +133,519 @@
       {
         "name": "韩国",
         "count": 1
-      },
-      {
-        "name": "欧元区",
-        "count": 1
-      },
-      {
-        "name": "巴西",
-        "count": 1
-      },
-      {
-        "name": "香港",
-        "count": 1
-      },
-      {
-        "name": "西班牙",
-        "count": 1
       }
     ],
     "events": [
+      {
+        "id": "委内瑞拉航运巨头威尔默 鲁佩尔蒂称 如果举行选举 他计划参选拉瓜伊拉州州长||1798043919000",
+        "category": "geopolitics",
+        "title": "委内瑞拉航运巨头威尔默·鲁佩尔蒂称，如果举行选举，他计划参选拉瓜伊拉州州长。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:38:39.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "阿斯麦计划游说反对美国针对英伟达的人工智能芯片法案||1798043725000",
+        "category": "trade",
+        "title": "阿斯麦计划游说反对美国针对英伟达的人工智能芯片法案。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:35:25.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "官方通报山西新绛爆炸 事故原因正在进一步核查 2026年12月23日22时10分左右 山西省运城市新绛县经济技术开发区德鑫化工有限公司发生爆炸 事故发生后 县委 县政府启动应急响应 消防 应急 公安||1798043697000",
+        "category": "conflict",
+        "title": "【官方通报山西新绛爆炸：事故原因正在进一步核查】2026年12月23日22时10分左右，山西省运城市新绛县经济技术开发区德鑫化工有限公司发生爆炸。事故发生后，县委、县政府启动应急响应，消防、应急、公安、卫健、生态环境等部门赶赴现场开展抢险救援、人员核查、群众疏散和环境监测等工作。目前，现场处置正在有序进行，相关人员情况、事故原因正在进一步核查。请广大群众远离警戒区域，注意自身安全。后续相关情况将及时向社会公布。（央视新闻）",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:34:57.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "欧洲主要股指收盘普涨 欧洲stoxx 600指数上涨1 02 欧洲斯托克指数上涨1 07 欧元区蓝筹股上涨1 11 英国富时100指数上涨0 96|02,05,07,11,44,95,96|1798043562000",
+        "category": "market",
+        "title": "【欧洲主要股指收盘普涨】欧洲STOXX 600指数上涨1.02%，欧洲斯托克指数上涨1.07%，欧元区蓝筹股上涨1.11%。英国富时100指数上涨0.96%，德国DAX指数上涨1.44%，法国CAC40指数上涨1.05%，西班牙IBEX指数上涨0.95%。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:32:42.000Z",
+        "country": "英国",
+        "lat": 51.51,
+        "lng": -0.13,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "新绛爆炸至少造成2人死亡 12月23日22时10分左右 新绛经济技术开发区新绛德鑫化工有限公司发生爆炸 目前造成2人死亡 新华社||1798043435000",
+        "category": "conflict",
+        "title": "【新绛爆炸至少造成2人死亡】12月23日22时10分左右，新绛经济技术开发区新绛德鑫化工有限公司发生爆炸，目前造成2人死亡。（新华社）",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:30:35.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "美国能源信息署 eia 称 墨西哥湾沿岸炼厂最新一周开工率升至历史最高水平||1798043282000",
+        "category": "market",
+        "title": "美国能源信息署（EIA）称，墨西哥湾沿岸炼厂最新一周开工率升至历史最高水平。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:28:02.000Z",
+        "country": "墨西哥",
+        "lat": 19.43,
+        "lng": -99.13,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "加拿大外交部 俄罗斯周二发动的无人机袭击损坏了基辅一栋安置加拿大政府人员的建筑||1798043268000",
+        "category": "conflict",
+        "title": "加拿大外交部：俄罗斯周二发动的无人机袭击损坏了基辅一栋安置加拿大政府人员的建筑。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:27:48.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "美国能源信息署 eia 称 最新一周美国炼油厂原油净投入量升至2019年12月以来最高水平||1798043139000",
+        "category": "macro",
+        "title": "美国能源信息署（EIA）称，最新一周美国炼油厂原油净投入量升至2019年12月以来最高水平。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:25:39.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "乌克兰国家紧急情况局 俄罗斯再次发动袭击 造成至少2人受伤 其中1人住院||1798042949000",
+        "category": "conflict",
+        "title": "乌克兰国家紧急情况局：俄罗斯再次发动袭击，造成至少2人受伤，其中1人住院。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:22:29.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "乌称俄军持续袭击基辅 已致6死多伤 当地时间23日 乌克兰基辅市市长克利奇科通报称 自22日晚以来 俄军使用各类无人机和导弹持续袭击乌克兰首都基辅 当地住宅楼及其他基础设施等遭到破坏 克利奇科称 仅23日白天 俄军袭击已导致基辅6人死亡||1798042285000",
+        "category": "conflict",
+        "title": "【乌称俄军持续袭击基辅 已致6死多伤】当地时间23日，乌克兰基辅市市长克利奇科通报称，自22日晚以来，俄军使用各类无人机和导弹持续袭击乌克兰首都基辅，当地住宅楼及其他基础设施等遭到破坏。克利奇科称，仅23日白天，俄军袭击已导致基辅6人死亡，另有10人受伤。（央视新闻）",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:11:25.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "一名以色列官员表示 预计未来几周不会发生涉及伊朗的打击行动||1798042234000",
+        "category": "market",
+        "title": "一名以色列官员表示，预计未来几周不会发生涉及伊朗的打击行动。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:10:34.000Z",
+        "country": "以色列",
+        "lat": 32.08,
+        "lng": 34.78,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "日本执政阵营强推削减议席相关法案引担忧 日本参议院全体会议23日投票通过削减众议院31个议席的相关法案 该法案此前已在众议院获得通过 此次调整后 众议院中的比例代表席位数将从176个减至145个 总议席数也将从465个减至434个 日本众议院选举采取小选区制与比例代表制并立的选举制度 小选区由选民直接对候选人投票 得票最多者当选 比例代表选区则由选民对各政党投票||1798042175000",
+        "category": "geopolitics",
+        "title": "【日本执政阵营强推削减议席相关法案引担忧】日本参议院全体会议23日投票通过削减众议院31个议席的相关法案，该法案此前已在众议院获得通过。此次调整后，众议院中的比例代表席位数将从176个减至145个，总议席数也将从465个减至434个。日本众议院选举采取小选区制与比例代表制并立的选举制度。小选区由选民直接对候选人投票，得票最多者当选；比例代表选区则由选民对各政党投票，根据得票多少，议席按一定比例分配给各政党。据日媒报道，削减31个席位是第二次世界大战结束后日本国会最大规模的削减。据日媒测算，众议院总议席数削减后，虽然执政党自民党的议席数也会减少，但其议席占比却会提高。此次削减议席的法案在众参两院均遭到多个在野党强烈反对，在野党担忧此举将“削弱国会反映多元民意的功能”。但自民党及其执政伙伴日本维新会，仍协同国民民主党以多数票强行促其通过，相关法案预计将于2027年内施行。自民党与日本维新会于2025年10月在联合政权协议书中明确写入了“削减席位”的内容，但并未就“为何有必要削减席位”给出令人信服的解释。共同社当日报道指出，相关法案在众参两院的审议时间均十分短暂，很难说进行了充分讨论。在审议中，大多数受邀专家对削减议席持否定态度。然而，在仍存异议的情况下，三个政党仍“预设结论”，并凭借“数量优势”强行推动选举制度改革，此举将给未来埋下隐患。(新华社)",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:09:35.000Z",
+        "country": "日本",
+        "lat": 35.68,
+        "lng": 139.69,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "spacex 已就乌克兰 星链 相关事宜 在两党基础上向国会两院及相关委员会成员进行了全面通报||1798041701000",
+        "category": "market",
+        "title": "SpaceX：已就乌克兰“星链”相关事宜，在两党基础上向国会两院及相关委员会成员进行了全面通报。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:01:41.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "俄罗斯截至12月21日当周的消费者价格指数 cpi 上涨7 82|82|1798041695000",
+        "category": "macro",
+        "title": "俄罗斯截至12月21日当周的消费者价格指数（CPI）上涨7.82%。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:01:35.000Z",
+        "country": "俄罗斯",
+        "lat": 55.76,
+        "lng": 37.62,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "俄罗斯消费者价格指数在2021年12月当周环比上涨0 26|26|1798041686000",
+        "category": "market",
+        "title": "俄罗斯消费者价格指数在2021年12月当周环比上涨0.26%。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T16:01:26.000Z",
+        "country": "俄罗斯",
+        "lat": 55.76,
+        "lng": 37.62,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "spacex 在发现线路中存在未经授权的无人机使用后 自愿解除了乌克兰ugsp线路的80英里 小时限速||1798041589000",
+        "category": "market",
+        "title": "SpaceX：在发现线路中存在未经授权的无人机使用后，自愿解除了乌克兰UGSP线路的80英里/小时限速。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:59:49.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "spacex 在俄罗斯控制的乌克兰地区 ugsp线路仍维持80英里 小时限速 以防止通过星链网络进行进攻性无人机操作||1798041521000",
+        "category": "market",
+        "title": "SpaceX：在俄罗斯控制的乌克兰地区，UGSP线路仍维持80英里/小时限速，以防止通过星链网络进行进攻性无人机操作。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:58:41.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "法国2027年总统选举将提前一周举行 法国总统府爱丽舍宫23日宣布 法国2027年总统选举投票将提前一周举行 法国总统任期5年 选举采用 多数两轮投票制 爱丽舍宫表示 经过与各方政治力量磋商 原定于2027年4月18日举行的总统选举第一轮投票最终确定于4月11日举行 原定于5月2日举行的第二轮投票定于4月25日举行||1798041491000",
+        "category": "geopolitics",
+        "title": "【法国2027年总统选举将提前一周举行】法国总统府爱丽舍宫23日宣布，法国2027年总统选举投票将提前一周举行。法国总统任期5年，选举采用“多数两轮投票制”。爱丽舍宫表示，经过与各方政治力量磋商，原定于2027年4月18日举行的总统选举第一轮投票最终确定于4月11日举行，原定于5月2日举行的第二轮投票定于4月25日举行。据法国媒体报道，这一安排是因为原定第二轮投票日期紧邻“五一”国际劳动节，引发部分总统选举候选人反对。(新华社)",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:58:11.000Z",
+        "country": "法国",
+        "lat": 48.86,
+        "lng": 2.35,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "spacex 对乌克兰境内所有基于星链的通信速度所做的更改 并未影响美国政府单独控制的sdn||1798041476000",
+        "category": "market",
+        "title": "SpaceX：对乌克兰境内所有基于星链的通信速度所做的更改，并未影响美国政府单独控制的SDN。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:57:56.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "spacex 乌克兰和美国政府均未采购星盾的任何航空用途 spacex也从未同意提供该服务||1798041448000",
+        "category": "market",
+        "title": "SpaceX：乌克兰和美国政府均未采购星盾的任何航空用途，SpaceX也从未同意提供该服务。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:57:28.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "spacex 在乌克兰所有基于星链的通信速度发生变化后 发现未经授权的无人机在相关线路上使用的情况十分普遍||1798041442000",
+        "category": "market",
+        "title": "SpaceX：在乌克兰所有基于星链的通信速度发生变化后，发现未经授权的无人机在相关线路上使用的情况十分普遍。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:57:22.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "spacex 2026年10月中旬 spacex获悉乌克兰集团服务计划的相关线路可能被用于无人机作战||1798041428000",
+        "category": "market",
+        "title": "SpaceX：2026年10月中旬，SpaceX获悉乌克兰集团服务计划的相关线路可能被用于无人机作战。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:57:08.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "spacex 为防止滥用 spacex已更改乌克兰境内所有基于星链的通信速度 将默认速度设定为每小时80英里||1798041380000",
+        "category": "market",
+        "title": "SpaceX：为防止滥用，SpaceX已更改乌克兰境内所有基于星链的通信速度，将默认速度设定为每小时80英里。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:56:20.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗最高领袖穆杰塔巴已签发书面命令 授权向女性发放摩托车驾照||1798041304000",
+        "category": "market",
+        "title": "伊朗最高领袖穆杰塔巴已签发书面命令，授权向女性发放摩托车驾照。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:55:04.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "俄罗斯国防部 打击了黑海一艘向乌克兰切尔诺莫斯克港运送军事物资的船只||1798040803000",
+        "category": "conflict",
+        "title": "俄罗斯国防部：打击了黑海一艘向乌克兰切尔诺莫斯克港运送军事物资的船只。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:46:43.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "俄罗斯国防部 打击了基辅的军工设施||1798040796000",
+        "category": "market",
+        "title": "俄罗斯国防部：打击了基辅的军工设施。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:46:36.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "美国众议院民主党领袖杰弗里斯敦促特朗普签署限制先进芯片出口的法案||1798040675000",
+        "category": "market",
+        "title": "美国众议院民主党领袖杰弗里斯敦促特朗普签署限制先进芯片出口的法案。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:44:35.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "联合国安理会呼吁索马里冲突各方 保障人道援助能够送达所有有需要的民众 并保护平民与援助人员||1798040612000",
+        "category": "geopolitics",
+        "title": "联合国安理会呼吁索马里冲突各方，保障人道援助能够送达所有有需要的民众，并保护平民与援助人员。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:43:32.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "哈马斯 以色列占领当局持续封锁 阻止避难物资进入并袭击流离失所者的帐篷 正在加剧加沙的人道主义灾难||1798040575000",
+        "category": "conflict",
+        "title": "哈马斯：以色列占领当局持续封锁、阻止避难物资进入并袭击流离失所者的帐篷，正在加剧加沙的人道主义灾难。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:42:55.000Z",
+        "country": "以色列",
+        "lat": 32.08,
+        "lng": 34.78,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "哈马斯 谴责国际社会的沉默以及安理会对占领方罪行的漠视 这为占领方继续侵犯平民提供了掩护||1798040566000",
+        "category": "geopolitics",
+        "title": "哈马斯：谴责国际社会的沉默以及安理会对占领方罪行的漠视，这为占领方继续侵犯平民提供了掩护。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:42:46.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗国防部 将对近期暗杀事件的实施者予以惩罚||1798040395000",
+        "category": "market",
+        "title": "伊朗国防部：将对近期暗杀事件的实施者予以惩罚。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:39:55.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "葡萄牙总统签署2027年预算案 并寻求法院审查||1798040289000",
+        "category": "market",
+        "title": "葡萄牙总统签署2027年预算案，并寻求法院审查。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:38:09.000Z",
+        "country": "葡萄牙",
+        "lat": 38.72,
+        "lng": -9.14,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "eia 美国上周原油库存增加82 8万桶 预估中值为减少100万桶 美国能源信息管理局 eia 库存报告还显示 上周其他变动如下 汽油库存增加87 7万桶||1798040235000",
+        "category": "macro",
+        "title": "【EIA：美国上周原油库存增加82.8万桶 预估中值为减少100万桶】美国能源信息管理局(EIA)库存报告还显示，上周其他变动如下：汽油库存增加87.7万桶，预估为增加200万桶。馏分油库存增加166.1万桶，预估为增加100万桶。库欣原油库存增加121.8万桶。炼油厂产能利用率上升1.3个百分点，预估为下降0.1个百分点。炼油厂原油日加工量增加31.3万桶。原油日进口量增加95.3万桶。原油日产量减少0.8万桶。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:37:15.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "俄罗斯天然气工业石油公司再次任命久科夫为首席执行官 任期五年||1798039953000",
+        "category": "macro",
+        "title": "俄罗斯天然气工业石油公司再次任命久科夫为首席执行官，任期五年。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T15:32:33.000Z",
+        "country": "俄罗斯",
+        "lat": 55.76,
+        "lng": 37.62,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
       {
         "id": "美国能源信息署表示 原油库存增加82 8万桶||1798039810000",
         "category": "macro",
@@ -588,6 +1098,220 @@
         "severity": 30,
         "importance": "low",
         "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "pce report shows core inflation at 3 year high news|3,5,99|1798036200000",
+        "category": "central_bank",
+        "title": "PCE Report Shows Core Inflation At 3 - Year High | News Talk 99 . 5 WRNO",
+        "source": "wrno.iheart.com",
+        "sourceUrl": "https://wrno.iheart.com/content/2026-12-23-pce-report-shows-core-inflation-at-3-year-high/",
+        "publishedAt": "2026-12-23T14:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "thai central bank keeps policy rate unchanged||1798036200000",
+        "category": "central_bank",
+        "title": "Thai central bank keeps policy rate unchanged",
+        "source": "thailandnews.net",
+        "sourceUrl": "http://www.thailandnews.net/news/279520640/thai-central-bank-keeps-policy-rate-unchanged",
+        "publishedAt": "2026-12-23T14:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "world shares are mixed after chip stocks sank on wall|3|1798036200000",
+        "category": "central_bank",
+        "title": "World shares are mixed after chip stocks sank on Wall Street , while Brent crude falls 3 %",
+        "source": "sandiegouniontribune.com",
+        "sourceUrl": "https://www.sandiegouniontribune.com/2026/12/23/wall-street-chip-stocks-crude-prices/",
+        "publishedAt": "2026-12-23T14:30:00.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [
+          "EM:102.CL00Y"
+        ],
+        "relatedAssets": []
+      },
+      {
+        "id": "pce report shows core inflation at 3 year high|3|1798036200000",
+        "category": "central_bank",
+        "title": "PCE Report Shows Core Inflation At 3 - Year High",
+        "source": "570wkbn.iheart.com",
+        "sourceUrl": "https://570wkbn.iheart.com/content/2026-12-23-pce-report-shows-core-inflation-at-3-year-high/",
+        "publishedAt": "2026-12-23T14:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "cbk approves 7 new loan companies registers 37 others pushing|325,37,7|1798036200000",
+        "category": "central_bank",
+        "title": "CBK approves 7 new loan companies & registers 37 others , pushing regulated list to 325",
+        "source": "hapakenya.com",
+        "sourceUrl": "https://hapakenya.com/2026/12/23/cbk-approves-7-new-loan-companies-registers-37-others-pushing-regulated-list-to-325/",
+        "publishedAt": "2026-12-23T14:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "futures suggest wall street to open mostly up||1798036200000",
+        "category": "macro",
+        "title": "Futures Suggest Wall Street To Open Mostly Up",
+        "source": "rttnews.com",
+        "sourceUrl": "https://www.rttnews.com/story.aspx?Id=3725248",
+        "publishedAt": "2026-12-23T14:30:00.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "third quarter u s gdp grew at 4 3 in|3,4|1798036200000",
+        "category": "macro",
+        "title": "Third - Quarter U . S . GDP Grew at 4 . 3 % in Third Estimate",
+        "source": "morningstar.com",
+        "sourceUrl": "https://www.morningstar.com/news/dow-jones/202612232962/third-quarter-us-gdp-grew-at-43-in-third-estimate",
+        "publishedAt": "2026-12-23T14:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "qatar among gcc fastest growing economies in 2027 with projected|10,2027,9|1798036200000",
+        "category": "macro",
+        "title": "Qatar among GCC fastest - growing economies in 2027 with projected 10 . 9 % surge : Fitch",
+        "source": "zawya.com",
+        "sourceUrl": "https://www.zawya.com/en/economy/qatar-among-gccs-fastest-growing-economies-in-2027-with-projected-10.9-surge-fitch-3088885",
+        "publishedAt": "2026-12-23T14:30:00.000Z",
+        "country": "卡塔尔",
+        "lat": 25.29,
+        "lng": 51.53,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "pet owners given more information on vet costs as reforms||1798036200000",
+        "category": "macro",
+        "title": "Pet owners given more information on vet costs as reforms kick in – Ghanamma . com",
+        "source": "ghanamma.com",
+        "sourceUrl": "https://www.ghanamma.com/2026/12/23/pet-owners-given-more-information-on-vet-costs-as-reforms-kick-in-3/",
+        "publishedAt": "2026-12-23T14:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "5 etf predictions for 2027|2027,5|1798036200000",
+        "category": "macro",
+        "title": "5 ETF Predictions for 2027",
+        "source": "morningstar.com",
+        "sourceUrl": "https://www.morningstar.com/funds/5-etf-predictions-2027",
+        "publishedAt": "2026-12-23T14:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "transcript trump aides leak damning details about his angry delusions||1798036200000",
+        "category": "macro",
+        "title": "Transcript : Trump Aides Leak Damning Details about His Angry Delusions",
+        "source": "newrepublic.com",
+        "sourceUrl": "https://newrepublic.com/article/219347/transcript-trump-aides-leak-damning-details-angry-delusions",
+        "publishedAt": "2026-12-23T14:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "ghana expedite passage of new statistics bill in 2027 govt|2027|1798036200000",
+        "category": "macro",
+        "title": "Ghana : Expedite Passage of New Statistics Bill in 2027 ... Govt Statistician Urges Parliament",
+        "source": "allafrica.com",
+        "sourceUrl": "https://allafrica.com/stories/202612230322.html",
+        "publishedAt": "2026-12-23T14:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "u s weekly jobless claims unexpectedly unchanged at 181 000|000,181|1798036200000",
+        "category": "macro",
+        "title": "U . S . Weekly Jobless Claims Unexpectedly Unchanged At 181 , 000",
+        "source": "finanzen.ch",
+        "sourceUrl": "https://www.finanzen.ch/nachrichten/zinsen/u-s-weekly-jobless-claims-unexpectedly-unchanged-at-181-000-1036851600",
+        "publishedAt": "2026-12-23T14:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "spot gold slips below 3 600 oz as u s|0,2,3,4,600|1798036200000",
+        "category": "macro",
+        "title": "Spot gold slips below $3 , 600 / oz as U . S . Core PCE rises 0 . 2 % in November , final GDP rises 4 . 3 % in Q3",
+        "source": "kitco.com",
+        "sourceUrl": "http://www.kitco.com/news/article/2026-12-23/spot-gold-slips-below-3600oz-us-core-pce-rises-02-november-final-gdp-rises",
+        "publishedAt": "2026-12-23T14:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [
+          "EM:101.GC00Y"
+        ],
         "relatedAssets": []
       },
       {
@@ -1176,269 +1900,14 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "2月份北海四十号油田原油装载量定为7船||1798031974000",
-        "category": "macro",
-        "title": "2月份北海四十号油田原油装载量定为7船。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T13:19:34.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "华能国际 选举王葵为第十二届董事会董事长 华能国际公告称 公司第十二届董事会第一次会议审议通过议案 选举王葵为公司第十二届董事会董事长 同时担任公司法定代表人 会议还确定了战略 审计 提名 薪酬与考核委员会的主任委员及委员人选||1798031818000",
-        "category": "geopolitics",
-        "title": "【华能国际：选举王葵为第十二届董事会董事长】华能国际公告称，公司第十二届董事会第一次会议审议通过议案，选举王葵为公司第十二届董事会董事长，同时担任公司法定代表人；会议还确定了战略、审计、提名、薪酬与考核委员会的主任委员及委员人选，确认党英独立董事为审计委员会中的会计专业人士。本次会议应出席董事18人，亲自及委托出席18人，召开符合相关规定。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T13:16:58.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "俄罗斯法院判处一名挪威公民4年监禁||1798031710000",
-        "category": "market",
-        "title": "俄罗斯法院判处一名挪威公民4年监禁。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T13:15:10.000Z",
-        "country": "俄罗斯",
-        "lat": 55.76,
-        "lng": 37.62,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "波兰将扩建边境无人机探测系统 波兰内政和行政部长马尔钦 凯尔温斯基23日表示 波兰有关部门计划到2027年底 将无人机探测系统覆盖范围扩大至波兰与俄罗斯 白俄罗斯 乌克兰接壤的所有边境地段 新华社||1798031691000",
-        "category": "market",
-        "title": "【波兰将扩建边境无人机探测系统】波兰内政和行政部长马尔钦·凯尔温斯基23日表示，波兰有关部门计划到2027年底，将无人机探测系统覆盖范围扩大至波兰与俄罗斯、白俄罗斯、乌克兰接壤的所有边境地段。(新华社)",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T13:14:51.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度银行 网上银行服务已恢复 自12月23日凌晨起正常运行||1798031542000",
-        "category": "market",
-        "title": "印度银行：网上银行服务已恢复，自12月23日凌晨起正常运行。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T13:12:22.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度银行 网上银行应用暂时停用 以便对来自多个海外国家和印度的多个ip地址进行安全扫描||1798031503000",
-        "category": "market",
-        "title": "印度银行：网上银行应用暂时停用，以便对来自多个海外国家和印度的多个IP地址进行安全扫描。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T13:11:43.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "印度银行表示 监测到大量恶意流量请求 这些请求来自多个国家的多个ip地址以及印度境内||1798031462000",
-        "category": "market",
-        "title": "印度银行表示，监测到大量恶意流量请求，这些请求来自多个国家的多个IP地址以及印度境内。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T13:11:02.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "国内期货夜盘开盘 上海原油连续跌3 28 集运指数欧线期货连续涨3 09 液化石油气连续跌3 06 纯苯连续跌3 04 乙二醇连续跌3|01,04,06,09,28|1798030803000",
-        "category": "macro",
-        "title": "【国内期货夜盘开盘】上海原油连续跌3.28%，集运指数欧线期货连续涨3.09%，液化石油气连续跌3.06%，纯苯连续跌3.04%，乙二醇连续跌3.01%。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T13:00:03.000Z",
-        "country": "中国",
-        "lat": 39.904,
-        "lng": 116.407,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "基辅市军事管理部门表示 俄罗斯导弹袭击基辅 造成5人死亡||1798030791000",
-        "category": "conflict",
-        "title": "基辅市军事管理部门表示，俄罗斯导弹袭击基辅，造成5人死亡。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T12:59:51.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "欧洲基准天然气期货价格一度下跌3 1 跌破每兆瓦时68欧元 抹去周二的涨幅 再度逼近8月以来的最低水平|1|1798030612000",
-        "category": "macro",
-        "title": "欧洲基准天然气期货价格一度下跌3.1%，跌破每兆瓦时68欧元，抹去周二的涨幅，再度逼近8月以来的最低水平。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T12:56:52.000Z",
-        "country": "欧元区",
-        "lat": 50.11,
-        "lng": 8.68,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "巴西石油公司p 88平台日产油量最高可达12万桶||1798030551000",
-        "category": "macro",
-        "title": "巴西石油公司P-88平台日产油量最高可达12万桶。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T12:55:51.000Z",
-        "country": "巴西",
-        "lat": -15.79,
-        "lng": -47.88,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "民主党议员要求调查特朗普政府统计数据的可靠性 三名民主党籍联邦参议员呼吁国会下属监察机构调查负责发布就业数据 人口普查以及其他核心统计指标的政府机构运转状况 议员称 特朗普政府一直在 冲击 联邦统计体系 三位参议员 伊丽莎白 沃伦||1798030462000",
-        "category": "market",
-        "title": "【民主党议员要求调查特朗普政府统计数据的可靠性】三名民主党籍联邦参议员呼吁国会下属监察机构调查负责发布就业数据、人口普查以及其他核心统计指标的政府机构运转状况。议员称，特朗普政府一直在“冲击”联邦统计体系。 三位参议员——伊丽莎白・沃伦、塔米・鲍德温、安迪・金——于周三公开信函，请求政府问责局评估这套统计体系的“独立性、业务能力与数据可信度”。 这项申请提出之际，距离本届特朗普政府开始削减人口普查局、劳工统计局等机构人员编制、缩减各类调查与数据采集项目已近两年。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T12:54:22.000Z",
-        "country": "美国",
-        "lat": 38.895,
-        "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "华东医药 创新产品kytogen defend即将登陆亚洲市场 华东医药 000963 12月23日发布消息 英国全资子公司sinclair pharma limited旗下创新产品kytogen defend已正式在中国香港完成医疗器械表列|000963|1798030374000",
-        "category": "market",
-        "title": "【华东医药：创新产品Kytogen® Defend即将登陆亚洲市场】华东医药(000963)12月23日发布消息，英国全资子公司Sinclair Pharma Limited旗下创新产品Kytogen® Defend已正式在中国香港完成医疗器械表列，获得上市准入许可，即将登陆亚洲市场。这是Kytogen® Defend继今年8月获得欧盟MDR CE认证之后的又一里程碑，标志着该产品实现欧盟、亚洲双重突破，其临床安全性、有效性及生产工艺获得不同监管体系的认可。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T12:52:54.000Z",
-        "country": "香港",
-        "lat": 22.32,
-        "lng": 114.17,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "俄方 若乌方违反节日停火 俄将作 大规模回应 俄罗斯总统新闻秘书佩斯科夫23日表示 若乌克兰方面企图违反节日停火安排 俄方将立即作出 大规模回应 佩斯科夫在当天举行的新闻发布会上表示 俄方将遵守此前宣布的节日停火安排||1798030166000",
-        "category": "conflict",
-        "title": "【俄方：若乌方违反节日停火，俄将作“大规模回应”】俄罗斯总统新闻秘书佩斯科夫23日表示，若乌克兰方面企图违反节日停火安排，俄方将立即作出“大规模回应”。佩斯科夫在当天举行的新闻发布会上表示，俄方将遵守此前宣布的节日停火安排，如果乌方也遵守相关安排，停火将得以实现。佩斯科夫还表示，俄方对与欧洲接触持开放态度，认为俄罗斯与欧洲进行谈判是必要的。与欧洲达成的协议将成为俄乌冲突解决方案中不可或缺的一部分。俄罗斯国防部14日宣布，从12月24日至2027年1月8日，将在特别军事行动的整条交火线上停火3次，每次持续2天。(新华社)",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T12:49:26.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "费霍考虑将1月中旬作为就任西班牙首相的日期||1798030085000",
-        "category": "market",
-        "title": "费霍考虑将1月中旬作为就任西班牙首相的日期。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T12:48:05.000Z",
-        "country": "西班牙",
-        "lat": 40.42,
-        "lng": -3.7,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "一艘液化天然气运输船在波斯湾遇袭 当地时间12月23日 英国海上贸易行动办公室发布通报称 一艘液化天然气运输船22日在波斯湾海域被不明抛射物击中 据该船船长报告 目前所有船员均安全 船体受损情况仍在评估中 暂未收到有关环境污染的报告 通报称 有关部门正在对事件展开调查||1798030053000",
-        "category": "macro",
-        "title": "【一艘液化天然气运输船在波斯湾遇袭】当地时间12月23日，英国海上贸易行动办公室发布通报称，一艘液化天然气运输船22日在波斯湾海域被不明抛射物击中。据该船船长报告，目前所有船员均安全，船体受损情况仍在评估中，暂未收到有关环境污染的报告。通报称，有关部门正在对事件展开调查，并提醒途经相关海域的船只谨慎航行，及时报告一切可疑活动。（央视新闻）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T12:47:33.000Z",
-        "country": "英国",
-        "lat": 51.51,
-        "lng": -0.13,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "土耳其将向罗马尼亚这个北约盟国出售军舰和无人机防御系统||1798030035000",
-        "category": "geopolitics",
-        "title": "土耳其将向罗马尼亚这个北约盟国出售军舰和无人机防御系统。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T12:47:15.000Z",
-        "country": "土耳其",
-        "lat": 39.93,
-        "lng": 32.86,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
       }
     ]
   },
   "meta": {
     "dataset": "events.global",
-    "asof": "2026-12-23T15:31:50.135Z",
-    "generatedAt": "2026-12-23T15:33:26.519Z",
-    "source": "新浪财经7x24",
+    "asof": "2026-12-23T16:40:20.931Z",
+    "generatedAt": "2026-12-23T16:40:38.978Z",
+    "source": "GDELT DOC 2.0 (artlist) + 新浪财经7x24",
     "stale": false,
     "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
     "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
