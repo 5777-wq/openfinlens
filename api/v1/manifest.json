@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-23T02:51:15.106Z",
+          "generatedAt": "2026-12-23T08:03:30.561Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-23T02:51:15.106Z",
+        "asof": "2026-12-23T08:03:30.561Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-23T02:51:15.106Z",
+          "generatedAt": "2026-12-23T08:03:30.561Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-23T02:51:15.106Z",
+        "asof": "2026-12-23T08:03:30.561Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-23T02:51:15.106Z",
+        "asof": "2026-12-23T08:03:30.561Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -306,22 +306,22 @@
           "name": "中国石化",
           "market": "cn",
           "kind": "stock",
-          "price": 5.81,
+          "price": 5.88,
           "prevClose": 5.77,
           "open": 5.78,
-          "high": 5.82,
+          "high": 5.89,
           "low": 5.75,
-          "change": 0.04,
-          "changePct": 0.69,
-          "quoteAt": 1797994273000,
-          "updatedAt": 1797994276663,
+          "change": 0.11,
+          "changePct": 1.91,
+          "quoteAt": 1798012990000,
+          "updatedAt": 1798013011549,
           "source": "tencent"
         },
-        "asof": "2026-12-23T02:51:17.076Z",
-        "stale": false,
+        "asof": "2026-12-23T08:03:31.550Z",
+        "stale": true,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
-        "note": "实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。"
+        "note": "本轮构建有 29 个标的未取到实时行情，已沿用上一次提交的快照补齐；其余 165 个标的为本次实时抓取。请结合各条 quoteAt 与 meta.asof 判断时效。"
       },
       {
         "id": "klines.catalog",
@@ -559,25 +559,25 @@
           }
         ],
         "sample": {
-          "id": "日本拟从各类基金收回3 5万亿日元 充实下一财年预算 据报道 日本政府将从各类基金中收回约3 5万亿日元 216 5亿美元 以帮助为下一财年预算筹措资金 收回的资金中|216|1797994215000",
-          "category": "market",
-          "title": "【日本拟从各类基金收回3.5万亿日元，充实下一财年预算】据报道，日本政府将从各类基金中收回约3.5万亿日元(216.5亿美元)，以帮助为下一财年预算筹措资金。收回的资金中，约1万亿日元可能被划拨用于下一财年的防务预算。报道还称，仿照美国政府效率部(DOGE)设立的日本版DOGE正在审查成效不彰的补贴和基金，以寻找可用于预算的潜在资金来源。",
+          "id": "土耳其央行明日将进行价值20亿美元的一周期里拉买入侧掉期拍卖||1798012840000",
+          "category": "central_bank",
+          "title": "土耳其央行明日将进行价值20亿美元的一周期里拉买入侧掉期拍卖。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-23T02:50:15.000Z",
-          "country": "日本",
-          "lat": 35.68,
-          "lng": 139.69,
+          "publishedAt": "2026-12-23T08:00:40.000Z",
+          "country": "土耳其",
+          "lat": 39.93,
+          "lng": 32.86,
           "severity": 30,
           "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-23T02:50:43.976Z",
+        "asof": "2026-12-23T08:01:20.143Z",
         "stale": false,
-        "count": 61,
+        "count": 86,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
-        "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
+        "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。 含第三方平台品牌字样的 1 条快讯按合规口径未纳入。"
       },
       {
         "id": "prediction.markets",
@@ -648,57 +648,64 @@
           }
         ],
         "sample": {
-          "id": "ev:770451",
-          "title": "Fed Decision in January?",
-          "titleZh": "美联储1月份的决定？",
-          "category": "central_bank",
+          "id": "ev:31552",
+          "title": "Presidential Election Winner 2028",
+          "titleZh": "2028年总统选举获胜者",
+          "category": "election",
           "partition": true,
-          "endDate": 1801112340000,
-          "updatedAt": 1797993939455,
-          "outcomeCount": 5,
+          "endDate": 1857272340000,
+          "updatedAt": 1798012660705,
+          "outcomeCount": 61,
           "outcomes": [
             {
-              "id": "pm:3215013",
-              "label": "25 bps increase",
-              "labelZh": "增加25个基点",
-              "probability": 0.845,
-              "change24h": null
+              "id": "pm:561261",
+              "label": "Jon Ossoff",
+              "labelZh": "乔恩·奥索夫",
+              "probability": 0.156,
+              "change24h": -0.1
             },
             {
-              "id": "pm:3215012",
-              "label": "No change",
-              "labelZh": "不变",
-              "probability": 0.145,
-              "change24h": null
+              "id": "pm:561234",
+              "label": "Marco Rubio",
+              "labelZh": "马可·鲁比奥",
+              "probability": 0.095,
+              "change24h": -0.1
             },
             {
-              "id": "pm:3215014",
-              "label": "50+ bps increase",
-              "labelZh": "增加50 +个基点",
-              "probability": 0.008,
-              "change24h": -0.3
+              "id": "pm:561229",
+              "label": "JD Vance",
+              "labelZh": "JD万斯",
+              "probability": 0.088,
+              "change24h": -0.5
             },
             {
-              "id": "pm:3215010",
-              "label": "50+ bps decrease",
-              "labelZh": "降低50 +个基点",
-              "probability": 0.006,
-              "change24h": null
+              "id": "pm:561230",
+              "label": "Gavin Newsom",
+              "labelZh": "加文·纽森",
+              "probability": 0.078,
+              "change24h": -0.8
             },
             {
-              "id": "pm:3215011",
-              "label": "25 bps decrease",
-              "labelZh": "下降25个基点",
-              "probability": 0.004,
+              "id": "pm:561246",
+              "label": "Ron DeSantis",
+              "labelZh": "荣·德桑提斯：",
+              "probability": 0.052,
+              "change24h": -0.6
+            },
+            {
+              "id": "pm:561232",
+              "label": "Pete Buttigieg",
+              "labelZh": "皮特·布蒂吉格",
+              "probability": 0.048,
               "change24h": null
             }
           ],
           "rest": {
-            "probability": 0,
-            "count": 0
+            "probability": 0.439,
+            "count": 55
           }
         },
-        "asof": "2026-12-23T02:50:57.688Z",
+        "asof": "2026-12-23T08:03:18.136Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -737,7 +744,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-23T02:51:14.731Z",
+          "asOf": "2026-12-23T08:03:29.527Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -807,7 +814,7 @@
             ]
           }
         },
-        "asof": "2026-12-23T02:51:14.731Z",
+        "asof": "2026-12-23T08:03:29.527Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -930,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-23T02:51:15.106Z",
+          "generatedAt": "2026-12-23T08:03:30.561Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-23T02:51:15.106Z",
+              "lastBuilt": "2026-12-23T08:03:30.561Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-23T02:51:15.106Z",
+        "asof": "2026-12-23T08:03:30.561Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -952,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-23T02:51:15.106Z",
-    "generatedAt": "2026-12-23T02:51:15.106Z",
+    "asof": "2026-12-23T08:03:30.561Z",
+    "generatedAt": "2026-12-23T08:03:30.561Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
