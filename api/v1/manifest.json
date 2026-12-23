@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-22T22:31:52.552Z",
+          "generatedAt": "2026-12-23T01:56:41.868Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-22T22:31:52.552Z",
+        "asof": "2026-12-23T01:56:41.868Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-22T22:31:52.552Z",
+          "generatedAt": "2026-12-23T01:56:41.868Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-22T22:31:52.552Z",
+        "asof": "2026-12-23T01:56:41.868Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-22T22:31:52.552Z",
+        "asof": "2026-12-23T01:56:41.868Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -306,22 +306,22 @@
           "name": "中国石化",
           "market": "cn",
           "kind": "stock",
-          "price": 5.77,
-          "prevClose": 5.74,
-          "open": 5.75,
-          "high": 5.81,
-          "low": 5.74,
+          "price": 5.8,
+          "prevClose": 5.77,
+          "open": 5.78,
+          "high": 5.82,
+          "low": 5.75,
           "change": 0.03,
           "changePct": 0.52,
-          "quoteAt": 1797927292000,
-          "updatedAt": 1797978713451,
+          "quoteAt": 1797991000000,
+          "updatedAt": 1797991002999,
           "source": "tencent"
         },
-        "asof": "2026-12-22T22:31:53.738Z",
-        "stale": false,
+        "asof": "2026-12-23T01:56:43.001Z",
+        "stale": true,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
-        "note": "实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。"
+        "note": "本轮构建有 29 个标的未取到实时行情，已沿用上一次提交的快照补齐；其余 165 个标的为本次实时抓取。请结合各条 quoteAt 与 meta.asof 判断时效。"
       },
       {
         "id": "klines.catalog",
@@ -362,29 +362,29 @@
               "name": "上证指数",
               "market": "cn",
               "path": "api/v1/klines/sh000001.json",
-              "asof": "2026-12-22",
+              "asof": "2026-12-23",
               "stale": false,
               "periods": {
                 "day": {
                   "count": 160,
-                  "asof": "2026-12-22",
+                  "asof": "2026-12-23",
                   "stale": false
                 },
                 "week": {
                   "count": 104,
-                  "asof": "2026-12-22",
+                  "asof": "2026-12-23",
                   "stale": false
                 },
                 "month": {
                   "count": 60,
-                  "asof": "2026-12-22",
+                  "asof": "2026-12-23",
                   "stale": false
                 }
               }
             }
           ]
         },
-        "asof": "2026-12-22T00:00:00.000Z",
+        "asof": "2026-12-23T00:00:00.000Z",
         "stale": false,
         "count": 19,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -430,22 +430,22 @@
             "day": {
               "interval": "day",
               "count": 160,
-              "asof": "2026-12-22",
+              "asof": "2026-12-23",
               "stale": false,
               "source": "tencent/eastmoney/binance（经 js/sources 适配器）",
               "rows": [
                 {
-                  "time": "2026-04-29",
-                  "open": 4061.82,
-                  "high": 4112.15,
-                  "low": 4061.82,
-                  "close": 4107.51
+                  "time": "2026-04-30",
+                  "open": 4107.3,
+                  "high": 4118.76,
+                  "low": 4100.97,
+                  "close": 4112.16
                 }
               ]
             }
           }
         },
-        "asof": "2026-12-22T00:00:00.000Z",
+        "asof": "2026-12-23T00:00:00.000Z",
         "stale": false,
         "count": 19,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "惠誉评级 尽管金价回落 黄金矿商强劲的资产负债表仍为其评级提供支撑||1797978615000",
+          "id": "豪森智能与jsw集团旗下乘用车子公司jsw motors签约 近日 豪森智能与印度jsw集团旗下乘用车子公司jsw motors正式签约 将为其提供3条锂电池ctp智能线||1797990006000",
           "category": "market",
-          "title": "惠誉评级：尽管金价回落，黄金矿商强劲的资产负债表仍为其评级提供支撑。",
+          "title": "【豪森智能与JSW集团旗下乘用车子公司JSW Motors签约】近日，豪森智能与印度JSW集团旗下乘用车子公司JSW Motors正式签约，将为其提供3条锂电池CTP智能线。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-22T22:30:15.000Z",
-          "country": null,
-          "lat": null,
-          "lng": null,
+          "publishedAt": "2026-12-23T01:40:06.000Z",
+          "country": "印度",
+          "lat": 28.61,
+          "lng": 77.21,
           "severity": 30,
           "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-22T22:31:36.154Z",
+        "asof": "2026-12-23T01:54:45.101Z",
         "stale": false,
-        "count": 119,
+        "count": 94,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -648,64 +648,57 @@
           }
         ],
         "sample": {
-          "id": "ev:31875",
-          "title": "Republican Presidential Nominee 2028",
-          "titleZh": "2028年共和党总统候选人",
-          "category": "election",
+          "id": "ev:770451",
+          "title": "Fed Decision in January?",
+          "titleZh": "美联储1月份的决定？",
+          "category": "central_bank",
           "partition": true,
-          "endDate": 1857272340000,
-          "updatedAt": 1797978694688,
-          "outcomeCount": 45,
+          "endDate": 1801112340000,
+          "updatedAt": 1797990702486,
+          "outcomeCount": 5,
           "outcomes": [
             {
-              "id": "pm:561997",
-              "label": "Robert F. Kennedy Jr.",
-              "labelZh": "罗伯特·F·肯尼迪二世",
-              "probability": 0.49,
+              "id": "pm:3215013",
+              "label": "25 bps increase",
+              "labelZh": "增加25个基点",
+              "probability": 0.845,
               "change24h": null
             },
             {
-              "id": "pm:561974",
-              "label": "J.D. Vance",
-              "labelZh": "J·D·万斯",
-              "probability": 0.292,
-              "change24h": 1.2
+              "id": "pm:3215012",
+              "label": "No change",
+              "labelZh": "不变",
+              "probability": 0.145,
+              "change24h": null
             },
             {
-              "id": "pm:561975",
-              "label": "Marco Rubio",
-              "labelZh": "马可·鲁比奥",
-              "probability": 0.21,
-              "change24h": -1.8
+              "id": "pm:3215014",
+              "label": "50+ bps increase",
+              "labelZh": "增加50 +个基点",
+              "probability": 0.008,
+              "change24h": -0.3
             },
             {
-              "id": "pm:561979",
-              "label": "Ron DeSantis",
-              "labelZh": "荣·德桑提斯：",
-              "probability": 0.133,
-              "change24h": 0.7
+              "id": "pm:3215010",
+              "label": "50+ bps decrease",
+              "labelZh": "降低50 +个基点",
+              "probability": 0.006,
+              "change24h": null
             },
             {
-              "id": "pm:562016",
-              "label": "John McEntee",
-              "labelZh": "约翰·麦肯蒂",
-              "probability": 0.078,
-              "change24h": 1.3
-            },
-            {
-              "id": "pm:562005",
-              "label": "Thomas Massie",
-              "labelZh": "托马斯·马西",
-              "probability": 0.035,
-              "change24h": 0.1
+              "id": "pm:3215011",
+              "label": "25 bps decrease",
+              "labelZh": "下降25个基点",
+              "probability": 0.004,
+              "change24h": null
             }
           ],
           "rest": {
-            "probability": 0.221,
-            "count": 39
+            "probability": 0,
+            "count": 0
           }
         },
-        "asof": "2026-12-22T22:31:51.865Z",
+        "asof": "2026-12-23T01:56:29.862Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -744,7 +737,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-22T17:06:54.219Z",
+          "asOf": "2026-12-23T01:56:40.942Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -814,7 +807,7 @@
             ]
           }
         },
-        "asof": "2026-12-22T17:06:54.219Z",
+        "asof": "2026-12-23T01:56:40.942Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -865,23 +858,23 @@
           ],
           "series": [
             {
-              "id": "WB:US:gdp",
-              "name": "美国·GDP",
+              "id": "WB:US:growth",
+              "name": "美国·GDP增长",
               "country": "美国",
               "iso": "US",
-              "indicator": "gdp",
-              "indicatorLabel": "GDP",
-              "unit": "总量（万亿美元）",
+              "indicator": "growth",
+              "indicatorLabel": "GDP增长",
+              "unit": "实际同比 %",
               "freq": "年",
               "source": "世界银行公开数据",
               "points": [
                 {
                   "date": "2024",
-                  "value": 29298013000000
+                  "value": 2.79318715363841
                 },
                 {
                   "date": "2025",
-                  "value": 30769700000000
+                  "value": 2.16138195623856
                 }
               ]
             }
@@ -898,10 +891,10 @@
           }
         },
         "asof": "2025-01-01T00:00:00.000Z",
-        "stale": false,
+        "stale": true,
         "count": 44,
         "license": "世界银行公开数据（CC BY 4.0）；仅用于信息展示。",
-        "note": "世界银行年度指标，最新非空年份为准；不同国家的发布滞后 1 年属正常。FRED 序列因前端不内置访问密钥默认未启用，只给出口径目录。"
+        "note": "世界银行序列部分缺失，已用上一次提交的快照补齐 28 条；世界银行年度指标，最新非空年份为准；不同国家的发布滞后 1 年属正常。FRED 序列因前端不内置访问密钥默认未启用，只给出口径目录。"
       },
       {
         "id": "health",
@@ -937,19 +930,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-22T22:31:52.552Z",
+          "generatedAt": "2026-12-23T01:56:41.868Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-22T22:31:52.552Z",
+              "lastBuilt": "2026-12-23T01:56:41.868Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-22T22:31:52.552Z",
+        "asof": "2026-12-23T01:56:41.868Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -959,8 +952,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-22T22:31:52.552Z",
-    "generatedAt": "2026-12-22T22:31:52.552Z",
+    "asof": "2026-12-23T01:56:41.868Z",
+    "generatedAt": "2026-12-23T01:56:41.868Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
