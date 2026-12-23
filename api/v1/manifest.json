@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-23T08:03:30.561Z",
+          "generatedAt": "2026-12-23T09:17:06.300Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-23T08:03:30.561Z",
+        "asof": "2026-12-23T09:17:06.300Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-23T08:03:30.561Z",
+          "generatedAt": "2026-12-23T09:17:06.300Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-23T08:03:30.561Z",
+        "asof": "2026-12-23T09:17:06.300Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-23T08:03:30.561Z",
+        "asof": "2026-12-23T09:17:06.300Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -313,11 +313,11 @@
           "low": 5.75,
           "change": 0.11,
           "changePct": 1.91,
-          "quoteAt": 1798012990000,
-          "updatedAt": 1798013011549,
+          "quoteAt": 1798013700000,
+          "updatedAt": 1798017428267,
           "source": "tencent"
         },
-        "asof": "2026-12-23T08:03:31.550Z",
+        "asof": "2026-12-23T09:17:08.268Z",
         "stale": true,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,25 +559,25 @@
           }
         ],
         "sample": {
-          "id": "土耳其央行明日将进行价值20亿美元的一周期里拉买入侧掉期拍卖||1798012840000",
-          "category": "central_bank",
-          "title": "土耳其央行明日将进行价值20亿美元的一周期里拉买入侧掉期拍卖。",
+          "id": "意大利11月非欧盟贸易帐 44 1亿欧元 前值23 4亿欧元|44|1798017235000",
+          "category": "market",
+          "title": "意大利11月非欧盟贸易帐 44.1亿欧元，前值23.4亿欧元。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-23T08:00:40.000Z",
-          "country": "土耳其",
-          "lat": 39.93,
-          "lng": 32.86,
+          "publishedAt": "2026-12-23T09:13:55.000Z",
+          "country": "意大利",
+          "lat": 41.9,
+          "lng": 12.5,
           "severity": 30,
           "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-23T08:01:20.143Z",
+        "asof": "2026-12-23T09:15:05.111Z",
         "stale": false,
-        "count": 86,
+        "count": 41,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
-        "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。 含第三方平台品牌字样的 1 条快讯按合规口径未纳入。"
+        "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
       {
         "id": "prediction.markets",
@@ -654,15 +654,15 @@
           "category": "election",
           "partition": true,
           "endDate": 1857272340000,
-          "updatedAt": 1798012660705,
+          "updatedAt": 1798017218872,
           "outcomeCount": 61,
           "outcomes": [
             {
               "id": "pm:561261",
               "label": "Jon Ossoff",
               "labelZh": "乔恩·奥索夫",
-              "probability": 0.156,
-              "change24h": -0.1
+              "probability": 0.153,
+              "change24h": -0.4
             },
             {
               "id": "pm:561234",
@@ -683,7 +683,7 @@
               "label": "Gavin Newsom",
               "labelZh": "加文·纽森",
               "probability": 0.078,
-              "change24h": -0.8
+              "change24h": -0.7
             },
             {
               "id": "pm:561246",
@@ -701,11 +701,11 @@
             }
           ],
           "rest": {
-            "probability": 0.439,
+            "probability": 0.456,
             "count": 55
           }
         },
-        "asof": "2026-12-23T08:03:18.136Z",
+        "asof": "2026-12-23T09:17:05.864Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -937,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-23T08:03:30.561Z",
+          "generatedAt": "2026-12-23T09:17:06.300Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-23T08:03:30.561Z",
+              "lastBuilt": "2026-12-23T09:17:06.300Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-23T08:03:30.561Z",
+        "asof": "2026-12-23T09:17:06.300Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -959,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-23T08:03:30.561Z",
-    "generatedAt": "2026-12-23T08:03:30.561Z",
+    "asof": "2026-12-23T09:17:06.300Z",
+    "generatedAt": "2026-12-23T09:17:06.300Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
