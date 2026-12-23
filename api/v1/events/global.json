@@ -1,28 +1,28 @@
 {
   "ok": true,
   "data": {
-    "count": 99,
+    "count": 96,
     "windowHours": 6,
     "categories": [
       {
         "id": "market",
-        "count": 46
+        "count": 40
       },
       {
         "id": "conflict",
-        "count": 22
-      },
-      {
-        "id": "macro",
-        "count": 12
+        "count": 23
       },
       {
         "id": "geopolitics",
-        "count": 9
+        "count": 11
       },
       {
         "id": "central_bank",
-        "count": 9
+        "count": 11
+      },
+      {
+        "id": "macro",
+        "count": 10
       },
       {
         "id": "trade",
@@ -32,7 +32,7 @@
     "countries": [
       {
         "name": "乌克兰",
-        "count": 24
+        "count": 18
       },
       {
         "name": "美国",
@@ -40,7 +40,7 @@
       },
       {
         "name": "以色列",
-        "count": 12
+        "count": 11
       },
       {
         "name": "伊朗",
@@ -56,7 +56,11 @@
       },
       {
         "name": "中国",
-        "count": 3
+        "count": 4
+      },
+      {
+        "name": "韩国",
+        "count": 2
       },
       {
         "name": "日本",
@@ -65,6 +69,10 @@
       {
         "name": "秘鲁",
         "count": 2
+      },
+      {
+        "name": "哈萨克斯坦",
+        "count": 1
       },
       {
         "name": "瑞士",
@@ -85,17 +93,239 @@
       {
         "name": "墨西哥",
         "count": 1
-      },
-      {
-        "name": "法国",
-        "count": 1
-      },
-      {
-        "name": "葡萄牙",
-        "count": 1
       }
     ],
     "events": [
+      {
+        "id": "特朗普 自卢特尼克作证以来 股市出现上涨||1798061569000",
+        "category": "market",
+        "title": "特朗普：自卢特尼克作证以来，股市出现上涨。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T21:32:49.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "特朗普称赞众议院民主党领袖杰弗里斯||1798061531000",
+        "category": "market",
+        "title": "特朗普称赞众议院民主党领袖杰弗里斯。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T21:32:11.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "特朗普 伊朗已处于 穷途末路||1798061016000",
+        "category": "market",
+        "title": "特朗普：伊朗已处于“穷途末路”。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T21:23:36.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "特朗普 希望伊朗能够守规矩||1798060999000",
+        "category": "market",
+        "title": "特朗普：希望伊朗能够守规矩。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T21:23:19.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "tag natalia deligne||1798060500000",
+        "category": "geopolitics",
+        "title": "Tag : natalia _ deligne",
+        "source": "newsroomamerica.com",
+        "sourceUrl": "https://newsroomamerica.com/tag/natalia_deligne",
+        "publishedAt": "2026-12-23T21:15:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "textbook example of fascist regime bangladesh student league chief slams||1798060500000",
+        "category": "geopolitics",
+        "title": "Textbook example of fascist regime : Bangladesh Student League chief slams crackdown on Awami League , backs Hasina return",
+        "source": "southeastasiapost.com",
+        "sourceUrl": "http://www.southeastasiapost.com/news/279521249/textbook-example-of-fascist-regime-bangladesh-student-league-chief-slams-crackdown-on-awami-league-backs-hasina-return",
+        "publishedAt": "2026-12-23T21:15:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "trump warns proposed us chip export curbs to china could||1798060500000",
+        "category": "geopolitics",
+        "title": "Trump warns proposed US chip export curbs to China could trigger large - scale trade war",
+        "source": "batonrougepost.com",
+        "sourceUrl": "http://www.batonrougepost.com/news/279521219/trump-warns-proposed-us-chip-export-curbs-to-china-could-trigger-large-scale-trade-war",
+        "publishedAt": "2026-12-23T21:15:00.000Z",
+        "country": "中国",
+        "lat": 39.904,
+        "lng": 116.407,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [
+          "sh000001",
+          "usINX"
+        ],
+        "relatedAssets": []
+      },
+      {
+        "id": "serbia student movement nominates former central bank governor soskic for||1798060500000",
+        "category": "geopolitics",
+        "title": "Serbia student movement nominates former central bank governor Soskic for prime minister",
+        "source": "ktvo.com",
+        "sourceUrl": "https://www.ktvo.com/news/nation-world/serbias-student-movement-nominates-former-central-bank-governor-soskic-for-prime-minister/article_9239b1fb-bf06-5385-b23e-fbd91c30326d.html",
+        "publishedAt": "2026-12-23T21:15:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "were little bourgeois supporting the united gangsters mafia of america||1798060500000",
+        "category": "geopolitics",
+        "title": "were little bourgeois supporting the united gangsters / mafia of america ....",
+        "source": "yourdemocracy.net",
+        "sourceUrl": "https://yourdemocracy.net/drupal/node/62318",
+        "publishedAt": "2026-12-23T21:15:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [
+          "usINX"
+        ],
+        "relatedAssets": []
+      },
+      {
+        "id": "俄罗斯国防部表示 其部队正在遵守现已生效的停火 并承诺若发现乌克兰方面违反停火 将作出回应||1798060168000",
+        "category": "conflict",
+        "title": "俄罗斯国防部表示，其部队正在遵守现已生效的停火，并承诺若发现乌克兰方面违反停火，将作出回应。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T21:09:28.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "freedom holding corp 披露计划向英伟达下达4亿美元设备订单 并在哈萨克斯坦建设人工智能基础设施||1798060017000",
+        "category": "market",
+        "title": "Freedom Holding Corp.披露计划向英伟达下达4亿美元设备订单，并在哈萨克斯坦建设人工智能基础设施。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T21:06:57.000Z",
+        "country": "哈萨克斯坦",
+        "lat": 51.17,
+        "lng": 71.43,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "俄罗斯国防部宣布24日至26日特别军事行动全线临时停火 俄罗斯国防部24日凌晨通报说 自莫斯科时间24日零时至26日零时 俄军在特别军事行动的整条交火线上实施临时停火 新华社||1798059801000",
+        "category": "conflict",
+        "title": "【俄罗斯国防部宣布24日至26日特别军事行动全线临时停火】俄罗斯国防部24日凌晨通报说，自莫斯科时间24日零时至26日零时，俄军在特别军事行动的整条交火线上实施临时停火。(新华社)",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T21:03:21.000Z",
+        "country": "俄罗斯",
+        "lat": 55.76,
+        "lng": 37.62,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "俄罗斯和乌克兰开始为期48小时的节日停火||1798059711000",
+        "category": "conflict",
+        "title": "俄罗斯和乌克兰开始为期48小时的节日停火。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T21:01:51.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "韩国央行 12月消费者对未来12个月的中位通胀预期为2 7 11月为2 6|6,7|1798059639000",
+        "category": "central_bank",
+        "title": "韩国央行：12月消费者对未来12个月的中位通胀预期为2.7%，11月为2.6%。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T21:00:39.000Z",
+        "country": "韩国",
+        "lat": 37.57,
+        "lng": 126.98,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "韩国央行 12月消费者信心指数为102 0 11月为103 1|0,1|1798059629000",
+        "category": "central_bank",
+        "title": "韩国央行：12月消费者信心指数为102.0，11月为103.1。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-23T21:00:29.000Z",
+        "country": "韩国",
+        "lat": 37.57,
+        "lng": 126.98,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
       {
         "id": "随着刚果限制出口 嘉能可正研究建设钴金属冶炼厂 瑞士矿业巨头嘉能可 glencore 正计划将其在刚果民主共和国 drc 的穆坦达 mutanda 矿现有的铜加工设施改造为独立的钴金属冶炼厂 预计2028年产能可达2||1798058798000",
         "category": "market",
@@ -1314,284 +1544,14 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "spacex 在俄罗斯控制的乌克兰地区 ugsp线路仍维持80英里 小时限速 以防止通过星链网络进行进攻性无人机操作||1798041521000",
-        "category": "market",
-        "title": "SpaceX：在俄罗斯控制的乌克兰地区，UGSP线路仍维持80英里/小时限速，以防止通过星链网络进行进攻性无人机操作。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:58:41.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "法国2027年总统选举将提前一周举行 法国总统府爱丽舍宫23日宣布 法国2027年总统选举投票将提前一周举行 法国总统任期5年 选举采用 多数两轮投票制 爱丽舍宫表示 经过与各方政治力量磋商 原定于2027年4月18日举行的总统选举第一轮投票最终确定于4月11日举行 原定于5月2日举行的第二轮投票定于4月25日举行||1798041491000",
-        "category": "geopolitics",
-        "title": "【法国2027年总统选举将提前一周举行】法国总统府爱丽舍宫23日宣布，法国2027年总统选举投票将提前一周举行。法国总统任期5年，选举采用“多数两轮投票制”。爱丽舍宫表示，经过与各方政治力量磋商，原定于2027年4月18日举行的总统选举第一轮投票最终确定于4月11日举行，原定于5月2日举行的第二轮投票定于4月25日举行。据法国媒体报道，这一安排是因为原定第二轮投票日期紧邻“五一”国际劳动节，引发部分总统选举候选人反对。(新华社)",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:58:11.000Z",
-        "country": "法国",
-        "lat": 48.86,
-        "lng": 2.35,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "spacex 对乌克兰境内所有基于星链的通信速度所做的更改 并未影响美国政府单独控制的sdn||1798041476000",
-        "category": "market",
-        "title": "SpaceX：对乌克兰境内所有基于星链的通信速度所做的更改，并未影响美国政府单独控制的SDN。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:57:56.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "spacex 乌克兰和美国政府均未采购星盾的任何航空用途 spacex也从未同意提供该服务||1798041448000",
-        "category": "market",
-        "title": "SpaceX：乌克兰和美国政府均未采购星盾的任何航空用途，SpaceX也从未同意提供该服务。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:57:28.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "spacex 在乌克兰所有基于星链的通信速度发生变化后 发现未经授权的无人机在相关线路上使用的情况十分普遍||1798041442000",
-        "category": "market",
-        "title": "SpaceX：在乌克兰所有基于星链的通信速度发生变化后，发现未经授权的无人机在相关线路上使用的情况十分普遍。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:57:22.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "spacex 2026年10月中旬 spacex获悉乌克兰集团服务计划的相关线路可能被用于无人机作战||1798041428000",
-        "category": "market",
-        "title": "SpaceX：2026年10月中旬，SpaceX获悉乌克兰集团服务计划的相关线路可能被用于无人机作战。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:57:08.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "spacex 为防止滥用 spacex已更改乌克兰境内所有基于星链的通信速度 将默认速度设定为每小时80英里||1798041380000",
-        "category": "market",
-        "title": "SpaceX：为防止滥用，SpaceX已更改乌克兰境内所有基于星链的通信速度，将默认速度设定为每小时80英里。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:56:20.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "伊朗最高领袖穆杰塔巴已签发书面命令 授权向女性发放摩托车驾照||1798041304000",
-        "category": "market",
-        "title": "伊朗最高领袖穆杰塔巴已签发书面命令，授权向女性发放摩托车驾照。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:55:04.000Z",
-        "country": "伊朗",
-        "lat": 35.69,
-        "lng": 51.39,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "俄罗斯国防部 打击了黑海一艘向乌克兰切尔诺莫斯克港运送军事物资的船只||1798040803000",
-        "category": "conflict",
-        "title": "俄罗斯国防部：打击了黑海一艘向乌克兰切尔诺莫斯克港运送军事物资的船只。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:46:43.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "俄罗斯国防部 打击了基辅的军工设施||1798040796000",
-        "category": "market",
-        "title": "俄罗斯国防部：打击了基辅的军工设施。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:46:36.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "美国众议院民主党领袖杰弗里斯敦促特朗普签署限制先进芯片出口的法案||1798040675000",
-        "category": "market",
-        "title": "美国众议院民主党领袖杰弗里斯敦促特朗普签署限制先进芯片出口的法案。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:44:35.000Z",
-        "country": "美国",
-        "lat": 38.895,
-        "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "联合国安理会呼吁索马里冲突各方 保障人道援助能够送达所有有需要的民众 并保护平民与援助人员||1798040612000",
-        "category": "geopolitics",
-        "title": "联合国安理会呼吁索马里冲突各方，保障人道援助能够送达所有有需要的民众，并保护平民与援助人员。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:43:32.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "哈马斯 以色列占领当局持续封锁 阻止避难物资进入并袭击流离失所者的帐篷 正在加剧加沙的人道主义灾难||1798040575000",
-        "category": "conflict",
-        "title": "哈马斯：以色列占领当局持续封锁、阻止避难物资进入并袭击流离失所者的帐篷，正在加剧加沙的人道主义灾难。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:42:55.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "哈马斯 谴责国际社会的沉默以及安理会对占领方罪行的漠视 这为占领方继续侵犯平民提供了掩护||1798040566000",
-        "category": "geopolitics",
-        "title": "哈马斯：谴责国际社会的沉默以及安理会对占领方罪行的漠视，这为占领方继续侵犯平民提供了掩护。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:42:46.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "伊朗国防部 将对近期暗杀事件的实施者予以惩罚||1798040395000",
-        "category": "market",
-        "title": "伊朗国防部：将对近期暗杀事件的实施者予以惩罚。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:39:55.000Z",
-        "country": "伊朗",
-        "lat": 35.69,
-        "lng": 51.39,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "葡萄牙总统签署2027年预算案 并寻求法院审查||1798040289000",
-        "category": "market",
-        "title": "葡萄牙总统签署2027年预算案，并寻求法院审查。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:38:09.000Z",
-        "country": "葡萄牙",
-        "lat": 38.72,
-        "lng": -9.14,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "eia 美国上周原油库存增加82 8万桶 预估中值为减少100万桶 美国能源信息管理局 eia 库存报告还显示 上周其他变动如下 汽油库存增加87 7万桶||1798040235000",
-        "category": "macro",
-        "title": "【EIA：美国上周原油库存增加82.8万桶 预估中值为减少100万桶】美国能源信息管理局(EIA)库存报告还显示，上周其他变动如下：汽油库存增加87.7万桶，预估为增加200万桶。馏分油库存增加166.1万桶，预估为增加100万桶。库欣原油库存增加121.8万桶。炼油厂产能利用率上升1.3个百分点，预估为下降0.1个百分点。炼油厂原油日加工量增加31.3万桶。原油日进口量增加95.3万桶。原油日产量减少0.8万桶。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:37:15.000Z",
-        "country": "美国",
-        "lat": 38.895,
-        "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "俄罗斯天然气工业石油公司再次任命久科夫为首席执行官 任期五年||1798039953000",
-        "category": "macro",
-        "title": "俄罗斯天然气工业石油公司再次任命久科夫为首席执行官，任期五年。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-23T15:32:33.000Z",
-        "country": "俄罗斯",
-        "lat": 55.76,
-        "lng": 37.62,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
       }
     ]
   },
   "meta": {
     "dataset": "events.global",
-    "asof": "2026-12-23T20:54:14.905Z",
-    "generatedAt": "2026-12-23T20:54:42.861Z",
-    "source": "新浪财经7x24",
+    "asof": "2026-12-23T21:35:32.064Z",
+    "generatedAt": "2026-12-23T21:36:00.064Z",
+    "source": "GDELT DOC 2.0 (artlist) + 新浪财经7x24",
     "stale": false,
     "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
     "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
