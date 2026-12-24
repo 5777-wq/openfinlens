@@ -1,16 +1,20 @@
 {
   "ok": true,
   "data": {
-    "count": 129,
+    "count": 147,
     "windowHours": 6,
     "categories": [
       {
-        "id": "macro",
-        "count": 58
+        "id": "market",
+        "count": 50
       },
       {
-        "id": "market",
-        "count": 51
+        "id": "macro",
+        "count": 47
+      },
+      {
+        "id": "central_bank",
+        "count": 31
       },
       {
         "id": "conflict",
@@ -18,11 +22,7 @@
       },
       {
         "id": "geopolitics",
-        "count": 6
-      },
-      {
-        "id": "central_bank",
-        "count": 3
+        "count": 8
       },
       {
         "id": "trade",
@@ -32,27 +32,27 @@
     "countries": [
       {
         "name": "美国",
-        "count": 16
+        "count": 18
       },
       {
         "name": "以色列",
-        "count": 14
+        "count": 16
       },
       {
         "name": "伊朗",
-        "count": 12
-      },
-      {
-        "name": "印度",
-        "count": 7
+        "count": 13
       },
       {
         "name": "乌克兰",
-        "count": 7
+        "count": 8
       },
       {
         "name": "俄罗斯",
         "count": 6
+      },
+      {
+        "name": "印度",
+        "count": 5
       },
       {
         "name": "秘鲁",
@@ -76,7 +76,11 @@
       },
       {
         "name": "英国",
-        "count": 1
+        "count": 2
+      },
+      {
+        "name": "加拿大",
+        "count": 2
       },
       {
         "name": "沙特",
@@ -91,11 +95,11 @@
         "count": 1
       },
       {
-        "name": "南非",
+        "name": "欧元区",
         "count": 1
       },
       {
-        "name": "欧元区",
+        "name": "南非",
         "count": 1
       },
       {
@@ -112,6 +116,66 @@
       }
     ],
     "events": [
+      {
+        "id": "特朗普发文针对美国企业白领岗位外包 下令评估限制手段 特朗普将矛头对准把白领岗位离岸外包的美国雇主 特朗普发布备忘录 指示政府厘清自身权限范围 以劝阻 阻止包括联邦承包商及其分包商在内的企业向外转移白领岗位 在这份周四发布的备忘录中 特朗普称 美国本土企业越来越多地把高技能|45|1798145098000",
+        "category": "market",
+        "title": "【特朗普发文针对美国企业白领岗位外包，下令评估限制手段】特朗普将矛头对准把白领岗位离岸外包的美国雇主。特朗普发布备忘录，指示政府厘清自身权限范围，以劝阻、阻止包括联邦承包商及其分包商在内的企业向外转移白领岗位。在这份周四发布的备忘录中，特朗普称，美国本土企业越来越多地把高技能、高薪岗位转移海外，利用海外廉价劳动力。备忘录写道，岗位外流最初主要集中在呼叫中心和常规信息技术服务，现已扩大到会计、财务、工程等整套核心业务部门。特朗普要求政府与劳工部协商，在 45 天内提交一份经济评估报告，分析美国白领岗位通过第三方承包商或海外子公司外包带来的影响，同时列明受冲击最严重的行业与岗位。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-24T20:44:58.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗军队公布了一批新型且成本效益较高的fpv无人机 这些无人机能够实施精确打击||1798144821000",
+        "category": "market",
+        "title": "伊朗军队公布了一批新型且成本效益较高的FPV无人机，这些无人机能够实施精确打击。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-24T20:40:21.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "以色列外交部长拉皮德周四与美国参议院多数党领袖舒默通话 以色列外交部长办公室表示 以色列外交部长拉皮德周四与参议员参议院少数党领袖舒默通话 后者将从2027年1月起担任参议院多数党领袖 双方讨论了地区局势以及推动中东更美好未来的机遇 拉皮德感谢舒默的友谊以及过去几十年来对以色列的支持 拉皮德表示 他期待与舒默合作 并指出他预计将于下月访问美国||1798144791000",
+        "category": "geopolitics",
+        "title": "【以色列外交部长拉皮德周四与美国参议院多数党领袖舒默通话】以色列外交部长办公室表示，以色列外交部长拉皮德周四与参议员参议院少数党领袖舒默通话，后者将从2027年1月起担任参议院多数党领袖。双方讨论了地区局势以及推动中东更美好未来的机遇。拉皮德感谢舒默的友谊以及过去几十年来对以色列的支持。拉皮德表示，他期待与舒默合作，并指出他预计将于下月访问美国。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-24T20:39:51.000Z",
+        "country": "以色列",
+        "lat": 32.08,
+        "lng": 34.78,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "以色列外交部长拉皮德周四与参议院多数党领袖舒默通话||1798144748000",
+        "category": "geopolitics",
+        "title": "以色列外交部长拉皮德周四与参议院多数党领袖舒默通话。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-24T20:39:08.000Z",
+        "country": "以色列",
+        "lat": 32.08,
+        "lng": 34.78,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
       {
         "id": "以色列反对派人物本雅明 内塔尼亚胡表示 他在执政期间与土耳其保持接触 原因很简单 他认为两国应尽可能避免对抗 他说 这不是一个好主意 对中东不是好主意 对土耳其不是好主意 对以色列也不是好主意||1798143634000",
         "category": "market",
@@ -777,8 +841,38 @@
         "relatedAssets": []
       },
       {
+        "id": "rbi consolidates digital payment protection norms mandates automatic compensation for||1798130700000",
+        "category": "central_bank",
+        "title": "RBI consolidates digital payment protection norms ; mandates automatic compensation for delays in reversing failed transactions",
+        "source": "indiagazette.com",
+        "sourceUrl": "http://www.indiagazette.com/news/279523023/rbi-consolidates-digital-payment-protection-norms-mandates-automatic-compensation-for-delays-in-reversing-failed-transactions",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 85,
+        "importance": "high",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "some retailers cut costs to avoid holiday price hikes for||1798130700000",
+        "category": "central_bank",
+        "title": "Some retailers cut costs to avoid holiday price hikes for shoppers",
+        "source": "canoncitydailyrecord.com",
+        "sourceUrl": "https://www.canoncitydailyrecord.com/2026/12/24/retailers-cost-cutting-holidays/",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 85,
+        "importance": "high",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
         "id": "us fed likely to raise interest rates twice in early|2027|1798130700000",
-        "category": "macro",
+        "category": "central_bank",
         "title": "US Fed likely to raise interest rates twice in early 2027 , tighter policy could weigh on emerging markets : EY - Parthenon Chief Economist",
         "source": "parisguardian.com",
         "sourceUrl": "http://www.parisguardian.com/news/279522504/us-fed-likely-to-raise-interest-rates-twice-in-early-2027-tighter-policy-could-weigh-on-emerging-markets-ey-parthenon-chief-economist",
@@ -820,7 +914,7 @@
       },
       {
         "id": "home shoppers have options with sharply higher mortgage rates||1798130700000",
-        "category": "macro",
+        "category": "central_bank",
         "title": "Home shoppers have options with sharply higher mortgage rates",
         "source": "canoncitydailyrecord.com",
         "sourceUrl": "https://www.canoncitydailyrecord.com/2026/12/24/navigating-higher-mortgage-rates/",
@@ -831,6 +925,170 @@
         "severity": 85,
         "importance": "high",
         "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "rbi consolidates 10 digital payment circulars into single regulatory framework|10|1798130700000",
+        "category": "central_bank",
+        "title": "RBI consolidates 10 digital payment circulars into single regulatory framework , covers FASTag , UPI and QR codes",
+        "source": "irishsun.com",
+        "sourceUrl": "http://www.irishsun.com/news/279523067/rbi-consolidates-10-digital-payment-circulars-into-single-regulatory-framework-covers-fastag-upi-and-qr-codes",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 85,
+        "importance": "high",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "will stocks start 2027 strong here what 25 years of|2027,25,500|1798130700000",
+        "category": "central_bank",
+        "title": "Will Stocks Start 2027 Strong ? Here What 25 Years of S & P 500 History Suggests",
+        "source": "aol.com",
+        "sourceUrl": "https://www.aol.com/articles/stocks-start-2027-strong-heres-160902000.html",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "fed favored inflation measure shows prices climbed 3 8 last|3,8|1798130700000",
+        "category": "central_bank",
+        "title": "Fed favored inflation measure shows prices climbed 3 . 8 % last month , above central bank target",
+        "source": "phillytrib.com",
+        "sourceUrl": "https://www.phillytrib.com/news/feds-favored-inflation-measure-shows-prices-climbed-3-8-last-month-above-central-banks-target/article_a1a45880-7b44-4489-9c2e-b75e30adb5f1.html",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": [
+          {
+            "sym": "usINX",
+            "rel": "RELATED"
+          },
+          {
+            "sym": "usIXIC",
+            "rel": "RELATED"
+          },
+          {
+            "sym": "usDJI",
+            "rel": "RELATED"
+          },
+          {
+            "sym": "EM:171.US10Y",
+            "rel": "RELATED"
+          },
+          {
+            "sym": "EM:101.GC00Y",
+            "rel": "RELATED"
+          },
+          {
+            "sym": "BTCUSDT",
+            "rel": "RELATED"
+          }
+        ]
+      },
+      {
+        "id": "california prediction markets best promos and apps in california||1798130700000",
+        "category": "central_bank",
+        "title": "California Prediction Markets : Best Promos and Apps in California",
+        "source": "rotowire.com",
+        "sourceUrl": "https://www.rotowire.com/news/california-prediction-markets-best-promos-and-apps-in-california-153306",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "pulse list 6 major political controversies that dominated ghana in|2026,6|1798130700000",
+        "category": "central_bank",
+        "title": "Pulse List : 6 major political controversies that dominated Ghana in 2026 – Ghanamma . com",
+        "source": "ghanamma.com",
+        "sourceUrl": "https://www.ghanamma.com/2026/12/24/pulse-list-6-major-political-controversies-that-dominated-ghana-in-2026-214/",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "christmas day means a closed stock market but money doesnt||1798130700000",
+        "category": "central_bank",
+        "title": "Christmas Day Means a Closed Stock Market , But Money Doesnt Stop Moving",
+        "source": "milwaukeesun.com",
+        "sourceUrl": "http://www.milwaukeesun.com/news/279523225/christmas-day-means-a-closed-stock-market-but-money-doesnt-stop-moving",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "dow jumps 400 points wall street on track for winning|400|1798130700000",
+        "category": "central_bank",
+        "title": "Dow jumps 400 points , Wall Street on track for winning week as investors bet on Santa rally",
+        "source": "aol.com",
+        "sourceUrl": "https://www.aol.com/articles/dow-jumps-400-points-wall-160424000.html",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [
+          "usDJI"
+        ],
+        "relatedAssets": []
+      },
+      {
+        "id": "florida prediction markets best promos and apps in florida||1798130700000",
+        "category": "central_bank",
+        "title": "Florida Prediction Markets : Best Promos and Apps in Florida",
+        "source": "rotowire.com",
+        "sourceUrl": "https://www.rotowire.com/news/florida-prediction-markets-best-promos-and-apps-in-florida-153307",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "wall street ticks higher on china trade truce extension ahead||1798130700000",
+        "category": "central_bank",
+        "title": "Wall Street ticks higher on China trade truce extension ahead of holiday weekend",
+        "source": "ktvo.com",
+        "sourceUrl": "https://www.ktvo.com/news/nation-world/wall-street-ticks-higher-on-china-trade-truce-extension-ahead-of-holiday-weekend/article_7243eb67-1c04-5d91-b5d5-ece2b9994489.html",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": "中国",
+        "lat": 39.904,
+        "lng": 116.407,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [
+          "sh000001"
+        ],
         "relatedAssets": []
       },
       {
@@ -924,6 +1182,138 @@
         "relatedAssets": []
       },
       {
+        "id": "bank of canada sees spike in cash demand after cyber||1798130700000",
+        "category": "central_bank",
+        "title": "Bank of Canada sees spike in cash demand after cyber warning",
+        "source": "wellandtribune.ca",
+        "sourceUrl": "https://www.wellandtribune.ca/business/some-atms-banks-run-low-on-cash-as-canadians-heed-cyberattack-warnings/article_e8b4a03e-9462-59ad-8a61-c3a6ac691c51.html",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": "加拿大",
+        "lat": 45.42,
+        "lng": -75.7,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "here what open and closed on christmas day 2026|2026|1798130700000",
+        "category": "central_bank",
+        "title": "Here what open and closed on Christmas Day 2026",
+        "source": "ktvu.com",
+        "sourceUrl": "https://www.ktvu.com/news/whats-open-closed-christmas-day-2026",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "housing market under pressure from bank of canada rate hikes|2027|1798130700000",
+        "category": "central_bank",
+        "title": "Housing market under pressure from Bank of Canada rate hikes in 2027",
+        "source": "toronto.citynews.ca",
+        "sourceUrl": "https://toronto.citynews.ca/2026/12/24/housing-market-under-pressure-from-bank-of-canada-rate-hikes-in-2027/",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": "加拿大",
+        "lat": 45.42,
+        "lng": -75.7,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "rbi mandates rs 100 per day compensation for delay in|100|1798130700000",
+        "category": "central_bank",
+        "title": "RBI Mandates Rs 100 per Day Compensation for Delay in Resolution of Failed Digital Payments",
+        "source": "deccanchronicle.com",
+        "sourceUrl": "https://www.deccanchronicle.com/business/economics/rbi-mandates-rs-100-per-day-compensation-for-delay-in-resolution-of-failed-digital-payments-2017131",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "here what open and closed on christmas day 2026 fox|2026,9|1798130700000",
+        "category": "central_bank",
+        "title": "Here what open and closed on Christmas Day 2026 | FOX 9 Minneapolis - St . Paul",
+        "source": "fox9.com",
+        "sourceUrl": "https://www.fox9.com/news/whats-open-closed-christmas-day-2026",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "some retailers cut costs to avoid holiday price hikes that||1798130700000",
+        "category": "central_bank",
+        "title": "Some retailers cut costs to avoid holiday price hikes that might turn off US shoppers",
+        "source": "goskagit.com",
+        "sourceUrl": "http://www.goskagit.com/news/ap_business/some-retailers-cut-costs-to-avoid-holiday-price-hikes-that-might-turn-off-us-shoppers/article_987bf66c-97ef-54ae-b847-f96f03b4ab88.html",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [
+          "usINX"
+        ],
+        "relatedAssets": []
+      },
+      {
+        "id": "8th circuit affirms that regulation ii exceeds federal reserve au||1798130700000",
+        "category": "central_bank",
+        "title": "8th Circuit Affirms that Regulation II Exceeds Federal Reserve Au",
+        "source": "natlawreview.com",
+        "sourceUrl": "https://natlawreview.com/article/federal-reserve-seeks-en-banc-rehearing-eighth-circuit-decision-invalidating-debit",
+        "publishedAt": "2026-12-24T16:45:00.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": [
+          {
+            "sym": "usINX",
+            "rel": "RELATED"
+          },
+          {
+            "sym": "usIXIC",
+            "rel": "RELATED"
+          },
+          {
+            "sym": "usDJI",
+            "rel": "RELATED"
+          },
+          {
+            "sym": "EM:171.US10Y",
+            "rel": "RELATED"
+          },
+          {
+            "sym": "EM:101.GC00Y",
+            "rel": "RELATED"
+          },
+          {
+            "sym": "BTCUSDT",
+            "rel": "RELATED"
+          }
+        ]
+      },
+      {
         "id": "new 210 charge for thousands of drivers in cars registered|2017,210|1798130700000",
         "category": "macro",
         "title": "New £210 charge for thousands of drivers in cars registered after 2017",
@@ -999,21 +1389,6 @@
         "relatedAssets": []
       },
       {
-        "id": "will stocks start 2027 strong here what 25 years of|2027,25,500|1798130700000",
-        "category": "macro",
-        "title": "Will Stocks Start 2027 Strong ? Here What 25 Years of S & P 500 History Suggests",
-        "source": "aol.com",
-        "sourceUrl": "https://www.aol.com/articles/stocks-start-2027-strong-heres-160902000.html",
-        "publishedAt": "2026-12-24T16:45:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
         "id": "christmas spending to rise by 3 7 in ireland|3,7|1798130700000",
         "category": "macro",
         "title": "Christmas spending to rise by 3 . 7 % in Ireland",
@@ -1027,46 +1402,6 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "fed favored inflation measure shows prices climbed 3 8 last|3,8|1798130700000",
-        "category": "macro",
-        "title": "Fed favored inflation measure shows prices climbed 3 . 8 % last month , above central bank target",
-        "source": "phillytrib.com",
-        "sourceUrl": "https://www.phillytrib.com/news/feds-favored-inflation-measure-shows-prices-climbed-3-8-last-month-above-central-banks-target/article_a1a45880-7b44-4489-9c2e-b75e30adb5f1.html",
-        "publishedAt": "2026-12-24T16:45:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": [
-          {
-            "sym": "usINX",
-            "rel": "RELATED"
-          },
-          {
-            "sym": "usIXIC",
-            "rel": "RELATED"
-          },
-          {
-            "sym": "usDJI",
-            "rel": "RELATED"
-          },
-          {
-            "sym": "EM:171.US10Y",
-            "rel": "RELATED"
-          },
-          {
-            "sym": "EM:101.GC00Y",
-            "rel": "RELATED"
-          },
-          {
-            "sym": "BTCUSDT",
-            "rel": "RELATED"
-          }
-        ]
       },
       {
         "id": "scan here for prices holiday catalogs keep shoppers guessing about||1798130700000",
@@ -1144,21 +1479,6 @@
         "relatedAssets": []
       },
       {
-        "id": "california prediction markets best promos and apps in california||1798130700000",
-        "category": "macro",
-        "title": "California Prediction Markets : Best Promos and Apps in California",
-        "source": "rotowire.com",
-        "sourceUrl": "https://www.rotowire.com/news/california-prediction-markets-best-promos-and-apps-in-california-153306",
-        "publishedAt": "2026-12-24T16:45:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
         "id": "more money in economy may not push up inflation finds||1798130700000",
         "category": "macro",
         "title": "More Money in Economy May Not Push Up Inflation , Finds RBI Study",
@@ -1189,23 +1509,6 @@
         "relatedAssets": []
       },
       {
-        "id": "dow jumps 400 points wall street on track for winning|400|1798130700000",
-        "category": "macro",
-        "title": "Dow jumps 400 points , Wall Street on track for winning week as investors bet on Santa rally",
-        "source": "aol.com",
-        "sourceUrl": "https://www.aol.com/articles/dow-jumps-400-points-wall-160424000.html",
-        "publishedAt": "2026-12-24T16:45:00.000Z",
-        "country": "美国",
-        "lat": 38.895,
-        "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [
-          "usDJI"
-        ],
-        "relatedAssets": []
-      },
-      {
         "id": "why should ordinary people suffer due to al men vandalism||1798130700000",
         "category": "macro",
         "title": "Why should ordinary people suffer due to AL men vandalism ?",
@@ -1226,21 +1529,6 @@
         "title": "Column : A $25 Federal Minimum Wage Would Do More Harm Than Good",
         "source": "cpapracticeadvisor.com",
         "sourceUrl": "https://www.cpapracticeadvisor.com/2026/12/24/column-a-25-federal-minimum-wage-would-do-more-harm-than-good/196718/",
-        "publishedAt": "2026-12-24T16:45:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "florida prediction markets best promos and apps in florida||1798130700000",
-        "category": "macro",
-        "title": "Florida Prediction Markets : Best Promos and Apps in Florida",
-        "source": "rotowire.com",
-        "sourceUrl": "https://www.rotowire.com/news/florida-prediction-markets-best-promos-and-apps-in-florida-153307",
         "publishedAt": "2026-12-24T16:45:00.000Z",
         "country": null,
         "lat": null,
@@ -1323,23 +1611,6 @@
         "severity": 30,
         "importance": "low",
         "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "wall street ticks higher on china trade truce extension ahead||1798130700000",
-        "category": "macro",
-        "title": "Wall Street ticks higher on China trade truce extension ahead of holiday weekend",
-        "source": "ktvo.com",
-        "sourceUrl": "https://www.ktvo.com/news/nation-world/wall-street-ticks-higher-on-china-trade-truce-extension-ahead-of-holiday-weekend/article_7243eb67-1c04-5d91-b5d5-ece2b9994489.html",
-        "publishedAt": "2026-12-24T16:45:00.000Z",
-        "country": "中国",
-        "lat": 39.904,
-        "lng": 116.407,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [
-          "sh000001"
-        ],
         "relatedAssets": []
       },
       {
@@ -1523,6 +1794,56 @@
         "relatedAssets": []
       },
       {
+        "id": "christmas is costing americans more and paying it off could||1798128000000",
+        "category": "central_bank",
+        "title": "Christmas is costing Americans more , and paying it off could soon get even more expensive",
+        "source": "kmbc.com",
+        "sourceUrl": "https://www.kmbc.com/article/christmas-is-costing-americans-more-and-paying-it-off-could-soon-get-even-more-expensive/74785182",
+        "publishedAt": "2026-12-24T16:00:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "ticker dec 23 altoona mirror|23|1798128000000",
+        "category": "central_bank",
+        "title": "Ticker Dec . 23 - Altoona Mirror",
+        "source": "altoonamirror.com",
+        "sourceUrl": "https://www.altoonamirror.com/news/local-business/2026/12/ticker-dec23/",
+        "publishedAt": "2026-12-24T16:00:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "ecb likely to pause rate hikes at next meeting||1798128000000",
+        "category": "central_bank",
+        "title": "ECB likely to pause rate hikes at next meeting",
+        "source": "rte.ie",
+        "sourceUrl": "https://www.rte.ie/news/business/2026/1224/1604009-ecb-hikes/",
+        "publishedAt": "2026-12-24T16:00:00.000Z",
+        "country": "欧元区",
+        "lat": 50.11,
+        "lng": 8.68,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": [
+          {
+            "sym": "EM:119.EURUSD",
+            "rel": "RELATED"
+          }
+        ]
+      },
+      {
         "id": "zimbabweans face renewed xenophobic attacks in south africa||1798128000000",
         "category": "macro",
         "title": "Zimbabweans face renewed xenophobic attacks in South Africa",
@@ -1534,6 +1855,83 @@
         "lng": 28.19,
         "severity": 55,
         "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "london symposium video brink sees gold price gaining over 9|9|1798128000000",
+        "category": "central_bank",
+        "title": "London Symposium video : Brink sees gold price gaining over 9 % annually from  reverse peace dividend",
+        "source": "northernminer.com",
+        "sourceUrl": "https://www.northernminer.com/news/london-symposium-brink-sees-gold-price-gaining-over-9-annually-from-reverse-peace-dividend/1003903872/",
+        "publishedAt": "2026-12-24T16:00:00.000Z",
+        "country": "英国",
+        "lat": 51.51,
+        "lng": -0.13,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [
+          "EM:101.GC00Y"
+        ],
+        "relatedAssets": []
+      },
+      {
+        "id": "bog approves 16 forex brokers four cross border payment firms|16,2027|1798128000000",
+        "category": "central_bank",
+        "title": "BoG approves 16 forex brokers , four cross - border payment firms for 2027 – Ghanamma . com",
+        "source": "ghanamma.com",
+        "sourceUrl": "https://www.ghanamma.com/2026/12/24/bog-approves-16-forex-brokers-four-cross-border-payment-firms-for-2027-3/",
+        "publishedAt": "2026-12-24T16:00:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "gas demand after 2027 depends on whether will ai pay|2027|1798128000000",
+        "category": "central_bank",
+        "title": "Gas Demand After 2027 Depends on Whether Will AI Pay for Itself",
+        "source": "oilprice.com",
+        "sourceUrl": "https://oilprice.com/Energy/Natural-Gas/Gas-Demand-After-2027-Depends-on-Whether-Will-AI-Pay-for-Itself.html",
+        "publishedAt": "2026-12-24T16:00:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "holiday travel faces major chaos and temporary ceasefire begins in||1798128000000",
+        "category": "central_bank",
+        "title": "Holiday travel faces major chaos . And , temporary ceasefire begins in Ukraine , Russia – Ghanamma . com",
+        "source": "ghanamma.com",
+        "sourceUrl": "https://www.ghanamma.com/2026/12/24/holiday-travel-faces-major-chaos-and-temporary-ceasefire-begins-in-ukraine-russia-9/",
+        "publishedAt": "2026-12-24T16:00:00.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "efcc warns against naira spraying and money laundering||1798128000000",
+        "category": "central_bank",
+        "title": "EFCC warns against naira spraying and money laundering",
+        "source": "punchng.com",
+        "sourceUrl": "https://punchng.com/yuletide-efcc-warns-against-spraying-naira-money-laundering/",
+        "publishedAt": "2026-12-24T16:00:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
       },
@@ -1562,21 +1960,6 @@
         "country": "印度",
         "lat": 28.61,
         "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "christmas is costing americans more and paying it off could||1798128000000",
-        "category": "macro",
-        "title": "Christmas is costing Americans more , and paying it off could soon get even more expensive",
-        "source": "kmbc.com",
-        "sourceUrl": "https://www.kmbc.com/article/christmas-is-costing-americans-more-and-paying-it-off-could-soon-get-even-more-expensive/74785182",
-        "publishedAt": "2026-12-24T16:00:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
         "severity": 30,
         "importance": "low",
         "relatedSymbols": [],
@@ -1673,21 +2056,6 @@
         "relatedAssets": []
       },
       {
-        "id": "ticker dec 23 altoona mirror|23|1798128000000",
-        "category": "macro",
-        "title": "Ticker Dec . 23 - Altoona Mirror",
-        "source": "altoonamirror.com",
-        "sourceUrl": "https://www.altoonamirror.com/news/local-business/2026/12/ticker-dec23/",
-        "publishedAt": "2026-12-24T16:00:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
         "id": "bedford county approves 2027 budget altoona mirror|2027|1798128000000",
         "category": "macro",
         "title": "Bedford County approves 2027 budget - Altoona Mirror",
@@ -1731,26 +2099,6 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "ecb likely to pause rate hikes at next meeting||1798128000000",
-        "category": "macro",
-        "title": "ECB likely to pause rate hikes at next meeting",
-        "source": "rte.ie",
-        "sourceUrl": "https://www.rte.ie/news/business/2026/1224/1604009-ecb-hikes/",
-        "publishedAt": "2026-12-24T16:00:00.000Z",
-        "country": "欧元区",
-        "lat": 50.11,
-        "lng": 8.68,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": [
-          {
-            "sym": "EM:119.EURUSD",
-            "rel": "RELATED"
-          }
-        ]
       },
       {
         "id": "india cpi m stands firm in solidarity with cuba||1798128000000",
@@ -2066,58 +2414,13 @@
         "importance": "med",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "美国地质调查局 印度尼西亚tuapejat西南偏西78公里处发生5 2级地震||1798123389000",
-        "category": "market",
-        "title": "美国地质调查局：印度尼西亚Tuapejat西南偏西78公里处发生5.2级地震。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-24T14:43:09.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "比特币上涨3 加密货币相关股票走高 coinbase global上涨2 2 strategy上涨3 6 proshares比特币策略etf上涨2 6 ishares比特币信托上涨2|2,5,6|1798123111000",
-        "category": "market",
-        "title": "比特币上涨3%，加密货币相关股票走高。Coinbase Global上涨2.2%，Strategy上涨3.6%。ProShares比特币策略ETF上涨2.6%，iShares比特币信托上涨2.5%。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-24T14:38:31.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "12月24日 外国投资者净卖出197亿印度卢比印度股票衍生品||1798123010000",
-        "category": "market",
-        "title": "12月24日，外国投资者净卖出197亿印度卢比印度股票衍生品。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-24T14:36:50.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
       }
     ]
   },
   "meta": {
     "dataset": "events.global",
-    "asof": "2026-12-24T20:21:08.852Z",
-    "generatedAt": "2026-12-24T20:22:42.759Z",
+    "asof": "2026-12-24T20:46:20.449Z",
+    "generatedAt": "2026-12-24T20:46:21.336Z",
     "source": "GDELT DOC 2.0 (artlist) + 新浪财经7x24",
     "stale": false,
     "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
