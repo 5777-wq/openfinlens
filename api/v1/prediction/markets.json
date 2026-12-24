@@ -17,11 +17,7 @@
       },
       {
         "id": "central_bank",
-        "count": 2
-      },
-      {
-        "id": "trade",
-        "count": 1
+        "count": 3
       }
     ],
     "events": [
@@ -32,7 +28,7 @@
         "category": "central_bank",
         "partition": true,
         "endDate": 1801112340000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 5,
         "outcomes": [
           {
@@ -53,8 +49,8 @@
             "id": "pm:3215014",
             "label": "50+ bps increase",
             "labelZh": "增加50 +个基点",
-            "probability": 0.01,
-            "change24h": 0.2
+            "probability": 0.011,
+            "change24h": 0.1
           },
           {
             "id": "pm:3215010",
@@ -83,7 +79,7 @@
         "category": "election",
         "partition": true,
         "endDate": 1857272340000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 61,
         "outcomes": [
           {
@@ -91,7 +87,7 @@
             "label": "Jon Ossoff",
             "labelZh": "乔恩·奥索夫",
             "probability": 0.156,
-            "change24h": -0.1
+            "change24h": 0.1
           },
           {
             "id": "pm:561234",
@@ -130,7 +126,7 @@
           }
         ],
         "rest": {
-          "probability": 0.435,
+          "probability": 0.434,
           "count": 55
         }
       },
@@ -141,7 +137,7 @@
         "category": "election",
         "partition": true,
         "endDate": 1857272340000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 61,
         "outcomes": [
           {
@@ -199,7 +195,7 @@
         "category": "geopolitics",
         "partition": true,
         "endDate": 1798779540000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 16,
         "outcomes": [
           {
@@ -207,14 +203,14 @@
             "label": "Nicolás Maduro",
             "labelZh": "尼古拉斯·马杜罗",
             "probability": 0.994,
-            "change24h": 10.1
+            "change24h": 8.6
           },
           {
             "id": "pm:1105742",
             "label": "Delcy Rodríguez",
             "labelZh": "德尔西·罗德里格斯",
             "probability": 0.004,
-            "change24h": -8.2
+            "change24h": -8.4
           },
           {
             "id": "pm:1105740",
@@ -257,7 +253,7 @@
         "category": "election",
         "partition": true,
         "endDate": 1857272340000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 45,
         "outcomes": [
           {
@@ -272,7 +268,7 @@
             "label": "J.D. Vance",
             "labelZh": "J·D·万斯",
             "probability": 0.3,
-            "change24h": 0.9
+            "change24h": 0.8
           },
           {
             "id": "pm:561975",
@@ -293,7 +289,7 @@
             "label": "John McEntee",
             "labelZh": "约翰·麦肯蒂",
             "probability": 0.083,
-            "change24h": -0.3
+            "change24h": -0.2
           },
           {
             "id": "pm:562005",
@@ -315,14 +311,14 @@
         "category": "election",
         "partition": true,
         "endDate": 1808107140000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 59,
         "outcomes": [
           {
             "id": "pm:679018",
             "label": "Marine Le Pen",
             "labelZh": "玛丽娜·勒庞",
-            "probability": 0.48,
+            "probability": 0.481,
             "change24h": 1
           },
           {
@@ -330,7 +326,7 @@
             "label": "David Lisnard",
             "labelZh": null,
             "probability": 0.302,
-            "change24h": null
+            "change24h": 0.1
           },
           {
             "id": "pm:679030",
@@ -373,14 +369,14 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1798779540000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 1,
         "outcomes": [
           {
             "id": "pm:1107582",
             "label": "December 31",
             "labelZh": "12月31日",
-            "probability": 0.078,
+            "probability": 0.077,
             "change24h": 0.5
           }
         ],
@@ -396,7 +392,7 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1830315540000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 4,
         "outcomes": [
           {
@@ -424,8 +420,8 @@
             "id": "pm:2264328",
             "label": "December 31",
             "labelZh": "12月31日",
-            "probability": 0.03,
-            "change24h": -1.2
+            "probability": 0.028,
+            "change24h": -1
           }
         ],
         "rest": {
@@ -440,7 +436,7 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1798779540000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 1,
         "outcomes": [
           {
@@ -448,7 +444,7 @@
             "label": "Yes",
             "labelZh": "是",
             "probability": 0.006,
-            "change24h": -0.2
+            "change24h": -0.3
           }
         ],
         "rest": {
@@ -463,15 +459,15 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1801457940000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 6,
         "outcomes": [
           {
             "id": "pm:7503886",
             "label": "December 22, 2026",
             "labelZh": "2026年12月22日",
-            "probability": 0.988,
-            "change24h": 0.7
+            "probability": 0.99,
+            "change24h": 0.8
           },
           {
             "id": "pm:7745903",
@@ -521,7 +517,7 @@
         "category": "election",
         "partition": false,
         "endDate": 1798779540000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 1,
         "outcomes": [
           {
@@ -544,7 +540,7 @@
         "category": "central_bank",
         "partition": true,
         "endDate": 1805342340000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 5,
         "outcomes": [
           {
@@ -552,7 +548,7 @@
             "label": "25 bps increase",
             "labelZh": "增加25个基点",
             "probability": 0.625,
-            "change24h": 2
+            "change24h": 1.5
           },
           {
             "id": "pm:6322991",
@@ -565,7 +561,7 @@
             "id": "pm:6322990",
             "label": "25 bps decrease",
             "labelZh": "下降25个基点",
-            "probability": 0.033,
+            "probability": 0.032,
             "change24h": 0.1
           },
           {
@@ -573,7 +569,7 @@
             "label": "50+ bps decrease",
             "labelZh": "降低50 +个基点",
             "probability": 0.012,
-            "change24h": -0.4
+            "change24h": -0.5
           },
           {
             "id": "pm:6322993",
@@ -595,7 +591,7 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1830315540000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 6,
         "outcomes": [
           {
@@ -630,8 +626,8 @@
             "id": "pm:7675497",
             "label": "September 30, 2027",
             "labelZh": "9月30日",
-            "probability": 0.445,
-            "change24h": 0.5
+            "probability": 0.435,
+            "change24h": -0.5
           },
           {
             "id": "pm:7669612",
@@ -653,7 +649,7 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1830315540000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 4,
         "outcomes": [
           {
@@ -697,15 +693,15 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1806551940000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 5,
         "outcomes": [
           {
             "id": "pm:7780692",
             "label": "June 30, 2027",
             "labelZh": "2027年6月30日",
-            "probability": 0.43,
-            "change24h": -1.5
+            "probability": 0.435,
+            "change24h": -1
           },
           {
             "id": "pm:4906129",
@@ -733,7 +729,30 @@
             "label": "December 31",
             "labelZh": "12月31日",
             "probability": 0.016,
-            "change24h": 0.1
+            "change24h": -0.3
+          }
+        ],
+        "rest": {
+          "probability": 0,
+          "count": 0
+        }
+      },
+      {
+        "id": "ev:48802",
+        "title": "US recession by end of 2026?",
+        "titleZh": "美国经济将在2026年底陷入衰退？",
+        "category": "macro",
+        "partition": false,
+        "endDate": 1798675200000,
+        "updatedAt": 1798125495853,
+        "outcomeCount": 1,
+        "outcomes": [
+          {
+            "id": "pm:609655",
+            "label": "Yes",
+            "labelZh": "是",
+            "probability": 0.006,
+            "change24h": -0.5
           }
         ],
         "rest": {
@@ -748,7 +767,7 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1814414340000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 2,
         "outcomes": [
           {
@@ -778,15 +797,15 @@
         "category": "election",
         "partition": true,
         "endDate": 1846036740000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 30,
         "outcomes": [
           {
             "id": "pm:2757901",
             "label": "Dejan Šoškić",
             "labelZh": null,
-            "probability": 0.985,
-            "change24h": 1.8
+            "probability": 0.98,
+            "change24h": 1
           },
           {
             "id": "pm:2757891",
@@ -836,7 +855,7 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1798779540000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 1,
         "outcomes": [
           {
@@ -859,7 +878,7 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1814414340000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 3,
         "outcomes": [
           {
@@ -881,7 +900,7 @@
             "label": "December 31, 2026",
             "labelZh": "2026年12月31日",
             "probability": 0.004,
-            "change24h": -0.4
+            "change24h": -0.2
           }
         ],
         "rest": {
@@ -896,38 +915,15 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1798779540000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 1,
         "outcomes": [
           {
             "id": "pm:1439093",
             "label": "Yes",
             "labelZh": "是",
-            "probability": 0.093,
-            "change24h": 3.9
-          }
-        ],
-        "rest": {
-          "probability": 0,
-          "count": 0
-        }
-      },
-      {
-        "id": "ev:48930",
-        "title": "NATO x Russia military clash by...?",
-        "titleZh": "北约与俄罗斯发生军事冲突...... ？",
-        "category": "geopolitics",
-        "partition": false,
-        "endDate": 1798952340000,
-        "updatedAt": 1798123575055,
-        "outcomeCount": 1,
-        "outcomes": [
-          {
-            "id": "pm:1090496",
-            "label": "December 31",
-            "labelZh": "12月31日",
-            "probability": 0.026,
-            "change24h": -0.1
+            "probability": 0.094,
+            "change24h": 4.7
           }
         ],
         "rest": {
@@ -942,7 +938,7 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1798779540000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 1,
         "outcomes": [
           {
@@ -959,28 +955,21 @@
         }
       },
       {
-        "id": "ev:1045598",
-        "title": "Russia military action against EU country by...?",
-        "titleZh": "俄罗斯对欧盟国家的军事行动是在……？",
+        "id": "ev:48930",
+        "title": "NATO x Russia military clash by...?",
+        "titleZh": "北约与俄罗斯发生军事冲突...... ？",
         "category": "geopolitics",
         "partition": false,
-        "endDate": 1830315540000,
-        "updatedAt": 1798123575055,
-        "outcomeCount": 2,
+        "endDate": 1798952340000,
+        "updatedAt": 1798125495853,
+        "outcomeCount": 1,
         "outcomes": [
           {
-            "id": "pm:5203096",
-            "label": "December 31, 2027",
-            "labelZh": "2027年12月31日",
-            "probability": 0.385,
-            "change24h": -2
-          },
-          {
-            "id": "pm:4713962",
-            "label": "December 31, 2026",
-            "labelZh": "2026年12月31日",
-            "probability": 0.038,
-            "change24h": -0.4
+            "id": "pm:1090496",
+            "label": "December 31",
+            "labelZh": "12月31日",
+            "probability": 0.025,
+            "change24h": -1.7
           }
         ],
         "rest": {
@@ -995,15 +984,15 @@
         "category": "macro",
         "partition": false,
         "endDate": 1798779540000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 16,
         "outcomes": [
           {
             "id": "pm:6069585",
             "label": "Below 4.8%",
             "labelZh": "低于 4.8%",
-            "probability": 0.031,
-            "change24h": -2.2
+            "probability": 0.038,
+            "change24h": -1.8
           },
           {
             "id": "pm:4797672",
@@ -1024,21 +1013,21 @@
             "label": "Below 4.3%",
             "labelZh": "低于 4.3%",
             "probability": 0.021,
-            "change24h": 1.2
+            "change24h": 1
           },
           {
             "id": "pm:4797667",
             "label": "Below 4.6%",
             "labelZh": "低于 4.6%",
-            "probability": 0.018,
-            "change24h": null
+            "probability": 0.019,
+            "change24h": 0.1
           },
           {
             "id": "pm:4797670",
             "label": "Below 4.2%",
             "labelZh": "低于 4.2%",
             "probability": 0.015,
-            "change24h": 0.2
+            "change24h": 0.3
           }
         ],
         "rest": {
@@ -1047,21 +1036,28 @@
         }
       },
       {
-        "id": "ev:1602851",
-        "title": "Will Trump veto the chip export bill?",
-        "titleZh": "特朗普会否决芯片出口法案吗？",
-        "category": "trade",
+        "id": "ev:1045598",
+        "title": "Russia military action against EU country by...?",
+        "titleZh": "俄罗斯对欧盟国家的军事行动是在……？",
+        "category": "geopolitics",
         "partition": false,
-        "endDate": 1806551940000,
-        "updatedAt": 1798123575055,
-        "outcomeCount": 1,
+        "endDate": 1830315540000,
+        "updatedAt": 1798125495853,
+        "outcomeCount": 2,
         "outcomes": [
           {
-            "id": "pm:7987396",
-            "label": "Yes",
-            "labelZh": "是",
-            "probability": 0.685,
-            "change24h": -1.5
+            "id": "pm:5203096",
+            "label": "December 31, 2027",
+            "labelZh": "2027年12月31日",
+            "probability": 0.385,
+            "change24h": -2
+          },
+          {
+            "id": "pm:4713962",
+            "label": "December 31, 2026",
+            "labelZh": "2026年12月31日",
+            "probability": 0.037,
+            "change24h": -0.6
           }
         ],
         "rest": {
@@ -1076,78 +1072,20 @@
         "category": "geopolitics",
         "partition": false,
         "endDate": 1798779540000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 1,
         "outcomes": [
           {
             "id": "pm:3860600",
             "label": "December 31",
             "labelZh": "12月31日",
-            "probability": 0.017,
-            "change24h": -0.8
+            "probability": 0.018,
+            "change24h": -0.6
           }
         ],
         "rest": {
           "probability": 0,
           "count": 0
-        }
-      },
-      {
-        "id": "ev:1584210",
-        "title": "What will South Korea ETF (EWY) hit Week of December 21 2026?",
-        "titleZh": "2026 年 12 月 21 日当周，韩国 ETF (EWY) 将达到什么水平？",
-        "category": "geopolitics",
-        "partition": false,
-        "endDate": 1798135200000,
-        "updatedAt": 1798123575055,
-        "outcomeCount": 13,
-        "outcomes": [
-          {
-            "id": "pm:7913145",
-            "label": "↑ $128",
-            "labelZh": "128美元",
-            "probability": 0.55,
-            "change24h": 14
-          },
-          {
-            "id": "pm:7913144",
-            "label": "↑ $129",
-            "labelZh": "$129",
-            "probability": 0.27,
-            "change24h": -1
-          },
-          {
-            "id": "pm:8014037",
-            "label": "↓ $125",
-            "labelZh": "125美元",
-            "probability": 0.135,
-            "change24h": null
-          },
-          {
-            "id": "pm:8014038",
-            "label": "↓ $124",
-            "labelZh": "124",
-            "probability": 0.085,
-            "change24h": null
-          },
-          {
-            "id": "pm:7913143",
-            "label": "↑ $130",
-            "labelZh": "$130",
-            "probability": 0.055,
-            "change24h": -16
-          },
-          {
-            "id": "pm:7913150",
-            "label": "↓ $123",
-            "labelZh": "123",
-            "probability": 0.051,
-            "change24h": -32.4
-          }
-        ],
-        "rest": {
-          "probability": 0.213,
-          "count": 7
         }
       },
       {
@@ -1157,7 +1095,7 @@
         "category": "macro",
         "partition": false,
         "endDate": 1830315540000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 3,
         "outcomes": [
           {
@@ -1165,7 +1103,7 @@
             "label": "December 31, 2027",
             "labelZh": "2027年12月31日",
             "probability": 0.575,
-            "change24h": 5.5
+            "change24h": 5
           },
           {
             "id": "pm:7725732",
@@ -1194,7 +1132,7 @@
         "category": "macro",
         "partition": true,
         "endDate": 1800316800000,
-        "updatedAt": 1798123575055,
+        "updatedAt": 1798125495853,
         "outcomeCount": 6,
         "outcomes": [
           {
@@ -1222,15 +1160,15 @@
             "id": "pm:7911556",
             "label": "4.9%",
             "labelZh": null,
-            "probability": 0.034,
-            "change24h": -12.6
+            "probability": 0.033,
+            "change24h": -12.7
           },
           {
             "id": "pm:7911552",
             "label": "≤4.5%",
             "labelZh": "4, 5%",
-            "probability": 0.033,
-            "change24h": -1.2
+            "probability": 0.031,
+            "change24h": -1.4
           },
           {
             "id": "pm:7911557",
@@ -1246,34 +1184,127 @@
         }
       },
       {
-        "id": "ev:48802",
-        "title": "US recession by end of 2026?",
-        "titleZh": "美国经济将在2026年底陷入衰退？",
-        "category": "macro",
-        "partition": false,
-        "endDate": 1798675200000,
-        "updatedAt": 1798123458991,
-        "outcomeCount": 1,
+        "id": "ev:1542490",
+        "title": "How many Fed rate cuts in 2027?",
+        "titleZh": "2027 年美联储将降息多少次？",
+        "category": "central_bank",
+        "partition": true,
+        "endDate": 1830315540000,
+        "updatedAt": 1798125495853,
+        "outcomeCount": 13,
         "outcomes": [
           {
-            "id": "pm:609655",
-            "label": "Yes",
-            "labelZh": "是",
+            "id": "pm:7737767",
+            "label": "0",
+            "labelZh": null,
+            "probability": 0.525,
+            "change24h": -3.5
+          },
+          {
+            "id": "pm:7737768",
+            "label": "1",
+            "labelZh": "第一章",
+            "probability": 0.205,
+            "change24h": null
+          },
+          {
+            "id": "pm:7737769",
+            "label": "2",
+            "labelZh": null,
+            "probability": 0.143,
+            "change24h": 0.9
+          },
+          {
+            "id": "pm:7737770",
+            "label": "3",
+            "labelZh": null,
+            "probability": 0.06,
+            "change24h": 0.5
+          },
+          {
+            "id": "pm:7737779",
+            "label": "12+",
+            "labelZh": null,
+            "probability": 0.01,
+            "change24h": null
+          },
+          {
+            "id": "pm:7737771",
+            "label": "4",
+            "labelZh": null,
             "probability": 0.006,
-            "change24h": -0.5
+            "change24h": -2.1
           }
         ],
         "rest": {
-          "probability": 0,
-          "count": 0
+          "probability": 0.027,
+          "count": 7
+        }
+      },
+      {
+        "id": "ev:1584210",
+        "title": "What will South Korea ETF (EWY) hit Week of December 21 2026?",
+        "titleZh": "2026 年 12 月 21 日当周，韩国 ETF (EWY) 将达到什么水平？",
+        "category": "geopolitics",
+        "partition": false,
+        "endDate": 1798135200000,
+        "updatedAt": 1798125495853,
+        "outcomeCount": 13,
+        "outcomes": [
+          {
+            "id": "pm:7913145",
+            "label": "↑ $128",
+            "labelZh": "128美元",
+            "probability": 0.675,
+            "change24h": 34
+          },
+          {
+            "id": "pm:7913144",
+            "label": "↑ $129",
+            "labelZh": "$129",
+            "probability": 0.185,
+            "change24h": -3.5
+          },
+          {
+            "id": "pm:8014037",
+            "label": "↓ $125",
+            "labelZh": "125美元",
+            "probability": 0.08,
+            "change24h": null
+          },
+          {
+            "id": "pm:8014038",
+            "label": "↓ $124",
+            "labelZh": "124",
+            "probability": 0.055,
+            "change24h": null
+          },
+          {
+            "id": "pm:7913150",
+            "label": "↓ $123",
+            "labelZh": "123",
+            "probability": 0.051,
+            "change24h": -34.4
+          },
+          {
+            "id": "pm:7913151",
+            "label": "↓ $122",
+            "labelZh": "122",
+            "probability": 0.05,
+            "change24h": -22
+          }
+        ],
+        "rest": {
+          "probability": 0.242,
+          "count": 7
         }
       }
     ]
   },
   "meta": {
     "dataset": "prediction.markets",
-    "asof": "2026-12-24T14:50:02.725Z",
-    "generatedAt": "2026-12-24T14:50:14.641Z",
+    "asof": "2026-12-24T15:23:34.383Z",
+    "generatedAt": "2026-12-24T15:23:35.143Z",
     "source": "公开预测市场概率聚合（只读；不含平台标识与链接）",
     "stale": false,
     "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
