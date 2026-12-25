@@ -33,12 +33,13 @@
 
 /* ---------- 顶栏骨架（实底哑光盘面条，0 模糊 0 气泡） ---------- */
 .topbar {
-  gap: var(--sp-16);
+  gap: var(--sp-8);
   justify-content: flex-start;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-.theme-btn {
+.theme-btn,
+.refresh-btn {
   width: 28px;
   min-width: 28px;
   height: 28px;
@@ -48,6 +49,14 @@
   justify-content: center;
   font-size: var(--fs-13);
   line-height: 1;
+}
+.refresh-btn.is-busy {
+  opacity: 0.65;
+  transform: rotate(360deg);
+  transition: transform 0.6s linear, opacity var(--dur-1) var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .refresh-btn.is-busy { transform: none; transition: none; }
 }
 
 .logo { position: relative; }
@@ -106,10 +115,10 @@
      ≤640 横滚分支改 auto 列按内容排，390px 撑爆问题由横滚+mask 承担。 */
   grid-template-columns: repeat(var(--nav-n, 6), minmax(auto, 1fr));
   align-items: stretch;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   min-width: 0;
   height: 100%;
-  margin: 0 var(--sp-8);
+  margin: 0 var(--sp-4);
   padding: 0;
   background: transparent;
   border: 0;
@@ -123,7 +132,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 var(--sp-16);
+  padding: 0 var(--sp-12);
   border-radius: 0;
   font-size: var(--fs-12);
   font-weight: 500;
@@ -243,11 +252,15 @@
 
 /* 顶栏搜索：内凹硬边黑槽（interface-design: inputs slightly darker than surroundings） */
 .topbar .search-input {
-  width: 172px; height: 28px;
+  width: 148px; height: 28px;
   padding: 0 var(--sp-8) 0 var(--sp-24);
   background: var(--bg-sunken);
   border-color: var(--border-soft);
   border-radius: var(--r-sm);
+}
+@media (max-width: 1280px) {
+  .topbar .cmd-btn-label { display: none; }
+  .topbar .search-input { width: 120px; }
 }
 .topbar .search-input:hover { border-color: var(--border-hover); }
 .topbar .search-icon { left: var(--sp-8); }

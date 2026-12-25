@@ -25,7 +25,10 @@ function fetchJSONP(url, cbParam = 'cb', timeout = 8000) {
   });
 }
 
-// 通用请求：直连 → window.PROXY 代理（重试一次）
+// 需要经本地 /proxy 网关优先转发的主机（补 Referer、走系统代理或服务端防封熔断）
+const PROXY_FIRST_RE = /^https?:\/\/(hq\.sinajs\.cn|vip\.stock\.finance\.sina\.com\.cn|www\.okx\.com|aws\.okx\.com|www\.deribit\.com|api\.coinpaprika\.com|api\.coingecko\.com|push2delay\.eastmoney\.com|push2\.eastmoney\.com|push2his\.eastmoney\.com)\//i;
+
+// 通用请求：直连 → window.PROXY 代理（本地/桌面 /proxy 环境下对特定主机优先走代理，避免 403/CORS/WAF 报错）
 async function request(url, { gbk = false, timeout = 10000 } = {}) {
   const tryFetch = async (u) => {
     const ctl = new AbortController();
@@ -41,6 +44,15 @@ async function request(url, { gbk = false, timeout = 10000 } = {}) {
       return await res.json();
     } finally { clearTimeout(timer); }
   };
+  const preferLocalProxy = window.PROXY === '/proxy' && PROXY_FIRST_RE.test(String(url || ''));
+  if (preferLocalProxy) {
+    try { return await tryFetch(window.PROXY + '?url=' + encodeURIComponent(url)); }
+    catch (e) {
+      // 服务端明确返回熔断(503)或拒绝(403)时不再直连撞 WAF
+      if (/HTTP (403|503)/.test(String(e && e.message || ''))) throw e;
+      return tryFetch(url);
+    }
+  }
   try { return await tryFetch(url); }
   catch (e) {
     if (!window.PROXY) throw e;

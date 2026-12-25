@@ -34,8 +34,8 @@
   } catch (e) { /* 隐私模式保持静态值 */ }
 })();
 </script>
-<link rel="stylesheet" href="css/bundle.css?v=20261220b">
-<link rel="stylesheet" href="css/desktop.css?v=20261220b">
+<link rel="stylesheet" href="css/bundle.css?v=20261225a">
+<link rel="stylesheet" href="css/desktop.css?v=20261225a">
 </head>
 <body>
 <div class="dt-app">
@@ -56,6 +56,7 @@
       <ul id="dtSearchList" class="dt-search-list" role="listbox" aria-label="搜索结果" hidden></ul>
     </div>
     <div class="dt-actions">
+      <button id="dtRefresh" class="dt-btn" type="button" title="立即刷新全部面板">刷新</button>
       <button id="dtInstall" class="dt-btn" type="button" hidden>安装应用</button>
       <button id="dtTheme" type="button" class="dt-btn" aria-label="切换深浅模式">日光</button>
       <a class="dt-btn dt-btn-link" href="./index.html">返回完整版</a>
@@ -84,10 +85,15 @@
     <div class="dt-center">
       <section class="dt-panel dt-kline" aria-label="K线详情">
         <div class="dt-panel-head">
-          <h2 id="dtKlineTitle">K线</h2>
+          <div class="dt-kline-head-left">
+            <h2 id="dtKlineTitle">K线</h2>
+            <button id="dtKlineStar" class="dt-star" type="button" aria-label="加入或取消自选" hidden>☆</button>
+          </div>
           <div class="dt-seg" role="group" aria-label="K线周期">
+            <button type="button" class="dt-seg-btn" data-period="min">分时</button>
             <button type="button" class="dt-seg-btn on" data-period="day">日</button>
             <button type="button" class="dt-seg-btn" data-period="week">周</button>
+            <button type="button" class="dt-seg-btn" data-period="month">月</button>
           </div>
         </div>
         <div id="dtKlineHost" class="dt-kline-host">
@@ -130,10 +136,10 @@
 </div>
 
 <script src="core/vendor/lightweight-charts.standalone.production.js?v=4.2.3" defer></script>
-<script src="js/bundle.js?v=20261220b" defer></script>
+<script src="js/bundle.js?v=20261225a" defer></script>
 <!-- NewsSource 在懒加载包里，桌面版不载懒加载包，单独挂这一个源模块（window.U 依赖 → 必须在 bundle.js 之后） -->
-<script src="js/sources/news.js?v=20261220b" defer></script>
-<script src="js/desktop.js?v=20261220b" defer></script>
+<script src="js/sources/news.js?v=20261225a" defer></script>
+<script src="js/desktop.js?v=20261225a" defer></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
 </body>
 </html>

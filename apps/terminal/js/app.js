@@ -172,7 +172,7 @@
     'searchInput', 'searchResults', 'settingsBtn', 'settingsModal', 'settingsClose',
     'segUpdown', 'segRefresh', 'segTheme', 'swDegraded', 'swAcademy', 'academyLink', 'sourceStatus', 'updatedLine', 'tabCfg',
     // UI v2 外壳：一级栏 + 滑动指示器 + 二级条宿主 + 顶栏实时状态 + 命令面板入口 + 主题直切 + 一键还原
-    'primaryNav', 'navInk', 'subbar', 'liveLabel', 'cmdOpen', 'themeToggle', 'settingsReset',
+    'primaryNav', 'navInk', 'subbar', 'liveLabel', 'manualRefresh', 'syncSnapshotsBtn', 'syncSnapshotsStatus', 'cmdOpen', 'themeToggle', 'settingsReset',
     'detailName', 'detailCode', 'detailPrice', 'detailChg', 'detailStar', 'detailStats', 'detailGloss',
     'detailBack', 'klineChart', 'chartBox', 'detailInsight', 'maToggle', 'intradaySeg',
     'maMenu', 'maLinesBox', 'maPaneBox', 'maAdd', 'maReset', 'drawHide',
@@ -478,19 +478,37 @@
   async function fetchEmGroups() {
     let fresh = 0;
     const list = await window.EastmoneySource.getQuotes(EM_SECIDS);
-    if (list.length) fresh += mergeQuotes(list, { via: 'primary' });
-    else {
-      // 备源：新浪（需代理）。新浪的 symbol 空间（fx_susdcny/hf_GC…）与 EM 卡片完全不同，
-      // 必须重映射到统一 symbol，否则会生成内容重复的"孤儿卡"且 EM 卡片永远只能靠缓存
-      const sina = await window.SinaSource.getQuotes(['fx_susdcny', 'fx_seurusd', 'fx_sgbpusd', 'hf_GC', 'hf_CL', 'hf_SI']);
-      const SINA_TO_EM = {
-        fx_susdcny: 'EM:133.USDCNH', fx_seurusd: 'EM:119.EURUSD', fx_sgbpusd: 'EM:119.GBPUSD',
-        hf_GC: 'EM:101.GC00Y', hf_CL: 'EM:102.CL00Y', hf_SI: 'EM:101.SI00Y',
-      };
-      const remapped = sina
-        .map(q => SINA_TO_EM[q.symbol] ? Object.assign({}, q, { symbol: SINA_TO_EM[q.symbol] }) : null)
-        .filter(Boolean);
-      if (remapped.length) fresh += mergeQuotes(remapped, { via: 'backup' });
+    const have = new Set();
+    if (list.length) {
+      fresh += mergeQuotes(list, { via: 'primary' });
+      list.forEach(q => { if (q && q.symbol) have.add(q.symbol); });
+    }
+    const needSina = [
+      ['fx_susdcnh', 'EM:133.USDCNH'], ['fx_seurusd', 'EM:119.EURUSD'], ['fx_sgbpusd', 'EM:119.GBPUSD'],
+      ['fx_susdjpy', 'EM:119.USDJPY'], ['fx_susdhkd', 'EM:119.USDHKD'], ['DINIW', 'EM:100.UDI'],
+      ['hf_GC', 'EM:101.GC00Y'], ['hf_SI', 'EM:101.SI00Y'], ['hf_HG', 'EM:101.HG00Y'],
+      ['hf_CL', 'EM:102.CL00Y'], ['hf_NG', 'EM:102.NG00Y'], ['hf_C', 'EM:103.ZC00Y'],
+    ].filter(([, emSym]) => !have.has(emSym));
+    const macroWant = window.EM_UNIVERSE.filter(x => x.group === 'macro' && !have.has(x.symbol));
+    const jobs = [];
+    if (needSina.length && window.SinaSource) {
+      const sinaMap = Object.fromEntries(needSina);
+      jobs.push(window.SinaSource.getQuotes(needSina.map(p => p[0])).then(sina => {
+        const remapped = sina
+          .map(q => sinaMap[q.symbol] ? Object.assign({}, q, { symbol: sinaMap[q.symbol], secid: sinaMap[q.symbol].slice(3) }) : null)
+          .filter(Boolean);
+        return remapped.length ? mergeQuotes(remapped, { via: 'backup' }) : 0;
+      }).catch(() => 0));
+    }
+    if (macroWant.length && window.EastmoneySource && window.EastmoneySource.getTreasuryYields) {
+      jobs.push(window.EastmoneySource.getTreasuryYields().then(rows => {
+        const need = rows.filter(q => q && !have.has(q.symbol));
+        return need.length ? mergeQuotes(need, { via: 'backup' }) : 0;
+      }).catch(() => 0));
+    }
+    if (jobs.length) {
+      const extras = await Promise.all(jobs);
+      fresh += extras.reduce((a, b) => a + (b || 0), 0);
     }
     fillFromCache(window.EM_UNIVERSE.map(x => x.symbol));
     return fresh;
@@ -699,7 +717,7 @@
        上证/纳指/标普/恒指已经在 hero 大卡里，其余 6 个市场在下面的裸排条里，
        再来一张 9 行的表就是把同一批数字讲第三遍（用户原话「该删的删」）。
        分市场 tab（A股/港股/美股/宏观/加密）的表照旧，那里它是唯一的列表。 */
-    if (state.tab === 'all') {
+    if (state.tab === 'all' || state.tab === 'fxmacro') {
       el.cardWall.innerHTML = '';
       el.cardWall.hidden = true;
       // data-zone 必须同步摘掉：分区判定只看 [data-zone] 节点的 hidden。
@@ -4027,6 +4045,16 @@
     try { qs = await window.EastmoneySource.getQuotes(GLOBAL_IDX.map(x => x.secid)) || []; }
     catch (e) { qs = []; }
     finally { state.globeLoading = false; }
+    if (!qs.length && window.SinaSource) {
+      const SINA_TO_GL = {
+        int_nikkei: '100.N225', znb_DAX: '100.GDAXI', znb_UKX: '100.FTSE',
+        znb_CAC: '100.FCHI', znb_KOSPI: '100.KS11', znb_SENSEX: '100.SENSEX',
+      };
+      try {
+        const sList = await window.SinaSource.getQuotes(Object.keys(SINA_TO_GL));
+        qs = sList.map(q => SINA_TO_GL[q.symbol] ? Object.assign({}, q, { secid: SINA_TO_GL[q.symbol], symbol: 'EM:' + SINA_TO_GL[q.symbol] }) : null).filter(Boolean);
+      } catch { /* 保持空走降级 */ }
+    }
     if (qs.length) {
       qs.forEach(function (q) { if (q && q.secid) Cache.set('gq:' + q.secid, q); });
       state.globeQuotes = new Map(qs.map(q => [q.secid, q]));
@@ -5329,11 +5357,16 @@
 
   async function loadBoards() {
     const gen = ++state.boardGen;
-    const list = await window.EastmoneySource.getBoardRank('concept', 24);
+    let list = await window.EastmoneySource.getBoardRank('concept', 24);
+    let via = list.length ? 'em' : null;
+    if (!list.length && window.SinaSource && typeof window.SinaSource.getBoardRank === 'function') {
+      list = await window.SinaSource.getBoardRank('concept', 24);
+      via = list.length ? 'sina' : null;
+    }
     if (gen !== state.boardGen) return;
     state.boardItems = list;
     state.boardLoadedAt = Date.now();
-    state.boardVia = list.length ? 'em' : null;
+    state.boardVia = via;
     renderBoards();
   }
 
@@ -5342,10 +5375,10 @@
     if (!state.boardItems.length) {
       // 降级：榜单拿不到时只藏这一小块，产业链表照常工作，绝不弹错误
       el.boardStrip.innerHTML = '<span class="board-empty">热门概念暂不可用，稍后自动重试</span>';
-      el.boardVia.textContent = '';
+      if (el.boardVia) el.boardVia.textContent = '';
       return;
     }
-    el.boardVia.textContent = '东财概念榜 · ' + fmtTime(state.boardLoadedAt);
+    if (el.boardVia) el.boardVia.textContent = (state.boardVia === 'sina' ? '新浪概念榜 · ' : '东财概念榜 · ') + fmtTime(state.boardLoadedAt);
     el.boardStrip.innerHTML = state.boardItems.map((b, i) => {
       const chainId = matchChain(b.name);
       const chainName = chainId ? (window.INDUSTRY_CHAINS.find(c => c.id === chainId) || {}).name : null;
@@ -5390,7 +5423,11 @@
     // 未命中人工链：成分股抽屉兜底（榜单层是全网 500+ 概念，图谱层只人工维护了 10 条）
     el.boardDrawer.hidden = false;
     el.boardDrawer.innerHTML = '<div class="sk sk-row"></div>';
-    const stocks = await window.EastmoneySource.getBoardStocks(bk, 12);
+    const stocks = /^BK\d{4,6}$/.test(String(bk || ''))
+      ? await window.EastmoneySource.getBoardStocks(bk, 12)
+      : (window.SinaSource && typeof window.SinaSource.getBoardStocks === 'function'
+        ? await window.SinaSource.getBoardStocks(bk, 12)
+        : []);
     if (state.boardOpenBk !== bk) return;   // 等待期间用户点了别的板块
     if (!stocks.length) {
       el.boardDrawer.innerHTML = '<span class="board-empty">成分股列表暂不可用</span>';
@@ -6627,8 +6664,10 @@
     document.body.dataset.updown = s.updown === 'green' ? 'green' : 'red';
     syncSegPressed(el.segUpdown, b => b.dataset.updown === s.updown);
     syncSegPressed(el.segRefresh, b => +b.dataset.refresh === s.refresh);
-    el.swDegraded.classList.toggle('on', !!s.showDegraded);
-    el.swDegraded.setAttribute('aria-checked', String(!!s.showDegraded));
+    if (el.swDegraded) {
+      el.swDegraded.classList.toggle('on', !!s.showDegraded);
+      el.swDegraded.setAttribute('aria-checked', String(!!s.showDegraded));
+    }
     // 科普入口（白话金融）：设置里可关——关掉后浮层、顶栏链接、详情页链接一起消失
     if (window.AcademyGate) window.AcademyGate.apply(s.academy !== false);
     applyTheme(s.theme);
@@ -7021,7 +7060,7 @@
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
+    if (!document.hidden && el.cardWall) {
       // 回到前台立刻补一次（fetchAllQuotes 有 in-flight 去重，与调度器重叠也只跑一轮）
       quotesTick();
     }
@@ -7133,11 +7172,13 @@
     state.degraded.forEach((v) => { if (v === 'stale') staleCount++; });
     const quoteAt = latestQuoteAt();
     const fetchAt = state.lastUpdate;
-    el.updatedLine.textContent = '行情 ' + (quoteAt ? fmtNewsTime(quoteAt) : '--') +
-      ' · 抓取 ' + (fetchAt ? fmtTime(fetchAt) : '--') +
-      (degCount ? ` · ${degCount} 个标的使用备源/缓存` : '') +
-      (staleCount ? ` · ${staleCount} 个标的是上一轮的值` : '');
-    el.marketSub.textContent = marketSubFor(state.tab);
+    if (el.updatedLine) {
+      el.updatedLine.textContent = '行情 ' + (quoteAt ? fmtNewsTime(quoteAt) : '--') +
+        ' · 抓取 ' + (fetchAt ? fmtTime(fetchAt) : '--') +
+        (degCount ? ` · ${degCount} 个标的使用备源/缓存` : '') +
+        (staleCount ? ` · ${staleCount} 个标的是上一轮的值` : '');
+    }
+    if (el.marketSub) el.marketSub.textContent = marketSubFor(state.tab);
   }
 
   function renderSelfTest() {
@@ -8504,8 +8545,82 @@
     }, 2500);
   }
 
+  async function manualRefreshAll() {
+    const btn = el.manualRefresh;
+    if (btn) btn.classList.add('is-busy');
+    try {
+      if (window.EastmoneySource && typeof window.EastmoneySource.resetCircuit === 'function') {
+        window.EastmoneySource.resetCircuit();
+      }
+      if (window.PROXY === '/proxy') {
+        await fetch('/_desktop/clear-cache', { method: 'POST' }).catch(() => {});
+      }
+      const jobs = [quotesTick(), loadGlobe()];
+      if (state.view === 'chain') jobs.push(loadChainQuotes().then(renderChains), loadBoards());
+      if (state.tab === 'fxmacro') jobs.push(loadMacro());
+      if (state.view === 'option' && OPTIONS_ON) jobs.push(loadOptionChain());
+      if (state.view === 'events') {
+        if (state.eventsSub === 'news') jobs.push(loadNews());
+        else if (state.eventsSub === 'pm') jobs.push(loadPmMarkets());
+        else jobs.push(loadEvents());
+      }
+      if (state.view === 'market' && state.tab === 'cn') jobs.push(loadHeatCN().then(() => { drawHeat(); return loadMood(); }), loadLhb());
+      if (state.view === 'market' && state.tab === 'hk') jobs.push(loadSouthbound().then(renderSouthbound));
+      if (state.view === 'ussig') window.Bus.emit('ussig:reload');
+      if (state.view === 'detail' && state.detail) jobs.push(refreshDetailQuote(), loadDetailChart());
+      await Promise.allSettled(jobs);
+      renderStatus();
+    } finally {
+      if (btn) btn.classList.remove('is-busy');
+    }
+  }
+
+  async function syncDesktopSnapshots() {
+    const btn = el.syncSnapshotsBtn;
+    const st = el.syncSnapshotsStatus;
+    if (!btn) return;
+    btn.disabled = true;
+    if (st) st.textContent = '同步中…';
+    try {
+      const r = await fetch('/_desktop/refresh-snapshots', { method: 'POST' });
+      const j = await r.json();
+      const list = (j && j.results) || [];
+      const okN = list.filter(x => x.ok).length;
+      if (st) st.textContent = okN ? `已同步 ${okN}/${list.length} 份快照` : '同步失败（请检查网络/代理）';
+      if (okN) {
+        state.usSigMap = null;
+        usSigInflight = null;
+        ensureUsSigMap().catch(() => {});
+        window.Bus.emit('ussig:reload');
+        if (state.view === 'events') loadEvents().catch(() => {});
+      }
+    } catch {
+      if (st) st.textContent = '当前环境不支持本地快照同步';
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   async function init() {
+    // 桌面版（desktop.html）复用 bundle.js 的全局数据/图表内核，但不含完整站 DOM：直接早退避免报错
+    if (!document.getElementById('cardWall') || !document.getElementById('tabs')) return;
     DOM_IDS.forEach(id => { el[id] = $(id); });
+    if (el.manualRefresh) el.manualRefresh.addEventListener('click', manualRefreshAll);
+    window.addEventListener('ofl:refresh', manualRefreshAll);
+    // 本地/桌面代理模式下启用「刷新数据快照」行；纯静态托管自动隐藏
+    if (el.syncSnapshotsBtn) {
+      const row = el.syncSnapshotsBtn.closest('.setting-row');
+      if (window.PROXY === '/proxy') {
+        if (row) row.hidden = false;
+        el.syncSnapshotsBtn.addEventListener('click', syncDesktopSnapshots);
+      } else if (row) {
+        row.hidden = true;
+      }
+    }
+    if (window.OpenFinDesktop && window.OpenFinDesktop.isDesktop) {
+      const dtLink = document.querySelector('a.topbar-link[href="desktop.html"]');
+      if (dtLink) { dtLink.textContent = '多栏看盘'; dtLink.title = '切换到多栏看盘工作台（Ctrl+Shift+2）'; }
+    }
     // Wave 1：老数据迁移先行——us-signals 早期写入的裸 AAPL 自选在这里统一成
     // usAAPL（幂等去重）。必须赶在任何 watchlist 读取/渲染之前。
     try {

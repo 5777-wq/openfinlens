@@ -16,6 +16,7 @@ const offlineOnly = process.argv.includes('--offline');
 const groups = [
   { file: 'bundle.test.mjs', net: false }, // 发布卫生：打包产物新鲜度/入口唯一/懒加载守卫/首屏体积红线
   { file: 'desktop.test.mjs', net: false }, // 桌面版契约：入口白名单/版本戳/独立登记/互链/合规词扫描
+  { file: 'desktop-app.test.mjs', net: false }, // Electron 桌面版与本地代理/多源兜底专项（纯离线）
   { file: 'wave1.test.mjs', net: false },   // 融合 Wave 1：规范化/迁移/信号卡/hash/Vegas 接线/主题同步
   { file: 'ussig-workbench.test.mjs', net: false }, // Sprint2-S1 信号工作台：雷达带/温度条/Vegas 矩阵/摘要与 CSV
   { file: 'sprint2-detail.test.mjs', net: false },  // Sprint2-S2 详情三合一：产业链/百科匹配/加入对比/健康浮层/港股扩容

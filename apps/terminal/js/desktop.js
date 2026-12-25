@@ -39,42 +39,49 @@
     else fn();
   }
 
-  /* ---------- 统一轮询调度：页面不可见即停，回到前台立即补一轮 ---------- */
+  /* ---------- 统一轮询调度（setTimeout 链）：页面不可见即停，回到前台立即补一轮 ---------- */
   var Sched = {
     jobs: [],
-    add: function (ms, fn) { this.jobs.push({ ms: ms, fn: fn, last: 0 }); },
-    kick: function () {
+    timer: null,
+    add: function (ms, fn) { this.jobs.push({ ms: ms, fn: fn, last: Date.now() }); },
+    kick: function (force) {
       var now = Date.now();
       this.jobs.forEach(function (j) {
-        if (now - j.last >= j.ms) { j.last = now; try { j.fn(); } catch (e) { /* 单轮失败不拖垮调度 */ } }
+        if (force || now - j.last >= j.ms) {
+          j.last = now;
+          try { j.fn(); } catch (e) { /* 单轮失败不拖垮调度 */ }
+        }
       });
+    },
+    tick: function () {
+      var self = this;
+      if (!document.hidden) self.kick(false);
+      self.timer = setTimeout(function () { self.tick(); }, 15000);
     },
     start: function () {
       var self = this;
       document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) self.kick();
+        if (!document.hidden) self.kick(false);
       });
-      this.kick();
-      setInterval(function () { if (!document.hidden) self.kick(); }, 15000);
+      clearTimeout(self.timer);
+      self.timer = setTimeout(function () { self.tick(); }, 15000);
     },
   };
 
-  /* ---------- 主题（与 index.html 同一份 Store.settings 存量） ---------- */
+  /* ---------- 主题（与 index.html 同一份 Store.settings 存量，默认 nexus） ---------- */
   var Theme = {
-    label: { nexus: '深空', daylight: '日光' },
-    meta: { daylight: '#ffffff' },
-    /* 状态栏色（meta theme-color）：nexus 不再写死旧蓝黑 #0b0e14——
-       运行时读 style.css 的 --bg（nexus 实际值 #000000，见 style.css :root 底色五层），
-       读不到（异常/未就绪）兜底 '#000000'。换肤改令牌时状态栏自动跟随，不再漂移。 */
+    label: { nexus: '日光', daylight: '深空' },
+    meta: { daylight: '#F4F4F2', nexus: '#0D0D0D' },
+    /* 状态栏色（meta theme-color）：运行时读 style.css 的 --bg，读不到兜底 '#0D0D0D' */
     metaOf: function (t) {
       if (t !== 'nexus') return this.meta.daylight;
       try {
         var v = getComputedStyle(document.body).getPropertyValue('--bg').trim();
-        return v || '#000000';
-      } catch (e) { return '#000000'; }
+        return v || this.meta.nexus;
+      } catch (e) { return this.meta.nexus; }
     },
     apply: function (t, rerender) {
-      if (t !== 'nexus' && t !== 'daylight') t = 'daylight';
+      if (t !== 'nexus' && t !== 'daylight') t = 'nexus';
       document.documentElement.dataset.theme = t;
       var m = document.querySelector('meta[name="theme-color"]');
       if (m) m.content = this.metaOf(t);
@@ -83,10 +90,13 @@
       if (rerender && Charts && typeof Charts.retheme === 'function' && Kline.chart) {
         try { Charts.retheme(Kline.chart); } catch (e) { /* 图表未就绪时忽略 */ }
       }
+      if (window.OpenFinDesktop && typeof window.OpenFinDesktop.setTheme === 'function') {
+        try { window.OpenFinDesktop.setTheme(t); } catch (e) { /* 忽略 */ }
+      }
     },
     init: function () {
       var self = this;
-      var cur = (Store && Store.settings && Store.settings.get().theme) || 'daylight';
+      var cur = (Store && Store.settings && Store.settings.get().theme) || 'nexus';
       this.apply(cur, false);
       var btn = $('dtTheme');
       if (btn) btn.addEventListener('click', function () {
@@ -117,20 +127,68 @@
       { type: 'ma', n: 20, on: true },
       { type: 'ema', n: 26, on: true },
     ],
-    /* 路由：tc=腾讯符号（sh600519/usAAPL/hk00700）；em=东财 secid（100.N225/105.AAPL）；
-       crypto=币安符号（BTCUSDT）。与移动端 openDetail 的分源口径一致（K线主源腾讯，
-       东财 push2his 兜底；加密走币安）。 */
-    fetchKlines: function (t, period) {
-      if (t.kind === 'crypto') {
-        return BIN.getKline(t.symbol, period === 'week' ? '1w' : '1d', 320);
-      }
+    /* secid → 腾讯 symbol（搜出来的标的东财 K 线失败时回退腾讯） */
+    tcOfSecid: function (secid) {
+      var p = String(secid || '').split('.');
+      if (p.length !== 2) return null;
+      var m = p[0], code = p[1];
+      if (m === '1') return 'sh' + code;
+      if (m === '0') return (/^(92|8|4)/.test(code) ? 'bj' : 'sz') + code;
+      if (m === '116') return 'hk' + code;
+      if (m === '105' || m === '106' || m === '107') return 'us' + code;
+      return null;
+    },
+    watchSymbolOf: function (t) {
+      if (!t) return '';
+      if (t.kind === 'crypto') return String(t.symbol || '').toUpperCase();
       if (t.kind === 'em' && t.secid) {
-        return EM.getKline(t.secid, period === 'week' ? 102 : 101).catch(function () { return []; });
+        return this.tcOfSecid(t.secid) || ('EM:' + t.secid);
+      }
+      return String(t.symbol || '');
+    },
+    syncStar: function () {
+      var btn = $('dtKlineStar');
+      if (!btn) return;
+      var sym = this.watchSymbolOf(this.target);
+      if (!sym) { btn.hidden = true; return; }
+      var on = false;
+      try { on = !!(Store && Store.watchlist && Store.watchlist.has(sym)); } catch (e) { /* 忽略 */ }
+      btn.hidden = false;
+      btn.classList.toggle('on', on);
+      btn.textContent = on ? '★' : '☆';
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', (on ? '取消自选 ' : '加入自选 ') + (this.target.name || sym));
+    },
+    /* 路由：tc=腾讯符号（sh600519/usAAPL/hk00700）；em=东财 secid（100.N225/105.AAPL）；
+       crypto=币安符号（BTCUSDT）。支持 min / day / week / month 四周期及多源兜底。 */
+    fetchKlines: function (t, period) {
+      var self = this;
+      if (t.kind === 'crypto') {
+        var iv = period === 'min' ? '5m' : period === 'week' ? '1w' : period === 'month' ? '1M' : '1d';
+        return BIN.getKline(t.symbol, iv, 320);
+      }
+      if (period === 'min') {
+        var tcSym = t.kind === 'em' ? this.tcOfSecid(t.secid) : t.symbol;
+        if (tcSym && TC && TC.getMinute) return TC.getMinute(tcSym).catch(function () { return []; });
+        return Promise.resolve([]);
+      }
+      var klt = period === 'week' ? 102 : period === 'month' ? 103 : 101;
+      if (t.kind === 'em' && t.secid) {
+        return EM.getKline(t.secid, klt).then(function (rows) {
+          if (rows && rows.length) return rows;
+          var fallbackSym = self.tcOfSecid(t.secid);
+          if (fallbackSym && TC && TC.getKline) return TC.getKline(fallbackSym, period).catch(function () { return []; });
+          return [];
+        }).catch(function () {
+          var fallbackSym = self.tcOfSecid(t.secid);
+          if (fallbackSym && TC && TC.getKline) return TC.getKline(fallbackSym, period).catch(function () { return []; });
+          return [];
+        });
       }
       if (t.symbol) {
         return TC.getKline(t.symbol, period).then(function (d) {
           if (d && d.length) return d;
-          if (t.secid) return EM.getKline(t.secid, period === 'week' ? 102 : 101).catch(function () { return []; });
+          if (t.secid) return EM.getKline(t.secid, klt).catch(function () { return []; });
           return [];
         });
       }
@@ -139,23 +197,23 @@
     show: function (t) {
       if (!Charts) return;
       this.target = t;
+      this.syncStar();
       var gen = ++this.gen;
       var host = $('dtKlineHost');
       var title = $('dtKlineTitle');
       if (title) title.textContent = (t.name || t.symbol) + (t.code && t.code !== t.symbol ? ' · ' + t.code : '');
       if (!host) return;
       var self = this;
-      // Wave 1 泄漏修复：换标的/换周期先销毁旧实例再拉数据（请求在途时旧图仍可看，
-      // 数据回来才换新图——销毁放在数据到达后的重建前，两分支全覆盖）
+      var pLabel = { min: '分时', day: '日', week: '周', month: '月' }[self.period] || '日';
       this.fetchKlines(t, this.period).then(function (rows) {
-        if (gen !== self.gen) return;   // 快速切换时丢弃慢响应
+        if (gen !== self.gen) return;
         if (!rows || !rows.length) {
-          self.destroyChart();          // 空态也清实例：监听不残留
+          self.destroyChart();
           host.innerHTML = '<div class="dt-empty">该周期暂无数据（' + esc(t.name || t.symbol) + '）</div>';
           host.classList.remove('is-on');
           return;
         }
-        self.destroyChart();            // 重建前必清旧实例（窗口/document/RO 监听随旧实例销毁）
+        self.destroyChart();
         host.innerHTML = '';
         host.classList.add('is-on');
         var h = Charts.createKline(host);
@@ -164,9 +222,13 @@
           return;
         }
         self.chart = h;
-        if (h.setInfo) h.setInfo({ code: t.code || t.symbol || '', period: self.period === 'week' ? '周' : '日' });
-        if (h.setPanes) h.setPanes([{ key: 'vol', params: {} }]);
-        if (h.setMAVisible) h.setMAVisible(self.MA_LINES);
+        if (h.setInfo) h.setInfo({ code: t.code || t.symbol || '', period: pLabel });
+        if (self.period === 'min' && h.setMode) {
+          h.setMode('line');
+        } else {
+          if (h.setPanes) h.setPanes([{ key: 'vol', params: {} }]);
+          if (h.setMAVisible) h.setMAVisible(self.MA_LINES);
+        }
         h.setData(rows);
         self.syncWatchActive();
       }).catch(function () {
@@ -175,7 +237,7 @@
       });
     },
     setPeriod: function (p) {
-      this.period = p === 'week' ? 'week' : 'day';
+      this.period = (p === 'min' || p === 'week' || p === 'month') ? p : 'day';
       [].forEach.call(document.querySelectorAll('.dt-seg-btn'), function (b) {
         var on = b.getAttribute('data-period') === p;
         b.classList.toggle('on', on);
@@ -194,6 +256,17 @@
       [].forEach.call(document.querySelectorAll('.dt-seg-btn'), function (b) {
         b.addEventListener('click', function () { self.setPeriod(b.getAttribute('data-period')); });
       });
+      var star = $('dtKlineStar');
+      if (star) star.addEventListener('click', function () {
+        var sym = self.watchSymbolOf(self.target);
+        if (!sym || !Store || !Store.watchlist) return;
+        try {
+          Store.watchlist.toggle({ symbol: sym, name: self.target.name || sym, market: self.target.market || '' });
+          if (Bus) Bus.emit('watchlist');
+        } catch (e) { /* 忽略 */ }
+        self.syncStar();
+      });
+      if (Bus) Bus.on('watchlist', function () { self.syncStar(); });
     },
   };
 
@@ -339,7 +412,22 @@
       });
       var jobs = [];
       if (tcSyms.length && TC) jobs.push(TC.getQuotes(tcSyms));
-      if (emSecids.length && EM) jobs.push(EM.getQuotes(emSecids).catch(function () { return []; }));
+      if (emSecids.length && EM) {
+        jobs.push(EM.getQuotes(emSecids).catch(function () { return []; }).then(function (rows) {
+          if (rows && rows.length) return rows;
+          if (!window.SinaSource) return [];
+          var sinaToEm = {
+            int_nikkei: '100.N225', znb_DAX: '100.GDAXI', znb_UKX: '100.FTSE',
+            znb_CAC: '100.FCHI', znb_KOSPI: '100.KS11', znb_SENSEX: '100.SENSEX',
+          };
+          return window.SinaSource.getQuotes(Object.keys(sinaToEm)).then(function (sRows) {
+            return (sRows || []).map(function (q) {
+              var sid = sinaToEm[q.symbol];
+              return sid ? Object.assign({}, q, { secid: sid, symbol: 'EM:' + sid }) : null;
+            }).filter(Boolean);
+          }).catch(function () { return []; });
+        }));
+      }
       return Promise.all(jobs).then(function (parts) {
         var out = [];
         parts.forEach(function (rows) {
@@ -689,7 +777,8 @@
       var btn = $('dtInstall');
       if (!btn) return;
       var self = this;
-      // 已以独立窗口运行（或已安装）就不再展示安装按钮
+      // 已在 Electron 桌面端或独立窗口运行时不再展示安装按钮
+      if (window.OpenFinDesktop && window.OpenFinDesktop.isDesktop) { btn.hidden = true; return; }
       if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
       window.addEventListener('beforeinstallprompt', function (e) {
         e.preventDefault();
@@ -708,10 +797,35 @@
     },
   };
 
+  /* ---------- 状态栏与一键手动刷新 ---------- */
+  function updateStat() {
+    var stat = $('dtStat');
+    if (!stat) return;
+    var mode = window.PROXY === '/proxy' ? '本地代理就绪' : '直连模式';
+    stat.textContent = '更新于 ' + new Date().toTimeString().slice(0, 8) + ' · ' + mode;
+  }
+
+  function refreshAll() {
+    var btn = $('dtRefresh');
+    if (btn) { btn.disabled = true; btn.textContent = '刷新中…'; }
+    if (EM && typeof EM.resetCircuit === 'function') EM.resetCircuit();
+    var pre = (window.PROXY === '/proxy')
+      ? fetch('/_desktop/clear-cache', { method: 'POST' }).catch(function () {})
+      : Promise.resolve();
+    pre.then(function () {
+      var jobs = [Tape.fetch(), Watch.fetch(), News.fetch(), UsSig.fetch()];
+      if (Kline.target) jobs.push(Kline.fetchKlines(Kline.target, Kline.period).then(function () { Kline.show(Kline.target); }));
+      return Promise.all(jobs.map(function (p) { return Promise.resolve(p).catch(function () {}); }));
+    }).then(function () {
+      updateStat();
+      if (btn) { btn.disabled = false; btn.textContent = '刷新'; }
+    });
+  }
+
   /* ---------- 启动 ---------- */
   function boot() {
     if (!U || !Store || !Charts) {
-      var g = document.querySelector('.dt-grid');
+      var g = document.querySelector('.dt-main');
       if (g) g.innerHTML = '<div class="dt-panel" style="grid-column:1/-1"><div class="dt-empty">核心包未加载——请检查网络后刷新</div></div>';
       return;
     }
@@ -723,6 +837,10 @@
     Split.init();
     Install.init();
 
+    var rBtn = $('dtRefresh');
+    if (rBtn) rBtn.addEventListener('click', refreshAll);
+    window.addEventListener('ofl:refresh', refreshAll);
+
     // 软件感键盘操作：/ 聚焦搜索（输入控件内不劫持）
     document.addEventListener('keydown', function (e) {
       if (e.key !== '/' || e.defaultPrevented) return;
@@ -732,13 +850,8 @@
       if (s) { e.preventDefault(); s.focus(); s.select(); }
     });
 
-    Sched.add(30000, function () { Tape.fetch(); Watch.fetch(); });
-    Sched.add(300000, function () { News.fetch(); });
-    Sched.add(600000, function () { UsSig.fetch(); });
-    Sched.start();
-
-    // 首帧：指数条与自选先出，K 线给个默认标的（自选第一只，否则上证指数）
-    Tape.fetch();
+    // 首帧只发一次（避免启动双发），随后由 setTimeout 调度链按周期轮询
+    Tape.fetch().then(updateStat);
     Watch.fetch().then(function () {
       var first = Watch.items()[0];
       if (first) Kline.show(Watch.routeOf(first));
@@ -747,10 +860,18 @@
     News.fetch();
     UsSig.fetch();
 
-    var stat = $('dtStat');
-    setInterval(function () {
-      if (stat) stat.textContent = '行情更新 ' + new Date().toTimeString().slice(0, 8);
-    }, 30000);
+    Sched.add(30000, function () { Tape.fetch().then(updateStat); Watch.fetch(); });
+    Sched.add(300000, function () { News.fetch(); });
+    Sched.add(600000, function () { UsSig.fetch(); });
+    Sched.start();
+
+    updateStat();
+    (function clockLoop() {
+      setTimeout(function () {
+        if (!document.hidden) updateStat();
+        clockLoop();
+      }, 30000);
+    })();
   }
 
   ready(boot);

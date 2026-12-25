@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OpenFinLens">
 <script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='daylight'){document.documentElement.dataset.theme='daylight';document.documentElement.style.colorScheme='light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#F4F4F2';}}catch(e){}})();</script>
-<link rel="stylesheet" href="css/bundle.css?v=20261220b">
+<link rel="stylesheet" href="css/bundle.css?v=20261225a">
 </head>
 <body data-updown="red">
 <a class="skip-link" href="#main">跳到主内容</a>
@@ -67,6 +67,7 @@
       <span class="live-dot" aria-hidden="true"></span>
       <span class="live-label num" id="liveLabel">--</span>
     </div>
+    <button id="manualRefresh" class="icon-btn refresh-btn" type="button" title="立即刷新行情与当前面板" aria-label="立即刷新">↻</button>
     <button id="alertBell" class="icon-btn" title="到价提醒" aria-haspopup="true" aria-expanded="false"
             aria-controls="alertPanel">提醒<span id="alertBadge" class="alert-badge num" hidden>0</span></button>
     <div id="alertPanel" class="alert-panel" role="dialog" aria-label="到价提醒" tabindex="-1" hidden>
@@ -826,6 +827,13 @@
       </div>
       <div class="tab-cfg" id="tabCfg"></div>
     </div>
+    <div class="setting-row" hidden>
+      <div>
+        <div class="setting-label">数据快照</div>
+        <div class="setting-hint" id="syncSnapshotsStatus">本地 / 桌面版可手动从远端 data 分支同步最新事件与美股信号</div>
+      </div>
+      <button class="pill" id="syncSnapshotsBtn" type="button">同步快照</button>
+    </div>
     <div class="setting-row">
       <div>
         <div class="setting-label">还原默认</div>
@@ -910,7 +918,7 @@
   </div>
 </div>
 
-<script defer src="js/bundle.js?v=20261220b"></script>
+<script defer src="js/bundle.js?v=20261225a"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
 </body>
 </html>

@@ -591,6 +591,10 @@
       if (!state.loaded && state.status !== 'loading') load();
       else if (state.status === 'ok') render();
     });
+    window.Bus.on('ussig:reload', function () {
+      state.loaded = false;
+      load();
+    });
     syncSwitches();
     /* 深链直达双保险（2026-11-21）：#ussig / #tab=ussig 直接打开时，Bus 'tab' 的
        emit 时机与 defer/ContentLoaded 存在竞态，监听可能收不到首帧事件——

@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v29';                // ← 发版时修改这个版本号（20261220b Round25：落地页口径对齐现版本（199.2KB / 76/76 / 39 懒加载）+ 移除 OSI 开源措辞——预缓存 css/js/lazy/vendor + 静态 cache-first(ignoreSearch) + 缓存写入 await 保落盘）
+const CACHE = 'ofl-v30';                // ← 发版时修改这个版本号（20261225a：桌面版增强 + 本地代理豁免 + 刷新按钮与多源兜底）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [
@@ -73,6 +73,7 @@ self.addEventListener('fetch', (event) => {
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
   if (!isCacheable(url)) return;               // 跨域行情接口一律放行
+  if (url.pathname.indexOf('/proxy') === 0 || url.pathname.indexOf('/_desktop/') === 0) return;  // 本地/桌面代理与控制接口直通网络
 
   if (isDataFirst(url)) {
     // 行情/采集产物：Network-First——新数据到手就回，断网才回退缓存，绝不给旧行情

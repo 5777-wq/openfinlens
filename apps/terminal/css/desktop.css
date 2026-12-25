@@ -52,12 +52,12 @@ body { overflow: hidden; }
 .dt-logo .lm-dim { fill: var(--text-faint); }
 .dt-logo .lm-acc { fill: var(--accent-signature); }
 .dt-tag {
-  font-size: 12px;
+  font-size: var(--fs-12);
   color: var(--text-secondary);
   background: var(--accent-soft);
   border: 1px solid var(--border-soft, var(--line));
-  border-radius: var(--r-pill);
-  padding: 2px 10px;
+  border-radius: var(--r-sm);
+  padding: 2px var(--sp-8);
   white-space: nowrap;
   letter-spacing: 0.04em;
 }
@@ -86,10 +86,13 @@ body { overflow: hidden; }
   border-color: var(--border-hover, var(--border));
   background: var(--bg-hover);
   transform: translateY(-1px);
-  box-shadow: var(--shadow-1);
 }
+html[data-theme="nexus"] .dt-btn:hover { box-shadow: none; }
 .dt-btn:active { transform: translateY(0); box-shadow: none; background: var(--bg-sunken); }
+.dt-btn:disabled { opacity: 0.6; cursor: default; transform: none; }
 .dt-btn-link { display: inline-flex; align-items: center; }
+.dt-kline-head-left { display: inline-flex; align-items: center; gap: var(--sp-8); min-width: 0; }
+.dt-kline-head-left h2 { margin: 0; }
 
 /* ---------- 搜索 ---------- */
 .dt-search { position: relative; flex: 1 1 auto; max-width: 420px; }
@@ -98,16 +101,15 @@ body { overflow: hidden; }
   box-sizing: border-box;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-md);
   color: var(--text);
-  padding: 6px 16px;
-  font-size: 13px;
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  padding: 6px var(--sp-12);
+  font-size: var(--fs-13);
+  transition: border-color 120ms ease;
 }
 .dt-search input:focus {
   outline: none;
-  border-color: var(--border-hover, var(--border));
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: var(--accent-signature);
 }
 .dt-search-list {
   position: absolute;

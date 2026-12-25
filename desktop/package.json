@@ -1,0 +1,53 @@
+{
+  "name": "openfinlens-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenFinLens 跨平台桌面客户端（Electron + 内置零依赖本地数据代理网关）",
+  "main": "main.mjs",
+  "scripts": {
+    "icons": "node build-icons.mjs",
+    "start": "electron .",
+    "start:workstation": "electron . --workstation",
+    "dist:dir": "electron-builder --dir",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^35.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "io.openfinlens.desktop",
+    "productName": "OpenFinLens",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.mjs",
+      "preload.cjs",
+      "package.json",
+      "icons/**/*"
+    ],
+    "asarUnpack": [
+      "icons/**/*"
+    ],
+    "extraResources": [
+      { "from": "../apps/terminal", "to": "app-assets/apps/terminal" },
+      { "from": "../apps/academy", "to": "app-assets/apps/academy" },
+      { "from": "../core", "to": "app-assets/core" },
+      { "from": "../data", "to": "app-assets/data" },
+      { "from": "../api", "to": "app-assets/api" },
+      { "from": "../scripts", "to": "app-assets/scripts", "filter": ["serve.mjs"] }
+    ],
+    "win": {
+      "target": ["nsis", "portable"],
+      "icon": "icons/icon.ico",
+      "signExecutable": false
+    },
+    "mac": {
+      "target": ["dmg"],
+      "icon": "icons/icon.png"
+    }
+  }
+}

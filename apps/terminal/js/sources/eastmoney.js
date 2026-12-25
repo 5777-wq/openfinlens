@@ -8,6 +8,19 @@
 const EastmoneySource = (() => {
   const { num, request, fetchJSONP } = window.U;
   const HOST = 'https://push2delay.eastmoney.com';
+  // push2 熔断器：网络级断连连续失败 >=2 次时退避（30s→60s→120s，封顶 5min），避免每 10s 轮询撞 WAF
+  let push2DownUntil = 0;
+  let push2Fails = 0;
+  const push2OK = () => Date.now() >= push2DownUntil;
+  function push2Failed() {
+    push2Fails++;
+    if (push2Fails >= 2) {
+      push2DownUntil = Date.now() + Math.min(300000, 30000 * Math.pow(2, push2Fails - 2));
+    }
+  }
+  function push2Succeeded() { push2Fails = 0; push2DownUntil = 0; }
+  function resetCircuit() { push2Fails = 0; push2DownUntil = 0; }
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   // 沪深京 A 股：主板 + 创业板 + 深主板 + 科创板
   const FS_A = 'm:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23,m:0+t:81+s:2048';
   /* 港股：必须带类型位。裸 m:116 会混进 1.7 万条权证/牛熊证（名称如"广汽摩通六乙购A"、市值为空），
@@ -57,15 +70,18 @@ const EastmoneySource = (() => {
   // 通用报价：secids = ['119.EURUSD','101.GC00Y','171.US10Y','1.600519', ...]
   async function getQuotes(secids) {
     if (!secids || !secids.length) return [];
+    if (!push2OK()) { window.SourceState.fail('eastmoney', 'circuit open'); return []; }
     try {
       const url = `${HOST}/api/qt/ulist.np/get?fltt=2&invt=2&secids=${secids.join(',')}` +
         '&fields=f1,f2,f3,f4,f5,f6,f12,f13,f14,f15,f16,f17,f18,f20';
       const j = await request(url);
       const diff = j && j.data && j.data.diff;
       if (!diff || !diff.length) { window.SourceState.fail('eastmoney', 'empty'); return []; }
+      push2Succeeded();
       window.SourceState.ok('eastmoney');
       return diff.map(fieldsToQuote).filter(q => q.price !== null);
     } catch (e) {
+      push2Failed();
       window.SourceState.fail('eastmoney', e.message);
       return [];
     }
@@ -87,26 +103,31 @@ const EastmoneySource = (() => {
     return p;
   }
 
-  async function getFullMarketInner({ maxCount = 6000, concurrency = 12, fs = FS_A } = {}) {
+  async function getFullMarketInner({ maxCount = 6000, concurrency = 4, fs = FS_A } = {}) {
+    if (!push2OK()) { window.SourceState.fail('em-clist', 'circuit open'); return []; }
     const mkUrl = (pn) => `${HOST}/api/qt/clist/get?pn=${pn}&pz=100&po=1&np=1&fltt=2&invt=2&fid=f3` +
       `&fs=${fs}&fields=f2,f3,f4,f5,f6,f12,f13,f14,f20,f100`;   // f5 成交量(手) f6 成交额(元)：市场宽度要用；f100 行业（美股热力图板块分组，'-' 视为缺失）
     try {
       const first = await request(mkUrl(1));
       const data = first && first.data;
       if (!data || !data.diff) { window.SourceState.fail('em-clist', 'empty'); return []; }
+      push2Succeeded();
       const total = Math.min(num(data.total) || 0, maxCount);
       const pages = Math.ceil(total / 100);
       const rows = data.diff.slice();
 
-      // 并发拉剩余页（分批，避免一次性打太多）
+      // 并发拉剩余页（控并发至 4 + 批间 30ms 间隔防触发 WAF）
       let pn = 2;
       while (pn <= pages) {
         const batch = [];
         for (let i = 0; i < concurrency && pn <= pages; i++, pn++) batch.push(pn);
+        let batchOk = 0;
         const res = await Promise.all(batch.map(p =>
-          request(mkUrl(p)).then(j => (j && j.data && j.data.diff) || []).catch(() => [])
+          request(mkUrl(p)).then(j => { batchOk++; return (j && j.data && j.data.diff) || []; }).catch(() => [])
         ));
         res.forEach(r => rows.push(...r));
+        if (batchOk === 0) { push2Failed(); break; }
+        if (pages > 3 && pn <= pages) await sleep(30);
       }
       // 盘中按 f3 排序分页抓取时，相邻页之间个股会位移：同一只股可能重复出现。
       // 必须按 code 去重，否则热力图面积虚增、情绪计数虚高（先出现的页码数据更新鲜，保留先到的）
@@ -144,6 +165,7 @@ const EastmoneySource = (() => {
       else window.SourceState.fail('em-clist', 'parsed empty');
       return list;
     } catch (e) {
+      push2Failed();
       window.SourceState.fail('em-clist', e.message);
       return [];
     }
@@ -251,6 +273,7 @@ const EastmoneySource = (() => {
   // 榜单里混有"昨日连板/昨日打X板/题材股"等**技术分类**，不是真概念 → 名称黑名单过滤
   const BOARD_BAD = /昨日|连板|打板|含一字|次新|题材|ST板块|B股|AH股|融资融券|可转债|新股|GDR/;
   async function getBoardRank(kind = 'concept', limit = 28) {
+    if (!push2OK()) { window.SourceState.fail('em-board', 'circuit open'); return []; }
     const fs = kind === 'industry' ? 'm:90+t:2' : 'm:90+t:3';
     try {
       const url = `${HOST}/api/qt/clist/get?pn=1&pz=60&po=1&np=1&fltt=2&invt=2&fid=f3` +
@@ -258,6 +281,7 @@ const EastmoneySource = (() => {
       const j = await request(url);
       const diff = j && j.data && j.data.diff;
       if (!diff || !diff.length) { window.SourceState.fail('em-board', 'empty'); return []; }
+      push2Succeeded();
       const list = diff
         .map(d => ({
           bk: String(d.f12 || ''),
@@ -272,6 +296,7 @@ const EastmoneySource = (() => {
       else window.SourceState.fail('em-board', 'parsed empty');
       return list.slice(0, limit);
     } catch (e) {
+      push2Failed();
       window.SourceState.fail('em-board', e.message);
       return [];
     }
@@ -303,7 +328,68 @@ const EastmoneySource = (() => {
     }
   }
 
-  return { getQuotes, getFullMarket, search, getKline, getMinuteKline, getBoardRank, getBoardStocks, marketOfSecid,
+  // 中美国债收益率备源（datacenter-web 与 push2 独立，实测 push2 被 WAF 封禁时仍稳定返回）
+  const TREASURY_COLS = [
+    { col: 'EMM00588704', code: 'CN2Y', name: '中债2年' },
+    { col: 'EMM00166462', code: 'CN5Y', name: '中债5年' },
+    { col: 'EMM00166466', code: 'CN10Y', name: '中债10年' },
+    { col: 'EMM00166469', code: 'CN30Y', name: '中债30年' },
+    { col: 'EMG00001306', code: 'US2Y', name: '美债2年' },
+    { col: 'EMG00001308', code: 'US5Y', name: '美债5年' },
+    { col: 'EMG00001310', code: 'US10Y', name: '美债10年' },
+    { col: 'EMG00001312', code: 'US30Y', name: '美债30年' },
+  ];
+
+  function parseTreasuryYields(rows) {
+    if (!Array.isArray(rows) || !rows.length) return [];
+    const out = [];
+    TREASURY_COLS.forEach(({ col, code, name }) => {
+      // 按每列独立取最新两条非空值（中美节假日错位，如一方休市需取前一交易日）
+      const vals = [];
+      for (let i = 0; i < rows.length && vals.length < 2; i++) {
+        const v = num(rows[i] && rows[i][col]);
+        if (v !== null) vals.push({ v, date: String(rows[i].SOLAR_DATE || '').slice(0, 10) });
+      }
+      if (!vals.length) return;
+      const cur = vals[0].v;
+      const prev = vals.length > 1 ? vals[1].v : null;
+      const change = prev !== null ? cur - prev : null;
+      const changePct = prev ? (cur - prev) / prev * 100 : null;
+      const secid = '171.' + code;
+      out.push({
+        symbol: 'EM:' + secid,
+        secid,
+        name,
+        code,
+        market: 'macro',
+        group: 'macro',
+        price: cur,
+        prevClose: prev,
+        open: null, high: null, low: null,
+        change, changePct,
+        volume: null, amount: null, marketCap: null,
+        quoteDate: vals[0].date || null,
+        updatedAt: Date.now(),
+        source: 'em-datacenter',
+      });
+    });
+    return out;
+  }
+
+  async function getTreasuryYields() {
+    try {
+      const url = 'https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPTA_WEB_TREASURYYIELD' +
+        '&columns=ALL&pageNumber=1&pageSize=6&sortTypes=-1&sortColumns=SOLAR_DATE&source=WEB&client=WEB';
+      const j = await request(url, { timeout: 9000 });
+      const rows = (j && j.result && j.result.data) || [];
+      return parseTreasuryYields(rows);
+    } catch {
+      return [];
+    }
+  }
+
+  return { getQuotes, getFullMarket, search, getKline, getMinuteKline, getBoardRank, getBoardStocks,
+    getTreasuryYields, parseTreasuryYields, resetCircuit, marketOfSecid,
     FS_A, FS_HK, FS_US, parseMinuteTime };
 })();
 

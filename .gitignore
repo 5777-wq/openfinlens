@@ -59,3 +59,8 @@ android/*.apk
 # 该产物只随 data 分支发布（2026-11-21 Wave 3 验收时发现本地残留）
 /js/
 /js/data/academy-assets.js
+
+# Electron 跨平台桌面版产物与工作区本地缓存（不入库、不进 C 盘）
+desktop/node_modules/
+desktop/dist/
+desktop/.cache/

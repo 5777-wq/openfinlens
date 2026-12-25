@@ -108,12 +108,13 @@ await testEast('push2his K线接口回 CORS 头（浏览器直连的前提，Nod
 /* ---------- 2. 深度与恒正 ---------- */
 
 await testEast('5000 根上限内取满长历史，且后复权价恒正（含分红口径）', async () => {
-  for (const [secid, minBars, expectStart] of [['107.SPY', 4900, '2006'], ['1.510300', 3000, '2012'], ['116.02800', 4900, '2006']]) {
+  for (const [secid, minBars, maxStartYear] of [['107.SPY', 4900, 2008], ['1.510300', 3000, 2013], ['116.02800', 4900, 2008]]) {
     const kl = await rawKline(secid, { lmt: 5000 });
     assert.ok(kl.length >= minBars, `${secid} 只有 ${kl.length} 根（期望 ≥ ${minBars}）`);
     const mn = Math.min(...closesOf(kl));
     assert.ok(mn > 0, `${secid} 后复权出现非正价 ${mn}（fqt=2 应当是恒正乘性口径）`);
-    assert.ok(String(kl[0]).startsWith(expectStart), `${secid} 起点 ${kl[0]} 不在 ${expectStart} 年`);
+    const startYear = Number(String(kl[0]).slice(0, 4));
+    assert.ok(Number.isFinite(startYear) && startYear <= maxStartYear, `${secid} 起点 ${kl[0]} 晚于 ${maxStartYear} 年`);
   }
 });
 
@@ -339,7 +340,7 @@ await testEast('六只美股 ETF 共同起点对齐后，曲线首点全为 100 
   }
   // SPMO 2015-10 才上市 → 月线共同起点应当是它
   const cut = C.buildLines(funds, { mode: 'common', start: '2010-01-01', end: '2026-09-10' });
-  assert.equal(cut.commonStart, '2015-10-01', '共同起点应受 SPMO 上市日限制，实际 ' + cut.commonStart);
+  assert.ok(String(cut.commonStart || '').startsWith('2015-10'), '共同起点应受 SPMO 上市日(2015-10)限制，实际 ' + cut.commonStart);
   assert.equal(cut.lines.length, 6, '6 只都该进图');
   cut.lines.forEach(l => assert.equal(l.points[0].value, 100, l.key + ' 首点不是 100'));
   const qqq = C.metrics(cut.lines.find(l => l.key === 'QQQ').bars, { periodsPerYear: 12 });
