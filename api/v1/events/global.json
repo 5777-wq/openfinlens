@@ -1,20 +1,20 @@
 {
   "ok": true,
   "data": {
-    "count": 32,
+    "count": 27,
     "windowHours": 6,
     "categories": [
       {
         "id": "market",
-        "count": 13
+        "count": 10
       },
       {
         "id": "conflict",
-        "count": 11
+        "count": 8
       },
       {
         "id": "macro",
-        "count": 3
+        "count": 4
       },
       {
         "id": "central_bank",
@@ -31,23 +31,15 @@
         "count": 6
       },
       {
+        "name": "日本",
+        "count": 4
+      },
+      {
         "name": "伊朗",
         "count": 4
       },
       {
         "name": "以色列",
-        "count": 4
-      },
-      {
-        "name": "日本",
-        "count": 3
-      },
-      {
-        "name": "乌克兰",
-        "count": 3
-      },
-      {
-        "name": "美国",
         "count": 2
       },
       {
@@ -67,6 +59,10 @@
         "count": 1
       },
       {
+        "name": "乌克兰",
+        "count": 1
+      },
+      {
         "name": "欧元区",
         "count": 1
       },
@@ -79,19 +75,34 @@
         "count": 1
       },
       {
+        "name": "美国",
+        "count": 1
+      },
+      {
         "name": "巴西",
         "count": 1
       },
       {
         "name": "哈萨克斯坦",
         "count": 1
-      },
-      {
-        "name": "尼日利亚",
-        "count": 1
       }
     ],
     "events": [
+      {
+        "id": "日本内阁周五获批的一项增长战略方案显示 日本目标到 2037 财年合计撬动 6000 亿日元 约 37 1 亿美元|1,2037,37,6000|1798228624000",
+        "category": "macro",
+        "title": "日本内阁周五获批的一项增长战略方案显示，日本目标到 2037 财年合计撬动 6000 亿日元（约 37.1 亿美元）的公私资金，重启国内液化天然气（LNG）运输船建造业务。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-25T19:57:04.000Z",
+        "country": "日本",
+        "lat": 35.68,
+        "lng": 139.69,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
       {
         "id": "援引伊朗伊斯兰革命卫队发言人 伊朗誓言 若战争重启 将摧毁美国人工智能基础设施||1798226372000",
         "category": "market",
@@ -487,103 +498,13 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "美国总统特朗普 祝大家圣诞快乐 并祝愿大家度过美好的一天 这对美国来说将是不可思议的一年||1798207857000",
-        "category": "market",
-        "title": "美国总统特朗普：祝大家圣诞快乐！并祝愿大家度过美好的一天，这对美国来说将是不可思议的一年。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-25T14:10:57.000Z",
-        "country": "美国",
-        "lat": 38.895,
-        "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "以色列总理拟恢复与反对党领袖定期通报情况的机制 以色列总理艾森科特表示 他计划恢复总理与反对党领袖定期通报情况的惯例 并强调此类会谈的内容应予以保密 艾森科特称 以色列需要不危及国家机密 不进行政治操纵 不散布危险谎言的领导层 他还呼吁民众在即将举行的示威活动中坚持实事求是 秉持对国家和个人负责的态度||1798207265000",
-        "category": "market",
-        "title": "【以色列总理拟恢复与反对党领袖定期通报情况的机制】以色列总理艾森科特表示，他计划恢复总理与反对党领袖定期通报情况的惯例，并强调此类会谈的内容应予以保密。艾森科特称，以色列需要不危及国家机密、不进行政治操纵、不散布危险谎言的领导层。他还呼吁民众在即将举行的示威活动中坚持实事求是，秉持对国家和个人负责的态度。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-25T14:01:05.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "以媒 艾森科特会见内塔尼亚胡 向其同步与特朗普会谈情况 据以色列ynet新闻网 以色列时报 25日报道 以色列总理艾森科特25日会见了以色列前总理 现反对派领导人内塔尼亚胡 向他同步了自己22日与美国总统特朗普在海湖庄园会谈的情况 据ynet新闻网报道||1798207205000",
-        "category": "conflict",
-        "title": "【以媒：艾森科特会见内塔尼亚胡，向其同步与特朗普会谈情况】据以色列Ynet新闻网、《以色列时报》25日报道，以色列总理艾森科特25日会见了以色列前总理、现反对派领导人内塔尼亚胡，向他同步了自己22日与美国总统特朗普在海湖庄园会谈的情况。据Ynet新闻网报道，艾森科特和内塔尼亚胡会谈了一个半小时，艾森科特的军事秘书全程在场。目前尚不清楚两人是否在会晤中讨论了美国对以军事援助问题。（环球网）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-25T14:00:05.000Z",
-        "country": "以色列",
-        "lat": 32.08,
-        "lng": 34.78,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "美国欧洲司令部 俄罗斯与乌克兰之间的圣诞停火正在维持||1798207038000",
-        "category": "conflict",
-        "title": "美国欧洲司令部：俄罗斯与乌克兰之间的圣诞停火正在维持。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-25T13:57:18.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "美国欧洲司令部 经过近五年战争 自俄乌停火开始以来 双方均未报告发生重大远程打击||1798207032000",
-        "category": "conflict",
-        "title": "美国欧洲司令部：经过近五年战争，自俄乌停火开始以来，双方均未报告发生重大远程打击。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-25T13:57:12.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "尼日利亚警方25日表示 尼日利亚南部克罗斯河州当天发生一起踩踏事件 造成至少19人死亡 12人受伤 新华国际||1798206937000",
-        "category": "market",
-        "title": "尼日利亚警方25日表示，尼日利亚南部克罗斯河州当天发生一起踩踏事件，造成至少19人死亡、12人受伤。（新华国际）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-25T13:55:37.000Z",
-        "country": "尼日利亚",
-        "lat": 9.06,
-        "lng": 7.49,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
       }
     ]
   },
   "meta": {
     "dataset": "events.global",
-    "asof": "2026-12-25T19:47:56.288Z",
-    "generatedAt": "2026-12-25T19:48:17.729Z",
+    "asof": "2026-12-25T20:13:28.484Z",
+    "generatedAt": "2026-12-25T20:13:44.595Z",
     "source": "新浪财经7x24",
     "stale": false,
     "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
