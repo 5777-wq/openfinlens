@@ -196,13 +196,35 @@ const Explain = (() => {
     boll: '布林带：中轨是均线，上下轨是均线加减若干倍标准差。贴轨不等于要反转。',
   };
 
+  // symbol 归一：热力图/搜索直达形态 EM:1.600519 / EM:116.00700 / EM:105.AAPL → 规范键 sh600519 / hk00700 / usAAPL
+  function canonicalSym(target) {
+    if (!target) return '';
+    const raw = String(target.symbol || '').trim();
+    if (raw && NOTES[raw]) return raw;
+    if (target.tencent && NOTES[target.tencent]) return target.tencent;
+    const secid = String(target.secid || (raw.startsWith('EM:') ? raw.slice(3) : '')).trim();
+    if (secid && secid.includes('.')) {
+      const parts = secid.split('.');
+      const m = parts[0];
+      const code = parts.slice(1).join('.');
+      if (m === '1' && /^\d{6}$/.test(code)) return 'sh' + code;
+      if (m === '0' && /^\d{6}$/.test(code)) return (/^(92|8|4)/.test(code) ? 'bj' : 'sz') + code;
+      if (m === '116' && /^\d{1,5}$/.test(code)) return 'hk' + code.padStart(5, '0');
+      if (m === '105' || m === '106' || m === '107') return 'us' + code.toUpperCase().replace(/_/g, '.');
+    }
+    return raw;
+  }
+
   // symbol → { text, kind }
   function of(target) {
     if (!target) return null;
-    const sym = target.symbol || '';
+    const sym = canonicalSym(target);
     if (NOTES[sym]) return { text: NOTES[sym], kind: 'specific' };
     if (target.market === 'crypto') {
-      const base = String(target.code || target.name || '').toUpperCase().replace(/USDT$/, '');
+      const base = String(target.code || target.symbol || target.name || '').toUpperCase()
+        .replace(/(USDT|USDC|FDUSD|TUSD|BUSD|USD)$/, '')
+        .replace(/^1000000/, '')
+        .replace(/^1000/, '');
       if (CRYPTO_NOTES[base]) return { text: CRYPTO_NOTES[base], kind: 'specific' };
       return { text: `${target.name || base}：一种加密代币。请先回答三个问题：它解决什么问题？谁在用它？增发/解锁机制如何？`, kind: 'market' };
     }

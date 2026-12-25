@@ -34,6 +34,9 @@ const ALLOW_HOSTS = [
   'api.coinpaprika.com',
   'api.coingecko.com',
   'api.stlouisfed.org',
+  'datacenter.eastmoney.com',
+  'fundmobapi.eastmoney.com',
+  'api.nasdaq.com',
 ];
 
 // 按目标站点补齐必要请求头
@@ -42,9 +45,19 @@ function headersFor(host) {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
     'Accept': '*/*',
   };
-  if (host.includes('sina')) h.Referer = 'https://finance.sina.com.cn/';
+  if (host === 'fundmobapi.eastmoney.com') {
+    h['User-Agent'] = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+    h.Accept = 'application/json, text/plain, */*';
+    h.Referer = 'https://fundmobapi.eastmoney.com/';
+  } else if (host.includes('sina')) h.Referer = 'https://finance.sina.com.cn/';
   else if (host.includes('eastmoney')) h.Referer = 'https://quote.eastmoney.com/';
   else if (host.includes('gtimg')) h.Referer = 'https://gu.qq.com/';
+  else if (host.includes('nasdaq')) {
+    h.Accept = 'application/json, text/plain, */*';
+    h['Accept-Language'] = 'en-US,en;q=0.9';
+    h.Origin = 'https://www.nasdaq.com';
+    h.Referer = 'https://www.nasdaq.com/';
+  }
   return h;
 }
 

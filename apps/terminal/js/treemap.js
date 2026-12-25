@@ -278,29 +278,131 @@ const Treemap = (() => {
       data = items.map(it => Object.assign({}, it, { value: Math.max(it.value || 0, 0.0001) }));
       hoverIdx = -1;      // 重排后 layout 已变，旧 hover 会把白框画在别的票上
       cursorIdx = -1;     // 同理：键盘游标也不能留在旧位置
-      preloadIcons();
+      // 取消上一批数据中尚未开始的排队加载，保留已加载/加载中/失败缓存
+      for (let i = 0; i < loadQueue.length; i++) {
+        const u = loadQueue[i];
+        const e = imgCache.get(u);
+        if (e && e.status === 'queued') imgCache.delete(u);
+      }
+      loadQueue = [];
       relayout();
     }
 
-    // LOGO 预加载（加密图标等）：加载完成触发一次重绘把图标画上
+    // LOGO 懒加载队列：仅对当前可见且尺寸足够展示 LOGO 的块按面积降序并发限流加载（≤8）
     const imgCache = new Map();
-    function iconImg(item) {
-      if (!iconFor) return null;
+    const IMG_CACHE_MAX = 1500;
+    const ICON_MAX_CONCURRENT = 8;
+    let loadQueue = [];
+    let inFlight = 0;
+
+    function requestIcon(item, area) {
+      if (!iconFor || typeof Image !== 'function') return null;
       const url = iconFor(item);
       if (!url) return null;
-      let img = imgCache.get(url);
-      if (!img) {
-        img = new Image();
-        img.onload = () => draw();
-        img.src = url;
-        imgCache.set(url, img);
+      const existing = imgCache.get(url);
+      if (existing) {
+        if (existing.status === 'ok') return existing.img;
+        if (existing.status === 'queued' && (area || 0) > existing.area) existing.area = area || 0;
+        return null;
       }
-      return img.complete && img.naturalWidth > 0 ? img : null;
+      if (imgCache.size >= IMG_CACHE_MAX) {
+        const oldestKey = imgCache.keys().next().value;
+        if (oldestKey !== undefined) imgCache.delete(oldestKey);
+      }
+      imgCache.set(url, { status: 'queued', img: null, area: area || 0 });
+      loadQueue.push(url);
+      return null;
     }
 
-    function preloadIcons() {
-      if (!iconFor) return;
-      data.forEach(it => iconImg(it));
+    function drainIconQueue() {
+      while (inFlight < ICON_MAX_CONCURRENT && loadQueue.length) {
+        let bestIdx = 0;
+        let bestArea = -1;
+        for (let i = 0; i < loadQueue.length; i++) {
+          const e = imgCache.get(loadQueue[i]);
+          const a = e ? e.area : -1;
+          if (a > bestArea) { bestArea = a; bestIdx = i; }
+        }
+        const url = loadQueue.splice(bestIdx, 1)[0];
+        const entry = imgCache.get(url);
+        if (!entry || entry.status !== 'queued') continue;
+        entry.status = 'loading';
+        inFlight++;
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          inFlight = Math.max(0, inFlight - 1);
+          if (img.naturalWidth > 0) {
+            entry.status = 'ok';
+            entry.img = img;
+            draw();
+          } else {
+            entry.status = 'fail';
+            entry.img = null;
+          }
+          drainIconQueue();
+        };
+        img.onerror = () => {
+          inFlight = Math.max(0, inFlight - 1);
+          entry.status = 'fail';
+          entry.img = null;
+          drainIconQueue();
+        };
+        img.src = url;
+      }
+    }
+
+    function containRect(bx, by, bw, bh, nw, nh) {
+      const ratio = nw / nh;
+      let dw, dh;
+      if (ratio >= 1) { dw = bw; dh = bw / ratio; }
+      else { dh = bh; dw = bh * ratio; }
+      return { dx: bx + (bw - dw) / 2, dy: by + (bh - dh) / 2, dw, dh };
+    }
+
+    function drawLogoBadge(g, img, x, y, size, isCrypto) {
+      if (!img || !(img.naturalWidth > 0) || !(img.naturalHeight > 0)) return;
+      if (isCrypto) {
+        const cx = x + size / 2;
+        const cy = y + size / 2;
+        const rad = size / 2;
+        g.save();
+        g.beginPath();
+        g.arc(cx, cy, rad, 0, Math.PI * 2);
+        g.closePath();
+        g.clip();
+        g.imageSmoothingEnabled = true;
+        g.imageSmoothingQuality = 'high';
+        const c = containRect(x, y, size, size, img.naturalWidth, img.naturalHeight);
+        g.drawImage(img, c.dx, c.dy, c.dw, c.dh);
+        g.restore();
+        g.save();
+        g.beginPath();
+        g.arc(cx, cy, rad - 0.5, 0, Math.PI * 2);
+        g.strokeStyle = _cs.dark ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.12)';
+        g.lineWidth = 1;
+        g.stroke();
+        g.restore();
+        return;
+      }
+      const r = Math.max(2, Math.min(6, Math.round(size * 0.22)));
+      g.save();
+      roundRectPath(g, x, y, size, size, r);
+      g.fillStyle = 'rgba(255,255,255,0.94)';
+      g.fill();
+      g.clip();
+      const pad = Math.max(1.5, size * 0.1);
+      const c = containRect(x + pad, y + pad, size - pad * 2, size - pad * 2, img.naturalWidth, img.naturalHeight);
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, c.dx, c.dy, c.dw, c.dh);
+      g.restore();
+      g.save();
+      roundRectPath(g, x + 0.5, y + 0.5, size - 1, size - 1, r);
+      g.strokeStyle = 'rgba(0,0,0,0.14)';
+      g.lineWidth = 1;
+      g.stroke();
+      g.restore();
     }
 
     // 刷新只换色换价、不重排（文档要求"只换色不闪白"）
@@ -444,39 +546,77 @@ const Treemap = (() => {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
-        // 一级：两行居中（名称 + 涨跌幅），字号受宽高双重约束
-        let s = Math.max(9, Math.min(base * 0.17, 30));
-        const icon = iconFor ? iconImg(item) : null;
-        const nameFits = w >= 44;
-        if (nameFits && h >= s * 2.55) {
+        const isCrypto = !!(item.payload && item.payload.market === 'crypto');
+        const icon = (iconFor && w >= 56 && h >= 24) ? requestIcon(item, w * h) : null;
+
+        // 一级A（大块）：纵向堆叠（LOGO 居上 + 名称居中 + 涨跌幅居下）
+        if (icon && w >= 66 && h >= 68) {
+          const sTop = Math.max(10, Math.min(base * 0.16, 26));
+          const spTop = Math.max(9, Math.round(sTop * 0.78));
+          const iconSz = Math.round(Math.max(18, Math.min(34, Math.min(w * 0.28, h * 0.30))));
+          const gap1 = Math.max(4, Math.round(sTop * 0.30));
+          const gap2 = Math.max(3, Math.round(sTop * 0.22));
+          const blockH = iconSz + gap1 + sTop + gap2 + spTop;
+          if (blockH <= h - 8) {
+            const topY = cy - blockH / 2;
+            drawLogoBadge(ctx, icon, cx - iconSz / 2, topY, iconSz, isCrypto);
+            ctx.font = `600 ${sTop}px -apple-system, "PingFang SC", sans-serif`;
+            ctx.fillStyle = inkOn(tileRgb, 0.96);
+            ctx.fillText(fitText(ctx, item.name, w - 10), cx, topY + iconSz + gap1 + sTop * 0.52);
+            ctx.fillStyle = inkOn(tileRgb, 0.82);
+            ctx.font = `${spTop}px ui-monospace, Menlo, monospace`;
+            ctx.fillText(pctTxt, cx, topY + iconSz + gap1 + sTop + gap2 + spTop * 0.5);
+            continue;
+          }
+        }
+
+        // 一级B（中块）：两行（首行 LOGO+名称 横排居中，次行涨跌幅），字号受宽高双重约束
+        let s = Math.max(9, Math.min(base * 0.17, 24));
+        const sp = Math.max(8, Math.round(s * 0.82));
+        if (w >= 44 && h >= s * 2.55) {
           ctx.font = `600 ${s}px -apple-system, "PingFang SC", sans-serif`;
-          const name = fitText(ctx, item.name, w - 10);
           ctx.fillStyle = inkOn(tileRgb, 0.96);
-          const nameW = Math.min(ctx.measureText(name).width, w - 10);
-          if (icon && w >= 78) {
-            const totalW = 16 + 6 + nameW;
+          if (icon && w >= 64 && h >= 40) {
+            const iconSz = Math.round(Math.max(14, Math.min(20, s * 1.15, h * 0.36)));
+            const gap = 4;
+            const name = fitText(ctx, item.name, Math.max(18, w - 10 - iconSz - gap));
+            const nameW = ctx.measureText(name).width;
+            const totalW = iconSz + gap + nameW;
             const ix = cx - totalW / 2;
-            ctx.drawImage(icon, ix, cy - s * 1.15, 16, 16);
-            // 名称必须改左对齐：textAlign 仍是 center 时名称中心落在 ix+22，
-            // 左半截直接压在 logo 上（用户截图实锤的"logo 和文字重叠"）
+            const row1Y = cy - sp * 0.62;
+            drawLogoBadge(ctx, icon, ix, row1Y - iconSz / 2, iconSz, isCrypto);
+            // 名称必须改左对齐：textAlign 仍是 center 时名称会压在 logo 上
             ctx.textAlign = 'left';
-            ctx.fillText(name, ix + 22, cy - s * 0.62);
+            ctx.fillText(name, ix + iconSz + gap, row1Y);
             ctx.textAlign = 'center';
           } else {
+            const name = fitText(ctx, item.name, w - 10);
             ctx.fillText(name, cx, cy - s * 0.62);
           }
           ctx.fillStyle = inkOn(tileRgb, 0.82);
-          ctx.font = `${Math.max(8, Math.round(s * 0.82))}px ui-monospace, Menlo, monospace`;
-          ctx.fillText(pctTxt, cx, cy + s * 0.75);
+          ctx.font = `${sp}px ui-monospace, Menlo, monospace`;
+          ctx.fillText(pctTxt, cx, cy + s * 0.68);
           continue;
         }
 
-        // 二级：单行名称，字号贴着块高走
+        // 二级（紧凑单行）：宽度与高度够时带小号 LOGO + 名称
         const s1 = Math.max(8, Math.min(base * 0.34, 15));
         if (w >= 34 && h >= s1 + 3) {
           ctx.fillStyle = inkOn(tileRgb, 0.94);
           ctx.font = `500 ${s1}px -apple-system, "PingFang SC", sans-serif`;
-          ctx.fillText(fitText(ctx, item.name, w - 5), cx, cy);
+          if (icon && w >= 56 && h >= 24) {
+            const iconSz = Math.min(14, Math.max(12, Math.floor(h * 0.58)));
+            const gap = 4;
+            const name = fitText(ctx, item.name, Math.max(18, w - 8 - iconSz - gap));
+            const nameW = ctx.measureText(name).width;
+            const ix = cx - (iconSz + gap + nameW) / 2;
+            drawLogoBadge(ctx, icon, ix, cy - iconSz / 2, iconSz, isCrypto);
+            ctx.textAlign = 'left';
+            ctx.fillText(name, ix + iconSz + gap, cy);
+            ctx.textAlign = 'center';
+          } else {
+            ctx.fillText(fitText(ctx, item.name, w - 5), cx, cy);
+          }
           continue;
         }
 
@@ -488,9 +628,10 @@ const Treemap = (() => {
         }
       }
       ctx.restore();
+      drainIconQueue();
     }
 
-    function roundRect(g, x, y, w, h, r) {
+    function roundRectPath(g, x, y, w, h, r) {
       const rr = Math.min(r, w / 2, h / 2);
       g.beginPath();
       g.moveTo(x + rr, y);
@@ -499,6 +640,10 @@ const Treemap = (() => {
       g.arcTo(x, y + h, x, y, rr);
       g.arcTo(x, y, x + w, y, rr);
       g.closePath();
+    }
+
+    function roundRect(g, x, y, w, h, r) {
+      roundRectPath(g, x, y, w, h, r);
       g.fill();
     }
 

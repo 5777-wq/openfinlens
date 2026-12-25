@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REMOTE_DATA_BASE = 'https://raw.githubusercontent.com/5777-wq/openfinlens/data/';
 const DESKTOP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
@@ -62,6 +63,9 @@ const PROXY_ALLOW_HOSTS = new Set([
   'fund.eastmoney.com',
   'fundmobapi.eastmoney.com',
   'api.worldbank.org',
+  'financialmodelingprep.com',
+  'datacenter.eastmoney.com',
+  'api.nasdaq.com',
 ]);
 
 const PROXY_FIRST_HOSTS = [
@@ -177,15 +181,28 @@ function headersFor(host) {
     'User-Agent': DESKTOP_UA,
     Accept: '*/*',
   };
-  if (host.includes('sina')) h.Referer = 'https://finance.sina.com.cn/';
+  if (host === 'fundmobapi.eastmoney.com') {
+    h['User-Agent'] = MOBILE_UA;
+    h.Accept = 'application/json, text/plain, */*';
+    h.Referer = 'https://fundmobapi.eastmoney.com/';
+  } else if (host.includes('sina')) h.Referer = 'https://finance.sina.com.cn/';
   else if (host.includes('eastmoney')) h.Referer = 'https://quote.eastmoney.com/';
   else if (host.includes('gtimg')) h.Referer = 'https://gu.qq.com/';
+  else if (host.includes('nasdaq')) {
+    h.Accept = 'application/json, text/plain, */*';
+    h['Accept-Language'] = 'en-US,en;q=0.9';
+    h.Origin = 'https://www.nasdaq.com';
+    h.Referer = 'https://www.nasdaq.com/';
+  }
   return h;
 }
 
 function proxyTtlFor(u) {
   const h = u.hostname.toLowerCase();
   if (u.searchParams.get('fresh') === '1') return 0;
+  if (h === 'financialmodelingprep.com') return 86400000;
+  if (h === 'datacenter.eastmoney.com' || h === 'api.nasdaq.com' ||
+      u.pathname.includes('FundMNDetailInformation') || u.pathname.includes('FundMNInverstPosition')) return 1800000;
   if (h.includes('kline') || u.pathname.includes('/kline/') || h.includes('datacenter') ||
       h.includes('worldbank') || h.includes('coinpaprika') || h.includes('coingecko') ||
       h.includes('fund.eastmoney') || h.includes('fundmobapi')) return 120000;
@@ -536,6 +553,12 @@ export function createServer(options = {}) {
       return send(req, res, 403, Buffer.from('host not allowed: ' + t.hostname), 'text/plain; charset=utf-8', cors);
     }
 
+    const isFmp = t.hostname.toLowerCase() === 'financialmodelingprep.com';
+    const isLogoReq = isFmp && !t.pathname.includes('..') && /^\/image-stock\/[A-Za-z0-9][A-Za-z0-9._-]*\.png$/i.test(t.pathname);
+    if (isFmp && !isLogoReq) {
+      return send(req, res, 403, Buffer.from('path not allowed: ' + t.pathname), 'text/plain; charset=utf-8', cors);
+    }
+
     const isEmPush = isPush2Host(t.hostname);
     if (isEmPush && emCircuitOpen()) {
       return sendJson(req, res, 503, { error: 'eastmoney circuit open', until: emCircuit.until }, { ...cors, 'x-proxy-cache': 'CIRCUIT' });
@@ -543,22 +566,65 @@ export function createServer(options = {}) {
 
     const ttl = proxyTtlFor(t);
     const cacheKey = t.href;
+    const LOGO_DISK_TTL_MS = 30 * 86400 * 1000;
+    let logoFile = null;
+    let hasStaleLogo = false;
+    if (isLogoReq) {
+      logoFile = safeJoin(path.join(LOCAL_OVERRIDE, 'logos'), path.basename(t.pathname));
+      if (logoFile && fs.existsSync(logoFile)) {
+        try {
+          const stat = fs.statSync(logoFile);
+          if (stat.isFile() && stat.size > 100) {
+            if (ttl > 0 && Date.now() - stat.mtimeMs < LOGO_DISK_TTL_MS) {
+              return send(req, res, 200, fs.readFileSync(logoFile), 'image/png', {
+                ...cors,
+                'cache-control': 'public, max-age=2592000',
+                'x-proxy-cache': 'DISK',
+                'x-proxy-host': t.hostname,
+              });
+            }
+            hasStaleLogo = true;
+          }
+        } catch { /* 读取磁盘缓存失败则走网络 */ }
+      }
+    }
+
     if (ttl > 0) {
       const hit = proxyCache.get(cacheKey);
       if (hit && Date.now() - hit.at < hit.ttl) {
-        return send(req, res, hit.status, hit.body, hit.contentType, { ...cors, 'x-proxy-cache': 'HIT', 'x-proxy-host': t.hostname });
+        const hitHeaders = { ...cors, 'x-proxy-cache': 'HIT', 'x-proxy-host': t.hostname };
+        if (isLogoReq) {
+          hitHeaders['cache-control'] = hit.status === 200 ? 'public, max-age=2592000' : 'public, max-age=86400';
+        }
+        return send(req, res, hit.status, hit.body, hit.contentType, hitHeaders);
       }
     }
 
     let job = proxyInflight.get(cacheKey);
     if (!job) {
-      const runner = () => upstreamFetch(t.href, { headers: headersFor(t.hostname), timeoutMs: 9000 });
+      const runner = () => upstreamFetch(
+        t.href,
+        isLogoReq
+          ? { headers: { 'User-Agent': DESKTOP_UA, Accept: 'image/*,*/*' }, timeoutMs: 8000 }
+          : { headers: headersFor(t.hostname), timeoutMs: 9000 },
+      );
       job = (isEmPush ? runEmQueued(runner) : runner())
         .then(up => {
           if (isEmPush) emRecordOk();
           const contentType = up.headers['content-type'] || 'text/plain';
           const entry = { status: up.status, contentType, body: up.body, at: Date.now(), ttl: Math.max(ttl, 1000) };
-          if (up.status >= 200 && up.status < 300 && ttl > 0) {
+          if (isLogoReq) {
+            if (up.status === 200 && /^image\//i.test(contentType) && up.body && up.body.length > 100 && logoFile) {
+              try { writeAtomic(logoFile, up.body); } catch { /* 写盘失败仍正常返回 */ }
+            }
+            if ((up.status === 200 || up.status === 404) && ttl > 0) {
+              if (proxyCache.size >= MAX_PROXY_CACHE) {
+                const oldestKey = proxyCache.keys().next().value;
+                if (oldestKey) proxyCache.delete(oldestKey);
+              }
+              proxyCache.set(cacheKey, entry);
+            }
+          } else if (up.status >= 200 && up.status < 300 && ttl > 0) {
             if (proxyCache.size >= MAX_PROXY_CACHE) {
               const oldestKey = proxyCache.keys().next().value;
               if (oldestKey) proxyCache.delete(oldestKey);
@@ -577,8 +643,23 @@ export function createServer(options = {}) {
 
     try {
       const out = await job;
-      return send(req, res, out.status, out.body, out.contentType, { ...cors, 'x-proxy-cache': 'MISS', 'x-proxy-host': t.hostname });
+      const outHeaders = { ...cors, 'x-proxy-cache': 'MISS', 'x-proxy-host': t.hostname };
+      if (isLogoReq) {
+        if (out.status === 200) outHeaders['cache-control'] = 'public, max-age=2592000';
+        else if (out.status === 404) outHeaders['cache-control'] = 'public, max-age=86400';
+      }
+      return send(req, res, out.status, out.body, out.contentType, outHeaders);
     } catch (e) {
+      if (isLogoReq && hasStaleLogo && logoFile) {
+        try {
+          return send(req, res, 200, fs.readFileSync(logoFile), 'image/png', {
+            ...cors,
+            'cache-control': 'public, max-age=2592000',
+            'x-proxy-cache': 'DISK-STALE',
+            'x-proxy-host': t.hostname,
+          });
+        } catch { /* 回落 502 */ }
+      }
       return send(req, res, 502, Buffer.from('upstream error: ' + (e && e.message || e)), 'text/plain; charset=utf-8', cors);
     }
   }

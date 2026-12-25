@@ -180,5 +180,139 @@ await test('分组布局：零面积/负值标的被过滤', () => {
   assert.equal(cells.length, 24, '0/负面积的块不参与布局');
 });
 
+/* ==================== LOGO 懒加载队列与绘制门槛 ==================== */
+function makeTreemapHarness(width = 800, height = 600) {
+  const createdImages = [];
+  const drawCalls = [];
+  let rafQueue = [];
+  class MockImage {
+    constructor() {
+      this.naturalWidth = 0;
+      this.naturalHeight = 0;
+      this.onload = null;
+      this.onerror = null;
+      this.decoding = '';
+      this._src = '';
+      createdImages.push(this);
+    }
+    set src(v) { this._src = v; }
+    get src() { return this._src; }
+  }
+  const noop = () => {};
+  const mockCtx = {
+    save: noop, restore: noop, scale: noop, fillRect: noop, strokeRect: noop,
+    beginPath: noop, closePath: noop, moveTo: noop, lineTo: noop, arcTo: noop, arc: noop,
+    fill: noop, stroke: noop, clip: noop, fillText: noop,
+    measureText: (s) => ({ width: String(s || '').length * 8 }),
+    drawImage: (img, dx, dy, dw, dh) => { drawCalls.push({ src: img.src, dx, dy, dw, dh }); },
+    fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: '', textBaseline: '',
+    imageSmoothingEnabled: false, imageSmoothingQuality: '',
+  };
+  const canvas = {
+    width, height, style: {},
+    getContext: () => mockCtx,
+    getBoundingClientRect: () => ({ width, height, left: 0, top: 0 }),
+    addEventListener: noop,
+  };
+  const hctx = vm.createContext({
+    console, Math, Date, Number, String, Array, Object, Map, Set, isNaN, isFinite, parseInt, RegExp, JSON, Uint8Array,
+    Image: MockImage,
+    addEventListener: noop,
+    requestAnimationFrame: (fn) => { rafQueue.push(fn); return rafQueue.length; },
+    cancelAnimationFrame: noop,
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    document: { documentElement: {}, body: {} },
+    window: null,
+    globalThis: null,
+  });
+  hctx.window = hctx;
+  hctx.globalThis = hctx;
+  vm.runInContext(readFileSync(path.join(ROOT, 'js/treemap.js'), 'utf8'), hctx, { filename: 'js/treemap.js' });
+  const flushRaf = () => {
+    let guard = 0;
+    while (rafQueue.length && guard++ < 10) {
+      const fns = rafQueue.splice(0);
+      fns.forEach(fn => fn());
+    }
+  };
+  return { T: hctx.window.Treemap, canvas, createdImages, drawCalls, flushRaf };
+}
+
+await test('LOGO 懒加载：小块（w<56 或 h<24）不触发图片请求', () => {
+  const { T: HT, canvas, createdImages, flushRaf } = makeTreemapHarness(100, 100);
+  const tm = HT.create(canvas, { iconFor: (it) => 'https://example.com/' + it.code + '.png' });
+  // 20 个等权块在 100x100 上每块面积 500px²（约 22x22），全部低于 56x24
+  const items = Array.from({ length: 20 }, (_, i) => ({ name: 'S' + i, code: 'S' + i, value: 10, pct: 1 }));
+  tm.setData(items);
+  flushRaf();
+  assert.equal(createdImages.length, 0, '小块不应触发任何 LOGO 请求');
+});
+
+await test('LOGO 懒加载：并发上限 8、按面积降序加载、onload 后重绘、onerror 不重试', () => {
+  const { T: HT, canvas, createdImages, drawCalls, flushRaf } = makeTreemapHarness(1000, 600);
+  const tm = HT.create(canvas, { iconFor: (it) => 'https://example.com/' + it.code + '.png' });
+  // 14 个大块，面积递减
+  const items = Array.from({ length: 14 }, (_, i) => ({ name: 'C' + i, code: 'C' + i, value: 1400 - i * 80, pct: 1 }));
+  tm.setData(items);
+  flushRaf();
+  assert.equal(createdImages.length, 8, `并发数应上限为 8，实际 ${createdImages.length}`);
+  assert.equal(createdImages[0].src, 'https://example.com/C0.png', '最大块应最先发起加载');
+  assert.equal(createdImages[7].src, 'https://example.com/C7.png', '前 8 个最大块先入队');
+
+  // 第 0 个加载成功：应触发重绘并调用 drawImage，同时补发第 9 个
+  createdImages[0].naturalWidth = 128;
+  createdImages[0].naturalHeight = 80;
+  createdImages[0].onload();
+  flushRaf();
+  assert.equal(createdImages.length, 9, '释放一个槽位后应补发第 9 个');
+  assert.ok(drawCalls.some(c => c.src === 'https://example.com/C0.png'), 'onload 后应绘制 C0 LOGO');
+  // 验证 contain 保持宽高比（128x80 横图不应被拉伸成正方形）
+  const c0Draw = drawCalls.find(c => c.src === 'https://example.com/C0.png');
+  assert.ok(c0Draw.dw > c0Draw.dh, '宽大于高的 LOGO 应保持宽高比');
+
+  // 第 1 个加载失败：不应重试，且补发第 10 个
+  const failedSrc = createdImages[1].src;
+  createdImages[1].onerror();
+  flushRaf();
+  assert.equal(createdImages.length, 10, 'onerror 释放槽位后应补发第 10 个');
+  tm.draw();
+  flushRaf();
+  assert.equal(createdImages.filter(im => im.src === failedSrc).length, 1, '失败 URL 不得重复重试');
+});
+
+await test('LOGO 懒加载：setData 取消旧队列未开始项，但保留已加载缓存', () => {
+  const { T: HT, canvas, createdImages, drawCalls, flushRaf } = makeTreemapHarness(1000, 600);
+  const tm = HT.create(canvas, { iconFor: (it) => 'https://example.com/' + it.code + '.png' });
+  const batch1 = Array.from({ length: 12 }, (_, i) => ({ name: 'A' + i, code: 'A' + i, value: 1200 - i * 50, pct: 1 }));
+  tm.setData(batch1);
+  flushRaf();
+  assert.equal(createdImages.length, 8);
+
+  // 让 A0 加载完成进缓存
+  createdImages[0].naturalWidth = 64;
+  createdImages[0].naturalHeight = 64;
+  createdImages[0].onload();
+  flushRaf();
+  const afterA0 = createdImages.length; // 9 (A0..A8)
+
+  // 切到新批次（包含已缓存的 A0 与全新的 B0..B2）：A9..A11 应已取消；
+  // 此时 batch1 仍有 8 张在途（inFlight=8），B0/B1 先排队；释放 2 个槽位后应立即补发 B0/B1 而非 A9..A11
+  tm.setData([
+    { name: 'A0', code: 'A0', value: 1000, pct: 1 },
+    { name: 'B0', code: 'B0', value: 900, pct: 1 },
+    { name: 'B1', code: 'B1', value: 800, pct: 1 },
+  ]);
+  flushRaf();
+  assert.ok(drawCalls.some(c => c.src === 'https://example.com/A0.png'), '已缓存的 A0 应直接绘制');
+  assert.equal(createdImages.filter(im => im.src === 'https://example.com/A0.png').length, 1, '已缓存 A0 不得重复请求');
+  assert.equal(createdImages.length, afterA0, '并发槽位满时 B0/B1 应先排队等待');
+  createdImages[1].onerror();
+  createdImages[2].onerror();
+  flushRaf();
+  const srcs = createdImages.slice(afterA0).map(im => im.src);
+  assert.ok(!srcs.some(s => /A(9|10|11)/.test(s)), '旧队列未开始项 A9..A11 应被取消');
+  assert.ok(srcs.includes('https://example.com/B0.png') && srcs.includes('https://example.com/B1.png'), '释放槽位后新批次 B0/B1 应按面积优先加载');
+});
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

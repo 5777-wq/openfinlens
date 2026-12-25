@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v30';                // ← 发版时修改这个版本号（20261225a：桌面版增强 + 本地代理豁免 + 刷新按钮与多源兜底）
+const CACHE = 'ofl-v32';                // ← 发版时修改这个版本号（20261225c：详情页公司/ETF 档案简介 + 顶栏标的 LOGO）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

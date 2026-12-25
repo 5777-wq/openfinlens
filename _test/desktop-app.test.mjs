@@ -43,6 +43,12 @@ await test('serve.mjs：代理白名单拦截非白名单主机(403)与坏参数
     const rDeny = await fetch(h.url + '/proxy?url=' + encodeURIComponent('https://evil.example.com/a'));
     assert.equal(rDeny.status, 403, '非白名单主机应为 403');
 
+    const rFmpPath = await fetch(h.url + '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/api/v3/profile/AAPL'));
+    assert.equal(rFmpPath.status, 403, 'FMP 非 /image-stock/*.png 路径应为 403');
+
+    const rFmpTrav = await fetch(h.url + '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/image-stock/..%2Fsecret.png'));
+    assert.equal(rFmpTrav.status, 403, 'FMP /image-stock/ 路径穿越应为 403');
+
     const rSt = await fetch(h.url + '/_desktop/status');
     assert.equal(rSt.status, 200);
     const j = await rSt.json();
@@ -56,6 +62,66 @@ await test('serve.mjs：代理白名单拦截非白名单主机(403)与坏参数
   } finally {
     await h.close();
   }
+});
+
+await test('app.js 回归守卫：副图指标 RSI 可取消、× 快速移除、composedPath 菜单稳定性', () => {
+  const app = read('apps/terminal/js/app.js');
+  assert.ok(!/if \(!def \|\| cur\.some\(p => p\.key === key\) \|\|/.test(app), '取消勾选副图不得被 cur.some() 提前拦回');
+  assert.ok(/const exists = cur\.some\(p => p\.key === key\);/.test(app) && /\(!paneCb\.checked && !exists\)/.test(app), '应区分 checked/unchecked 守卫');
+  assert.ok(app.includes('data-panedel'), '副图激活行应提供 data-panedel 快速移除入口');
+  assert.ok(app.includes('panes !== undefined ? panes : maCfgPanes()'), 'saveMaCfg 需允许传入空数组 [] 移除全部副图');
+  assert.ok(/function detailMenuOf\(target, path\)/.test(app) && app.includes('e.composedPath'), 'detailMenuOf 需通过 composedPath 避免重绘时误关菜单');
+  const menuSrc = app.slice(app.indexOf('function renderMaMenu'), app.indexOf('DETAIL_MENUS'));
+  assert.ok(!/<label[^>]*class="ma-pane-row/.test(menuSrc) && menuSrc.includes('class="ma-pane-toggle"'), '副图行不应再由整行 <label> 包裹参数输入框与按钮');
+});
+
+await test('app.js logoURL：CN/HK/US/Crypto 映射规则与指数/北交所跳过', () => {
+  const app = read('apps/terminal/js/app.js');
+  const start = app.indexOf('const US_DOMAINS = {');
+  const end = app.indexOf('/* ==================== 行情抓取');
+  assert.ok(start > 0 && end > start, '未找到 US_DOMAINS / logoURL 代码段');
+  const snippet = app.slice(start, end);
+
+  const mkLogoCtx = (proxyVal) => {
+    const c = makeSandbox();
+    c.window.PROXY = proxyVal;
+    c.escapeHTML = (s) => String(s || '');
+    c.marketFromSecid = (secid) => {
+      const m = String(secid || '').split('.')[0];
+      if (m === '0' || m === '1') return 'cn';
+      if (m === '116') return 'hk';
+      if (m === '105' || m === '106' || m === '107') return 'us';
+      return '';
+    };
+    vm.runInContext(read('apps/terminal/js/auniverse.js'), c);
+    vm.runInContext(snippet + '\nthis.__logoURL = logoURL;\nthis.__stockLogoTicker = stockLogoTicker;', c);
+    return c;
+  };
+
+  const cLocal = mkLogoCtx('/proxy');
+  assert.equal(cLocal.__logoURL({ code: '600519', secid: '1.600519', name: '贵州茅台' }),
+    '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/image-stock/600519.SS.png'));
+  assert.equal(cLocal.__logoURL({ code: '300750', secid: '0.300750', name: '宁德时代' }),
+    '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/image-stock/300750.SZ.png'));
+  assert.equal(cLocal.__logoURL({ symbol: 'bj920001', code: '920001', market: 'cn', name: '北交所' }), null);
+  assert.equal(cLocal.__logoURL({ symbol: 'hk00700', code: '00700', market: 'hk', name: '腾讯控股' }),
+    '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/image-stock/0700.HK.png'));
+  assert.equal(cLocal.__logoURL({ symbol: 'hk09988', code: '09988', market: 'hk', name: '阿里巴巴' }),
+    '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/image-stock/9988.HK.png'));
+  assert.equal(cLocal.__logoURL({ symbol: 'hk00005', code: '00005', market: 'hk', name: '汇丰控股' }),
+    '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/image-stock/0005.HK.png'));
+  assert.equal(cLocal.__logoURL({ symbol: 'usAAPL', code: 'AAPL', market: 'us', name: '苹果' }), 'assets/icons/us/usAAPL.png');
+  assert.equal(cLocal.__logoURL({ symbol: 'usNFLX', code: 'NFLX', market: 'us', name: '奈飞' }),
+    '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/image-stock/NFLX.png'));
+  assert.equal(cLocal.__logoURL({ code: '1000PEPEUSDT', symbol: '1000PEPEUSDT', market: 'crypto', name: '佩佩币' }),
+    'assets/icons/crypto/pepe.svg');
+  assert.equal(cLocal.__logoURL({ symbol: 'sh000001', code: '000001', secid: '1.000001', market: 'cn', name: '上证指数' }), null);
+  assert.equal(cLocal.__logoURL({ symbol: 'hkHSI', code: 'HSI', market: 'hk', name: '恒生指数' }), null);
+  assert.equal(cLocal.__logoURL({ symbol: 'usDJI', code: 'DJI', market: 'us', name: '道琼斯' }), null);
+
+  const cPages = mkLogoCtx('');
+  assert.equal(cPages.__logoURL({ code: '600519', secid: '1.600519', name: '贵州茅台' }),
+    'https://financialmodelingprep.com/image-stock/600519.SS.png');
 });
 
 await test('proxy.js：本地 http://127.0.0.1 自动启用 /proxy，静态 https 与 vm 环境保持为空', () => {

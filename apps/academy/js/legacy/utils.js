@@ -26,7 +26,7 @@ function fetchJSONP(url, cbParam = 'cb', timeout = 8000) {
 }
 
 // 需要经本地 /proxy 网关优先转发的主机（补 Referer、走系统代理或服务端防封熔断）
-const PROXY_FIRST_RE = /^https?:\/\/(hq\.sinajs\.cn|vip\.stock\.finance\.sina\.com\.cn|www\.okx\.com|aws\.okx\.com|www\.deribit\.com|api\.coinpaprika\.com|api\.coingecko\.com|push2delay\.eastmoney\.com|push2\.eastmoney\.com|push2his\.eastmoney\.com)\//i;
+const PROXY_FIRST_RE = /^https?:\/\/(hq\.sinajs\.cn|vip\.stock\.finance\.sina\.com\.cn|www\.okx\.com|aws\.okx\.com|www\.deribit\.com|api\.coinpaprika\.com|api\.coingecko\.com|api\.nasdaq\.com|fundmobapi\.eastmoney\.com|push2delay\.eastmoney\.com|push2\.eastmoney\.com|push2his\.eastmoney\.com)\//i;
 
 // 通用请求：直连 → window.PROXY 代理（本地/桌面 /proxy 环境下对特定主机优先走代理，避免 403/CORS/WAF 报错）
 async function request(url, { gbk = false, timeout = 10000 } = {}) {

@@ -953,9 +953,10 @@ h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01e
 .chain-open { padding: var(--sp-16) var(--sp-4) var(--sp-8); background: rgba(255,255,255,0.02);
   border-bottom: 1px solid var(--border); }
 
-/* LOGO（加密本地图标 / 美股 favicon；加载失败自动移除） */
-.qlogo { width: 16px; height: 16px; border-radius: var(--r-sm); margin-right: var(--sp-8); vertical-align: -3px; }
-.hero-logo-img { width: 14px; height: 14px; vertical-align: -2px; margin-right: var(--sp-4); }
+/* LOGO（加密本地图标 / 美股本地 favicon + FMP 实标；加载失败自动移除） */
+.qlogo { width: 16px; height: 16px; object-fit: contain; border-radius: var(--r-sm); background: rgba(255,255,255,0.94); padding: 1px; margin-right: var(--sp-8); vertical-align: -3px; }
+.hero-logo-img { width: 14px; height: 14px; object-fit: contain; border-radius: var(--r-sm); background: rgba(255,255,255,0.94); padding: 1px; vertical-align: -2px; margin-right: var(--sp-4); }
+.qlogo.is-crypto, .hero-logo-img.is-crypto { background: transparent; padding: 0; border-radius: 50%; }
 
 /* 加密情绪（与 A 股同构的第二块） */
 .mood-crypto { margin-bottom: var(--sp-48); }

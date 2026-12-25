@@ -469,7 +469,9 @@ html[data-theme="daylight"] #globeBar { box-shadow: var(--shadow-1); }
   border: 1px solid var(--border-hover); border-radius: var(--r-lg);
   box-shadow: var(--shadow-1);
 }
-.ht-name { font-size: var(--fs-12); font-weight: 600; margin-bottom: 2px; color: var(--text); }
+.ht-name { display: flex; align-items: center; gap: var(--sp-4); font-size: var(--fs-12); font-weight: 600; margin-bottom: 2px; color: var(--text); }
+.ht-logo { width: 16px; height: 16px; object-fit: contain; border-radius: var(--r-sm); background: rgba(255,255,255,0.94); padding: 1px; flex-shrink: 0; }
+.ht-logo.is-crypto { background: transparent; padding: 0; border-radius: 50%; }
 .ht-row {
   font-size: var(--fs-12); color: var(--text-secondary);
   font-family: var(--font-mono); font-variant-numeric: tabular-nums;
@@ -719,8 +721,11 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
   border-radius: var(--r-sm);
 }
 .ma-menu label:hover { color: var(--text); background-color: var(--bg-hover); }
-.ma-pane-row { border-radius: var(--r-sm); padding: var(--sp-4) var(--sp-8); }
+.ma-pane-row { display: flex; align-items: center; gap: var(--sp-8); font-size: var(--fs-12); color: var(--text-secondary); border-radius: var(--r-sm); padding: var(--sp-4) var(--sp-8); }
+.ma-pane-row:hover { color: var(--text); background-color: var(--bg-hover); }
 .ma-pane-row.on { color: var(--text); }
+.ma-pane-toggle { display: flex; align-items: center; gap: var(--sp-8); flex: 1; min-width: 0; padding: 0; cursor: pointer; }
+.ma-menu .ma-pane-toggle:hover { background-color: transparent; }
 .ma-add {
   width: 100%; margin-top: var(--sp-8); padding: var(--sp-8) 0;
   font-size: var(--fs-12); color: var(--text-secondary);
@@ -763,7 +768,11 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
 }
 /* 三段分组：身份（返回 + 名称 + 代码）/ 报价（现价 + 涨跌）/ 链接；收藏钉在行尾。
    分组是为了 390px 能稳定排成「返回 名称 收藏 / 报价 / 链接」三行，而不是让星标被挤到下一行独占一行。 */
-.detail-title { display: flex; align-items: baseline; gap: var(--sp-12); min-width: 0; }
+.detail-title { display: flex; align-items: center; gap: var(--sp-12); min-width: 0; }
+.detail-logo { display: inline-flex; align-items: center; flex-shrink: 0; }
+.detail-logo[hidden] { display: none; }
+.detail-logo-img { width: 28px; height: 28px; object-fit: contain; border-radius: var(--r-md); background: rgba(255,255,255,0.94); padding: 2px; display: block; }
+.detail-logo-img.is-crypto { background: transparent; padding: 0; border-radius: 50%; }
 .detail-quote { margin-left: auto; display: flex; align-items: baseline; gap: var(--sp-12); }
 .detail-links { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8) var(--sp-12); }
 .detail-links:not(:has(> :not([hidden]))) { display: none; }

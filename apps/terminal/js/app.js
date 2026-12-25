@@ -173,8 +173,8 @@
     'segUpdown', 'segRefresh', 'segTheme', 'swDegraded', 'swAcademy', 'academyLink', 'sourceStatus', 'updatedLine', 'tabCfg',
     // UI v2 外壳：一级栏 + 滑动指示器 + 二级条宿主 + 顶栏实时状态 + 命令面板入口 + 主题直切 + 一键还原
     'primaryNav', 'navInk', 'subbar', 'liveLabel', 'manualRefresh', 'syncSnapshotsBtn', 'syncSnapshotsStatus', 'cmdOpen', 'themeToggle', 'settingsReset',
-    'detailName', 'detailCode', 'detailPrice', 'detailChg', 'detailStar', 'detailStats', 'detailGloss',
-    'detailBack', 'klineChart', 'chartBox', 'detailInsight', 'maToggle', 'intradaySeg',
+    'detailName', 'detailCode', 'detailLogo', 'detailPrice', 'detailChg', 'detailStar', 'detailStats', 'detailGloss',
+    'detailBack', 'klineChart', 'chartBox', 'detailProfile', 'detailInsight', 'maToggle', 'intradaySeg',
     'maMenu', 'maLinesBox', 'maPaneBox', 'maAdd', 'maReset', 'drawHide',
     // 价格标尺 + 对比叠加（详情工具条，与 maToggle 同一弹层语言）
     'scaleToggle', 'scaleMenu', 'kcmpToggle', 'kcmpMenu', 'kcmpInput', 'kcmpResults', 'kcmpClear', 'kcmpStatus',
@@ -386,20 +386,62 @@
     'usRTX': 'rtx.com', 'usNOC': 'northropgrumman.com', 'usCHPT': 'chargepoint.com',
     'usNIO': 'nio.com', 'usXPEV': 'xiaopeng.com', 'usLI': 'lixiang.com',
   };
-  function logoURL(q) {
+  function stockLogoTicker(q) {
     if (!q) return null;
-    if (q.market === 'crypto') {
-      const base = String(q.code || q.symbol || '').replace(/USDT$/i, '').toLowerCase();
-      return base ? 'assets/icons/crypto/' + base + '.svg' : null;
+    const grp = String(q.group || '').toLowerCase();
+    const mktRaw = String(q.market || '').toLowerCase();
+    if (/^(index|fx|commodity|bond|macro)$/.test(grp) || /^(index|fx|commodity|bond|macro)$/.test(mktRaw)) return null;
+    if (window.AUniverse && window.AUniverse.isIndexRow && window.AUniverse.isIndexRow(q)) return null;
+    const sym = String(q.symbol || '').trim();
+    if (/^(sh000001|sh000300|sh000688|sh000905|sz399\d{3}|hkHSI|hkHSTECH|usDJI|usIXIC|usINX|usNDX|usSPX)$/i.test(sym)) return null;
+    const secid = String(q.secid || '').trim();
+    const mkt = mktRaw
+      || (secid ? marketFromSecid(secid) : '')
+      || (/^us/i.test(sym) ? 'us' : /^hk/i.test(sym) ? 'hk' : /^(sh|sz|bj)/i.test(sym) ? 'cn' : '');
+    if (mkt === 'us') {
+      const raw = q.code || sym.replace(/^us/i, '') || (secid ? secid.split('.')[1] : '');
+      const t = String(raw || '').trim().toUpperCase().replace(/_/g, '-');
+      return /^[A-Z][A-Z0-9.-]{0,9}$/.test(t) ? { market: 'us', ticker: t } : null;
     }
-    if (/^us/i.test(q.symbol || '') && US_DOMAINS[q.symbol]) {
-      return 'assets/icons/us/' + q.symbol + '.png';
+    if (mkt === 'hk') {
+      const raw = String(q.code || sym.replace(/^hk/i, '') || (secid ? secid.split('.')[1] : '')).replace(/^hk/i, '').trim();
+      if (!/^\d{1,5}$/.test(raw)) return null;
+      const d = raw.replace(/^0+/, '') || '0';
+      const hk = d.length <= 4 ? d.padStart(4, '0') : d;
+      return { market: 'hk', ticker: hk + '.HK' };
+    }
+    if (mkt === 'cn') {
+      const code = String(q.code || sym.replace(/^(sh|sz|bj)/i, '') || (secid ? secid.split('.')[1] : '')).replace(/^(sh|sz|bj)/i, '').trim();
+      if (!/^\d{6}$/.test(code)) return null;
+      if (/^bj/i.test(sym) || /^[489]/.test(code)) return null;
+      const ex = (secid.startsWith('1.') || /^sh/i.test(sym) || code[0] === '6') ? 'SS' : 'SZ';
+      if ((ex === 'SS' && /^000/.test(code)) || (ex === 'SZ' && /^399/.test(code))) return null;
+      return { market: 'cn', ticker: code + '.' + ex };
     }
     return null;
   }
+  function logoURL(q) {
+    if (!q) return null;
+    if (q.market === 'crypto') {
+      const base = String(q.code || q.symbol || '').toUpperCase()
+        .replace(/(USDT|USDC|FDUSD|TUSD|BUSD|USD)$/i, '')
+        .replace(/^1000000/, '')
+        .replace(/^1000/, '')
+        .toLowerCase();
+      return /^[a-z0-9]{1,12}$/.test(base) ? ('assets/icons/crypto/' + base + '.svg') : null;
+    }
+    const info = stockLogoTicker(q);
+    if (!info) return null;
+    if (info.market === 'us' && US_DOMAINS['us' + info.ticker]) {
+      return 'assets/icons/us/us' + info.ticker + '.png';
+    }
+    const raw = 'https://financialmodelingprep.com/image-stock/' + encodeURIComponent(info.ticker) + '.png';
+    return window.PROXY ? (window.PROXY + '?url=' + encodeURIComponent(raw)) : raw;
+  }
   function logoImg(q, cls) {
     const url = logoURL(q);
-    return url ? `<img class="${cls}" src="${escapeHTML(url)}" alt="" loading="lazy"
+    const extra = (q && q.market === 'crypto') ? ' is-crypto' : '';
+    return url ? `<img class="${cls}${extra}" src="${escapeHTML(url)}" alt="" loading="lazy"
       onerror="this.remove()">` : '';
   }
 
@@ -1674,9 +1716,12 @@
         const t = heatTargetOf(p);
         if (t) openDetail(t);
       },
-      // 加密热力图 tile 印 LOGO（本地化图标集）；A 股无免费 logo 源，维持文字
-      iconFor: (item) => (item.payload && item.payload.market === 'crypto')
-        ? logoURL({ market: 'crypto', code: item.payload.code }) : null,
+      // 全市场热力图 tile 印公司/资产 LOGO（加密/美股部分走本地集，其余走 FMP 经本地代理落盘缓存）
+      iconFor: (item) => {
+        const p = item && item.payload;
+        if (!p) return null;
+        return logoURL(p.market ? p : Object.assign({ market: state.heatMode }, p));
+      },
       // 缩放/平移时同步"复位 ×N"按钮，首次交互后淡出提示
       onViewportChange: (v) => {
         el.heatReset.hidden = v.zoom <= 1.001;
@@ -1834,8 +1879,9 @@
       const sizeKey = it.name + '|' + it.code;
       const sizeChanged = sizeKey !== tipSize.key;
       if (sizeChanged) { tipSize.key = sizeKey; tipSize.w = 0; tipSize.h = 0; }
+      const hp = it.payload ? (it.payload.market ? it.payload : Object.assign({ market: state.heatMode }, it.payload)) : it;
       tip.innerHTML = `<div class="ht-inner">
-        <div class="ht-name">${escapeHTML(it.name)}</div>
+        <div class="ht-name">${logoImg(hp, 'ht-logo')}<span>${escapeHTML(it.name)}</span></div>
         <div class="ht-row num">${escapeHTML(it.code)}</div>
         <div class="ht-row num">价 ${fmtPrice(it.price)}</div>
         <div class="ht-row num ${pctClass(it.pct)}">${fmtPct(it.pct)}</div>
@@ -2957,7 +3003,7 @@
     const an = window.Technical.analyze(klines);
     const prof = window.Technical.computeProfile ? window.Technical.computeProfile(klines) : null;
 
-    const what = ex ? `<div class="explain-box">
+    const what = (ex && !(el.detailProfile && !el.detailProfile.hidden)) ? `<div class="explain-box">
         <p class="explain-what"><span class="explain-kind">这是什么</span>${escapeHTML(ex.text)}</p>
       </div>` : '';
 
@@ -3163,6 +3209,42 @@
     catch (e) { if (state.detail === t) setChartStatus(chartRetryHtml('图表加载失败，请稍后重试。')); return; }
     if (state.detail === t) setChartStatus('');
   }
+  async function refreshDetailProfileSurface(t) {
+    if (!t || !el.detailProfile) return;
+    if (window.AssetProfile && typeof window.AssetProfile.quickProfile === 'function') {
+      const quick = window.AssetProfile.quickProfile(t);
+      if (quick) {
+        const qEx = window.Explain ? window.Explain.of(t) : null;
+        const qHtml = window.AssetProfile.renderHTML(quick, t, qEx);
+        if (qHtml) {
+          el.detailProfile.innerHTML = qHtml;
+          el.detailProfile.hidden = false;
+        }
+      }
+    }
+    if (!window.AssetProfile) {
+      el.detailProfile.innerHTML = '<div class="detail-wait">正在载入公司 / ETF 简介…</div>';
+      el.detailProfile.hidden = false;
+      await ensureDetailLibs();
+    }
+    if (state.detail !== t || !el.detailProfile) return;
+    if (!window.AssetProfile) {
+      el.detailProfile.innerHTML = '';
+      el.detailProfile.hidden = true;
+      return;
+    }
+    let prof = null;
+    try { prof = await window.AssetProfile.fetchProfile(t); } catch { prof = null; }
+    if (state.detail !== t || !el.detailProfile) return;
+    const ex = window.Explain ? window.Explain.of(t) : null;
+    const html = window.AssetProfile.renderHTML(prof, t, ex);
+    el.detailProfile.innerHTML = html || '';
+    el.detailProfile.hidden = !html;
+    if (html && el.detailInsight) {
+      el.detailInsight.querySelectorAll('.explain-box').forEach(n => n.remove());
+    }
+  }
+
   async function refreshDetailTechSurface(t) {
     if (state.detail !== t) return;
     await ensureDetailLibs();
@@ -3201,6 +3283,11 @@
     if (!opts || opts.push !== false) navigate('#symbol=' + encodeURIComponent(target.symbol));
     el.detailName.textContent = target.name || target.code || '--';
     el.detailCode.textContent = target.code || '';
+    if (el.detailLogo) {
+      const lhtml = logoImg(target, 'detail-logo-img');
+      el.detailLogo.innerHTML = lhtml;
+      el.detailLogo.hidden = !lhtml;
+    }
     el.detailPrice.textContent = '--';
     el.detailChg.textContent = '--';
     /* 焦点移到详情面板：原来进详情页焦点还留在列表那行，
@@ -3239,6 +3326,7 @@
     if (prevSymbol !== target.symbol) {
       if (state.chart) disposeChart();
       hideChartEventUi();
+      if (el.detailProfile) { el.detailProfile.innerHTML = ''; el.detailProfile.hidden = true; }
       if (el.detailInsight) el.detailInsight.innerHTML = '<div class="detail-wait">正在载入关键读数…</div>';
     }
     showChartLoading();
@@ -3246,10 +3334,11 @@
     if (finKeyOf(target) && !finViewCache) void ensureFinView();
     if (finKeyOf(target) && !annViewCache) void ensureAnnView();   // 公告视图与报价/K线并行起步
     if (finKeyOf(target) && !valViewCache) void ensureValView();   // 估值视图同样并行起步
-    // 报价不依赖懒加载包/图表库，立即发；图表与关键读数由各 surface 在库就绪后填充
+    // 报价不依赖懒加载包/图表库，立即发；图表、简介与关键读数由各 surface 并行填充
     await Promise.allSettled([
       refreshDetailQuote(),
       refreshDetailChartSurface(target),
+      refreshDetailProfileSurface(target),
       refreshDetailTechSurface(target),
     ]);
   }
@@ -7354,7 +7443,7 @@
     // 卡片：点击进详情 / 星标收藏（事件委托，覆盖卡片墙+自选+产业链）
     document.addEventListener('click', (e) => {
       // 详情页下拉菜单：点击菜单/触发按钮之外任意处 → 收起（不抢其它点击行为）
-      if (state.view === 'detail' && !detailMenuOf(e.target)) closeDetailMenus(false);
+      if (state.view === 'detail' && !detailMenuOf(e.target, e.composedPath ? e.composedPath() : null)) closeDetailMenus(false);
       // 「?」只负责浮出解释，不触发行进入详情
       const ask = e.target.closest('.ask');
       if (ask) { e.stopPropagation(); return; }
@@ -7738,6 +7827,39 @@
       el.heatReset.hidden = true;
     });
 
+    if (el.detailProfile) {
+      el.detailProfile.addEventListener('click', (e) => {
+        const more = e.target.closest('[data-dpmore]');
+        if (more) {
+          const desc = more.parentElement && more.parentElement.querySelector('.dp-desc');
+          if (!desc) return;
+          const willExpand = desc.classList.toggle('clamped') === false;
+          more.setAttribute('aria-expanded', String(willExpand));
+          more.textContent = willExpand ? '收起 ▴' : '展开全部 ▾';
+          return;
+        }
+        const cn = e.target.closest('[data-dpstock]');
+        if (cn) {
+          const secid = cn.getAttribute('data-dpstock');
+          if (!secid) return;
+          const name = cn.getAttribute('data-dpname') || secid;
+          openDetail({
+            symbol: 'EM:' + secid, name, code: secid.split('.')[1] || '',
+            market: marketFromSecid(secid) || 'cn', secid, tencent: tencentOfSecid(secid),
+          });
+          return;
+        }
+        const other = e.target.closest('[data-dpsym]');
+        if (other) {
+          const sym = other.getAttribute('data-dpsym');
+          if (!sym) return;
+          const name = other.getAttribute('data-dpname') || sym;
+          const mkt = other.getAttribute('data-dpmkt') || (/^hk/i.test(sym) ? 'hk' : 'us');
+          openDetail({ symbol: sym, name, code: sym.replace(/^(us|hk)/i, ''), market: mkt, tencent: sym });
+        }
+      });
+    }
+
     el.detailBack.addEventListener('click', () => {
       // 有本会话推入的历史 → 走浏览器后退（后退栈里的 tab hash 会经 renderFromHash 恢复视图）；
       // 深链直达（无历史）→ 退回进入前的 tab，用 replaceState 改当前条目而不是再压一条
@@ -7785,7 +7907,7 @@
       const san = (window.Panes && typeof window.Panes.sanitizePaneList === 'function')
         ? window.Panes.sanitizePaneList
         : (x) => (Array.isArray(x) ? x : []);
-      state.detailMACfg = { lines, panes: san(panes || maCfgPanes()) };
+      state.detailMACfg = { lines, panes: san(panes !== undefined ? panes : maCfgPanes()) };
       window.Store.set('maCfg', state.detailMACfg);
       if (state.chart) {
         state.chart.setMAVisible(state.detailMACfg.lines);
@@ -7816,11 +7938,14 @@
         const blocked = !entry && capFull;
         const btns = !entry ? '' :
           `<button type="button" data-paneup="${d.key}" aria-label="${d.label} 上移" title="上移"${idx > 0 ? '' : ' disabled'}>↑</button>` +
-          `<button type="button" data-panedown="${d.key}" aria-label="${d.label} 下移" title="下移"${idx < paneList.length - 1 ? '' : ' disabled'}>↓</button>`;
-        return `<label class="ma-pane-row${entry ? ' on' : ''}"${blocked ? ' title="最多同时显示 ' + paneMax + ' 个副图"' : ''}>
-          <input type="checkbox"${entry ? ' checked' : ''}${blocked ? ' disabled' : ''} data-pane="${d.key}">
-          <span>${d.label}</span>${params}${btns}
-        </label>`;
+          `<button type="button" data-panedown="${d.key}" aria-label="${d.label} 下移" title="下移"${idx < paneList.length - 1 ? '' : ' disabled'}>↓</button>` +
+          `<button type="button" data-panedel="${d.key}" aria-label="取消 ${d.label}" title="移除副图">×</button>`;
+        return `<div class="ma-pane-row${entry ? ' on' : ''}">
+          <label class="ma-pane-toggle"${blocked ? ' title="最多同时显示 ' + paneMax + ' 个副图"' : ''}>
+            <input type="checkbox"${entry ? ' checked' : ''}${blocked ? ' disabled' : ''} data-pane="${d.key}">
+            <span>${d.label}</span>
+          </label>${params}${btns}
+        </div>`;
       }).join('');
 
       // 主图：每行 = 开关 + 类型 + 周期 + 线宽 + 取色色板 + 删除
@@ -7879,9 +8004,10 @@
       toggle.classList.toggle('active', open);
       toggle.setAttribute('aria-expanded', String(open));
     }
-    function detailMenuOf(target) {
+    function detailMenuOf(target, path) {
       for (const x of DETAIL_MENUS) {
         const m = x.menu();
+        if (Array.isArray(path) && ((x.toggle && path.includes(x.toggle)) || (m && path.includes(m)))) return x;
         if (x.toggle && x.toggle.contains(target)) return x;
         if (m && m.contains(target)) return x;
       }
@@ -8135,8 +8261,9 @@
         const def = window.Panes && window.Panes.paneDef(key);
         const cur = maCfgPanes();
         const paneMax = (window.Panes && window.Panes.PANES_MAX) || 3;
-        if (!def || cur.some(p => p.key === key) || (paneCb.checked && cur.length >= paneMax)) {
-          renderMaMenu();   // 状态对不上（脏键 / 重复 / 超限）：回显真实清单，不静默吞
+        const exists = cur.some(p => p.key === key);
+        if (!def || (paneCb.checked && (exists || cur.length >= paneMax)) || (!paneCb.checked && !exists)) {
+          renderMaMenu();   // 状态对不上（脏键 / 重复 / 超限 / 重复取消）：回显真实清单，不静默吞
           return;
         }
         if (paneCb.checked) {
@@ -8191,7 +8318,14 @@
     document.addEventListener('click', (e) => {
       const del = e.target.closest('[data-madel]');
       if (del) { delMaLine(+del.dataset.madel); return; }
-      // 副图上下重排（与相邻条目交换；首行无↑ / 末行无↓由菜单 disabled 表达）
+      // 副图上下重排与快速移除（首行无↑ / 末行无↓由菜单 disabled 表达）
+      const pdel = e.target.closest('[data-panedel]');
+      if (pdel) {
+        const key = pdel.dataset.panedel;
+        saveMaCfg(maCfgLines(), maCfgPanes().filter(p => p.key !== key));
+        renderMaMenu();
+        return;
+      }
       const pup = e.target.closest('[data-paneup]');
       if (pup) { movePane(pup.dataset.paneup, -1); return; }
       const pdn = e.target.closest('[data-panedown]');

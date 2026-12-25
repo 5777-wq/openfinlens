@@ -2101,3 +2101,142 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
 .val-block { margin-top: var(--sp-24); }
 .val-block > .breadth-grid { margin-top: var(--sp-12); }
 .val-block .bd-sub { word-break: keep-all; }   /* 副文案只在空格处换行：动态 22.05 · 静态 23.03 不会把「静态」拆成两个字 */
+
+/* ---- 详情页「公司简介 / ETF 档案 / 资产简介」（#detailProfile）：与估值/财报/公告统一 1px 描边与令牌体系 ---- */
+.detail-profile { margin-top: var(--sp-24); }
+.detail-profile[hidden] { display: none; }
+.dp-card {
+  margin-top: var(--sp-12);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+.dp-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border-soft);
+}
+.dp-kv {
+  padding: var(--sp-12) var(--sp-16);
+  border-right: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: -1px;
+  min-width: 0;
+}
+.dp-k {
+  display: block;
+  font-size: var(--fs-12);
+  color: var(--text-tertiary);
+  letter-spacing: 0.04em;
+  margin-bottom: var(--sp-4);
+}
+.dp-v {
+  display: block;
+  font-size: var(--fs-13);
+  color: var(--text);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.dp-v a {
+  color: var(--accent-signature);
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.35);
+}
+.dp-v a:hover { border-bottom-color: var(--accent-signature); }
+.dp-body {
+  padding: var(--sp-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-12);
+}
+.dp-lead {
+  font-size: var(--fs-13);
+  line-height: 1.65;
+  color: var(--text);
+  padding-left: var(--sp-12);
+  border-left: 2px solid var(--accent-signature);
+  margin: 0;
+}
+.dp-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: var(--sp-8) var(--sp-16);
+  align-items: start;
+}
+.dp-label {
+  font-size: var(--fs-12);
+  color: var(--text-tertiary);
+  padding-top: 2px;
+}
+.dp-text {
+  font-size: var(--fs-13);
+  line-height: 1.75;
+  color: var(--text-secondary);
+  min-width: 0;
+}
+.dp-desc { margin: 0; }
+.dp-desc.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dp-more {
+  margin-top: var(--sp-4);
+  padding: 2px 0;
+  font-size: var(--fs-12);
+  color: var(--accent-signature);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.dp-more:hover { text-decoration: underline; }
+.dp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-8);
+}
+.dp-tag {
+  font-size: var(--fs-12);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 2px var(--sp-8);
+  background: var(--bg-sunken);
+}
+.dp-holdings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-8);
+}
+.dp-hold {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-8);
+  padding: var(--sp-4) var(--sp-8);
+  font-size: var(--fs-12);
+  color: var(--text-secondary);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.dp-hold b {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--text);
+}
+.dp-hold:hover {
+  color: var(--text);
+  border-color: var(--accent-signature);
+}
+@media (max-width: 760px) {
+  .dp-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .dp-row { grid-template-columns: 1fr; gap: var(--sp-4); }
+  .dp-kv { padding: var(--sp-8) var(--sp-12); }
+  .dp-body { padding: var(--sp-12); }
+}
