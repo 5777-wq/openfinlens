@@ -11,7 +11,7 @@
 >   （`_scripts/push-data-branch.sh`：read-tree 增量保留 + commit-tree + 冲突重试，`concurrency: data-branch-write` 三链串行）；
 >   `deploy-pages.yml` 拼装 main + data 分支发布（apps/terminal 站点根 + /academy/ 挂载 + data 分支重映射）。
 > - **测试**：`node test/run-all.mjs` —— 主仓 53 组（含 core / Meridian 管线）+ Academy 6088 断言，全离线。
-> - **安卓**：APK 只发 GitHub Releases（android-apk.yml 构建上传，不入库）；壳放行同域 `/` 与 `/academy/` 路由。
+> - **安卓**：APK 只发 GitHub Releases 滚动标签 `apk-latest`（android-apk.yml 每次 main push 自动构建上传，不入库；版本号按 git 提交数自动递增并附站点 `?v=`）；壳放行同域 `/` 与 `/academy/` 路由，启动时检查远端版本并弹窗引导点击更新。
 
 ---
 

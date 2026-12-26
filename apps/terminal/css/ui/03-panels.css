@@ -2606,6 +2606,13 @@ body[data-academy="off"] .explain-box { display: none; }
 }
 .foot-links a:hover, .about-links a:hover { color: var(--accent-signature); border-bottom-color: currentColor; }
 .about-links { gap: var(--sp-16); font-size: var(--fs-12); }
+.setting-row[hidden] { display: none; }
+[data-apk-link].apk-update-ready { color: var(--accent-signature); border-color: var(--accent-signature); }
+.foot-links a.apk-update-ready, .about-links a.apk-update-ready {
+  color: var(--accent-signature);
+  border-bottom-color: currentColor;
+  font-weight: 600;
+}
 .selftest { margin-bottom: var(--sp-32); }
 .selftest summary { font-size: var(--fs-12); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary); }
 .selftest pre {

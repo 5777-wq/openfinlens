@@ -1,28 +1,43 @@
-# android-apk —— OpenFinLens 安卓壳构建 + GitHub Releases 发布（Phase 5）
+# android-apk —— OpenFinLens 安卓壳构建 + 滚动 Release 自动同步（每次 main push）
 #
-# 背景（Gemini 裁定）：APK 不再提交入库。构建用「Linux 工具链直下」方案：
-#   ubuntu runner 上直接下载 aapt2(Linux) / android 平台 jar / r8 / uber-apk-signer，
-#   JDK 用 setup-java；build.sh 已做环境感知（OFL_AAPT2 覆盖 aapt2 路径，
-#   Android jar 由 OFL_AJAR 传入）。产物经 gh release upload 发到 GitHub Releases。
+# 目标：
+#   1) 每次 push 到 main 自动重新构建 APK（不再是仅 android/** 变更才触发）；
+#   2) 版本自动单调递增：versionCode = max(manifest 基线, git 提交数)，
+#      versionName = manifest 基线 + 站点版本（如 2.0.0-20261226i）；
+#   3) 固定滚动 Release 标签 apk-latest + 稳定资产 OpenFinLens.apk：
+#      · 站内/文档下载地址可长期写死 releases/download/apk-latest/OpenFinLens.apk
+#      · App 内通过 releases/tags/apk-latest 的正文元数据（apk-version-code 等）对比版本并提示更新
+#   4) 签名：配了 ANDROID_KEYSTORE_BASE64 Secret 用私有发布密钥；否则用 uber-apk-signer
+#      jar 内置固定 debug 密钥（固定版本 jar → 跨次构建签名一致，支持覆盖安装升级）。
 #
-# 触发：android/** 或 build.sh 变更 + 手动 dispatch（可填版本号）。
-# 首跑说明：工具链下载 URL 为真实公开镜像，但 CI 环境差异（glibc 等）需首跑验证；
-#          若 aapt2-linux 镜像失效，在 Secrets 配 OFL_AAPT2_URL 覆盖。
+# 可选 Secrets：
+#   ANDROID_KEYSTORE_BASE64      base64(keystore 文件)
+#   ANDROID_KEYSTORE_PASSWORD    密钥库口令（默认 openfinlens）
+#   ANDROID_KEY_ALIAS            别名（默认 openfinlens）
+#   ANDROID_KEY_PASSWORD         私钥口令（默认回退密钥库口令）
+#   OFL_AAPT2_URL                可选：aapt2 Linux 镜像覆盖
 name: android-apk
 
 on:
   push:
     branches: [main]
-    paths: ['android/**']
   workflow_dispatch:
     inputs:
       version:
-        description: "APK 版本号（默认 1.0.3）"
+        description: "APK versionName（留空自动：manifest 基准 + 站点 ?v=，如 2.0.0-20261226i）"
         required: false
-        default: "1.0.3"
+        default: ""
+      version_code:
+        description: "APK versionCode（留空自动：git 提交数，单调递增）"
+        required: false
+        default: ""
 
 permissions:
   contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   apk:
@@ -30,6 +45,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # build.sh 依赖完整提交历史计算单调递增 versionCode
 
       - uses: actions/setup-java@v4
         with:
@@ -71,22 +88,83 @@ jobs:
         env:
           OFL_AAPT2_URL: ${{ secrets.OFL_AAPT2_URL }}
 
-      - name: 构建 APK（OFL_AAPT2/OFL_AJAR 环境感知）
+      - name: 恢复可选 Android 签名密钥（Secrets）
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/toolchain/release.keystore
+            echo "已恢复 Secrets 中的私有发布签名密钥"
+          else
+            echo "未配置 ANDROID_KEYSTORE_BASE64 → 使用 uber-apk-signer 内置固定 debug 密钥（跨次构建同签名，可覆盖升级）"
+          fi
+
+      - name: 构建 APK（版本自动解析 + 注入 AndroidManifest）
+        env:
+          OFL_AAPT2: ${{ github.workspace }}/android/toolchain/aapt2/aapt2
+          OFL_AJAR: ${{ github.workspace }}/android/toolchain/android16.jar
+          OFL_VERSION: ${{ github.event.inputs.version || '' }}
+          OFL_VERSION_CODE: ${{ github.event.inputs.version_code || '' }}
+          OFL_KEYSTORE: toolchain/release.keystore
+          OFL_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'openfinlens' }}
+          OFL_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'openfinlens' }}
+          OFL_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD || 'openfinlens' }}
+          OFL_USE_EMBEDDED_KEY: '1'
         run: |
           cd android
-          OFL_VERSION="${{ github.event.inputs.version || '1.0.3' }}" \
-          OFL_AAPT2="$GITHUB_WORKSPACE/android/toolchain/aapt2/aapt2" \
-          OFL_AJAR="$GITHUB_WORKSPACE/android/toolchain/android16.jar" \
           bash build.sh
+          cat build/version.env >> "$GITHUB_ENV"
+          echo "APK_SHA256=$(sha256sum OpenFinLens.apk | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
-      - name: 发布到 GitHub Releases（不入库）
+      - name: 发布 / 更新滚动 Release（apk-latest，固定下载地址 + 更新元数据）
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ github.event.inputs.version || '1.0.3' }}
         run: |
-          TAG="apk-v${VERSION}"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "OpenFinLens v${VERSION}" --notes "安卓壳构建（自动发布，不入库）"
-          gh release upload "$TAG" "android/OpenFinLens-v${VERSION}.apk" --clobber
+          cd android
+          TAG="apk-latest"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          VERSIONED="OpenFinLens-v${VERSION_NAME}.apk"
+          BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          cat > apk-update.json <<JSON
+          {
+            "versionCode": ${VERSION_CODE},
+            "versionName": "${VERSION_NAME}",
+            "sourceVersion": "${SITE_VERSION}",
+            "apkAsset": "OpenFinLens.apk",
+            "apkUrl": "https://github.com/5777-wq/openfinlens/releases/download/${TAG}/OpenFinLens.apk",
+            "sha256": "${APK_SHA256}",
+            "commit": "${SHORT_SHA}",
+            "builtAt": "${BUILT_AT}"
+          }
+          JSON
+          {
+            echo "OpenFinLens Android WebView 壳 · 每次 main 分支 push 自动同步构建。"
+            echo ""
+            echo "当前版本：v${VERSION_NAME}（build ${VERSION_CODE}）"
+            echo "对应站点版本：${SITE_VERSION}"
+            echo "提交：${SHORT_SHA}"
+            echo "APK SHA-256：${APK_SHA256}"
+            echo ""
+            echo "App 内检测到新版本会弹窗提示，点击「立即更新」即可打开下载并安装覆盖升级。"
+            echo ""
+            echo "apk-version-name=${VERSION_NAME}"
+            echo "apk-version-code=${VERSION_CODE}"
+            echo "apk-source-version=${SITE_VERSION}"
+            echo "apk-sha256=${APK_SHA256}"
+            echo "apk-commit=${SHORT_SHA}"
+          } > release-notes.txt
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # 清理旧版本资产，滚动 Release 只保留稳定名 + 当前版本 + 更新元数据
+            for asset in $(gh release view "$TAG" --json assets -q '.assets[].name'); do
+              if [ "$asset" != "OpenFinLens.apk" ] && [ "$asset" != "apk-update.json" ] && [ "$asset" != "$VERSIONED" ]; then
+                gh release delete-asset "$TAG" "$asset" -y || true
+              fi
+            done
+            gh release edit "$TAG" --title "OpenFinLens Android v${VERSION_NAME} (build ${VERSION_CODE})" --notes-file release-notes.txt --latest
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "OpenFinLens Android v${VERSION_NAME} (build ${VERSION_CODE})" --notes-file release-notes.txt --latest
+          fi
+          gh release upload "$TAG" OpenFinLens.apk "$VERSIONED" apk-update.json --clobber
 
       - name: 上传构建日志（排错用）
         if: always()

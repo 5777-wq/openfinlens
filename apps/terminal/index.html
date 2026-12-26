@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OpenFinLens">
 <script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='daylight'){document.documentElement.dataset.theme='daylight';document.documentElement.style.colorScheme='light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#F4F4F2';}if(s&&s.academy===false){document.documentElement.dataset.academy='off';}}catch(e){}})();</script>
-<link rel="stylesheet" href="css/bundle.css?v=20261226h">
+<link rel="stylesheet" href="css/bundle.css?v=20261226i">
 </head>
 <body data-updown="red">
 <a class="skip-link" href="#main">跳到主内容</a>
@@ -777,8 +777,9 @@
     <div class="foot-links">
       <a href="https://github.com/5777-wq/openfinlens" target="_blank" rel="noopener">GitHub 仓库</a>
       <span aria-hidden="true">·</span>
-      <a href="https://github.com/5777-wq/openfinlens/releases/latest/download/OpenFinLens-v1.0.2.apk"
-         download title="安卓 WebView 壳，仅 INTERNET 权限，与网页数据完全一致">Android 应用 v1.0.2（APK）</a>
+      <a class="apk-download" data-apk-link data-apk-label="full"
+         href="https://github.com/5777-wq/openfinlens/releases/download/apk-latest/OpenFinLens.apk"
+         download title="安卓 WebView 壳，仅 INTERNET 权限，与网页数据完全一致">Android 应用（APK）</a>
     </div>
   </footer>
 </main>
@@ -860,6 +861,15 @@
       </div>
       <button class="pill" id="settingsReset" type="button" title="把设置恢复为出厂默认">一键还原</button>
     </div>
+    <div class="setting-row" id="androidUpdateRow" hidden>
+      <div>
+        <div class="setting-label">安卓应用更新</div>
+        <div class="setting-hint" id="androidUpdateHint">正在检查最新版本…</div>
+      </div>
+      <a class="pill apk-download" id="androidUpdateBtn" data-apk-link
+         href="https://github.com/5777-wq/openfinlens/releases/download/apk-latest/OpenFinLens.apk"
+         download title="下载最新 Android APK">下载 APK</a>
+    </div>
     <div class="setting-row">
       <div>
         <div class="setting-label">关于 OpenFinLens</div>
@@ -867,8 +877,9 @@
       </div>
       <div class="about-links">
         <a href="https://github.com/5777-wq/openfinlens" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/5777-wq/openfinlens/releases/latest/download/OpenFinLens-v1.0.2.apk"
-           download title="安卓应用 v1.0.2">APK</a>
+        <a data-apk-link data-apk-label="short"
+           href="https://github.com/5777-wq/openfinlens/releases/download/apk-latest/OpenFinLens.apk"
+           download title="安卓应用（最新 APK）">APK</a>
       </div>
     </div>
     <button class="modal-close" id="settingsClose">完成</button>
@@ -937,7 +948,7 @@
   </div>
 </div>
 
-<script defer src="js/bundle.js?v=20261226h"></script>
+<script defer src="js/bundle.js?v=20261226i"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
 </body>
 </html>

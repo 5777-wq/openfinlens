@@ -16,6 +16,29 @@ AJAR=$TC/android16.jar   # 编译平台 jar（阿里云镜像 API16；壳只依�
 rm -rf "$OUT"
 mkdir -p "$OUT/classes" "$OUT/dex" "$OUT/gen"
 
+# 0.5) 自动版本解析（CI 每次 main push 都会自动递增 versionCode 并附加站点版本号）
+#   VERSION_NAME = AndroidManifest 基准 versionName + "-" + 站点 ?v=（如 2.0.0-20261226i）
+#   VERSION_CODE = max(AndroidManifest 基线 versionCode, git 提交数)
+#   OFL_VERSION / OFL_VERSION_CODE 可显式覆盖（workflow_dispatch / 本地手动构建）
+MANIFEST_SRC=AndroidManifest.xml
+BASE_NAME=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$MANIFEST_SRC" | head -1)
+BASE_CODE=$(sed -n 's/.*android:versionCode="\([0-9][0-9]*\)".*/\1/p' "$MANIFEST_SRC" | head -1)
+SITE_VERSION=$(sed -n 's/.*?v=\(20[0-9]\{6\}[a-z]\{1,2\}\).*/\1/p' ../apps/terminal/index.html 2>/dev/null | head -1)
+VERSION="${OFL_VERSION:-}"
+if [ -z "$VERSION" ]; then
+  if [ -n "$SITE_VERSION" ]; then VERSION="${BASE_NAME}-${SITE_VERSION}"; else VERSION="$BASE_NAME"; fi
+fi
+VERSION=$(printf '%s' "$VERSION" | tr ' /' '--')
+VERSION_CODE="${OFL_VERSION_CODE:-}"
+if [ -z "$VERSION_CODE" ]; then
+  GIT_COUNT=$(git rev-list --count HEAD 2>/dev/null || echo 0)
+  if [ "$GIT_COUNT" -gt "$BASE_CODE" ] 2>/dev/null; then VERSION_CODE="$GIT_COUNT"; else VERSION_CODE="$BASE_CODE"; fi
+fi
+echo "[版本] versionName=$VERSION  versionCode=$VERSION_CODE  site=${SITE_VERSION:-n/a}"
+sed -e "s/android:versionCode=\"[0-9][0-9]*\"/android:versionCode=\"${VERSION_CODE}\"/" \
+    -e "s/android:versionName=\"[^\"]*\"/android:versionName=\"${VERSION}\"/" \
+    "$MANIFEST_SRC" > "$OUT/AndroidManifest.xml"
+
 # 0) 工具链解压。Phase 5：CI（Linux）与本地（Windows）双环境——aapt2 可执行文件名
 #    由环境变量 OFL_AAPT2 覆盖（Linux 上是 aapt2 无后缀，文件也从 aapt2-linux.zip 解出）。
 if [ ! -d "$TC/jdk" ]; then
@@ -39,7 +62,7 @@ fi
 echo "[1/6] aapt2 compile/link…"
 "$AAPT2" compile --dir res -o "$OUT/res.zip"
 "$AAPT2" link -o "$OUT/app.unaligned.apk" -I "$AJAR" \
-  --manifest AndroidManifest.xml -R "$OUT/res.zip" --java "$OUT/gen" --auto-add-overlay
+  --manifest "$OUT/AndroidManifest.xml" -R "$OUT/res.zip" --java "$OUT/gen" --auto-add-overlay
 
 # 3) javac（android.jar 为 bootclasspath）
 echo "[2/6] javac…"
@@ -75,18 +98,37 @@ PY
 
 # 6) 对齐 + 签名 + 校验（uber-apk-signer 一步完成）
 echo "[5/6] 签名…"
-if [ ! -f "$TC/debug.keystore" ]; then
-  "$JDK_BIN/keytool" -genkeypair -keystore "$TC/debug.keystore" -alias openfinlens \
-    -keyalg RSA -keysize 2048 -validity 10000 -storepass openfinlens \
-    -dname "CN=OpenFinLens, OU=OpenFinLens, O=OpenFinLens, C=CN" > /dev/null 2>&1
+SIGN_KS="${OFL_KEYSTORE:-}"
+if [ -n "$SIGN_KS" ] && [ -f "$SIGN_KS" ]; then
+  echo "  使用外部签名密钥：$SIGN_KS"
+  "$JDK_BIN/java" -jar "$TC/uber-apk-signer.jar" --apks "$OUT/app.apk" \
+    --ks "$SIGN_KS" --ksAlias "${OFL_KEY_ALIAS:-openfinlens}" \
+    --ksPass "${OFL_KEYSTORE_PASS:-${OFL_KEY_PASS:-openfinlens}}" \
+    --ksKeyPass "${OFL_KEY_PASS:-${OFL_KEYSTORE_PASS:-openfinlens}}" \
+    --overwrite
+elif [ "${OFL_USE_EMBEDDED_KEY:-0}" = "1" ]; then
+  # CI 默认：使用 uber-apk-signer jar 内置的固定 debug 密钥（同一版本 jar → 跨次构建签名一致，
+  # 用户可覆盖安装升级；配置 ANDROID_KEYSTORE_BASE64 Secrets 后自动改用私有发布密钥）。
+  if [ ! -f "$TC/debug.keystore" ]; then
+    unzip -p "$TC/uber-apk-signer.jar" debug.keystore > "$TC/debug.keystore"
+  fi
+  echo "  使用 uber-apk-signer 内置稳定 debug 密钥（支持跨次构建覆盖升级）"
+  "$JDK_BIN/java" -jar "$TC/uber-apk-signer.jar" --apks "$OUT/app.apk" \
+    --ksDebug "$TC/debug.keystore" --overwrite
+else
+  if [ ! -f "$TC/debug.keystore" ]; then
+    "$JDK_BIN/keytool" -genkeypair -keystore "$TC/debug.keystore" -alias openfinlens \
+      -keyalg RSA -keysize 2048 -validity 10000 -storepass openfinlens \
+      -dname "CN=OpenFinLens, OU=OpenFinLens, O=OpenFinLens, C=CN" > /dev/null 2>&1
+  fi
+  "$JDK_BIN/java" -jar "$TC/uber-apk-signer.jar" --apks "$OUT/app.apk" \
+    --ks "$TC/debug.keystore" --ksAlias openfinlens --ksPass openfinlens --ksKeyPass openfinlens \
+    --overwrite
 fi
-"$JDK_BIN/java" -jar "$TC/uber-apk-signer.jar" --apks "$OUT/app.apk" \
-  --ks "$TC/debug.keystore" --ksAlias openfinlens --ksPass openfinlens --ksKeyPass openfinlens \
-  --overwrite
 
 echo "[6/6] 完成：$OUT/app.apk（已对齐+签名）"
-VERSION="${OFL_VERSION:-1.0.2}"
-# 出库文件名带版本（CI 的 gh release upload 与本地手动上传都按这个名字取）；
-# android/*.apk 已 gitignore，不会入库
+# 出库文件名：稳定最新名 OpenFinLens.apk（滚动 Release / 站内下载链接）+ 版本名 OpenFinLens-v<版本>.apk
+printf 'VERSION_NAME=%s\nVERSION_CODE=%s\nSITE_VERSION=%s\n' "$VERSION" "$VERSION_CODE" "${SITE_VERSION:-}" > "$OUT/version.env"
+cp "$OUT/app.apk" "OpenFinLens.apk"
 cp "$OUT/app.apk" "OpenFinLens-v${VERSION}.apk"
-ls -la "$OUT/app.apk" "OpenFinLens-v${VERSION}.apk"
+ls -la "$OUT/app.apk" "OpenFinLens.apk" "OpenFinLens-v${VERSION}.apk"

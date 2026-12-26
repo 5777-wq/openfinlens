@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v40';                // ← 发版时修改这个版本号（20261226h：审查第 2 轮修复——Anthropic 断点前移、自动压缩分界回调、四栏摘要归并限长、继续生成跳过截图、token 仪表尾部估算、≤360px 折行、行截断兜底）
+const CACHE = 'ofl-v41';                // ← 发版时修改这个版本号（20261226i：安卓 APK 每次 main push 自动同步版本与滚动 Release；站点新增应用内更新提示与稳定 apk-latest 下载入口）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 仅 INTERNET 一个权限：壳只做网页加载，不收集任何设备/身份信息 -->
+<!-- 版本基线：build.sh 会在打包时用 OFL_VERSION/OFL_VERSION_CODE 或自动解析值（站点版本 + git 提交数）覆盖，见 android/build.sh -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.openfinlens.app"
-    android:versionCode="3"
-    android:versionName="1.0.2">
+    android:versionCode="108"
+    android:versionName="2.0.0">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="29" />
 
