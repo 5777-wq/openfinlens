@@ -49,6 +49,12 @@ await test('serve.mjs：代理白名单拦截非白名单主机(403)与坏参数
     const rFmpTrav = await fetch(h.url + '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/image-stock/..%2Fsecret.png'));
     assert.equal(rFmpTrav.status, 403, 'FMP /image-stock/ 路径穿越应为 403');
 
+    const rTvBad = await fetch(h.url + '/proxy?url=' + encodeURIComponent('https://s3-symbol-logo.tradingview.com/not-a-big-svg.png'));
+    assert.equal(rTvBad.status, 403, 'TradingView 非 --big.svg 路径应为 403');
+
+    const rTvTrav = await fetch(h.url + '/proxy?url=' + encodeURIComponent('https://s3-symbol-logo.tradingview.com/..%2Ffoo--big.svg'));
+    assert.equal(rTvTrav.status, 403, 'TradingView 路径穿越应为 403');
+
     const rSt = await fetch(h.url + '/_desktop/status');
     assert.equal(rSt.status, 200);
     const j = await rSt.json();
@@ -75,12 +81,13 @@ await test('app.js 回归守卫：副图指标 RSI 可取消、× 快速移除�
   assert.ok(!/<label[^>]*class="ma-pane-row/.test(menuSrc) && menuSrc.includes('class="ma-pane-toggle"'), '副图行不应再由整行 <label> 包裹参数输入框与按钮');
 });
 
-await test('app.js logoURL：CN/HK/US/Crypto 映射规则与指数/北交所跳过', () => {
+await test('app.js logoURL：CN/HK/US 矢量 SVG 映射规则、禁用 CN/HK FMP 照片兜底与指数/北交所跳过', () => {
   const app = read('apps/terminal/js/app.js');
   const start = app.indexOf('const US_DOMAINS = {');
   const end = app.indexOf('/* ==================== 行情抓取');
   assert.ok(start > 0 && end > start, '未找到 US_DOMAINS / logoURL 代码段');
   const snippet = app.slice(start, end);
+  const logoMap = JSON.parse(read('apps/terminal/assets/logo-map.json'));
 
   const mkLogoCtx = (proxyVal) => {
     const c = makeSandbox();
@@ -94,25 +101,32 @@ await test('app.js logoURL：CN/HK/US/Crypto 映射规则与指数/北交所跳�
       return '';
     };
     vm.runInContext(read('apps/terminal/js/auniverse.js'), c);
-    vm.runInContext(snippet + '\nthis.__logoURL = logoURL;\nthis.__stockLogoTicker = stockLogoTicker;', c);
+    vm.runInContext(snippet + '\nthis.__logoURL = logoURL;\nthis.__setLogoMap = setLogoMap;\nthis.__stockLogoTicker = stockLogoTicker;', c);
+    c.__setLogoMap(logoMap);
     return c;
   };
 
+  const tvProxied = (slug) => '/proxy?url=' + encodeURIComponent('https://s3-symbol-logo.tradingview.com/' + slug + '--big.svg');
   const cLocal = mkLogoCtx('/proxy');
+  assert.equal(cLocal.__logoURL({ code: '601398', secid: '1.601398', name: '工商银行' }),
+    tvProxied('industrial-and-commercial-bank-of-china'));
+  assert.equal(cLocal.__logoURL({ code: '601288', secid: '1.601288', name: '农业银行' }),
+    tvProxied('agricultural-bank-of-china'));
   assert.equal(cLocal.__logoURL({ code: '600519', secid: '1.600519', name: '贵州茅台' }),
-    '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/image-stock/600519.SS.png'));
-  assert.equal(cLocal.__logoURL({ code: '300750', secid: '0.300750', name: '宁德时代' }),
-    '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/image-stock/300750.SZ.png'));
+    tvProxied('moutai'));
+  assert.equal(cLocal.__logoURL({ code: '689999', secid: '1.689999', name: '未收录A股' }), null,
+    '未收录 A 股不得回落到 FMP 照片');
   assert.equal(cLocal.__logoURL({ symbol: 'bj920001', code: '920001', market: 'cn', name: '北交所' }), null);
   assert.equal(cLocal.__logoURL({ symbol: 'hk00700', code: '00700', market: 'hk', name: '腾讯控股' }),
-    '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/image-stock/0700.HK.png'));
-  assert.equal(cLocal.__logoURL({ symbol: 'hk09988', code: '09988', market: 'hk', name: '阿里巴巴' }),
-    '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/image-stock/9988.HK.png'));
-  assert.equal(cLocal.__logoURL({ symbol: 'hk00005', code: '00005', market: 'hk', name: '汇丰控股' }),
-    '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/image-stock/0005.HK.png'));
-  assert.equal(cLocal.__logoURL({ symbol: 'usAAPL', code: 'AAPL', market: 'us', name: '苹果' }), 'assets/icons/us/usAAPL.png');
-  assert.equal(cLocal.__logoURL({ symbol: 'usNFLX', code: 'NFLX', market: 'us', name: '奈飞' }),
-    '/proxy?url=' + encodeURIComponent('https://financialmodelingprep.com/image-stock/NFLX.png'));
+    tvProxied('tencent'));
+  assert.equal(cLocal.__logoURL({ symbol: 'hk00939', code: '00939', market: 'hk', name: '建设银行' }),
+    tvProxied('china-construction-bank'));
+  assert.equal(cLocal.__logoURL({ symbol: 'hk99999', code: '99999', market: 'hk', name: '未收录港股' }), null,
+    '未收录港股不得回落到 FMP 照片');
+  assert.equal(cLocal.__logoURL({ symbol: 'usAAPL', code: 'AAPL', market: 'us', name: '苹果' }),
+    tvProxied('apple'));
+  assert.equal(cLocal.__logoURL({ symbol: 'usV', code: 'V', market: 'us', name: 'Visa' }),
+    tvProxied('visa'));
   assert.equal(cLocal.__logoURL({ code: '1000PEPEUSDT', symbol: '1000PEPEUSDT', market: 'crypto', name: '佩佩币' }),
     'assets/icons/crypto/pepe.svg');
   assert.equal(cLocal.__logoURL({ symbol: 'sh000001', code: '000001', secid: '1.000001', market: 'cn', name: '上证指数' }), null);
@@ -121,7 +135,7 @@ await test('app.js logoURL：CN/HK/US/Crypto 映射规则与指数/北交所跳�
 
   const cPages = mkLogoCtx('');
   assert.equal(cPages.__logoURL({ code: '600519', secid: '1.600519', name: '贵州茅台' }),
-    'https://financialmodelingprep.com/image-stock/600519.SS.png');
+    'https://s3-symbol-logo.tradingview.com/moutai--big.svg');
 });
 
 await test('proxy.js：本地 http://127.0.0.1 自动启用 /proxy，静态 https 与 vm 环境保持为空', () => {
@@ -213,6 +227,14 @@ await test('desktop/ 跨平台客户端：文件齐备、语法合法且安全�
   assert.equal(chkMain.status, 0, chkMain.stderr);
   const chkPre = spawnSync(process.execPath, ['--check', path.join(ROOT, 'desktop/preload.cjs')], { encoding: 'utf8' });
   assert.equal(chkPre.status, 0, chkPre.stderr);
+});
+
+await test('回归守卫：#pmList 不挂 .news-list 且空列表与预测页隐藏时间轴竖线', () => {
+  const html = read('apps/terminal/index.html');
+  assert.ok(/<div\s+class="pm-list"\s+id="pmList"><\/div>/.test(html), '#pmList 不得再挂 .news-list');
+  const css = read('apps/terminal/css/bundle.css');
+  assert.ok(/\.pm-list::before\s*\{\s*display:\s*none\s*;?\s*\}/.test(css), 'bundle.css 缺少 .pm-list::before { display: none }');
+  assert.ok(/\.news-list:not\(:has\(\.news-item\)\)::before\s*\{\s*display:\s*none\s*;?\s*\}/.test(css), 'bundle.css 缺少空 .news-list 时间轴守卫');
 });
 
 setTimeout(() => {

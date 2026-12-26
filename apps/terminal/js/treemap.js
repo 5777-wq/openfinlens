@@ -362,7 +362,9 @@ const Treemap = (() => {
 
     function drawLogoBadge(g, img, x, y, size, isCrypto) {
       if (!img || !(img.naturalWidth > 0) || !(img.naturalHeight > 0)) return;
-      if (isCrypto) {
+      const isSvg = /--big\.svg/i.test(img.src || '');
+      const isFullBleed = isCrypto || isSvg;
+      if (isFullBleed) {
         const cx = x + size / 2;
         const cy = y + size / 2;
         const rad = size / 2;
@@ -373,13 +375,17 @@ const Treemap = (() => {
         g.clip();
         g.imageSmoothingEnabled = true;
         g.imageSmoothingQuality = 'high';
-        const c = containRect(x, y, size, size, img.naturalWidth, img.naturalHeight);
-        g.drawImage(img, c.dx, c.dy, c.dw, c.dh);
+        if (isSvg) {
+          g.drawImage(img, x, y, size, size);
+        } else {
+          const c = containRect(x, y, size, size, img.naturalWidth, img.naturalHeight);
+          g.drawImage(img, c.dx, c.dy, c.dw, c.dh);
+        }
         g.restore();
         g.save();
         g.beginPath();
         g.arc(cx, cy, rad - 0.5, 0, Math.PI * 2);
-        g.strokeStyle = _cs.dark ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.12)';
+        g.strokeStyle = _cs.dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.12)';
         g.lineWidth = 1;
         g.stroke();
         g.restore();
@@ -852,7 +858,7 @@ const Treemap = (() => {
     });
 
     return {
-      setData, updatePct, resize, draw, hitTest, setHover,
+      setData, updatePct, resize, draw, redraw: () => draw(), hitTest, setHover,
       resetView, zoomAt,
       // 键盘游标：←→↑↓ 移动、Home 复位、+/- 缩放（app.js 用 onCursorChange 播报）
       setCursor, moveCursor, zoomBy,

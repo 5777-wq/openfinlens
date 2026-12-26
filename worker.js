@@ -37,6 +37,7 @@ const ALLOW_HOSTS = [
   'datacenter.eastmoney.com',
   'fundmobapi.eastmoney.com',
   'api.nasdaq.com',
+  's3-symbol-logo.tradingview.com',
 ];
 
 // 按目标站点补齐必要请求头

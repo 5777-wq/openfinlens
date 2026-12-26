@@ -386,6 +386,23 @@
     'usRTX': 'rtx.com', 'usNOC': 'northropgrumman.com', 'usCHPT': 'chargepoint.com',
     'usNIO': 'nio.com', 'usXPEV': 'xiaopeng.com', 'usLI': 'lixiang.com',
   };
+  const LOGO_MAP = { cn: Object.create(null), hk: Object.create(null), us: Object.create(null) };
+  function setLogoMap(data) {
+    if (!data || typeof data !== 'object') return;
+    for (const m of ['cn', 'hk', 'us']) {
+      const src = data[m];
+      if (!src || typeof src !== 'object') continue;
+      const dst = LOGO_MAP[m];
+      for (const k of Object.keys(src)) {
+        const slug = String(src[k] || '').trim();
+        if (/^[a-z0-9][a-z0-9-]{0,96}$/.test(slug)) dst[k] = slug;
+      }
+    }
+  }
+  function tvLogoUrl(slug) {
+    const raw = 'https://s3-symbol-logo.tradingview.com/' + encodeURIComponent(slug) + '--big.svg';
+    return window.PROXY ? (window.PROXY + '?url=' + encodeURIComponent(raw)) : raw;
+  }
   function stockLogoTicker(q) {
     if (!q) return null;
     const grp = String(q.group || '').toLowerCase();
@@ -408,7 +425,7 @@
       if (!/^\d{1,5}$/.test(raw)) return null;
       const d = raw.replace(/^0+/, '') || '0';
       const hk = d.length <= 4 ? d.padStart(4, '0') : d;
-      return { market: 'hk', ticker: hk + '.HK' };
+      return { market: 'hk', code5: raw.padStart(5, '0'), ticker: hk + '.HK' };
     }
     if (mkt === 'cn') {
       const code = String(q.code || sym.replace(/^(sh|sz|bj)/i, '') || (secid ? secid.split('.')[1] : '')).replace(/^(sh|sz|bj)/i, '').trim();
@@ -416,7 +433,7 @@
       if (/^bj/i.test(sym) || /^[489]/.test(code)) return null;
       const ex = (secid.startsWith('1.') || /^sh/i.test(sym) || code[0] === '6') ? 'SS' : 'SZ';
       if ((ex === 'SS' && /^000/.test(code)) || (ex === 'SZ' && /^399/.test(code))) return null;
-      return { market: 'cn', ticker: code + '.' + ex };
+      return { market: 'cn', code, ticker: code + '.' + ex };
     }
     return null;
   }
@@ -432,17 +449,33 @@
     }
     const info = stockLogoTicker(q);
     if (!info) return null;
-    if (info.market === 'us' && US_DOMAINS['us' + info.ticker]) {
-      return 'assets/icons/us/us' + info.ticker + '.png';
+    if (info.market === 'cn') {
+      const slug = LOGO_MAP.cn[info.code];
+      return slug ? tvLogoUrl(slug) : null;
     }
-    const raw = 'https://financialmodelingprep.com/image-stock/' + encodeURIComponent(info.ticker) + '.png';
-    return window.PROXY ? (window.PROXY + '?url=' + encodeURIComponent(raw)) : raw;
+    if (info.market === 'hk') {
+      const slug = LOGO_MAP.hk[info.code5];
+      return slug ? tvLogoUrl(slug) : null;
+    }
+    if (info.market === 'us') {
+      const slug = LOGO_MAP.us[info.ticker]
+        || LOGO_MAP.us[info.ticker.replace(/-/g, '.')]
+        || LOGO_MAP.us[info.ticker.replace(/\./g, '-')];
+      if (slug) return tvLogoUrl(slug);
+      if (US_DOMAINS['us' + info.ticker]) return 'assets/icons/us/us' + info.ticker + '.png';
+      const raw = 'https://financialmodelingprep.com/image-stock/' + encodeURIComponent(info.ticker) + '.png';
+      return window.PROXY ? (window.PROXY + '?url=' + encodeURIComponent(raw)) : raw;
+    }
+    return null;
   }
   function logoImg(q, cls) {
     const url = logoURL(q);
-    const extra = (q && q.market === 'crypto') ? ' is-crypto' : '';
-    return url ? `<img class="${cls}${extra}" src="${escapeHTML(url)}" alt="" loading="lazy"
-      onerror="this.remove()">` : '';
+    if (!url) return '';
+    const isCrypto = q && q.market === 'crypto';
+    const isRound = isCrypto || /--big\.svg/i.test(url);
+    const extra = (isCrypto ? ' is-crypto' : '') + (isRound ? ' is-round' : '');
+    return `<img class="${cls}${extra}" src="${escapeHTML(url)}" alt="" loading="lazy"
+      onerror="this.remove()">`;
   }
 
   /* ==================== 行情抓取（含降级链） ==================== */
@@ -7250,11 +7283,16 @@
     try {
       const items = window.SourceState.all();
       const bad = window.MarketScope.failingSources(items, state.tab);
-      el.sourceStatus.hidden = bad.length === 0;
-      el.sourceStatus.textContent = bad.length
+      const emCovered = window.EM_UNIVERSE.every(x => {
+        const d = state.degraded.get(x.symbol);
+        return state.quotes.has(x.symbol) && d !== 'cache' && d !== 'stale';
+      });
+      const visibleBad = bad.filter(k => !(k === 'eastmoney' && emCovered && bad.indexOf('tencent') < 0));
+      el.sourceStatus.hidden = visibleBad.length === 0;
+      el.sourceStatus.textContent = visibleBad.length
         ? '部分数据源响应异常 · 已自动切换备用源，数据仍在刷新'
         : '';
-      el.sourceStatus.classList.toggle('warn', bad.length > 0);
+      el.sourceStatus.classList.toggle('warn', visibleBad.length > 0);
     } catch { /* 状态行显示不出来不影响内容 */ }
     const degCount = state.degraded.size;
     let staleCount = 0;
@@ -8772,6 +8810,19 @@
     initReveal();
     bindEvents();
     renderStatus();
+    fetch('assets/logo-map.json')
+      .then(r => (r.ok ? r.json() : null))
+      .then(j => {
+        if (!j) return;
+        setLogoMap(j);
+        if (state.heat && typeof state.heat.redraw === 'function') state.heat.redraw();
+        if (state.view === 'detail' && state.detail && el.detailLogo) {
+          const lhtml = logoImg(state.detail, 'detail-logo-img');
+          el.detailLogo.innerHTML = lhtml;
+          el.detailLogo.hidden = !lhtml;
+        }
+      })
+      .catch(() => { /* 映射缺失时优雅无图标 */ });
     // 触屏/无悬停设备上"滚轮/右键"全是错词，且复位入口要默认可见
     //（否则触屏用户可能永远找不到复位）；坐标仍由 onViewportChange 维护
     const touchLike = window.matchMedia('(pointer: coarse), (hover: none)').matches;

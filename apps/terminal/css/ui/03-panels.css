@@ -45,6 +45,7 @@
     transparent 100%);
   pointer-events: none;
 }
+.news-list:not(:has(.news-item))::before { display: none; }
 .news-item {
   position: relative;
   padding: var(--sp-16) 0 var(--sp-16) var(--sp-48);
@@ -290,6 +291,8 @@ html[data-theme="daylight"] .event-detail { box-shadow: var(--shadow-1); }
    ③ 旧的 --pm-card-bg / --pm-ov-bg 局部变量在这里一次性接到令牌上：
       环图扇区之间的分隔线必须与卡片底色同值，否则半透明底上会"脱层"。 */
 .pm-list {
+  display: flex;
+  flex-direction: column;
   --pm-card-bg: var(--bg-card);
   --pm-ov-bg: var(--bg-card);
   --pm-slice-sep: var(--bg-card);
@@ -297,6 +300,7 @@ html[data-theme="daylight"] .event-detail { box-shadow: var(--shadow-1); }
   border-top: 1px solid var(--border);
   padding-top: var(--sp-16);
 }
+.pm-list::before { display: none; }
 .pm-sec { margin-bottom: var(--sp-32); }
 /* 分区头：一行式（色点 + 中文名 + 大写英文 + 计数），底边 hairline。
    旧版是"左 2px 色条 + 浅底块"，在 v2 里属于被禁的元素，且和卡片抢层级。 */
@@ -1418,15 +1422,25 @@ html[data-theme="daylight"] .sig-card { box-shadow: var(--shadow-1); }
   font-size: var(--fs-12);
   letter-spacing: 0.06em;
 }
-/* 数据源异常提示：1px 警示描边 + 7% 淡底（旧的是 2px 左竖条 + 漂浮红字） */
+/* 数据源异常提示：终端内联静默提示行（6px 警示圆点 + 单行小字，取消通栏橙框） */
 #sourceStatus.warn {
-  padding: var(--sp-8) var(--sp-12);
-  margin-bottom: var(--sp-12);
-  border: 1px solid color-mix(in srgb, var(--warn) 38%, transparent);
-  border-left: 1px solid color-mix(in srgb, var(--warn) 38%, transparent);
-  border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--warn) 7%, transparent);
-  color: var(--warn);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-8);
+  padding: 0;
+  margin-bottom: var(--sp-8);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text-tertiary);
+}
+#sourceStatus.warn::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+  flex: none;
 }
 .foot-links { margin-top: var(--sp-8); gap: var(--sp-12); }
 .foot-links a, .about-links a {

@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v32';                // ← 发版时修改这个版本号（20261225c：详情页公司/ETF 档案简介 + 顶栏标的 LOGO）
+const CACHE = 'ofl-v33';                // ← 发版时修改这个版本号（20261226a：移除 #pmList 时间轴竖线 + TradingView 矢量 SVG Logo + 收敛页脚源状态提示）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

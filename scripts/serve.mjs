@@ -64,6 +64,7 @@ const PROXY_ALLOW_HOSTS = new Set([
   'fundmobapi.eastmoney.com',
   'api.worldbank.org',
   'financialmodelingprep.com',
+  's3-symbol-logo.tradingview.com',
   'datacenter.eastmoney.com',
   'api.nasdaq.com',
 ]);
@@ -79,6 +80,7 @@ const PROXY_FIRST_HOSTS = [
   'coingecko.com',
   'worldbank.org',
   'stlouisfed.org',
+  's3-symbol-logo.tradingview.com',
 ];
 
 const CORE_SNAPSHOTS = [
@@ -200,7 +202,7 @@ function headersFor(host) {
 function proxyTtlFor(u) {
   const h = u.hostname.toLowerCase();
   if (u.searchParams.get('fresh') === '1') return 0;
-  if (h === 'financialmodelingprep.com') return 86400000;
+  if (h === 'financialmodelingprep.com' || h === 's3-symbol-logo.tradingview.com') return 86400000;
   if (h === 'datacenter.eastmoney.com' || h === 'api.nasdaq.com' ||
       u.pathname.includes('FundMNDetailInformation') || u.pathname.includes('FundMNInverstPosition')) return 1800000;
   if (h.includes('kline') || u.pathname.includes('/kline/') || h.includes('datacenter') ||
@@ -553,11 +555,16 @@ export function createServer(options = {}) {
       return send(req, res, 403, Buffer.from('host not allowed: ' + t.hostname), 'text/plain; charset=utf-8', cors);
     }
 
-    const isFmp = t.hostname.toLowerCase() === 'financialmodelingprep.com';
-    const isLogoReq = isFmp && !t.pathname.includes('..') && /^\/image-stock\/[A-Za-z0-9][A-Za-z0-9._-]*\.png$/i.test(t.pathname);
-    if (isFmp && !isLogoReq) {
+    const hostLower = t.hostname.toLowerCase();
+    const isFmp = hostLower === 'financialmodelingprep.com';
+    const isTv = hostLower === 's3-symbol-logo.tradingview.com';
+    const isFmpLogo = isFmp && !t.pathname.includes('..') && /^\/image-stock\/[A-Za-z0-9][A-Za-z0-9._-]*\.png$/i.test(t.pathname);
+    const isTvLogo = isTv && !t.pathname.includes('..') && /^\/[a-z0-9][a-z0-9-]{0,96}--big\.svg$/i.test(t.pathname);
+    if ((isFmp && !isFmpLogo) || (isTv && !isTvLogo)) {
       return send(req, res, 403, Buffer.from('path not allowed: ' + t.pathname), 'text/plain; charset=utf-8', cors);
     }
+    const isLogoReq = isFmpLogo || isTvLogo;
+    const logoMime = isTvLogo ? 'image/svg+xml' : 'image/png';
 
     const isEmPush = isPush2Host(t.hostname);
     if (isEmPush && emCircuitOpen()) {
@@ -576,7 +583,7 @@ export function createServer(options = {}) {
           const stat = fs.statSync(logoFile);
           if (stat.isFile() && stat.size > 100) {
             if (ttl > 0 && Date.now() - stat.mtimeMs < LOGO_DISK_TTL_MS) {
-              return send(req, res, 200, fs.readFileSync(logoFile), 'image/png', {
+              return send(req, res, 200, fs.readFileSync(logoFile), logoMime, {
                 ...cors,
                 'cache-control': 'public, max-age=2592000',
                 'x-proxy-cache': 'DISK',
@@ -614,10 +621,18 @@ export function createServer(options = {}) {
           const contentType = up.headers['content-type'] || 'text/plain';
           const entry = { status: up.status, contentType, body: up.body, at: Date.now(), ttl: Math.max(ttl, 1000) };
           if (isLogoReq) {
-            if (up.status === 200 && /^image\//i.test(contentType) && up.body && up.body.length > 100 && logoFile) {
-              try { writeAtomic(logoFile, up.body); } catch { /* 写盘失败仍正常返回 */ }
+            const validMime = isTvLogo ? /^image\/svg/i.test(contentType) : /^image\//i.test(contentType);
+            const validSvgBody = !isTvLogo || (up.body && /^(?:<!--[\s\S]*?-->\s*)*<svg\b/i.test(up.body.subarray(0, 512).toString('utf8').trimStart()));
+            if (up.status === 200 && validMime && validSvgBody && up.body && up.body.length > 100) {
+              if (logoFile) {
+                try { writeAtomic(logoFile, up.body); } catch { /* 写盘失败仍正常返回 */ }
+              }
+            } else if (isTvLogo) {
+              entry.status = 404;
+              entry.contentType = 'text/plain; charset=utf-8';
+              entry.body = Buffer.from('logo not found');
             }
-            if ((up.status === 200 || up.status === 404) && ttl > 0) {
+            if ((entry.status === 200 || entry.status === 404) && ttl > 0) {
               if (proxyCache.size >= MAX_PROXY_CACHE) {
                 const oldestKey = proxyCache.keys().next().value;
                 if (oldestKey) proxyCache.delete(oldestKey);
@@ -652,7 +667,7 @@ export function createServer(options = {}) {
     } catch (e) {
       if (isLogoReq && hasStaleLogo && logoFile) {
         try {
-          return send(req, res, 200, fs.readFileSync(logoFile), 'image/png', {
+          return send(req, res, 200, fs.readFileSync(logoFile), logoMime, {
             ...cors,
             'cache-control': 'public, max-age=2592000',
             'x-proxy-cache': 'DISK-STALE',

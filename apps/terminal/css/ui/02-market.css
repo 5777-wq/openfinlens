@@ -471,7 +471,7 @@ html[data-theme="daylight"] #globeBar { box-shadow: var(--shadow-1); }
 }
 .ht-name { display: flex; align-items: center; gap: var(--sp-4); font-size: var(--fs-12); font-weight: 600; margin-bottom: 2px; color: var(--text); }
 .ht-logo { width: 16px; height: 16px; object-fit: contain; border-radius: var(--r-sm); background: rgba(255,255,255,0.94); padding: 1px; flex-shrink: 0; }
-.ht-logo.is-crypto { background: transparent; padding: 0; border-radius: 50%; }
+.ht-logo.is-crypto, .ht-logo.is-round { background: transparent; padding: 0; border-radius: 50%; object-fit: cover; }
 .ht-row {
   font-size: var(--fs-12); color: var(--text-secondary);
   font-family: var(--font-mono); font-variant-numeric: tabular-nums;
@@ -772,7 +772,7 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
 .detail-logo { display: inline-flex; align-items: center; flex-shrink: 0; }
 .detail-logo[hidden] { display: none; }
 .detail-logo-img { width: 28px; height: 28px; object-fit: contain; border-radius: var(--r-md); background: rgba(255,255,255,0.94); padding: 2px; display: block; }
-.detail-logo-img.is-crypto { background: transparent; padding: 0; border-radius: 50%; }
+.detail-logo-img.is-crypto, .detail-logo-img.is-round { background: transparent; padding: 0; border-radius: 50%; object-fit: cover; }
 .detail-quote { margin-left: auto; display: flex; align-items: baseline; gap: var(--sp-12); }
 .detail-links { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8) var(--sp-12); }
 .detail-links:not(:has(> :not([hidden]))) { display: none; }
