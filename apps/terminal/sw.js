@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v38';                // ← 发版时修改这个版本号（20261226f：OpenCode Harness 六大机制——模型能力表/动态预算/精细 usage/多断点缓存 + CompactionPart 无损分界 + 保护窗裁剪 + 死循环熔断 + 入口截断 + 退避重试 + 多会话/继续生成/Alt+T）
+const CACHE = 'ofl-v39';                // ← 发版时修改这个版本号（20261226g：Harness review 修复——持久化 usage 对齐/恢复校验、强制收尾剥离孤立 toolCalls、生成中禁止压缩、清空重置标题、提示合并、旧配置预算 auto 迁移）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

@@ -276,3 +276,8 @@
 - **验证**：`node _test/run-all.mjs --offline` → 共 87 组（离线 81 组全绿 / 实网 6 跳过）；专项 `ai-copilot` 10 项、`tokens` 70 项、`bundle` 12 项、`minify` 122 项、`desktop-app` 10 项全绿；无头 Edge QA（`_qa/ai-harness-qa.mjs`）覆盖 1440 深色 / 1440 日光 / 390 移动端：0 JS 异常、0 横向溢出、`.ai-ctx-opts` 单行、`.ai-sess-row`/「继续生成」不裁切、`Alt+T` 与两处 select 同步、真实 token 仪表通过；截图 `_qa/ai-harness-dark-1440.png`、`_qa/ai-harness-daylight-1440.png`、`_qa/ai-harness-mobile-390.png`。
 - **桌面端同步**：镜像 `apps/terminal/` 与 `scripts/serve.mjs` 至 `D:\OpenFinLens\resources\app-assets\`（未 kill 正在运行的 `OpenFinLens.exe`，需用户手动重启桌面端加载新版本）。
 - **下一轮候选**：提交/推送本轮（当前工作区含前序未提交改动需归并）；OpenCode 其余原语（并发工具调度/子 Agent/文件编辑）按只读终端口径评估；桌面端重启后实测 SSE 429 重试与多会话恢复。
+
+### 2026-12-26 — Harness Review 修复（20261226g / ofl-v39）
+- **修复**：`ai-drawer.js` 持久化会话按 `sliceMessagesForPersistence` 裁剪消息时同步重置 `lastUsage/lastUsageMsgCount`（仅在消息数组完整保留时持久化实测 usage），`loadSessionIntoGlobals` 恢复时校验 `lastUsageMsgCount` 范围并向估算路径兜底；`ai-harness.js` `isOverflow` 要求 `0 < lastUsageMsgCount <= messages.length`，避免下标错位误判溢出；强制收尾（`tools: []`）阶段 `assistantMsg.toolCalls` 置空，杜绝模型仍返回 toolCalls 时留下孤立调用；`doCompact` 生成中直接拒绝并提示，避免与 `runTurn` 并发改会话；`clear` 同步重置 `sessionsState.byId[activeSessionId].title`；熔断提示与思考参数回退提示改为拼接；`loadCfg` 将无 `tokenBudgetMode` 的旧配置迁移为 `auto`（保留 `normalizeCfg({ tokenBudget: 16000 })` 的 manual 兼容语义）。
+- **测试**：`_test/ai-copilot.test.mjs` 新增「Review 回归」1 项（usage 下标失效回退估算 / 强制收尾剥离孤立 toolCalls / 浮窗修复源码契约守卫），共 11 项；`_qa/ai-harness-qa.mjs` 种子改为旧配置（含 `tokenBudget: 16000` 无 mode）验证 auto 迁移、真实 token 仪表、清空后标题重置；版本 `20261226g` / `ofl-v39`，round10/12/14/17/18/19/20/21/22 版本断言同步；重建 JS/CSS bundle。
+- **验证**：`node _test/run-all.mjs --offline` → 87 组（离线 81 全绿 / 实网 6 跳过）；`ai-copilot` 11 项、`tokens` 70 项、`bundle` 12 项、`minify` 122 项全绿；无头 Edge 三场景全部通过（含清空标题重置、0 JS 异常、0 横向溢出）。

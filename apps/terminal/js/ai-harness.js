@@ -429,9 +429,11 @@
     var modelMsgs = buildModelMessages(session && session.messages, session && session.compactedSummary);
     var effectiveTokens = 0;
     var source = 'estimate';
-    if (session && session.lastUsage && Number(session.lastUsage.totalInputTokens) > 0 && Number.isFinite(Number(session.lastUsageMsgCount))) {
-      var all = Array.isArray(session.messages) ? session.messages : [];
-      var tail = all.slice(Math.max(0, Number(session.lastUsageMsgCount)));
+    var all = Array.isArray(session && session.messages) ? session.messages : [];
+    var lastCount = session ? Number(session.lastUsageMsgCount) : NaN;
+    if (session && session.lastUsage && Number(session.lastUsage.totalInputTokens) > 0 &&
+        Number.isFinite(lastCount) && lastCount > 0 && lastCount <= all.length) {
+      var tail = all.slice(lastCount);
       effectiveTokens = Number(session.lastUsage.totalInputTokens) + estimateTokens(tail, '', []);
       source = 'usage';
     } else {
@@ -600,7 +602,8 @@
         role: 'assistant',
         content: (acc && acc.text) || '',
         reasoning: (acc && acc.reasoning) || '',
-        toolCalls: tCalls,
+        // 强制收尾（tools: []）或工具禁用时，绝不记录无 tool 回执的 toolCalls，避免下轮消息配对非法
+        toolCalls: stepTools.length ? tCalls : [],
         at: new Date().toISOString(),
       };
       s.messages.push(assistantMsg);

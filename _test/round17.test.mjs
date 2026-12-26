@@ -31,14 +31,14 @@ await test('无图表时联动钮禁用：syncToggleNoChart + applyMultiLayoutUi
   assert.ok(appJs.includes("setChartStatus(chartRetryHtml('图表库加载失败，请检查网络后重试。')); syncToggleNoChart(); return;"), '图表库加载失败分支需调用 syncToggleNoChart');
 });
 
-await test('发版版本：20261226f / ofl-v38（index/desktop/sw 一致，不再残留 p）', () => {
+await test('发版版本：20261226g / ofl-v39（index/desktop/sw 一致，不再残留 p）', () => {
   for (const f of ['index.html', 'desktop.html']) {
     const h = read('apps/terminal/' + f);
-    assert.ok(h.includes('20261226f'), f + ' 未 bump 到 20261226f');
+    assert.ok(h.includes('20261226g'), f + ' 未 bump 到 20261226g');
     assert.ok(!h.includes('20261218p'), f + ' 仍有旧版本 p');
   }
   const sw = read('apps/terminal/sw.js');
-  assert.ok(sw.includes("const CACHE = 'ofl-v38';") && sw.includes('20261226f'), 'sw.js 需 bump 到 ofl-v38 并注明 20261226f');
+  assert.ok(sw.includes("const CACHE = 'ofl-v39';") && sw.includes('20261226g'), 'sw.js 需 bump 到 ofl-v39 并注明 20261226g');
 });
 
 console.log(pass + ' passed, ' + fail + ' failed');

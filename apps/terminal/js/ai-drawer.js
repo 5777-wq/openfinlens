@@ -57,6 +57,11 @@
   function loadCfg() {
     var raw = storeGet(CFG_KEY, null);
     var P = getProviders();
+    // 旧版配置总是持久化 tokenBudget（默认 16000）却没有 tokenBudgetMode；
+    // 迁移时视为 auto，避免升级后被误判成手动预算而永久锁死 16k。
+    if (raw && typeof raw === 'object' && raw.tokenBudgetMode === undefined && raw.tokenBudget !== undefined) {
+      raw = Object.assign({}, raw, { tokenBudgetMode: 'auto' });
+    }
     return P ? P.normalizeCfg(raw || { preset: 'opencode-go' }) : Object.assign({ preset: 'opencode-go', baseUrl: '', apiKey: '', model: '' }, raw || {});
   }
   function saveCfg(cfg) { storeSet(CFG_KEY, cfg); }
@@ -90,14 +95,19 @@
 
   function makeSessionRecord(id, sessionObj, msgs) {
     var s = sessionObj || {};
+    var origMessages = Array.isArray(s.messages) ? s.messages : [];
+    var storedMessages = slimMessagesForStore(origMessages);
+    // 持久化裁剪会丢掉前缀/中间消息，旧实测 usage 的消息下标与恢复后的数组不再对齐；
+    // 仅在消息数组完整保留时持久化 usage，避免重新打开会话后误判溢出或展示过期 token。
+    var usageAligned = storedMessages.length === origMessages.length;
     return {
       id: id,
       title: s.title || '新对话',
       updatedAt: new Date().toISOString(),
-      messages: slimMessagesForStore(s.messages || []),
+      messages: storedMessages,
       compactedSummary: s.compactedSummary || '',
-      lastUsage: s.lastUsage || null,
-      lastUsageMsgCount: Number(s.lastUsageMsgCount) || 0,
+      lastUsage: usageAligned ? (s.lastUsage || null) : null,
+      lastUsageMsgCount: usageAligned ? (Number(s.lastUsageMsgCount) || 0) : 0,
       uiMsgs: makeUiCopy(msgs),
     };
   }
@@ -118,7 +128,7 @@
     if (!sessionsState.byId) sessionsState.byId = {};
     var prev = sessionsState.byId[activeSessionId] || {};
     var rec = makeSessionRecord(activeSessionId, session, uiMsgs);
-    if ((!rec.title || rec.title === '新对话') && prev.title) rec.title = prev.title;
+    if ((!rec.title || rec.title === '新对话') && prev.title && session.title !== '新对话') rec.title = prev.title;
     sessionsState.byId[activeSessionId] = rec;
     reorderSessionOrder(activeSessionId);
     sessionsState.activeId = activeSessionId;
@@ -162,8 +172,15 @@
     var s1 = H ? H.createSession() : { messages: [], compactedSummary: '', lastUsage: null, lastUsageMsgCount: 0, version: 2 };
     s1.messages = Array.isArray(rec.messages) ? rec.messages.slice() : [];
     s1.compactedSummary = rec.compactedSummary || '';
-    s1.lastUsage = rec.lastUsage || null;
-    s1.lastUsageMsgCount = Number(rec.lastUsageMsgCount) || 0;
+    var lu = rec.lastUsage || null;
+    var luc = Number(rec.lastUsageMsgCount) || 0;
+    // 恢复时兜底校验：下标越界/为零（无法对应发出请求时的消息数）一律退回估算路径
+    if (!(lu && Number(lu.totalInputTokens) > 0 && luc > 0 && luc <= s1.messages.length)) {
+      lu = null;
+      luc = 0;
+    }
+    s1.lastUsage = lu;
+    s1.lastUsageMsgCount = luc;
     s1.version = 2;
     s1.title = rec.title || '新对话';
     session = s1;
@@ -614,6 +631,11 @@
     var H = getHarness();
     if (!H || !session) return;
     ensureSessionsLoaded();
+    if (busy) {
+      uiMsgs.push({ role: 'system', text: '正在生成回复，请先停止或等待完成后再压缩。' });
+      renderMessages();
+      return;
+    }
     var cfg = loadCfg();
     var res = await H.compactConversation(session, cfg, { keepRecent: 4 });
     if (res.compacted) {
@@ -740,7 +762,9 @@
       });
       aiMsg.streaming = false;
       aiMsg.statusText = '';
-      if (turnRes && turnRes.thinkingFallbackNote) aiMsg.note = turnRes.thinkingFallbackNote;
+      if (turnRes && turnRes.thinkingFallbackNote) {
+        aiMsg.note = aiMsg.note ? (aiMsg.note + ' ' + turnRes.thinkingFallbackNote) : turnRes.thinkingFallbackNote;
+      }
       if (turnRes && turnRes.truncated) {
         aiMsg.truncated = true;
         aiMsg.error = '输出达到上限而被截断（可在设置调高「最大输出」或调低「思考强度」，或点击「继续生成」）。';
@@ -1094,6 +1118,9 @@
       } else if (act === 'clear') {
         ensureSessionsLoaded();
         abortIfBusy();
+        if (sessionsState && sessionsState.byId && sessionsState.byId[activeSessionId]) {
+          sessionsState.byId[activeSessionId].title = '新对话';
+        }
         session = getHarness() ? getHarness().createSession() : { messages: [], compactedSummary: '', lastUsage: null, lastUsageMsgCount: 0, version: 2 };
         session.title = '新对话';
         uiMsgs = [];

@@ -112,10 +112,13 @@ const SESSION_SEED = {
       id: 's_qa',
       title: '贵州茅台 · K线走势',
       updatedAt: new Date().toISOString(),
-      messages: [],
+      messages: [
+        { role: 'user', content: '帮我看一下贵州茅台最近走势' },
+        { role: 'assistant', content: '以下是基于已有盘面事实的简要整理。' },
+      ],
       compactedSummary: '',
       lastUsage: { inputTokens: 12345, outputTokens: 300, cachedInputTokens: 5000, cacheCreationTokens: 0, reasoningTokens: 0, totalInputTokens: 12345 },
-      lastUsageMsgCount: 0,
+      lastUsageMsgCount: 1,
       uiMsgs: [
         { role: 'user', text: '帮我看一下贵州茅台最近走势' },
         {
@@ -134,7 +137,7 @@ const SESSION_SEED = {
 const CFG_SEED = {
   preset: 'openai', protocol: 'openai-chat', baseUrl: 'https://api.openai.com/v1',
   apiKey: 'sk-qa', model: 'gpt-4.1', includeScreen: false, includeImage: false,
-  enableTools: false, thinkingEffort: 'auto', maxTokens: 8192, tokenBudgetMode: 'auto',
+  enableTools: false, thinkingEffort: 'auto', maxTokens: 8192, tokenBudget: 16000,
 };
 
 async function loadScenario({ width, height, mobile, theme, name }) {
@@ -232,8 +235,12 @@ try {
   const after2 = await evaluate('(() => { const raw = JSON.parse(localStorage.getItem("gfd_aiCfgV1")||"{}"); return { cfg: raw.thinkingEffort, quick: document.querySelector("#aiThinkQuick").value, full: document.querySelector("#aiCfgThink").value }; })()');
   check('Alt+T 第一次循环 auto → low 且两处同步', before === 'auto' && beforeFull === 'auto' && after1.cfg === 'low' && after1.quick === 'low' && after1.full === 'low', JSON.stringify({ before, beforeFull, after1 }));
   check('Alt+T 第二次循环 low → medium 且两处同步', after2.cfg === 'medium' && after2.quick === 'medium' && after2.full === 'medium', JSON.stringify(after2));
-  check('深色场景 0 JS 异常', errors.length === 0, errors.join(' | '));
   await capture('ai-harness-dark-1440.png');
+  await evaluate('document.querySelector(\'[data-aiaction="clear"]\').click(); true');
+  await sleep(200);
+  const clearedTitle = await evaluate('(() => { const sel = document.querySelector("#aiSessSelect"); return sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : ""; })()');
+  check('清空会话后下拉标题重置为「新对话」', clearedTitle === '新对话', JSON.stringify(clearedTitle));
+  check('深色场景与清空操作 0 JS 异常', errors.length === 0, errors.join(' | '));
 
   errors.length = 0;
   console.log('\n[2] 1440×900 日光（daylight）');

@@ -547,6 +547,53 @@ await test('机制3+4：死循环熔断器（DOOM_LOOP_THRESHOLD=3）+ 工具输
   assert.equal(JSON.parse(exRes.text).rows.length, 16);
 });
 
+await test('Review 回归：usage 下标失效回退估算 / 强制收尾剥离孤立 toolCalls / 浮窗修复守卫', async () => {
+  const staleSess = harnessMod.createSession();
+  staleSess.messages = [{ role: 'user', content: 'trimmed context' }];
+  staleSess.lastUsage = { inputTokens: 55000, outputTokens: 10, cachedInputTokens: 0, cacheCreationTokens: 0, reasoningTokens: 0, totalInputTokens: 55000 };
+  staleSess.lastUsageMsgCount = 30;
+  const staleOv = harnessMod.isOverflow(staleSess, { preset: 'openai', model: 'gpt-4.1', enableTools: true }, harnessMod.SYSTEM_PROMPT, []);
+  assert.equal(staleOv.source, 'estimate', '下标越界的旧 usage 必须回退估算');
+  assert.equal(staleOv.overflow, false);
+  staleSess.lastUsageMsgCount = 0;
+  const zeroOv = harnessMod.isOverflow(staleSess, { preset: 'openai', model: 'gpt-4.1', enableTools: true }, harnessMod.SYSTEM_PROMPT, []);
+  assert.equal(zeroOv.source, 'estimate', '零下标旧 usage 必须回退估算');
+
+  let orphanCalls = 0;
+  const orphanSess = harnessMod.createSession();
+  await harnessMod.runTurn(orphanSess, 'loop', {
+    cfg: { preset: 'openai', apiKey: 'k', model: 'gpt-4.1', enableTools: true },
+    maxSteps: 4,
+    chatFn: async () => {
+      orphanCalls++;
+      return {
+        text: '', reasoning: '',
+        toolCalls: [{ id: 'orphan' + orphanCalls, name: 'get_quotes', arguments: '{"a":1,"b":2}' }],
+        usage: { inputTokens: 10, outputTokens: 5 },
+      };
+    },
+    executor: async () => ({ ok: true, data: { price: 1 } }),
+  });
+  assert.equal(orphanCalls, 4);
+  const orphanTail = orphanSess.messages[orphanSess.messages.length - 1];
+  assert.equal(orphanTail.role, 'assistant');
+  assert.equal((orphanTail.toolCalls || []).length, 0, '强制收尾响应的 assistant 消息不得保留孤立 toolCalls');
+  const orphanTcs = orphanSess.messages.filter((m) => m.role === 'assistant' && Array.isArray(m.toolCalls) && m.toolCalls.length);
+  for (let i = 0; i < orphanTcs.length; i++) {
+    const idx = orphanSess.messages.indexOf(orphanTcs[i]);
+    const next = orphanSess.messages[idx + 1];
+    assert.ok(next && next.role === 'tool', '每个 assistant(toolCalls) 后必须有 tool 回执');
+  }
+
+  const drawerSrc = read('apps/terminal/js/ai-drawer.js');
+  assert.ok(/if \(busy\) \{\s*uiMsgs\.push\(\{ role: 'system', text: '正在生成回复/.test(drawerSrc), 'doCompact 缺少 busy 守卫');
+  assert.ok(/sessionsState\.byId\[activeSessionId\]\.title = '新对话'/.test(drawerSrc), 'clear 应同步重置会话标题');
+  assert.ok(/aiMsg\.note \? \(aiMsg\.note \+ ' ' \+ turnRes\.thinkingFallbackNote\)/.test(drawerSrc), '熔断/回退提示应合并而非覆盖');
+  assert.ok(/raw\.tokenBudgetMode === undefined && raw\.tokenBudget !== undefined/.test(drawerSrc), '旧配置缺少 tokenBudgetMode 应迁移为 auto');
+  assert.ok(/usageAligned \? \(s\.lastUsage \|\| null\) : null/.test(drawerSrc), '持久化裁剪消息时应重置 lastUsage');
+  assert.ok(/luc > 0 && luc <= s1\.messages\.length/.test(drawerSrc), '恢复会话时应校验 lastUsageMsgCount 范围');
+});
+
 await test('机制5：指数退避重试器（parseRetryAfterMs / 429 重试 / 401 不重试 / Abort 中止 / 流已吐字不重放）', async () => {
   assert.equal(provMod.parseRetryAfterMs({ 'retry-after-ms': '400' }), 400);
   assert.equal(provMod.parseRetryAfterMs({ 'Retry-After': '2' }), 2000);

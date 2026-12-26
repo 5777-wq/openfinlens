@@ -35,13 +35,13 @@ await test('数据分支保持 Network-First + 离线 503 JSON 兜底；CACHE �
   assert.ok(sw.includes("keys.filter((k) => k.indexOf(CACHE_PREFIX) === 0 && k !== CACHE)"), 'activate 需清理旧 ofl-* 缓存');
 });
 
-await test('发版版本：20261226f / ofl-v38（index/desktop/sw 一致，不再残留 p）', () => {
+await test('发版版本：20261226g / ofl-v39（index/desktop/sw 一致，不再残留 p）', () => {
   for (const f of ['index.html', 'desktop.html']) {
     const h = read('apps/terminal/' + f);
-    assert.ok(h.includes('20261226f'), f + ' 未 bump 到 20261226f');
+    assert.ok(h.includes('20261226g'), f + ' 未 bump 到 20261226g');
     assert.ok(!h.includes('20261218p'), f + ' 仍有旧版本 p');
   }
-  assert.ok(sw.includes("const CACHE = 'ofl-v38';") && sw.includes('20261226f'), 'sw.js 需 bump 到 ofl-v38 并注明 20261226f');
+  assert.ok(sw.includes("const CACHE = 'ofl-v39';") && sw.includes('20261226g'), 'sw.js 需 bump 到 ofl-v39 并注明 20261226g');
 });
 
 console.log(pass + ' passed, ' + fail + ' failed');

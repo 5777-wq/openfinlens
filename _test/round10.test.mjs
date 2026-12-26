@@ -88,14 +88,14 @@ await test('精简：采集骨架抽取 _scripts/lib/collect-universe.mjs，两�
   assert.equal(typeof collectAnn.compactAnnouncements, 'function');
 });
 
-await test('发版版本：20261226f / ofl-v38（index/desktop/sw 三处一致；Round 10–19 同一发版）', () => {
+await test('发版版本：20261226g / ofl-v39（index/desktop/sw 三处一致；Round 10–19 同一发版）', () => {
   for (const f of ['index.html', 'desktop.html']) {
     const h = read('apps/terminal/' + f);
-    assert.ok(h.includes('20261226f'), f + ' 未 bump 到 20261226f');
+    assert.ok(h.includes('20261226g'), f + ' 未 bump 到 20261226g');
     assert.ok(!h.includes('20261218p'), f + ' 仍有旧版本 p');
   }
   const sw = read('apps/terminal/sw.js');
-  assert.ok(sw.includes("const CACHE = 'ofl-v38';") && sw.includes('20261226f'), 'sw.js 需 bump 到 ofl-v38 并注明 20261226f');
+  assert.ok(sw.includes("const CACHE = 'ofl-v39';") && sw.includes('20261226g'), 'sw.js 需 bump 到 ofl-v39 并注明 20261226g');
 });
 
 console.log(pass + ' passed, ' + fail + ' failed');
