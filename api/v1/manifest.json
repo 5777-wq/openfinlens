@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-26T16:29:45.585Z",
+          "generatedAt": "2026-12-26T16:57:29.719Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-26T16:29:45.585Z",
+        "asof": "2026-12-26T16:57:29.719Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-26T16:29:45.585Z",
+          "generatedAt": "2026-12-26T16:57:29.719Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-26T16:29:45.585Z",
+        "asof": "2026-12-26T16:57:29.719Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-26T16:29:45.585Z",
+        "asof": "2026-12-26T16:57:29.719Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,10 +314,10 @@
           "change": 0.07,
           "changePct": 1.22,
           "quoteAt": 1798186499000,
-          "updatedAt": 1798302586397,
+          "updatedAt": 1798304250571,
           "source": "tencent"
         },
-        "asof": "2026-12-26T16:29:46.594Z",
+        "asof": "2026-12-26T16:57:31.135Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "伊朗议会议长卡利巴夫 美国民主党和共和党都仍致力于推翻伊朗 但已得出结论 军事对抗无法实现这一目标 转而寻求经济和政治施压 并煽动内部分裂||1798302347000",
+          "id": "乌克兰总统泽连斯基 乌克兰国防情报部门已获得明确信息 俄罗斯正准备发动新的袭击||1798303996000",
           "category": "conflict",
-          "title": "伊朗议会议长卡利巴夫：美国民主党和共和党都仍致力于推翻伊朗，但已得出结论，军事对抗无法实现这一目标，转而寻求经济和政治施压，并煽动内部分裂。",
+          "title": "乌克兰总统泽连斯基：乌克兰国防情报部门已获得明确信息，俄罗斯正准备发动新的袭击。",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-26T16:25:47.000Z",
-          "country": "伊朗",
-          "lat": 35.69,
-          "lng": 51.39,
-          "severity": 30,
-          "importance": "low",
+          "publishedAt": "2026-12-26T16:53:16.000Z",
+          "country": "乌克兰",
+          "lat": 50.45,
+          "lng": 30.52,
+          "severity": 55,
+          "importance": "med",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-26T16:29:09.794Z",
+        "asof": "2026-12-26T16:57:29.178Z",
         "stale": false,
-        "count": 44,
+        "count": 46,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -865,23 +865,23 @@
           ],
           "series": [
             {
-              "id": "WB:US:growth",
-              "name": "美国·GDP增长",
+              "id": "WB:US:gdp",
+              "name": "美国·GDP",
               "country": "美国",
               "iso": "US",
-              "indicator": "growth",
-              "indicatorLabel": "GDP增长",
-              "unit": "实际同比 %",
+              "indicator": "gdp",
+              "indicatorLabel": "GDP",
+              "unit": "总量（万亿美元）",
               "freq": "年",
               "source": "世界银行公开数据",
               "points": [
                 {
                   "date": "2024",
-                  "value": 2.79318715363841
+                  "value": 29298013000000
                 },
                 {
                   "date": "2025",
-                  "value": 2.16138195623856
+                  "value": 30769700000000
                 }
               ]
             }
@@ -898,10 +898,10 @@
           }
         },
         "asof": "2025-01-01T00:00:00.000Z",
-        "stale": true,
+        "stale": false,
         "count": 44,
         "license": "世界银行公开数据（CC BY 4.0）；仅用于信息展示。",
-        "note": "世界银行序列部分缺失，已用上一次提交的快照补齐 8 条；世界银行年度指标，最新非空年份为准；不同国家的发布滞后 1 年属正常。FRED 序列因前端不内置访问密钥默认未启用，只给出口径目录。"
+        "note": "世界银行年度指标，最新非空年份为准；不同国家的发布滞后 1 年属正常。FRED 序列因前端不内置访问密钥默认未启用，只给出口径目录。"
       },
       {
         "id": "health",
@@ -937,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-26T16:29:45.585Z",
+          "generatedAt": "2026-12-26T16:57:29.719Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-26T16:29:45.585Z",
+              "lastBuilt": "2026-12-26T16:57:29.719Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-26T16:29:45.585Z",
+        "asof": "2026-12-26T16:57:29.719Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -959,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-26T16:29:45.585Z",
-    "generatedAt": "2026-12-26T16:29:45.585Z",
+    "asof": "2026-12-26T16:57:29.719Z",
+    "generatedAt": "2026-12-26T16:57:29.719Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",

@@ -1,20 +1,20 @@
 {
   "ok": true,
   "data": {
-    "count": 44,
+    "count": 46,
     "windowHours": 6,
     "categories": [
       {
         "id": "market",
-        "count": 25
+        "count": 23
       },
       {
         "id": "conflict",
-        "count": 12
+        "count": 13
       },
       {
         "id": "geopolitics",
-        "count": 6
+        "count": 9
       },
       {
         "id": "macro",
@@ -24,11 +24,11 @@
     "countries": [
       {
         "name": "伊朗",
-        "count": 11
+        "count": 10
       },
       {
         "name": "乌克兰",
-        "count": 6
+        "count": 8
       },
       {
         "name": "以色列",
@@ -41,6 +41,10 @@
       {
         "name": "沙特",
         "count": 3
+      },
+      {
+        "name": "日本",
+        "count": 2
       },
       {
         "name": "美国",
@@ -56,10 +60,6 @@
       },
       {
         "name": "俄罗斯",
-        "count": 2
-      },
-      {
-        "name": "日本",
         "count": 2
       },
       {
@@ -84,6 +84,96 @@
       }
     ],
     "events": [
+      {
+        "id": "乌克兰总统泽连斯基 乌克兰国防情报部门已获得明确信息 俄罗斯正准备发动新的袭击||1798303996000",
+        "category": "conflict",
+        "title": "乌克兰总统泽连斯基：乌克兰国防情报部门已获得明确信息，俄罗斯正准备发动新的袭击。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T16:53:16.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "乌克兰总统泽连斯基 今天 俄罗斯使用弹道导弹袭击了基辅的一座发电厂||1798303980000",
+        "category": "conflict",
+        "title": "乌克兰总统泽连斯基：今天，俄罗斯使用弹道导弹袭击了基辅的一座发电厂。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T16:53:00.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "北约协议将侧重于采购国防装备||1798303732000",
+        "category": "geopolitics",
+        "title": "北约协议将侧重于采购国防装备。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T16:48:52.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗外长阿拉格齐 最高领袖穆杰塔巴迄今未改变其父亲禁止生产和使用核武器的法令||1798303696000",
+        "category": "market",
+        "title": "伊朗外长阿拉格齐：最高领袖穆杰塔巴迄今未改变其父亲禁止生产和使用核武器的法令。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T16:48:16.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "北约就联合采购协议与日本接触||1798303631000",
+        "category": "geopolitics",
+        "title": "北约就联合采购协议与日本接触。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T16:47:11.000Z",
+        "country": "日本",
+        "lat": 35.68,
+        "lng": 139.69,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊拉克驻伊朗大使 伊拉克与伊朗官员在德黑兰的会谈正在积极氛围中继续进行 伊拉克继续以维护国家利益 加强地区安全与稳定的方式推进对话和外交||1798303284000",
+        "category": "geopolitics",
+        "title": "伊拉克驻伊朗大使：伊拉克与伊朗官员在德黑兰的会谈正在积极氛围中继续进行。伊拉克继续以维护国家利益、加强地区安全与稳定的方式推进对话和外交。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T16:41:24.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
       {
         "id": "伊朗议会议长卡利巴夫 美国民主党和共和党都仍致力于推翻伊朗 但已得出结论 军事对抗无法实现这一目标 转而寻求经济和政治施压 并煽动内部分裂||1798302347000",
         "category": "conflict",
@@ -683,73 +773,13 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "伊朗称霍尔木兹海峡以西发生两起油轮爆炸事件 当地时间26日 伊朗伊斯兰革命卫队海军表示 当天上午 两艘油轮在霍尔木兹海峡以西海域触雷发生爆炸并起火 卫队称 这两艘油轮原本试图在美军战机的护航下 通过霍尔木兹海峡秘密运输石油 尽管有空中掩护 但它们最终未能完成任务||1798282164000",
-        "category": "conflict",
-        "title": "【伊朗称霍尔木兹海峡以西发生两起油轮爆炸事件】当地时间26日，伊朗伊斯兰革命卫队海军表示，当天上午，两艘油轮在霍尔木兹海峡以西海域触雷发生爆炸并起火。卫队称，这两艘油轮原本试图在美军战机的护航下，通过霍尔木兹海峡秘密运输石油，尽管有空中掩护，但它们最终未能完成任务。（央视）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-26T10:49:24.000Z",
-        "country": "伊朗",
-        "lat": 35.69,
-        "lng": 51.39,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "伊朗革命卫队海军 整个霍尔木兹海峡均处于伊朗伊斯兰革命卫队海军的情报监视与智能管控之下 针对海上违规行为所采取的行动 将不受地理界限的限制||1798281805000",
-        "category": "market",
-        "title": "伊朗革命卫队海军：整个霍尔木兹海峡均处于伊朗伊斯兰革命卫队海军的情报监视与智能管控之下。 针对海上违规行为所采取的行动，将不受地理界限的限制。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-26T10:43:25.000Z",
-        "country": "伊朗",
-        "lat": 35.69,
-        "lng": 51.39,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "日本出光兴产据悉计划最早于2029年实现新材料 eo聚合物 的商业化 据报道 出光兴产计划最早于2029年实现一种用于光通信组件的新材料 eo聚合物 的商业化 该材料支持可将通信速度提升至2倍的下一代标准||1798281247000",
-        "category": "market",
-        "title": "【日本出光兴产据悉计划最早于2029年实现新材料“EO聚合物”的商业化】据报道，出光兴产计划最早于2029年实现一种用于光通信组件的新材料“EO聚合物”的商业化。该材料支持可将通信速度提升至2倍的下一代标准。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-26T10:34:07.000Z",
-        "country": "日本",
-        "lat": 35.68,
-        "lng": 139.69,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "伊朗方面称两艘油轮在霍尔木兹海峡以西触雷||1798281193000",
-        "category": "market",
-        "title": "伊朗方面称两艘油轮在霍尔木兹海峡以西触雷。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-26T10:33:13.000Z",
-        "country": "伊朗",
-        "lat": 35.69,
-        "lng": 51.39,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
       }
     ]
   },
   "meta": {
     "dataset": "events.global",
-    "asof": "2026-12-26T16:29:09.794Z",
-    "generatedAt": "2026-12-26T16:29:45.585Z",
+    "asof": "2026-12-26T16:57:29.178Z",
+    "generatedAt": "2026-12-26T16:57:29.719Z",
     "source": "新浪财经7x24",
     "stale": false,
     "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
