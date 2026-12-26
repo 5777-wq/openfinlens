@@ -208,6 +208,7 @@
       { label: '一键切换模式', hint: '深空 ⇄ 日光', run() { if (app) app.toggleTheme(); } },
       { label: '立即刷新行情', hint: '重新抓一轮（等同下个轮询）', run() { if (app) app.refresh(); } },
       { label: '导出快照', hint: '下载 JSON（设置/自选/情绪历史）', run() { if (app) app.exportSnapshot(); } },
+      { label: '打开 AI 盘面助手', hint: '结合当前盘面与工具问答（OpenCode Go / Command Code / OpenAI / Anthropic）', run() { if (app && app.openAiDrawer) app.openAiDrawer(); } },
       { label: '打开设置', hint: '模式 / 涨跌 / 刷新 / 板块', run() { const b = $('settingsBtn'); if (b) b.click(); } },
     ];
     ops.forEach((o) => {

@@ -1597,3 +1597,77 @@ export function readUserRecords(opts = {}) {
     note,
   };
 }
+
+/* ---------------- 实时盘面视野快照（live-view.json，只读） ---------------- */
+
+function liveViewCandidates(explicitPath) {
+  const list = [];
+  if (explicitPath) list.push(path.resolve(String(explicitPath)));
+  if (process.env.OPENFINLENS_LIVE_VIEW) list.push(path.resolve(process.env.OPENFINLENS_LIVE_VIEW));
+  list.push(path.join(ROOT, '.data-local', 'live-view.json'));
+  if (process.platform === 'win32') {
+    list.push('D:\\OpenFinLens\\user-data\\data-cache\\live-view.json');
+    if (process.env.APPDATA) list.push(path.join(process.env.APPDATA, 'OpenFinLens', 'data-cache', 'live-view.json'));
+  } else {
+    const base = process.platform === 'darwin'
+      ? path.join(os.homedir(), 'Library', 'Application Support')
+      : path.join(os.homedir(), '.config');
+    list.push(path.join(base, 'OpenFinLens', 'data-cache', 'live-view.json'));
+  }
+  return [...new Set(list)];
+}
+
+export function readLiveView(opts = {}) {
+  const candidates = opts.liveViewPath
+    ? [path.resolve(String(opts.liveViewPath))]
+    : (process.env.OPENFINLENS_LIVE_VIEW
+      ? [path.resolve(process.env.OPENFINLENS_LIVE_VIEW)]
+      : liveViewCandidates(''));
+  const existing = [];
+  for (const fp of candidates) {
+    try {
+      if (existsSync(fp) && statSync(fp).isFile()) {
+        existing.push({ fp, mtimeMs: statSync(fp).mtimeMs });
+      }
+    } catch { /* ignore */ }
+  }
+  if (!existing.length) {
+    return {
+      found: false,
+      sourcePath: null,
+      searchedPaths: candidates,
+      ageSec: null,
+      isFresh: false,
+      view: null,
+      note: '尚未检测到本机 live-view.json：请先打开 OpenFinLens 桌面端或本地服务（node scripts/serve.mjs）浏览任意板块或 K 线详情，或通过 OPENFINLENS_LIVE_VIEW 指定路径。',
+    };
+  }
+  const chosen = existing.sort((a, b) => b.mtimeMs - a.mtimeMs)[0];
+  try {
+    const raw = JSON.parse(readFileSync(chosen.fp, 'utf8'));
+    const clean = stripDisallowedDeep(raw);
+    const stamp = Date.parse(clean.syncedAt || clean.capturedAt || '') || chosen.mtimeMs;
+    const ageSec = Math.max(0, Math.round((Date.now() - stamp) / 1000));
+    return {
+      found: true,
+      sourcePath: chosen.fp,
+      searchedPaths: candidates,
+      ageSec,
+      isFresh: ageSec <= 600,
+      view: clean,
+      note: ageSec <= 600
+        ? '已读取终端当前实时盘面视野（只读，含板块/标的/指标/压缩 K 线摘要与快讯）。'
+        : '已读取最近一次保存的盘面视野快照，但已超过 10 分钟，回答时请提示可能滞后。',
+    };
+  } catch (e) {
+    return {
+      found: false,
+      sourcePath: chosen.fp,
+      searchedPaths: candidates,
+      ageSec: null,
+      isFresh: false,
+      view: null,
+      note: 'live-view.json 解析失败：' + String(e && e.message || e),
+    };
+  }
+}

@@ -69,7 +69,8 @@ const groups = [
   { file: 'actors.test.mjs', net: false },  // Actor/Activity 模型（席位聚合/合并/口径）
   { file: 'seeds.test.mjs', net: false },   // 采集产物体检（全球事件/伯克希尔13F 种子 JSON）
   { file: 'api.test.mjs', net: false },     // API 链路：统一信封/manifest/openapi/合规 + MCP 协议冒烟（离线）
-  { file: 'mcp-records.test.mjs', net: false }, // MCP 22 工具新增 5 项 + 本机用户记录同步桥 + Skill 契约（纯离线）
+  { file: 'mcp-records.test.mjs', net: false }, // MCP 23 工具新增项 + 本机用户记录同步桥 + Skill 契约（纯离线）
+  { file: 'ai-copilot.test.mjs', net: false },  // 共享盘面快照 + 多厂商协议适配 + 上下文压缩 Harness + /_desktop/llm SSRF + get_live_view（纯离线）
   { file: 'financials.test.mjs', net: false }, // MCP get_financials：A 股代码归一 + F10 主要指标字段映射/排序/空值
   { file: 'chart-round.test.mjs', net: false }, // Round 1 详情页：关键读数/事件聚合与浮层/get_financials 文档同步
   { file: 'round2.test.mjs', net: false },       // Round 2：三表扩展/财报离线快照（Vegas 门槛已在 Round 3 删除）

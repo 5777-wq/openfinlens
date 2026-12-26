@@ -19,7 +19,7 @@ import {
   fetchMoneyFlow, staticMoneyFlow, fetchAnnouncements, staticAnnouncements,
   selectAnnouncements, fetchValuation, staticValuation, fetchEarningsCalendar,
   staticEarningsSymbol, staticEarningsCalendar, cnFlowTarget,
-  fetchNews, applyNewsFilter, fetchMacroLive, loadUsSignals, searchGlossary, readUserRecords,
+  fetchNews, applyNewsFilter, fetchMacroLive, loadUsSignals, searchGlossary, readUserRecords, readLiveView,
 } from './live-sources.mjs';
 
 const CN_NUM = {
@@ -1508,6 +1508,25 @@ async function tGetUserRecords(args) {
   };
 }
 
+async function tGetLiveView(args) {
+  const liveViewPath = asStr(args.live_view_path);
+  const res = readLiveView({ liveViewPath });
+  const asof = (res.view && (res.view.asof || res.view.capturedAt || res.view.syncedAt)) || null;
+  return {
+    ok: true,
+    meta: {
+      dataset: 'live.view',
+      asof,
+      generatedAt: nowIso(),
+      source: res.sourcePath ? ('本机实时盘面快照 ' + res.sourcePath) : '本机实时盘面快照（未检测到 live-view.json）',
+      stale: !res.found || !res.isFresh,
+      license: '仅读取本机终端当前显示快照（只读，不上传外部服务器）；不构成投资建议。',
+      note: res.note,
+    },
+    ...res,
+  };
+}
+
 /* ---------------- 工具清单（顺序即 tools/list 返回顺序） ---------------- */
 
 export const TOOLS = [
@@ -1846,6 +1865,18 @@ export const TOOLS = [
       additionalProperties: false,
     },
     handler: tGetUserRecords,
+  },
+  {
+    name: 'get_live_view',
+    description: '读取 OpenFinLens 终端此刻正在查看的实时盘面视野快照（当前板块/标的/周期/活跃指标/压缩K线摘要/市场广度与情绪归因/当前筛选快讯/自选概况），让外部 Agent 直接「看见」用户软件屏幕并给出事实解读。只读。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        live_view_path: { type: 'string', description: '可选，显式指定 live-view.json 路径' },
+      },
+      additionalProperties: false,
+    },
+    handler: tGetLiveView,
   },
 ];
 

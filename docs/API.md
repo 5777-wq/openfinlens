@@ -438,6 +438,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 | `get_us_signals` | 美股技术信号扫描（日/周线 RSI6/14、Vegas 三通道与 SPMO 标签）：读本机最新缓存（`.data-local`/桌面端 `data-cache`），联网缺失时可拉远端 `data` 分支 | `filter?`、`symbol?`、`limit?`、`live?` |
 | `search_glossary` | 离线检索「白话金融」百科全书（306 条四段式术语：一句话/比喻/数字/坑），支持精确 id、模糊词或分类浏览 | `id?`、`query?`、`category?`、`limit?` |
 | `get_user_records` | 读取本机全部用户与工作台记录（自选/持仓/资产曲线/提醒/设置/新闻流偏好/首页 DIY 布局/情绪历史/顶栏配置/画线/窗口状态/本机快照清单），只读 | `section?`、`records_path?` |
+| `get_live_view` | 读取终端此刻正在查看的实时盘面视野快照（板块/标的/周期/指标/压缩K线摘要/广度归因/快讯/自选概况），只读 | `live_view_path?` |
 
 ### 5.1 参数细节
 
@@ -458,6 +459,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 - **us signals（get_us_signals）**：按 `OPENFINLENS_US_SIGNALS` → `.data-local/data/us-signals.json` → 桌面端 `data-cache/data/us-signals.json` → `data/us-signals.json` 顺序读本机快照；联网模式下本机缺失则尝试拉取远端 `data` 分支 `us-signals.json`。`filter` 支持 `all`/`ob`/`os`/`obr`/`osr`/`wob`/`wos`/`watch`；离线无本机文件时诚实返回 `found:false` 与空数组。
 - **glossary（search_glossary）**：纯离线检索 `apps/academy/data/content/glossary.json`（306 条四段式白话金融术语）；支持精确 `id`（或术语名）、打分模糊 `query` 与 `category` 过滤。
 - **user records（get_user_records）**：只读读取本机由 `scripts/serve.mjs` / Electron 桌面端通过 `POST /_desktop/records` 同步的 `user-records.json`（不上传云端，`.data-local/` 已 gitignore），以及 `window-state.json` 和本机快照清单 `snapshotInventory`。`section` 支持 `all`/`watchlist`/`portfolio`/`portSnaps`/`alerts`/`settings`/`newsPrefs`/`homeLayout`/`breadthHist`/`tabScope`/`drawings`/`windowState`/`inventory`；可通过 `OPENFINLENS_USER_RECORDS` 或 `records_path` 显式指定路径。未同步过时诚实返回 `found:false`、空默认结构与 `searchedPaths`。
+- **live view（get_live_view）**：只读读取本机终端由 `ScreenSnapshot.syncToLocal()` 自动写入的 `live-view.json`（路径优先级：`live_view_path` → `OPENFINLENS_LIVE_VIEW` → `.data-local/live-view.json` → 桌面端 `data-cache/live-view.json`），返回 `ageSec`、`isFresh`（≤600s）与精简盘面快照 `view`（不含任何 API Key）；未同步时诚实返回 `found:false`。
 
 ### 5.2 JSON-RPC 示例
 
@@ -545,6 +547,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 | "现在美股有哪些 RSI6 超买或 Vegas 突破？" | `get_us_signals({filter:"ob", limit:20})`：报技术指标事实，不构成买卖建议 |
 | "LPR / 久期是什么意思？" | `search_glossary({query:"LPR"})`：返回四段式白话金融解释 |
 | "读取我在 OpenFinLens 里的全部记录和配置" | `get_user_records({section:"all"})` → 再按需配合 `get_quotes` / `get_stock_brief` / `get_news({use_my_prefs:true})` |
+| "看看我软件上现在正在盯的盘面并解释一下" | `get_live_view()` → 先看 `isFresh` 与 `view.asof`，需要深入数据时再调 `get_stock_brief` / `get_news` / `get_macro_live` |
 
 通用原则：
 

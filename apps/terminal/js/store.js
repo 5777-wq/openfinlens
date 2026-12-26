@@ -108,7 +108,7 @@ const Store = {
   },
   exportAllRecords() {
     const named = new Set(['watchlist', 'portfolio', 'portSnaps', 'alerts', 'settings', 'newsPrefsV1', 'homeLayoutV1', 'breadth_hist', 'tabScopeV1']);
-    const skip = /^(cache_|last_|quotes_|macroCnUs)/;
+    const skip = /^(cache_|last_|quotes_|macroCnUs|aiCfg|aiChat|aiWin|aiOrb|aiSessions)/;
     const drawings = {};
     const other = {};
     try {
@@ -163,7 +163,7 @@ function flushLocalSync(useBeacon) {
 }
 function scheduleLocalSync(key) {
   if (!canSyncLocal()) return;
-  if (key && /^(cache_|last_|quotes_|macroCnUs)/.test(String(key))) return;
+  if (key && /^(cache_|last_|quotes_|macroCnUs|aiCfg|aiChat|aiWin|aiOrb|aiSessions)/.test(String(key))) return;
   if (_syncTimer) clearTimeout(_syncTimer);
   _syncTimer = setTimeout(() => flushLocalSync(false), 600);
 }

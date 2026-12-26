@@ -64,7 +64,7 @@
 除了给人看，同一批数据还整理了两条免密钥通道：
 
 - **静态 REST**：11 个端点，统一 `{ ok, data, meta }` 信封（带 `asof`、`stale`、`source`），OpenAPI 3.1 描述在 [`api/openapi.json`](api/openapi.json)。
-- **MCP server**：stdio、JSON-RPC、零第三方依赖，共 **22 个 MCP 工具**——行情、K 线、事件、预测概率、13F、宏观、基金画像、A 股财报三表、`get_stock_brief`（一页纸简报）、`get_money_flow`（资金流）、`get_announcements`（公告）、`get_valuation`（估值）、`get_earnings_calendar`（财报预约披露）、`get_news`（6 源 7×24 极速快讯 + 标签订阅）、`get_macro_live`（中美高频宏观 + 经济日历 + 六因子压力推演）、`get_us_signals`（美股 RSI/Vegas 信号）、`search_glossary`（306 条白话金融百科）以及 `get_user_records`（只读读取本机全部用户与工作台记录）。实时优先，抓不到就回退仓库里的静态快照，并在结果里标 `via=static` / `stale=true`，缺的字段保持 `null`。
+- **MCP server**：stdio、JSON-RPC、零第三方依赖，共 **23 个 MCP 工具**——行情、K 线、事件、预测概率、13F、宏观、基金画像、A 股财报三表、`get_stock_brief`（一页纸简报）、`get_money_flow`（资金流）、`get_announcements`（公告）、`get_valuation`（估值）、`get_earnings_calendar`（财报预约披露）、`get_news`（6 源 7×24 极速快讯 + 标签订阅）、`get_macro_live`（中美高频宏观 + 经济日历 + 六因子压力推演）、`get_us_signals`（美股 RSI/Vegas 信号）、`search_glossary`（306 条白话金融百科）、`get_user_records`（只读读取本机全部用户与工作台记录）以及 `get_live_view`（读取终端此刻实时盘面视野）。实时优先，抓不到就回退仓库里的静态快照，并在结果里标 `via=static` / `stale=true`，缺的字段保持 `null`。
 
 ```bash
 curl -s https://5777-wq.github.io/openfinlens/api/v1/manifest.json   # 有哪些数据集、字段和新鲜度
@@ -98,7 +98,7 @@ node test/run-all.mjs              # 连 Academy 子站的离线测试一起跑
 apps/terminal/       主站（/）：行情终端、PWA 离线壳、landing.html
 apps/academy/        子站（/academy/）：白话金融科普
 core/                共享计算层与数据源适配（指标、schema、降级链）
-mcp/                 stdio MCP server（22 个工具）+ 离线快照
+mcp/                 stdio MCP server（23 个工具）+ 离线快照
 api/                 api/v1 静态 JSON + openapi.json
 data/                静态数据产物（事件、财报、资金流、估值、公告…）
 content/             Academy 文章与术语源

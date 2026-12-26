@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OpenFinLens">
 <script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='daylight'){document.documentElement.dataset.theme='daylight';document.documentElement.style.colorScheme='light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#F4F4F2';}if(s&&s.academy===false){document.documentElement.dataset.academy='off';}}catch(e){}})();</script>
-<link rel="stylesheet" href="css/bundle.css?v=20261226d">
+<link rel="stylesheet" href="css/bundle.css?v=20261226f">
 </head>
 <body data-updown="red">
 <a class="skip-link" href="#main">跳到主内容</a>
@@ -78,6 +78,7 @@
       <div id="alertList" class="al-list"></div>
       <p class="al-hint" id="alertHint"></p>
     </div>
+    <button id="aiCopilotBtn" class="icon-btn ai-btn" type="button" title="AI 盘面解盘助手（支持 OpenCode Go / Command Code / OpenAI / Anthropic 等）" aria-label="AI 解盘">AI 解盘</button>
     <button id="themeToggle" class="icon-btn theme-btn" type="button" title="切换到日光模式" aria-label="切换到日光模式" aria-pressed="true">☀</button>
     <button id="settingsBtn" class="icon-btn" title="设置" aria-label="设置">设置</button>
   </div>
@@ -358,6 +359,7 @@
         <span class="detail-chg num" id="detailChg">--</span>
       </div>
       <div class="detail-links">
+        <button type="button" class="pill detail-ai-btn" id="detailAiBtn" title="让 AI 结合当前 K 线与指标解读此标的">AI 解读</button>
         <a class="detail-gloss" id="detailGloss" href="#" target="_blank" rel="noopener" hidden>在白话金融里看解释 ↗</a>
       </div>
       <button class="star" id="detailStar" title="收藏" aria-label="收藏" aria-pressed="false">☆</button>
@@ -935,7 +937,7 @@
   </div>
 </div>
 
-<script defer src="js/bundle.js?v=20261226d"></script>
+<script defer src="js/bundle.js?v=20261226f"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
 </body>
 </html>

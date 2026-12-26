@@ -83,6 +83,7 @@
     chartGen: 0,              // 图表请求代号（防慢响应覆盖新图）
     searchGen: 0,             // 搜索请求代号（同理，防旧关键词结果覆盖新输入）
     detailPeriod: 'day',       // 用户要求：默认打开日K
+    detailBars: [],            // 当前详情页 K 线序列（供 ScreenSnapshot / AI 解盘复用）
     detailMACfg: MA_CFG_DEFAULT,  // 均线配置 {lines, panes}；init 时再用 localStorage 里的覆盖
     chart: null,
     chartKind: null,
@@ -323,6 +324,9 @@
        bundle-lazy 失败时清空句柄，下次交互 / 后台重试会重新拉（不再钉死 _lazyDone=true）。 */
     _lazyReady = loadScriptRetry('js/bundle-lazy.js?v=' + v).then(function () {
       _lazyDone = true;
+      if (window.AiDrawer && window.AiDrawer.mountOrb) {
+        try { window.AiDrawer.mountOrb(); } catch (e) { /* 静默 */ }
+      }
       if (typeof _onLazyReady === 'function') {
         try { _onLazyReady(); } catch (e) { console.warn('[OpenFinLens] 懒加载面板装配失败', e); }
       }
@@ -3378,6 +3382,7 @@
       b.classList.toggle('active', b.dataset.period === state.detailPeriod));
     // 换标的先清掉旧图/旧读数并立刻给加载占位：点哪里就显示哪里的骨架，不留上一个标的的画面
     if (prevSymbol !== target.symbol) {
+      state.detailBars = [];
       if (state.chart) disposeChart();
       hideChartEventUi();
       if (el.detailProfile) { el.detailProfile.innerHTML = ''; el.detailProfile.hidden = true; }
@@ -3797,6 +3802,7 @@
     if (stale()) return;            // 期间用户又切了周期/退出了详情
 
     if (!data.length) {
+      state.detailBars = [];
       // 该周期真的没数据：整块收起，不留占位文案（用户明确要求）
       disposeChart();
       el.chartBox.classList.add('off');
@@ -3867,7 +3873,9 @@
       applyCompareOverlay(gen);
     }
     // 事件标记层：全球事件 + 龙虎榜按 symbol 落位（分时为 no-op）
+    state.detailBars = data;
     applyDetailEvents();
+    syncLiveView();
     // 提醒价格线：只有 K 线（有 candle 系列）能画；分时图不画
     if (window.AlertCenter) window.AlertCenter.attachChart(kind === 'kline' ? state.chart : null, t);
     // 分时下 MA 无意义（加密的 5 分钟 K 除外），禁用开关以免"看起来坏了"
@@ -6612,6 +6620,7 @@
     // 标的计数跟随 tab：renderStatus 平时只在轮询 tick 里跑，不补这次的话
     // 切板块后"47 个标的"要等下一个刷新周期才变
     renderStatus();
+    syncLiveView();
     // 「全球市场」总览：切离首页时先归还 HomeWidgets 接管的节点（#globalOverview/#watchSection/#heatSection）
     if (tab !== 'all' && window.HomeWidgets) window.HomeWidgets.leaveHome();
     const MKT_TITLE = { all: '全球市场', cn: 'A股市场', hk: '港股市场', us: '美股市场', crypto: '加密市场', fxmacro: '宏观策略', portfolio: '持仓跟踪' };
@@ -8862,6 +8871,16 @@
       });
     }
     el.settingsBtn.addEventListener('click', openModal);
+    const aiBtn = document.getElementById('aiCopilotBtn');
+    if (aiBtn) aiBtn.addEventListener('click', () => { openAiDrawer(); });
+    const detailAiBtn = document.getElementById('detailAiBtn');
+    if (detailAiBtn) {
+      detailAiBtn.addEventListener('click', () => {
+        const t = state.detail;
+        const prompt = t ? ('请结合当前 K 线与指标读数解读 ' + (t.name || t.code || t.symbol) + '（' + t.symbol + '）的盘面事实与风险点。') : '';
+        openAiDrawer({ prompt, autoInterpret: true });
+      });
+    }
     el.settingsClose.addEventListener('click', closeModal);
     el.settingsModal.addEventListener('click', (e) => { if (e.target === el.settingsModal) closeModal(); });
     // Esc：只关最上面那一层。
@@ -9497,10 +9516,57 @@
     return true;   // 名字不认识也至少把菜单打开了（不是静默失败）
   }
 
+  function liveSnapshot(opts) {
+    if (!window.ScreenSnapshot) return null;
+    const map = NM();
+    let macroLive = null;
+    try {
+      const mc = Cache && Cache.raw ? Cache.raw('macroCnUsV1') : null;
+      if (mc && mc.val) macroLive = mc.val;
+    } catch { macroLive = null; }
+    return window.ScreenSnapshot.capture({
+      tab: state.tab,
+      primary: map ? map.tabToPrimary(state.tab) : 'market',
+      view: state.view,
+      zone: state.zone,
+      eventsSub: state.eventsSub,
+      theme: document.documentElement.dataset.theme || DEFAULT_THEME,
+      updown: document.body.dataset.updown || 'red',
+      quotes: state.quotes,
+      breadth: state.breadth,
+      detail: state.view === 'detail' ? state.detail : null,
+      detailPeriod: state.detailPeriod,
+      detailMACfg: state.detailMACfg,
+      detailBars: state.detailBars,
+      news: state.news,
+      macroLive,
+    }, opts);
+  }
+
+  function syncLiveView() {
+    if (!window.ScreenSnapshot) return;
+    const snap = liveSnapshot({ includeUser: true });
+    if (snap) window.ScreenSnapshot.syncToLocal(snap);
+    if (window.AiDrawer && window.AiDrawer.refreshContext) window.AiDrawer.refreshContext();
+  }
+
+  async function openAiDrawer(opts) {
+    try { await lazyReady; } catch { /* 懒加载失败时按守卫降级 */ }
+    if (!window.AiDrawer) return false;
+    window.AiDrawer.open(opts || {});
+    return true;
+  }
+
   window.AppNav = {
     setTab(tab, opts) { if (typeof tab === 'string' && tab) setTab(tab, opts); return state.tab; },
     navToPrimary(p) { if (typeof p === 'string' && p) navToPrimary(p); return state.tab; },
     openIndicator(name) { return openIndicator(name); },
+    getLiveSnapshot(opts) { return liveSnapshot(opts); },
+    captureChartImage() {
+      if (!window.ScreenSnapshot || state.view !== 'detail') return null;
+      return window.ScreenSnapshot.captureChartImage(el.klineChart);
+    },
+    openAiDrawer(opts) { return openAiDrawer(opts); },
     setTheme(mode) {
       const t = THEMES.indexOf(mode) >= 0 ? mode : DEFAULT_THEME;
       window.Store.settings.set({ theme: t });

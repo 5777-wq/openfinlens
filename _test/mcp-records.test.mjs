@@ -1,4 +1,4 @@
-/* mcp-records.test.mjs —— MCP 22 工具新增 5 项 + 本机用户记录同步桥 + Skill 契约（纯离线，零外网） */
+/* mcp-records.test.mjs —— MCP 23 工具新增 5 项 + 本机用户记录同步桥 + Skill 契约（纯离线，零外网） */
 
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -30,8 +30,8 @@ const { startServer } = await import(pathToFileURL(path.join(ROOT, 'scripts/serv
 
 console.log('◆ mcp-records.test.mjs');
 
-await test('MCP 工具清单升级为 22 个且 5 个新工具均含中文说明与合法 Schema', () => {
-  assert.equal(toolsMod.TOOLS.length, 22);
+await test('MCP 工具清单升级为 23 个且 5 个新工具均含中文说明与合法 Schema', () => {
+  assert.equal(toolsMod.TOOLS.length, 23);
   for (const name of ['get_news', 'get_macro_live', 'get_us_signals', 'search_glossary', 'get_user_records']) {
     const def = toolsMod.TOOLS.find((t) => t.name === name);
     assert.ok(def, '缺少工具：' + name);
@@ -243,7 +243,7 @@ await test('Store.exportAllRecords：导出用户记录并剔除 gfd_cache_* / g
   assert.equal(exported.other.last_prices, undefined);
 });
 
-await test('MCP stdio 冒烟：tools/list=22 + search_glossary + get_user_records', async () => {
+await test('MCP stdio 冒烟：tools/list=23 + search_glossary + get_user_records', async () => {
   const reqs = [
     { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 't', version: '1' } } },
     { jsonrpc: '2.0', id: 2, method: 'tools/list' },
@@ -269,7 +269,7 @@ await test('MCP stdio 冒烟：tools/list=22 + search_glossary + get_user_record
     for (const r of reqs) child.stdin.write(JSON.stringify(r) + '\n');
     child.stdin.end();
   });
-  assert.equal(resMap.get(2).result.tools.length, 22);
+  assert.equal(resMap.get(2).result.tools.length, 23);
   const g = JSON.parse(resMap.get(3).result.content[0].text);
   assert.equal(g.ok, true);
   assert.equal(g.matches[0].id, 'lpr');
@@ -278,7 +278,7 @@ await test('MCP stdio 冒烟：tools/list=22 + search_glossary + get_user_record
   assert.equal(u.found, false);
 });
 
-await test('契约同步：22 工具在 SKILL / API / mcp README / AGENTS / README / ARCHITECTURE / TV-ROADMAP / landing 全对齐', () => {
+await test('契约同步：23 工具在 SKILL / API / mcp README / AGENTS / README / ARCHITECTURE / TV-ROADMAP / landing 全对齐', () => {
   const newNames = ['get_news', 'get_macro_live', 'get_us_signals', 'search_glossary', 'get_user_records'];
   const skill = read('skills/openfinlens/SKILL.md');
   const api = read('docs/API.md');
@@ -289,13 +289,13 @@ await test('契约同步：22 工具在 SKILL / API / mcp README / AGENTS / READ
   const road = read('docs/TV-ROADMAP.md');
   const landing = read('apps/terminal/landing.html');
 
-  assert.ok(skill.includes('## MCP tools (22)'));
-  assert.ok(mcpReadme.includes('22 个工具') && mcpReadme.includes('OPENFINLENS_USER_RECORDS'));
-  assert.ok(agents.includes('当前 MCP 工具 22 个'));
-  assert.ok(readme.includes('22 个 MCP 工具'));
-  assert.ok(arch.includes('22 个工具'));
-  assert.ok(road.includes('22 个工具'));
-  assert.ok(landing.includes('<strong>22</strong> 只读 MCP 工具'));
+  assert.ok(skill.includes('## MCP tools (23)'));
+  assert.ok(mcpReadme.includes('23 个工具') && mcpReadme.includes('OPENFINLENS_USER_RECORDS'));
+  assert.ok(agents.includes('当前 MCP 工具 23 个'));
+  assert.ok(readme.includes('23 个 MCP 工具'));
+  assert.ok(arch.includes('23 个工具'));
+  assert.ok(road.includes('23 个工具'));
+  assert.ok(landing.includes('<strong>23</strong> 只读 MCP 工具'));
   for (const n of newNames) {
     assert.ok(skill.includes('`' + n + '`'), 'SKILL 缺 ' + n);
     assert.ok(api.includes('| `' + n + '` |'), 'API.md 工具表缺 ' + n);

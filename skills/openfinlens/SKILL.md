@@ -1,13 +1,13 @@
 ---
 name: openfinlens
-description: Query OpenFinLens financial market data, breaking news, live CN/US macro + stress lab, US stock signals, plain-language financial glossary, and ALL local user/workspace records through its zero-dependency MCP server (22 tools) or static REST snapshots — quotes, OHLC klines, one-page stock briefs, global events, 6-wire 7x24 news with user tag filters, live CN/US macro & calendar, 6-factor macro stress lab, US RSI/Vegas signals, prediction-market probabilities, 13F/factor-ETF/fund holdings, World Bank macro series, Chinese mutual fund profiles, A-share financials/money flow/announcements/valuation/earnings calendar, 306-term 白话金融 glossary, and synced user records (watchlist, portfolio, alerts, newsPrefs, homeLayout, settings, drawings, windowState, snapshotInventory). Use when an Agent needs full OpenFinLens market data or the user's complete local workspace records.
+description: Query OpenFinLens financial market data, breaking news, live CN/US macro + stress lab, US stock signals, plain-language financial glossary, live terminal screen view (`get_live_view`), and ALL local user/workspace records through its zero-dependency MCP server (23 tools) or static REST snapshots — quotes, OHLC klines, one-page stock briefs, global events, 6-wire 7x24 news with user tag filters, live CN/US macro & calendar, 6-factor macro stress lab, US RSI/Vegas signals, prediction-market probabilities, 13F/factor-ETF/fund holdings, World Bank macro series, Chinese mutual fund profiles, A-share financials/money flow/announcements/valuation/earnings calendar, 306-term 白话金融 glossary, live screen snapshot, and synced user records (watchlist, portfolio, alerts, newsPrefs, homeLayout, settings, drawings, windowState, snapshotInventory). Use when an Agent needs full OpenFinLens market data, what the user is currently viewing on screen, or the user's complete local workspace records.
 ---
 
 # OpenFinLens Financial Data Skill
 
 Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, zero third-party dependencies, read-only.
 
-## MCP tools (22)
+## MCP tools (23)
 
 | User question | MCP tool | Key arguments |
 | --- | --- | --- |
@@ -32,6 +32,7 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 | US stock technical signals (daily RSI6/14, weekly RSI6, Vegas tunnels, SPMO) | `get_us_signals` | `filter?` (`all`/`ob`/`os`/`obr`/`osr`/`wob`/`wos`/`watch`), `symbol?`, `limit?`, `live?` |
 | 306-term 白话金融 encyclopedia offline lookup & fuzzy search | `search_glossary` | `id?`, `query?`, `category?`, `limit?` |
 | ALL local user & workspace records (watchlist, portfolio, snapshots, alerts, settings, newsPrefs, homeLayout, drawings, windowState, snapshotInventory) | `get_user_records` | `section?`, `records_path?` |
+| Live terminal screen snapshot (active tab/symbol/period/indicators/compact K-line summary/breadth/news) | `get_live_view` | `live_view_path?` |
 
 ### Financial reports (`get_financials`)
 - Covers **A-shares only**: `sh600519`, `600519`, `sz000001`, `bj...`, or Chinese name / pinyin resolved via the symbol universe.
@@ -99,6 +100,10 @@ External Agents connecting to this Skill should follow this exact workflow to ac
 4. **How local records stay synced**: `scripts/serve.mjs` and the Electron desktop app automatically accept localhost-only `POST /_desktop/records` writes from `apps/terminal/js/store.js` (when `window.PROXY === '/proxy'`), writing `user-records.json` into `.data-local/` (dev) or `user-data/data-cache/` (desktop). Zero cloud upload, gitignored. Override the path anytime via `OPENFINLENS_USER_RECORDS` or the `records_path` argument.
 5. **If `found: false`**: tell the user honestly to open the OpenFinLens desktop app or run `node scripts/serve.mjs` once so `localStorage` syncs to `user-records.json`, or pass `records_path`.
 
+### Live screen view (`get_live_view`) & in-app AI Copilot
+- Call `get_live_view()` to inspect the exact screen the user is currently viewing in OpenFinLens (active tab/zone/symbol/period, active MA/pane indicators, compact K-line summary with last ≤8 bars, market breadth & attribution, core tape quotes, latest filtered news, and watchlist overview). Check `isFresh` (`ageSec <= 600`) and cite `view.asof` before explaining.
+- The terminal also ships a built-in zero-dependency right-side **AI 盘面助手** drawer supporting BYOK OpenAI Chat, OpenAI Responses, and Anthropic Messages protocols (**OpenCode Go**, **OpenCode Zen**, **Command Code**, OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Zhipu GLM, SiliconFlow, DashScope, Ollama, Custom) with 3-layer context compaction (observation masking, market staleness eviction, anchored 4-section rolling `/compact`). API keys stay strictly inside browser `localStorage` (`gfd_aiCfgV1`) and are excluded from `user-records.json`.
+
 ## Running the MCP server
 
 ```bash
@@ -108,6 +113,7 @@ node mcp/server.mjs --offline  # local static snapshots only (no network)
 
 Optional env vars:
 - `OPENFINLENS_USER_RECORDS` — explicit path to `user-records.json`
+- `OPENFINLENS_LIVE_VIEW` — explicit path to `live-view.json`
 - `OPENFINLENS_US_SIGNALS` — explicit path to `us-signals.json`
 - `OPENFINLENS_TIMEOUT_MS` — upstream request timeout in ms (default `12000`)
 

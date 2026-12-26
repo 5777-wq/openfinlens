@@ -1,0 +1,727 @@
+/* ai-harness.js —— 金融 Agent Harness 内核（零依赖）
+ * 借鉴开源 Agent Harness（OpenCode）核心原语，复刻 4 项机制：
+ *   1. 按需工具调用（Function Calling）+ 入口截断（TruncatedToolOutput）；
+ *   2. Token 保护窗裁剪（Observation Masking）+ 真实 usage 溢出检测 + CompactionPart 无损分界；
+ *   3. 死循环熔断（Doom Loop Circuit Breaker）；
+ *   4. 锚定式滑动摘要（Anchored Compaction）：超预算或手动 /compact 时压缩成 4 栏固定交接摘要。
+ */
+(function (global) {
+  'use strict';
+
+  var PRUNE_PROTECT_TOKENS = 12000;
+  var PRUNE_MINIMUM_TOKENS = 3000;
+  var COMPACT_OVERFLOW_RATIO = 0.85;
+  var DOOM_LOOP_THRESHOLD = 3;
+
+  var SYSTEM_PROMPT = [
+    '你是 OpenFinLens 金融终端内置的只读盘面分析助手。',
+    '核心原则：',
+    '1. 严格区分三层证据，回答中尽量使用小标题或标签：',
+    '   - 【盘面事实 DATA】：来自实时盘面快照或工具返回的价格、涨跌、指标、财报、公告、宏观原值；',
+    '   - 【历史与统计 CORRELATION】：基于回撤、历史区间或经验弹性的统计关系；',
+    '   - 【推演与解释 AI】：结合事件与机制的逻辑推演，必须标明不确定性。',
+    '2. 每引用关键数值都注明数据截止时间（asof）或报告期；工具缺失或未拿到时直说“暂无数据”，绝不编造。',
+    '3. 合规底线：只陈述客观事实与分析框架，绝不给出买入/卖出指令、具体目标价、仓位建议或收益保证。',
+    '4. 语言简洁、克制、信息密度高，用中文作答；必要时可调用工具补充查询。',
+  ].join('\n');
+
+  var TOOL_SCHEMAS = [
+    { name: 'search_symbols', description: '模糊搜索标的（中文名/拼音/代码），返回标准 symbol', parameters: { type: 'object', properties: { query: { type: 'string' }, market: { type: 'string' }, limit: { type: 'integer' } }, required: ['query'] } },
+    { name: 'get_quotes', description: '批量获取实时行情快照', parameters: { type: 'object', properties: { symbols: { type: 'array', items: { type: 'string' } }, market: { type: 'string' } } } },
+    { name: 'get_klines', description: '获取日/周/月 K 线 OHLC', parameters: { type: 'object', properties: { symbol: { type: 'string' }, period: { type: 'string', enum: ['day', 'week', 'month'] }, limit: { type: 'integer' } }, required: ['symbol'] } },
+    { name: 'get_stock_brief', description: '获取单标的完整事实简报（行情+K线统计+A股财报+估值+公告+披露日历+事件）', parameters: { type: 'object', properties: { symbol: { type: 'string' }, days: { type: 'integer' } }, required: ['symbol'] } },
+    { name: 'get_news', description: '获取 6 源 7×24 快讯（可按 tags/keyword/use_my_prefs 过滤）', parameters: { type: 'object', properties: { keyword: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } }, use_my_prefs: { type: 'boolean' }, limit: { type: 'integer' } } } },
+    { name: 'get_macro_live', description: '获取中美月度高频宏观、美国经济日历与六因子压力推演', parameters: { type: 'object', properties: { country: { type: 'string', enum: ['all', 'cn', 'us'] }, stress_preset: { type: 'string' } } } },
+    { name: 'get_events', description: '查询全球重大事件（宏观/地缘/央行）', parameters: { type: 'object', properties: { keyword: { type: 'string' }, country: { type: 'string' }, limit: { type: 'integer' } } } },
+    { name: 'get_financials', description: '查询 A 股财报（indicators/income/balance/cashflow）', parameters: { type: 'object', properties: { symbol: { type: 'string' }, statement: { type: 'string' }, periods: { type: 'integer' } }, required: ['symbol'] } },
+    { name: 'get_money_flow', description: '查询 A 股主力/大小单资金流日线', parameters: { type: 'object', properties: { symbol: { type: 'string' }, days: { type: 'integer' } }, required: ['symbol'] } },
+    { name: 'get_valuation', description: '查询 A 股估值快照（市值/PE/PB/ROE）', parameters: { type: 'object', properties: { symbol: { type: 'string' } }, required: ['symbol'] } },
+    { name: 'get_us_signals', description: '查询美股 RSI6/14 与 Vegas 三通道信号快照', parameters: { type: 'object', properties: { filter: { type: 'string' }, symbol: { type: 'string' }, limit: { type: 'integer' } } } },
+    { name: 'search_glossary', description: '检索白话金融 306 条四段式百科术语', parameters: { type: 'object', properties: { id: { type: 'string' }, query: { type: 'string' }, limit: { type: 'integer' } } } },
+    { name: 'get_user_records', description: '读取本机用户自选/持仓/提醒/偏好/首页布局', parameters: { type: 'object', properties: { section: { type: 'string' } } } },
+  ];
+
+  function countTextTokens(text) {
+    var s = String(text || '');
+    if (!s) return 0;
+    var cjk = 0;
+    for (var i = 0; i < s.length; i++) {
+      var code = s.charCodeAt(i);
+      if (code >= 0x4e00 && code <= 0x9fff) cjk++;
+    }
+    var rest = s.length - cjk;
+    return Math.ceil(cjk * 0.7 + rest / 4);
+  }
+
+  function stableStringify(val) {
+    if (val === null || typeof val !== 'object') {
+      if (val === undefined) return 'null';
+      if (typeof val === 'number' && !isFinite(val)) return 'null';
+      return JSON.stringify(val);
+    }
+    if (Array.isArray(val)) {
+      return '[' + val.map(function (item) { return stableStringify(item); }).join(',') + ']';
+    }
+    var keys = Object.keys(val).sort();
+    return '{' + keys.map(function (k) {
+      return JSON.stringify(k) + ':' + stableStringify(val[k]);
+    }).join(',') + '}';
+  }
+
+  function estimateTokens(messages, system, tools) {
+    var total = countTextTokens(system || '');
+    if (Array.isArray(tools) && tools.length) total += countTextTokens(JSON.stringify(tools));
+    var list = Array.isArray(messages) ? messages : [];
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      if (!m || m.role === 'compaction') continue;
+      total += 6 + countTextTokens(m.content || '');
+      if (m.image && m.image.dataUrl) total += 1000;
+      if (Array.isArray(m.toolCalls)) total += countTextTokens(JSON.stringify(m.toolCalls));
+    }
+    return total;
+  }
+
+  function summarizeToolOutput(toolName, rawText) {
+    var text = String(rawText || '');
+    var j = null;
+    try { j = JSON.parse(text); } catch (e) { j = null; }
+    if (!j || typeof j !== 'object') {
+      return '[已折叠 ' + (toolName || 'tool') + ' 输出 · ' + text.length + ' chars] ' + text.slice(0, 140);
+    }
+    var bits = [];
+    if (j.symbol) bits.push(j.symbol);
+    if (j.via) bits.push('via=' + j.via);
+    if (j.meta && j.meta.asof) bits.push('asof=' + String(j.meta.asof).slice(0, 16));
+    if (j.count !== undefined) bits.push('count=' + j.count);
+    if (j.quote && j.quote.price !== undefined) bits.push('price=' + j.quote.price);
+    if (j.kline && j.kline.returnPct !== undefined) bits.push('ret=' + j.kline.returnPct + '%');
+    if (j.kline && j.kline.maxDrawdownPct !== undefined) bits.push('mdd=' + j.kline.maxDrawdownPct + '%');
+    if (j.summary && j.summary.mainNetSumYi !== undefined) bits.push('mainNetSumYi=' + j.summary.mainNetSumYi);
+    if (j.peTtm !== undefined && j.peTtm !== null) bits.push('peTtm=' + j.peTtm);
+    if (Array.isArray(j.items) && j.items[0] && j.items[0].title) bits.push('top="' + String(j.items[0].title).slice(0, 36) + '"');
+    if (Array.isArray(j.rows) && j.rows.length) {
+      var firstR = j.rows[0];
+      var lastR = j.rows[j.rows.length - 1];
+      if (lastR && lastR.close !== undefined) bits.push('lastClose=' + lastR.close);
+      else if (firstR && firstR.reportDate) bits.push('latest=' + firstR.reportDate);
+    }
+    if (Array.isArray(j.quotes) && j.quotes.length) {
+      bits.push(j.quotes.slice(0, 3).map(function (q) { return q.symbol + ':' + q.price; }).join(','));
+    }
+    if (j.error && typeof j.error === 'string') bits.push('error=' + j.error.slice(0, 40));
+    return '[已折叠工具 ' + (toolName || 'tool') + ': ' + (bits.length ? bits.join(' · ') : text.length + ' chars') + ']';
+  }
+
+  function evictStaleSnapshots(messages, opts) {
+    var o = opts || {};
+    var nowMs = Number(o.nowMs) || Date.now();
+    var staleMs = Number(o.staleMs) || 10 * 60 * 1000;
+    var list = Array.isArray(messages) ? messages : [];
+    var latestUserSnapIdx = -1;
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (list[i] && list[i].role === 'user' && String(list[i].content || '').indexOf('<screen_snapshot') >= 0) {
+        latestUserSnapIdx = i;
+        break;
+      }
+    }
+    var evictedCount = 0;
+    var re = /<screen_snapshot\s+capturedAt="([^"]*)"[^>]*>([\s\S]*?)<\/screen_snapshot>/;
+    var out = list.map(function (m, idx) {
+      if (!m || m.role !== 'user') return m;
+      var txt = String(m.content || '');
+      var match = re.exec(txt);
+      if (!match) return m;
+      var capIso = match[1] || '';
+      var capMs = capIso ? Date.parse(capIso) : NaN;
+      var isOld = idx !== latestUserSnapIdx || (Number.isFinite(capMs) && nowMs - capMs > staleMs);
+      if (!isOld) return m;
+      var viewHint = '';
+      try {
+        var sj = JSON.parse(match[2]);
+        viewHint = (sj.view ? sj.view.primary + '/' + sj.view.tab : '') +
+          (sj.focus && sj.focus.symbol ? ' · ' + sj.focus.symbol : '');
+      } catch (e) { viewHint = ''; }
+      var hhmm = capIso ? capIso.slice(11, 16) : '--:--';
+      var anchor = '[历史盘面快照 @ ' + hhmm + (viewHint ? ' · ' + viewHint : '') + '，已淘汰以免混淆最新行情]';
+      evictedCount++;
+      return Object.assign({}, m, { content: txt.replace(re, anchor), image: null });
+    });
+    return { messages: out, evictedCount: evictedCount };
+  }
+
+  /* 机制 4：工具输出入口截断（金融结构化裁剪优先，纯文本头尾截断兜底） */
+  function truncateToolOutput(toolName, rawText, opts) {
+    var o = opts || {};
+    var maxChars = Number(o.maxChars) > 0 ? Number(o.maxChars) : 6000;
+    var maxLines = Number(o.maxLines) > 0 ? Number(o.maxLines) : 120;
+    var original = String(rawText == null ? '' : rawText);
+    var rawChars = original.length;
+    var lineCount = original ? original.split(/\r?\n/).length : 0;
+    if (original.length <= maxChars && lineCount <= maxLines) {
+      return { text: original, truncated: false, rawChars: rawChars };
+    }
+
+    var text = original;
+    var j = null;
+    try { j = JSON.parse(original); } catch (e) { j = null; }
+    if (j && typeof j === 'object' && !Array.isArray(j)) {
+      var slim = {};
+      var TIME_KEYS = ['rows', 'klines', 'series', 'data'];
+      var LIST_KEYS = ['items', 'quotes', 'matches', 'events', 'announcements', 'holdings', 'news'];
+      var keys = Object.keys(j);
+      for (var ki = 0; ki < keys.length; ki++) {
+        var k = keys[ki];
+        var v = j[k];
+        if (TIME_KEYS.indexOf(k) >= 0 && Array.isArray(v) && v.length > 16) {
+          slim[k] = v.slice(0, 8).concat(v.slice(v.length - 8));
+          slim[k + '_omitted'] = v.length - 16;
+        } else if (LIST_KEYS.indexOf(k) >= 0 && Array.isArray(v) && v.length > 12) {
+          slim[k] = v.slice(0, 12);
+          slim[k + '_omitted'] = v.length - 12;
+        } else {
+          slim[k] = v;
+        }
+      }
+      slim._truncated = {
+        originalChars: rawChars,
+        tool: toolName || '',
+        hint: '结果已按金融结构截断；如需明细请缩小 days / limit / keyword 参数后重查',
+      };
+      var slimStr = JSON.stringify(slim);
+      if (slimStr.length <= maxChars) {
+        return { text: slimStr, truncated: true, rawChars: rawChars };
+      }
+      text = slimStr;
+    }
+
+    var headLen = Math.floor(maxChars * 0.65);
+    var tailLen = Math.floor(maxChars * 0.25);
+    if (text.length <= headLen + tailLen) {
+      return { text: text, truncated: false, rawChars: rawChars };
+    }
+    var head = text.slice(0, headLen);
+    var tail = tailLen > 0 ? text.slice(text.length - tailLen) : '';
+    var omitted = Math.max(0, text.length - headLen - tailLen);
+    var marker = '\n...[已截断 ' + omitted + ' 字符（原始 ' + text.length + '）；请缩小工具查询范围]...\n';
+    return { text: head + marker + tail, truncated: true, rawChars: rawChars };
+  }
+
+  /* 机制 2：Token 保护窗裁剪（仅扫描最后一个 CompactionPart 之后的活跃区间） */
+  function pruneToolOutputs(messages, opts) {
+    var o = opts || {};
+    var keepRecentToolTurns = o.keepRecentToolTurns !== undefined ? Number(o.keepRecentToolTurns) : 2;
+    var maxChars = Number(o.maxChars) || 1200;
+    var force = !!o.force;
+    var protectTokens = force ? 0 : (o.protectTokens !== undefined ? Number(o.protectTokens) : PRUNE_PROTECT_TOKENS);
+    var minReclaimTokens = force ? 0 : (o.minReclaimTokens !== undefined ? Number(o.minReclaimTokens) : PRUNE_MINIMUM_TOKENS);
+    var list = Array.isArray(messages) ? messages : [];
+
+    var ci = -1;
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (list[i] && list[i].role === 'compaction') { ci = i; break; }
+    }
+    var startIdx = ci >= 0 ? ci + 1 : 0;
+
+    var candidates = [];
+    var seenToolTokens = 0;
+    var seenToolCount = 0;
+    var reclaimTokens = 0;
+    var recentLimit = Math.max(0, keepRecentToolTurns) * 2;
+
+    for (var idx = list.length - 1; idx >= startIdx; idx--) {
+      var m = list[idx];
+      if (!m || m.role !== 'tool') continue;
+      seenToolCount++;
+      var txt = String(m.content || '');
+      var tk = countTextTokens(txt);
+      var protectedRecent = recentLimit > 0 && seenToolCount <= recentLimit;
+      var protectedWindow = !force && seenToolTokens < protectTokens;
+      seenToolTokens += tk;
+      if (protectedRecent || protectedWindow) continue;
+      if (txt.indexOf('[已折叠工具 ') === 0 || txt.length <= maxChars) continue;
+      var summary = summarizeToolOutput(m.name, txt);
+      var saved = tk - countTextTokens(summary);
+      candidates.push({ idx: idx, summary: summary });
+      reclaimTokens += saved;
+    }
+
+    if (!force && reclaimTokens < minReclaimTokens) {
+      return { messages: list, foldedCount: 0, reclaimedTokens: 0, skipped: true };
+    }
+    if (!candidates.length) {
+      return { messages: list, foldedCount: 0, reclaimedTokens: 0, skipped: !force };
+    }
+    var out = list.slice();
+    for (var c = 0; c < candidates.length; c++) {
+      var item = candidates[c];
+      out[item.idx] = Object.assign({}, out[item.idx], {
+        content: item.summary,
+        compacted: true,
+        pruned: true,
+      });
+    }
+    return { messages: out, foldedCount: candidates.length, reclaimedTokens: reclaimTokens, skipped: false };
+  }
+
+  /* 向后兼容旧别名：无视保护窗/回收门槛（旧单测语义） */
+  function compactToolObservations(messages, opts) {
+    var o = Object.assign({}, opts || {}, { protectTokens: 0, minReclaimTokens: 0, force: true });
+    return pruneToolOutputs(messages, o);
+  }
+
+  function buildLocalCompactionSummary(olderMessages) {
+    var syms = {};
+    var facts = [];
+    var qs = [];
+    var list = Array.isArray(olderMessages) ? olderMessages : [];
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      if (!m || m.role === 'compaction') continue;
+      var txt = String(m.content || '');
+      var matches = txt.match(/\b(?:sh|sz|bj|hk)\d{5,6}\b|\bus[A-Z]{1,6}\b|\bBTCUSDT\b/g) || [];
+      for (var k = 0; k < matches.length; k++) syms[matches[k]] = true;
+      if (m.role === 'user') {
+        var cleaned = txt.replace(/<screen_snapshot[\s\S]*?<\/screen_snapshot>/g, '').trim();
+        if (cleaned) qs.push(cleaned.slice(0, 80));
+      } else if (m.role === 'assistant' && txt.trim()) {
+        facts.push(txt.trim().replace(/\s+/g, ' ').slice(0, 120));
+      } else if (m.role === 'tool' && txt.trim()) {
+        facts.push(summarizeToolOutput(m.name, txt));
+      }
+    }
+    var symList = Object.keys(syms).slice(0, 12);
+    return [
+      '## 关注标的',
+      symList.length ? symList.join('、') : '暂未锁定特定代码',
+      '',
+      '## 已核实事实（含时间）',
+      facts.length ? facts.slice(-6).map(function (f) { return '- ' + f; }).join('\n') : '- 暂无历史事实',
+      '',
+      '## 用户关切与假设',
+      qs.length ? qs.slice(-4).map(function (q) { return '- ' + q; }).join('\n') : '- 无',
+      '',
+      '## 待核实/未完问题',
+      '- 如需最新报价或指标，请重新调用工具或刷新当前盘面快照。',
+    ].join('\n');
+  }
+
+  /* 机制 2：CompactionPart 无损分界压缩 */
+  async function compactConversation(session, rawCfg, opts) {
+    var s = session || { messages: [], compactedSummary: '' };
+    if (!Array.isArray(s.messages)) s.messages = [];
+    var list = s.messages;
+    var keepRecent = (opts && Number(opts.keepRecent)) || 4;
+
+    var lastCmpIdx = -1;
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (list[i] && list[i].role === 'compaction') { lastCmpIdx = i; break; }
+    }
+    var historyBeforeActive = lastCmpIdx >= 0 ? list.slice(0, lastCmpIdx + 1) : [];
+    var active = lastCmpIdx >= 0 ? list.slice(lastCmpIdx + 1) : list.slice();
+    if (active.length <= keepRecent) {
+      return { compacted: false, summary: s.compactedSummary || '' };
+    }
+
+    var splitAt = active.length - keepRecent;
+    // 严禁把 assistant(toolCalls) 与其后续 tool 结果切开
+    while (splitAt > 0 && active[splitAt] && active[splitAt].role === 'tool') splitAt--;
+    var older = active.slice(0, splitAt);
+    var recent = active.slice(splitAt);
+    if (!older.length) return { compacted: false, summary: s.compactedSummary || '' };
+
+    var summaryText = '';
+    var usedLlm = false;
+    var allowLlm = !(opts && opts.localOnly) && global.AiProviders && rawCfg && rawCfg.baseUrl && rawCfg.model;
+    if (allowLlm) {
+      try {
+        var digestInput = (s.compactedSummary ? '既有摘要：\n' + s.compactedSummary + '\n\n' : '') +
+          '需要压缩的早期对话：\n' + older.map(function (m) {
+            return '[' + m.role + '] ' + String(m.content || '').slice(0, 400);
+          }).join('\n');
+        var res = await global.AiProviders.streamChat(rawCfg, {
+          system: '请把金融分析对话压缩成固定 4 栏中文交接摘要，保留数字与 asof 时间，不要编造：## 关注标的 / ## 已核实事实（含时间） / ## 用户关切与假设 / ## 待核实/未完问题',
+          messages: [{ role: 'user', content: digestInput }],
+          tools: [],
+          maxTokens: 600,
+          disableThinking: true,
+        }, { signal: opts && opts.signal, fetchImpl: opts && opts.fetchImpl });
+        if (res && res.text && res.text.trim()) {
+          summaryText = res.text.trim();
+          usedLlm = true;
+        }
+      } catch (e) {
+        // LLM 摘要失败/中止时回退本地规则摘要（不向上抛出，避免阻断本轮对话）
+        summaryText = '';
+      }
+    }
+    if (!summaryText) {
+      var prev = s.compactedSummary ? s.compactedSummary + '\n\n' : '';
+      summaryText = prev + buildLocalCompactionSummary(older);
+    }
+
+    var compactionPart = {
+      role: 'compaction',
+      id: 'cmp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      summary: summaryText,
+      usedLlm: !!usedLlm,
+      droppedCount: older.length,
+      at: new Date().toISOString(),
+    };
+    // 无损插入分界节点：older 仍保留在 session.messages 中供前端浏览
+    s.messages = historyBeforeActive.concat(older, [compactionPart], recent);
+    s.compactedSummary = summaryText;
+    // 分界节点改变了消息下标，旧 usage 快照不再对应当前模型输入，重置以便下轮重新测量
+    s.lastUsage = null;
+    s.lastUsageMsgCount = 0;
+    return { compacted: true, usedLlm: usedLlm, droppedCount: older.length, summary: summaryText, compactionPart: compactionPart };
+  }
+
+  function buildModelMessages(messages, legacySummary) {
+    var list = Array.isArray(messages) ? messages : [];
+    var ci = -1;
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (list[i] && list[i].role === 'compaction') { ci = i; break; }
+    }
+    var out = [];
+    if (ci >= 0) {
+      out.push({ role: 'user', content: '<compacted_history>\n' + String(list[ci].summary || '') + '\n</compacted_history>' });
+      for (var j = ci + 1; j < list.length; j++) {
+        if (list[j] && list[j].role !== 'compaction') out.push(list[j]);
+      }
+      return out;
+    }
+    if (legacySummary) {
+      out.push({ role: 'user', content: '<compacted_history>\n' + String(legacySummary) + '\n</compacted_history>' });
+    }
+    for (var k = 0; k < list.length; k++) {
+      if (list[k] && list[k].role !== 'compaction') out.push(list[k]);
+    }
+    return out;
+  }
+
+  function sliceMessagesForPersistence(messages, maxCount) {
+    var list = Array.isArray(messages) ? messages : [];
+    var limit = Number(maxCount) > 0 ? Math.floor(Number(maxCount)) : 24;
+    var ci = -1;
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (list[i] && list[i].role === 'compaction') { ci = i; break; }
+    }
+    var start = 0;
+    if (ci >= 0) {
+      if (list.length - ci <= limit) return list.slice(ci);
+      // 保留分界节点作为锚点 + 其后最近 (limit - 1) 条；起点落在 tool 上时前移补回 assistant(toolCalls)
+      start = Math.max(ci + 1, list.length - Math.max(1, limit - 1));
+      while (start > ci + 1 && list[start] && list[start].role === 'tool') start--;
+      return [list[ci]].concat(list.slice(start));
+    }
+    start = Math.max(0, list.length - limit);
+    while (start > 0 && list[start] && list[start].role === 'tool') start--;
+    return list.slice(start);
+  }
+
+  /* 机制 2：真实 usage 优先的溢出检测 */
+  function isOverflow(session, cfg, system, tools) {
+    var P = global.AiProviders;
+    var caps = (P && P.resolveModelCaps) ? P.resolveModelCaps(cfg && cfg.model) : { contextLimit: 64000, maxOutput: 8192, defaultOutput: 8192 };
+    var budget = (P && P.recommendedBudget) ? P.recommendedBudget(cfg) : ((cfg && cfg.tokenBudget) || 16000);
+    var effMaxOut = Math.min(caps.maxOutput, Math.max((cfg && cfg.maxTokens) || caps.defaultOutput, (cfg && cfg.thinkingEffort === 'high') ? 16384 : 0));
+    var modelMsgs = buildModelMessages(session && session.messages, session && session.compactedSummary);
+    var effectiveTokens = 0;
+    var source = 'estimate';
+    if (session && session.lastUsage && Number(session.lastUsage.totalInputTokens) > 0 && Number.isFinite(Number(session.lastUsageMsgCount))) {
+      var all = Array.isArray(session.messages) ? session.messages : [];
+      var tail = all.slice(Math.max(0, Number(session.lastUsageMsgCount)));
+      effectiveTokens = Number(session.lastUsage.totalInputTokens) + estimateTokens(tail, '', []);
+      source = 'usage';
+    } else {
+      effectiveTokens = estimateTokens(modelMsgs, system, tools);
+    }
+    var overflow = effectiveTokens >= Math.floor(budget * COMPACT_OVERFLOW_RATIO) ||
+      (effectiveTokens + effMaxOut >= caps.contextLimit - 2048);
+    return { overflow: overflow, effectiveTokens: effectiveTokens, budget: budget, contextLimit: caps.contextLimit, source: source };
+  }
+
+  function browserFallbackTool(name, args) {
+    var a = args || {};
+    if (name === 'get_user_records' && global.Store && typeof global.Store.exportAllRecords === 'function') {
+      return Promise.resolve({ ok: true, via: 'browser-store', data: global.Store.exportAllRecords() });
+    }
+    if (name === 'get_news' && global.NewsSource && typeof global.NewsSource.getNews === 'function') {
+      return global.NewsSource.getNews().then(function (r) {
+        return { ok: true, via: 'browser-news', count: (r && r.items ? r.items.length : 0), items: ((r && r.items) || []).slice(0, Number(a.limit) || 15) };
+      });
+    }
+    if (name === 'get_macro_live' && global.MacroLiveSource && typeof global.MacroLiveSource.getAll === 'function') {
+      return global.MacroLiveSource.getAll().then(function (r) {
+        var stress = (global.MacroLab && a.stress_preset)
+          ? global.MacroLab.runStress((global.MacroLab.STRESS_PRESETS.find(function (p) { return p.id === a.stress_preset; }) || { shocks: {} }).shocks)
+          : null;
+        return { ok: true, via: 'browser-macro', data: r, stress: stress };
+      });
+    }
+    if (name === 'search_glossary' && global.Explain && global.Explain.CONCEPT_NOTES) {
+      var notes = global.Explain.CONCEPT_NOTES;
+      var q = String(a.id || a.query || '').toLowerCase();
+      var hits = Object.keys(notes).filter(function (k) {
+        return k.toLowerCase().indexOf(q) >= 0 || JSON.stringify(notes[k]).toLowerCase().indexOf(q) >= 0;
+      }).slice(0, 8).map(function (k) { return Object.assign({ id: k }, notes[k]); });
+      return Promise.resolve({ ok: true, via: 'browser-explain', count: hits.length, matches: hits });
+    }
+    if (name === 'get_quotes' && global.AppNav && typeof global.AppNav.getLiveSnapshot === 'function') {
+      var snap = global.AppNav.getLiveSnapshot({ includeUser: false });
+      return Promise.resolve({ ok: true, via: 'live-snapshot', tape: snap ? snap.tape : [] });
+    }
+    return Promise.resolve({
+      ok: false,
+      isError: true,
+      error: '工具 ' + name + ' 在静态网页模式不可用，请在本地服务（node scripts/serve.mjs）或桌面端中使用。',
+    });
+  }
+
+  async function executeTool(name, args, opts) {
+    var t0 = Date.now();
+    var res;
+    if (opts && typeof opts.executor === 'function') {
+      res = await opts.executor(name, args || {});
+    } else if (typeof global !== 'undefined' && global.PROXY === '/proxy' && typeof fetch === 'function') {
+      try {
+        var r = await fetch('/_desktop/mcp-tool', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: name, arguments: args || {} }),
+          signal: opts && opts.signal,
+        });
+        res = await r.json();
+      } catch (e) {
+        res = { ok: false, isError: true, error: String(e && e.message || e) };
+      }
+    } else {
+      res = await browserFallbackTool(name, args || {});
+    }
+    var rawText = typeof res === 'string' ? res : JSON.stringify(res && res.data !== undefined ? res.data : res);
+    var tr = truncateToolOutput(name, rawText, opts && opts.truncateOpts);
+    return {
+      name: name,
+      durationMs: Date.now() - t0,
+      isError: !(res && res.ok !== false && !res.isError),
+      text: tr.text,
+      truncated: !!tr.truncated,
+      rawChars: tr.rawChars,
+    };
+  }
+
+  function createSession() {
+    return { messages: [], compactedSummary: '', lastUsage: null, lastUsageMsgCount: 0, version: 2 };
+  }
+
+  async function runTurn(session, userText, opts) {
+    var s = session || createSession();
+    if (!Array.isArray(s.messages)) s.messages = [];
+    if (typeof s.compactedSummary !== 'string') s.compactedSummary = '';
+    var o = opts || {};
+    var P = global.AiProviders;
+    var cfg = P ? P.normalizeCfg(o.cfg) : o.cfg;
+    var maxSteps = Math.max(1, Math.min(6, Number(o.maxSteps) || 4));
+    var budget = (P && P.recommendedBudget) ? P.recommendedBudget(cfg) : ((cfg && cfg.tokenBudget) || 16000);
+    var tools = (cfg && cfg.enableTools === false) ? [] : TOOL_SCHEMAS;
+
+    var userContent = String(userText || '').trim();
+    if (o.snapshot && typeof o.snapshot === 'object') {
+      var snapJson = JSON.stringify(o.snapshot);
+      userContent = '<screen_snapshot capturedAt="' + (o.snapshot.capturedAt || new Date().toISOString()) + '">\n' +
+        snapJson + '\n</screen_snapshot>\n\n' + userContent;
+    }
+
+    s.messages.push({
+      role: 'user',
+      content: userContent,
+      image: o.image || null,
+      displayText: String(userText || '').trim(),
+      at: new Date().toISOString(),
+    });
+
+    // 三级防线 1：历史盘面快照时效淘汰
+    var evicted = evictStaleSnapshots(s.messages, {});
+    s.messages = evicted.messages;
+    // 三级防线 2：Token 保护窗 + 最小回收门槛裁剪
+    var pruned = pruneToolOutputs(s.messages, { keepRecentToolTurns: 2, maxChars: 1200 });
+    s.messages = pruned.messages;
+    // 三级防线 3：真实 usage 优先溢出检测 → CompactionPart 无损分界
+    var ov = isOverflow(s, cfg, SYSTEM_PROMPT, tools);
+    if (ov.overflow) {
+      await compactConversation(s, cfg, { keepRecent: 4, signal: o.signal, fetchImpl: o.fetchImpl, localOnly: !!(o.compactLocalOnly) });
+    }
+
+    var modelMsgs = buildModelMessages(s.messages, s.compactedSummary);
+    var est = estimateTokens(modelMsgs, SYSTEM_PROMPT, tools);
+    if (o.onContextUpdate) o.onContextUpdate({
+      estimatedTokens: est,
+      budget: budget,
+      compacted: !!s.compactedSummary,
+      source: (s.lastUsage && Number(s.lastUsage.totalInputTokens) > 0) ? 'usage' : 'estimate',
+    });
+
+    var finalText = '';
+    var toolTrace = [];
+    var finishReason = '';
+    var fallbackNote = '';
+    var lastSig = '';
+    var repeatCount = 0;
+    var doomLoopTriggered = false;
+    var forceFinalText = false;
+    var doomThreshold = Number(o.doomLoopThreshold) || DOOM_LOOP_THRESHOLD;
+
+    for (var step = 0; step < maxSteps; step++) {
+      modelMsgs = buildModelMessages(s.messages, s.compactedSummary);
+      var reqMsgCount = s.messages.length;
+      var stepTools = forceFinalText ? [] : tools;
+      var acc = await (o.chatFn || P.streamChat)(cfg, {
+        system: SYSTEM_PROMPT,
+        messages: modelMsgs,
+        tools: stepTools,
+      }, {
+        signal: o.signal,
+        fetchImpl: o.fetchImpl,
+        onReasoning: o.onReasoning,
+        onText: function (delta) { if (o.onText) o.onText(delta, step); },
+        onRetry: o.onRetry,
+      });
+
+      if (acc && acc.usage) {
+        s.lastUsage = acc.usage;
+        if (Number(acc.usage.totalInputTokens) > 0) s.lastUsageMsgCount = reqMsgCount;
+      }
+      finishReason = (acc && acc.finishReason) ? String(acc.finishReason) : '';
+      if (acc && acc.thinkingFallbackNote) fallbackNote = String(acc.thinkingFallbackNote);
+      if (o.onStepEnd) o.onStepEnd(acc);
+      var tCalls = (acc && Array.isArray(acc.toolCalls)) ? acc.toolCalls : [];
+      var assistantMsg = {
+        role: 'assistant',
+        content: (acc && acc.text) || '',
+        reasoning: (acc && acc.reasoning) || '',
+        toolCalls: tCalls,
+        at: new Date().toISOString(),
+      };
+      s.messages.push(assistantMsg);
+      if (acc && acc.text) finalText += (finalText ? '\n\n' : '') + acc.text;
+
+      if (!tCalls.length || !stepTools.length) break;
+
+      // 机制 3：死循环熔断器（稳定签名跨步累计，同一步重复调用同样计数）
+      var doomHits = {};
+      for (var ti = 0; ti < tCalls.length; ti++) {
+        var dtc = tCalls[ti];
+        var dArgs = {};
+        try { dArgs = typeof dtc.arguments === 'string' ? JSON.parse(dtc.arguments || '{}') : (dtc.arguments || {}); } catch (e) { dArgs = {}; }
+        var sig = dtc.name + '::' + stableStringify(dArgs);
+        if (sig === lastSig) repeatCount++;
+        else { lastSig = sig; repeatCount = 1; }
+        if (repeatCount >= doomThreshold) {
+          doomHits[ti] = repeatCount;
+          doomLoopTriggered = true;
+          forceFinalText = true;
+          if (o.onDoomLoop) o.onDoomLoop(dtc.name, dArgs, repeatCount);
+        }
+      }
+
+      var results = await Promise.all(tCalls.map(async function (tc, idx) {
+        var parsedArgs = {};
+        try { parsedArgs = typeof tc.arguments === 'string' ? JSON.parse(tc.arguments || '{}') : (tc.arguments || {}); } catch (e) { parsedArgs = {}; }
+        if (doomHits[idx]) {
+          var hitCount = doomHits[idx];
+          var breakerText = JSON.stringify({
+            ok: false,
+            isError: true,
+            circuitBreaker: 'doom_loop',
+            error: '已连续 ' + hitCount + ' 次以完全相同参数调用 ' + tc.name + '，触发熔断保护。请停止重复调用，直接基于已有事实作答或说明数据缺失。',
+          });
+          var breakerOut = {
+            name: tc.name,
+            durationMs: 0,
+            isError: true,
+            truncated: false,
+            rawChars: breakerText.length,
+            text: breakerText,
+            circuitBreaker: 'doom_loop',
+          };
+          toolTrace.push({
+            name: tc.name, args: parsedArgs, durationMs: 0, isError: true,
+            truncated: false, rawChars: breakerText.length, circuitBreaker: 'doom_loop',
+          });
+          if (o.onToolEnd) o.onToolEnd(tc.name, parsedArgs, breakerOut);
+          return { call: tc, out: breakerOut };
+        }
+        if (o.onToolStart) o.onToolStart(tc.name, parsedArgs);
+        var out = await executeTool(tc.name, parsedArgs, { executor: o.executor, signal: o.signal });
+        toolTrace.push({
+          name: tc.name, args: parsedArgs, durationMs: out.durationMs, isError: out.isError,
+          truncated: !!out.truncated, rawChars: out.rawChars,
+        });
+        if (o.onToolEnd) o.onToolEnd(tc.name, parsedArgs, out);
+        return { call: tc, out: out };
+      }));
+
+      for (var ri = 0; ri < results.length; ri++) {
+        s.messages.push({
+          role: 'tool',
+          toolCallId: results[ri].call.id,
+          name: results[ri].call.name,
+          content: results[ri].out.text,
+          isError: results[ri].out.isError,
+        });
+      }
+      var postPrune = pruneToolOutputs(s.messages, { keepRecentToolTurns: 2, maxChars: 1200 });
+      s.messages = postPrune.messages;
+      modelMsgs = buildModelMessages(s.messages, s.compactedSummary);
+      est = estimateTokens(modelMsgs, SYSTEM_PROMPT, tools);
+      if (o.onContextUpdate) o.onContextUpdate({
+        estimatedTokens: est,
+        budget: budget,
+        compacted: !!s.compactedSummary,
+        source: (s.lastUsage && Number(s.lastUsage.totalInputTokens) > 0) ? 'usage' : 'estimate',
+      });
+    }
+
+    var truncated = finishReason === 'length' || finishReason === 'max_tokens' || finishReason === 'incomplete';
+    return {
+      text: finalText,
+      toolTrace: toolTrace,
+      finishReason: finishReason,
+      truncated: truncated,
+      doomLoopTriggered: doomLoopTriggered,
+      thinkingFallbackNote: fallbackNote,
+      estimatedTokens: est,
+      budget: budget,
+      session: s,
+    };
+  }
+
+  var api = {
+    SYSTEM_PROMPT: SYSTEM_PROMPT,
+    TOOL_SCHEMAS: TOOL_SCHEMAS,
+    PRUNE_PROTECT_TOKENS: PRUNE_PROTECT_TOKENS,
+    PRUNE_MINIMUM_TOKENS: PRUNE_MINIMUM_TOKENS,
+    COMPACT_OVERFLOW_RATIO: COMPACT_OVERFLOW_RATIO,
+    DOOM_LOOP_THRESHOLD: DOOM_LOOP_THRESHOLD,
+    createSession: createSession,
+    estimateTokens: estimateTokens,
+    countTextTokens: countTextTokens,
+    stableStringify: stableStringify,
+    summarizeToolOutput: summarizeToolOutput,
+    truncateToolOutput: truncateToolOutput,
+    pruneToolOutputs: pruneToolOutputs,
+    compactToolObservations: compactToolObservations,
+    evictStaleSnapshots: evictStaleSnapshots,
+    buildLocalCompactionSummary: buildLocalCompactionSummary,
+    compactConversation: compactConversation,
+    buildModelMessages: buildModelMessages,
+    sliceMessagesForPersistence: sliceMessagesForPersistence,
+    isOverflow: isOverflow,
+    executeTool: executeTool,
+    runTurn: runTurn,
+  };
+
+  global.AiHarness = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

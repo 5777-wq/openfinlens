@@ -12,12 +12,13 @@
 // CLI：node scripts/serve.mjs [port]（默认 8765）
 import http from 'node:http';
 import https from 'node:https';
+import net from 'node:net';
 import tls from 'node:tls';
 import zlib from 'node:zlib';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REMOTE_DATA_BASE = 'https://raw.githubusercontent.com/5777-wq/openfinlens/data/';
@@ -706,8 +707,172 @@ export function createServer(options = {}) {
     }
   }
 
+  const LLM_HEADER_ALLOW = new Set([
+    'authorization', 'x-api-key', 'anthropic-version', 'anthropic-beta',
+    'x-opencode-session', 'http-referer', 'x-title', 'content-type', 'accept',
+  ]);
+  let mcpModPromise = null;
+  function loadMcpTools() {
+    if (!mcpModPromise) {
+      const mcpPath = path.join(ROOT, 'mcp', 'lib', 'tools.mjs');
+      mcpModPromise = import(pathToFileURL(mcpPath).href);
+    }
+    return mcpModPromise;
+  }
+
+  function isDisallowedLlmUrl(rawUrl) {
+    let u;
+    try { u = new URL(String(rawUrl || '')); } catch { return { ok: false, reason: 'invalid url' }; }
+    const proto = u.protocol.toLowerCase();
+    const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+    const isLocal = host === '127.0.0.1' || host === 'localhost' || host === '::1';
+    if (proto === 'http:' && !isLocal) return { ok: false, reason: 'only https allowed (http restricted to localhost)' };
+    if (proto !== 'https:' && proto !== 'http:') return { ok: false, reason: 'unsupported protocol' };
+    if (!isLocal) {
+      if (host === '0.0.0.0' || /^169\.254\./.test(host) || /^10\./.test(host) ||
+          /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
+          /^fc00:|^fd[0-9a-f]{2}:|^fe80:/i.test(host)) {
+        return { ok: false, reason: 'blocked private/link-local host' };
+      }
+    }
+    return { ok: true, url: u, isLocal };
+  }
+
+  function readJsonBody(req, maxBytes) {
+    return new Promise((resolve, reject) => {
+      const chunks = [];
+      let total = 0;
+      let tooLarge = false;
+      req.on('data', (chunk) => {
+        if (tooLarge) return;
+        total += chunk.length;
+        if (total > maxBytes) {
+          tooLarge = true;
+          const err = new Error('payload too large');
+          err.code = 'TOO_LARGE';
+          reject(err);
+          req.destroy();
+          return;
+        }
+        chunks.push(chunk);
+      });
+      req.on('end', () => {
+        if (tooLarge) return;
+        try {
+          const text = Buffer.concat(chunks).toString('utf8') || '{}';
+          const parsed = JSON.parse(text);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            const err = new Error('json object required');
+            err.code = 'BAD_JSON';
+            return reject(err);
+          }
+          resolve(parsed);
+        } catch {
+          const err = new Error('invalid json');
+          err.code = 'BAD_JSON';
+          reject(err);
+        }
+      });
+      req.on('error', reject);
+    });
+  }
+
+  function openProxyTunnel(targetUrl, proxyCfg, timeoutMs) {
+    return new Promise((resolve, reject) => {
+      const port = Number(targetUrl.port) || 443;
+      const sock = net.connect(proxyCfg.port, proxyCfg.host);
+      let settled = false;
+      const fail = (err) => { if (!settled) { settled = true; try { sock.destroy(); } catch {} reject(err); } };
+      const timer = setTimeout(() => fail(new Error('proxy connect timeout')), Math.min(timeoutMs, 10000));
+      sock.once('error', (err) => { clearTimeout(timer); fail(err); });
+      sock.once('connect', () => {
+        sock.write(`CONNECT ${targetUrl.hostname}:${port} HTTP/1.1\r\nHost: ${targetUrl.hostname}:${port}\r\n\r\n`);
+      });
+      let buf = '';
+      const onData = (chunk) => {
+        buf += chunk.toString('latin1');
+        const idx = buf.indexOf('\r\n\r\n');
+        if (idx === -1) return;
+        sock.off('data', onData);
+        clearTimeout(timer);
+        const statusLine = buf.slice(0, buf.indexOf('\r\n'));
+        if (!/^HTTP\/1\.[01]\s+200\b/i.test(statusLine)) {
+          return fail(new Error('proxy tunnel rejected: ' + statusLine));
+        }
+        const tlsSock = tls.connect({ socket: sock, servername: targetUrl.hostname });
+        tlsSock.once('error', fail);
+        tlsSock.once('secureConnect', () => { if (!settled) { settled = true; resolve(tlsSock); } });
+      };
+      sock.on('data', onData);
+    });
+  }
+
+  function streamUpstreamLlm(req, res, targetUrl, { method = 'POST', headers = {}, bodyBuf = null, timeoutMs = 90000, useProxy = false }) {
+    return new Promise((resolve) => {
+      const isHttps = targetUrl.protocol === 'https:';
+      const mod = isHttps ? https : http;
+      const outHeaders = { ...headers, 'accept-encoding': 'identity' };
+      if (bodyBuf && bodyBuf.length) outHeaders['content-length'] = String(bodyBuf.length);
+      let activeReq = null;
+      let finished = false;
+      const finish = (err) => { if (!finished) { finished = true; resolve(err || null); } };
+      const onClientClose = () => {
+        if (!res.writableEnded && activeReq && !activeReq.destroyed) activeReq.destroy();
+      };
+      res.once('close', onClientClose);
+
+      const startReq = (socketOpt) => {
+        const opts = {
+          hostname: targetUrl.hostname,
+          port: Number(targetUrl.port) || (isHttps ? 443 : 80),
+          path: targetUrl.pathname + targetUrl.search,
+          method,
+          headers: outHeaders,
+          timeout: timeoutMs,
+        };
+        if (socketOpt) {
+          opts.createConnection = () => socketOpt;
+          opts.agent = false;
+        }
+        activeReq = mod.request(opts, (upRes) => {
+          const ct = String(upRes.headers['content-type'] || 'application/json; charset=utf-8');
+          const resHeaders = {
+            'Content-Type': ct,
+            'Cache-Control': 'no-cache, no-transform',
+            'X-Accel-Buffering': 'no',
+          };
+          // 限流/配额响应头原样透传（浏览器端指数退避重试器消费 Retry-After）
+          for (const hk of ['retry-after', 'retry-after-ms', 'x-ratelimit-reset-requests', 'x-ratelimit-reset-tokens']) {
+            if (upRes.headers[hk] !== undefined) resHeaders[hk] = String(upRes.headers[hk]);
+          }
+          if (!res.headersSent) res.writeHead(upRes.statusCode || 502, resHeaders);
+          upRes.on('error', () => { res.off('close', onClientClose); if (!res.writableEnded) res.end(); finish(); });
+          upRes.on('end', () => { res.off('close', onClientClose); finish(); });
+          upRes.pipe(res);
+        });
+        activeReq.once('timeout', () => { activeReq.destroy(new Error('upstream llm timeout')); });
+        activeReq.once('error', (err) => {
+          res.off('close', onClientClose);
+          if (!res.headersSent) finish(err);
+          else { if (!res.writableEnded) res.end(); finish(); }
+        });
+        if (bodyBuf && bodyBuf.length) activeReq.write(bodyBuf);
+        activeReq.end();
+      };
+
+      if (useProxy && isHttps && sysProxy) {
+        openProxyTunnel(targetUrl, sysProxy, timeoutMs)
+          .then((tlsSock) => startReq(tlsSock))
+          .catch(() => startReq(null));
+      } else {
+        startReq(null);
+      }
+    });
+  }
+
   async function handleDesktopApi(req, res, urlPath) {
     const recordsFile = path.join(LOCAL_OVERRIDE, 'user-records.json');
+    const liveViewFile = path.join(LOCAL_OVERRIDE, 'live-view.json');
     if (urlPath === '/_desktop/status' && req.method === 'GET') {
       return sendJson(req, res, 200, {
         ok: true,
@@ -717,8 +882,95 @@ export function createServer(options = {}) {
         proxyCacheSize: proxyCache.size,
         dataCacheDir: LOCAL_OVERRIDE,
         recordsFile,
+        liveViewFile,
         uptimeSec: Math.round((Date.now() - startedAt) / 1000),
       });
+    }
+    if (urlPath === '/_desktop/live-view' && req.method === 'GET') {
+      if (!fs.existsSync(liveViewFile)) {
+        return sendJson(req, res, 200, { ok: true, found: false, path: liveViewFile, view: null });
+      }
+      try {
+        const view = JSON.parse(fs.readFileSync(liveViewFile, 'utf8'));
+        return sendJson(req, res, 200, { ok: true, found: true, path: liveViewFile, view });
+      } catch (e) {
+        return sendJson(req, res, 500, { ok: false, error: 'live-view unreadable: ' + String(e && e.message || e) });
+      }
+    }
+    if (urlPath === '/_desktop/live-view' && req.method === 'POST') {
+      const MAX_VIEW_BYTES = 256 * 1024;
+      let parsed;
+      try { parsed = await readJsonBody(req, MAX_VIEW_BYTES); }
+      catch (e) { return sendJson(req, res, e && e.code === 'TOO_LARGE' ? 413 : 400, { ok: false, error: String(e && e.message || e) }); }
+      const syncedAt = new Date().toISOString();
+      const outBuf = Buffer.from(JSON.stringify({ ...parsed, schemaVersion: 1, syncedAt }, null, 2), 'utf8');
+      if (outBuf.length > MAX_VIEW_BYTES) return sendJson(req, res, 413, { ok: false, error: 'payload too large' });
+      try {
+        writeAtomic(liveViewFile, outBuf);
+        return sendJson(req, res, 200, { ok: true, path: liveViewFile, bytes: outBuf.length, syncedAt });
+      } catch (e) {
+        return sendJson(req, res, 500, { ok: false, error: String(e && e.message || e) });
+      }
+    }
+    if (urlPath === '/_desktop/mcp-tools' && req.method === 'GET') {
+      try {
+        const mod = await loadMcpTools();
+        const tools = (mod.TOOLS || []).map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema }));
+        return sendJson(req, res, 200, { ok: true, count: tools.length, tools });
+      } catch (e) {
+        return sendJson(req, res, 500, { ok: false, error: String(e && e.message || e) });
+      }
+    }
+    if (urlPath === '/_desktop/mcp-tool' && req.method === 'POST') {
+      let body;
+      try { body = await readJsonBody(req, 128 * 1024); }
+      catch (e) { return sendJson(req, res, e && e.code === 'TOO_LARGE' ? 413 : 400, { ok: false, error: String(e && e.message || e) }); }
+      const toolName = String(body.name || '').trim();
+      if (!toolName) return sendJson(req, res, 400, { ok: false, error: 'name required' });
+      try {
+        const mod = await loadMcpTools();
+        const known = (mod.TOOLS || []).some((t) => t.name === toolName);
+        if (!known) return sendJson(req, res, 404, { ok: false, error: 'unknown tool: ' + toolName });
+        const result = await mod.callTool(toolName, body.arguments && typeof body.arguments === 'object' ? body.arguments : {}, {
+          offline: !!body.offline,
+          timeoutMs: 10000,
+        });
+        const text = result && result.content && result.content[0] ? result.content[0].text : '';
+        let data = text;
+        try { data = JSON.parse(text); } catch { /* keep raw text */ }
+        return sendJson(req, res, 200, { ok: !(result && result.isError), isError: !!(result && result.isError), data });
+      } catch (e) {
+        return sendJson(req, res, 500, { ok: false, error: String(e && e.message || e) });
+      }
+    }
+    if (urlPath === '/_desktop/llm' && req.method === 'POST') {
+      let body;
+      try { body = await readJsonBody(req, 2 * 1024 * 1024); }
+      catch (e) { return sendJson(req, res, e && e.code === 'TOO_LARGE' ? 413 : 400, { ok: false, error: String(e && e.message || e) }); }
+      const check = isDisallowedLlmUrl(body.url);
+      if (!check.ok) return sendJson(req, res, 403, { ok: false, error: check.reason });
+      const method = String(body.method || 'POST').toUpperCase() === 'GET' ? 'GET' : 'POST';
+      const fwdHeaders = {};
+      if (body.headers && typeof body.headers === 'object') {
+        for (const [k, v] of Object.entries(body.headers)) {
+          const lk = k.toLowerCase();
+          if (LLM_HEADER_ALLOW.has(lk) && v !== undefined && v !== null) fwdHeaders[lk] = String(v);
+        }
+      }
+      if (!fwdHeaders.accept) fwdHeaders.accept = body.stream ? 'text/event-stream, application/json' : 'application/json';
+      let bodyBuf = null;
+      if (method === 'POST' && body.body !== undefined) {
+        bodyBuf = Buffer.from(typeof body.body === 'string' ? body.body : JSON.stringify(body.body), 'utf8');
+        if (!fwdHeaders['content-type']) fwdHeaders['content-type'] = 'application/json';
+      }
+      const timeoutMs = Math.max(5000, Math.min(300000, Number(body.timeoutMs) || 180000));
+      const err = await streamUpstreamLlm(req, res, check.url, {
+        method, headers: fwdHeaders, bodyBuf, timeoutMs, useProxy: !check.isLocal && !!sysProxy,
+      });
+      if (err && !res.headersSent) {
+        return sendJson(req, res, 502, { ok: false, error: String(err && err.message || err) });
+      }
+      return;
     }
     if (urlPath === '/_desktop/records' && req.method === 'GET') {
       if (!fs.existsSync(recordsFile)) {

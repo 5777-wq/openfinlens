@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v36';                // ← 发版时修改这个版本号（20261226d：首页 12 栅格 DIY 小组件工作台 + 事件流/价格行为预设 + 中美高频宏观与经济日历 + 地图金融中心徽标）
+const CACHE = 'ofl-v38';                // ← 发版时修改这个版本号（20261226f：OpenCode Harness 六大机制——模型能力表/动态预算/精细 usage/多断点缓存 + CompactionPart 无损分界 + 保护窗裁剪 + 死循环熔断 + 入口截断 + 退避重试 + 多会话/继续生成/Alt+T）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [
