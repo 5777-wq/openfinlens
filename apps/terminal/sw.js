@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v41';                // ← 发版时修改这个版本号（20261226i：安卓 APK 每次 main push 自动同步版本与滚动 Release；站点新增应用内更新提示与稳定 apk-latest 下载入口）
+const CACHE = 'ofl-v42';                // ← 发版时修改这个版本号（20261226j：APK 元数据改为同源 apk-update.json（Network-First）+ 原生/网页更新检查走滚动 Release）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [
@@ -43,8 +43,9 @@ function putIfCacheable(cache, request, response) {
 }
 
 function isDataFirst(url) {
+  // /data/、/api/ 以及站点根的最新 APK 更新元数据（apk-update.json）走 Network-First，避免 SW 缓存旧版本
   const p = url.pathname;
-  return p.indexOf('/data/') >= 0 || p.indexOf('/api/') >= 0;
+  return p.indexOf('/data/') >= 0 || p.indexOf('/api/') >= 0 || p.indexOf('/apk-update.json') >= 0;
 }
 
 self.addEventListener('install', (event) => {

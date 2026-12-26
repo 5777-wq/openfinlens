@@ -27,8 +27,7 @@ import java.net.URL;
 public class MainActivity extends Activity {
 
     private static final String HOME = "https://5777-wq.github.io/openfinlens/";
-    private static final String RELEASE_API =
-            "https://api.github.com/repos/5777-wq/openfinlens/releases/tags/apk-latest";
+    private static final String META_URL = "https://5777-wq.github.io/openfinlens/apk-update.json";
     private static final String APK_FALLBACK_URL =
             "https://github.com/5777-wq/openfinlens/releases/download/apk-latest/OpenFinLens.apk";
     private static final String PREFS = "ofl_android_update";
@@ -113,11 +112,11 @@ public class MainActivity extends Activity {
         HttpURLConnection conn = null;
         InputStream in = null;
         try {
-            URL url = new URL(RELEASE_API);
+            URL url = new URL(META_URL);
             conn = (HttpURLConnection) url.openConnection();
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(8000);
-            conn.setRequestProperty("Accept", "application/vnd.github+json");
+            conn.setRequestProperty("Accept", "application/json");
             conn.setRequestProperty("User-Agent", "OpenFinLensAndroid/" + appVersionCode);
             if (conn.getResponseCode() != 200) return null;
             in = conn.getInputStream();
@@ -125,17 +124,19 @@ public class MainActivity extends Activity {
             StringBuilder sb = new StringBuilder();
             String line;
             while ((line = br.readLine()) != null) sb.append(line).append('\n');
-            // android16 编译平台 jar 不含 org.json：直接在 GitHub API 原始 JSON 文本中
-            // 读取滚动 Release 正文里的纯文本元数据行（apk-version-*），无需 JSON 解析库。
+            // android16 编译平台 jar 不含 org.json：apk-update.json 字段固定且无嵌套，
+            // 直接纯字符串解析 versionCode / versionName / apkUrl，避免引入第三方 JSON 库。
             String raw = sb.toString();
-            int latestCode = parseIntField(raw, "apk-version-code=");
+            int latestCode = parseJsonInt(raw, "versionCode");
             if (latestCode <= 0) return null;
-            String latestName = parseStringField(raw, "apk-version-name=");
+            String latestName = parseJsonString(raw, "versionName");
             if (latestName.length() == 0) latestName = "v" + latestCode;
+            String apkUrl = parseJsonString(raw, "apkUrl");
+            if (apkUrl.length() == 0) apkUrl = APK_FALLBACK_URL;
             UpdateInfo info = new UpdateInfo();
             info.versionCode = latestCode;
             info.versionName = latestName;
-            info.apkUrl = APK_FALLBACK_URL;
+            info.apkUrl = apkUrl;
             return info;
         } catch (Exception ignored) {
             // 网络/限流/JSON 异常：静默降级，不打扰正常启动
@@ -149,32 +150,39 @@ public class MainActivity extends Activity {
         }
     }
 
-    private static int parseIntField(String body, String key) {
-        int idx = body.indexOf(key);
+    private static int parseJsonInt(String json, String key) {
+        String needle = "\"" + key + "\"";
+        int idx = json.indexOf(needle);
         if (idx < 0) return 0;
-        int start = idx + key.length();
-        int end = start;
-        while (end < body.length() && Character.isDigit(body.charAt(end))) end++;
-        if (end <= start) return 0;
+        int p = idx + needle.length();
+        while (p < json.length() && json.charAt(p) != ':') p++;
+        if (p >= json.length()) return 0;
+        p++;
+        while (p < json.length() && Character.isWhitespace(json.charAt(p))) p++;
+        int start = p;
+        while (p < json.length() && Character.isDigit(json.charAt(p))) p++;
+        if (p <= start) return 0;
         try {
-            return Integer.parseInt(body.substring(start, end));
+            return Integer.parseInt(json.substring(start, p));
         } catch (NumberFormatException ignored) {
             return 0;
         }
     }
 
-    private static String parseStringField(String body, String key) {
-        int idx = body.indexOf(key);
+    private static String parseJsonString(String json, String key) {
+        String needle = "\"" + key + "\"";
+        int idx = json.indexOf(needle);
         if (idx < 0) return "";
-        int start = idx + key.length();
-        int end = start;
-        while (end < body.length()) {
-            char ch = body.charAt(end);
-            // JSON 字符串里换行是转义的 \n（反斜杠 + n），所以遇到反斜杠/引号也要截断
-            if (ch == '\n' || ch == '\r' || ch == '\\' || ch == '"') break;
-            end++;
-        }
-        return body.substring(start, end).trim();
+        int p = idx + needle.length();
+        while (p < json.length() && json.charAt(p) != ':') p++;
+        if (p >= json.length()) return "";
+        p++;
+        while (p < json.length() && Character.isWhitespace(json.charAt(p))) p++;
+        if (p >= json.length() || json.charAt(p) != '"') return "";
+        p++;
+        int start = p;
+        while (p < json.length() && json.charAt(p) != '"' && json.charAt(p) != '\\') p++;
+        return json.substring(start, p).trim();
     }
 
     private void showUpdateDialog(final UpdateInfo info) {

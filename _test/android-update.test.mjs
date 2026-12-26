@@ -80,8 +80,21 @@ test('parseAppVersion：仅识别安卓壳 UA 后缀，解析 versionCode / vers
   assert.equal(AU.parseAppVersion('OpenFinLensApp/abc/x'), null);
 });
 
-test('parseRelease：读取滚动 Release 正文元数据 + OpenFinLens.apk 资产地址', () => {
+test('parseRelease：读取 apk-update.json（同源元数据）并兼容旧 Release 正文格式', () => {
   const sha = 'a'.repeat(64);
+  const direct = AU.parseRelease({
+    versionCode: 811, versionName: '2.0.0-20261226i', sourceVersion: '20261226i',
+    sha256: sha, apkUrl: 'https://github.com/5777-wq/openfinlens/releases/download/apk-latest/OpenFinLens.apk',
+  });
+  assert.equal(direct.versionCode, 811);
+  assert.equal(direct.versionName, '2.0.0-20261226i');
+  assert.equal(direct.sourceVersion, '20261226i');
+  assert.equal(direct.sha256, sha);
+  assert.equal(AU.API_URL, 'apk-update.json');
+  const directFallback = AU.parseRelease({ versionCode: 900, versionName: '' });
+  assert.equal(directFallback.apkUrl, AU.STABLE_APK_URL);
+  assert.equal(directFallback.versionName, 'v900');
+
   const rel = {
     tag_name: 'apk-latest',
     name: 'OpenFinLens Android v2.0.0-20261226i (build 108)',
@@ -200,13 +213,19 @@ test('android-apk.yml：每次 main push 自动构建并更新滚动 Release apk
   assert.ok(/apk-version-code=/.test(wf) && /apk-update\.json/.test(wf), '需写入版本元数据供 App 检查更新');
   assert.ok(/gh release upload "\$TAG" OpenFinLens\.apk/.test(wf), '需上传稳定名 OpenFinLens.apk');
   assert.ok(/release-notes\.txt/.test(wf) && /--notes-file release-notes\.txt/.test(wf), '需更新 Release 说明');
+  assert.ok(/actions:\s*write/.test(wf) && /gh workflow run deploy-pages\.yml/.test(wf), 'APK 发布后需重新触发 Pages 部署以注入 apk-update.json');
+  const deployWf = read('.github/workflows/deploy-pages.yml');
+  assert.ok(/gh release download apk-latest[\s\S]{0,120}apk-update\.json/.test(deployWf), 'deploy-pages 需从 apk-latest 注入 apk-update.json');
+  const sw = read('apps/terminal/sw.js');
+  assert.ok(/p\.indexOf\('\/apk-update\.json'\) >= 0/.test(sw), 'Service Worker 需把 apk-update.json 纳入 Network-First');
 });
 
-test('MainActivity：UA 注入版本 + 启动检查 apk-latest 并弹窗引导更新', () => {
+test('MainActivity：UA 注入版本 + 启动检查 apk-update.json 并弹窗引导更新', () => {
   const java = read('android/src/com/openfinlens/app/MainActivity.java');
   assert.ok(/OpenFinLensApp\//.test(java), '需在 UA 注入 OpenFinLensApp/<code>/<name>');
-  assert.ok(/releases\/tags\/apk-latest/.test(java), '原生更新检查需读取滚动 Release');
-  assert.ok(/apk-version-code=/.test(java) && /apk-version-name=/.test(java), '需解析 Release 正文版本元数据');
+  assert.ok(/https:\/\/5777-wq\.github\.io\/openfinlens\/apk-update\.json/.test(java), '原生更新检查需读取同源 apk-update.json');
+  assert.ok(/parseJsonInt\(raw, "versionCode"\)/.test(java) && /parseJsonString\(raw, "versionName"\)/.test(java), '需解析 versionCode / versionName（无 org.json 依赖）');
+  assert.ok(!/import\s+org\.json/.test(java), 'android16 平台 jar 不含 org.json，不得再 import');
   assert.ok(/checkForUpdate\(\)/.test(java) && /AlertDialog\.Builder/.test(java), '启动时应检查并用原生弹窗提示');
   assert.ok(/立即更新/.test(java) && /Intent\.ACTION_VIEW/.test(java), '点击更新需打开下载地址');
   assert.ok(/dismissed_code/.test(java), '「稍后」应记住已忽略的版本码');

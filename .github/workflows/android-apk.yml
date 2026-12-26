@@ -34,6 +34,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # 构建完成后 workflow_dispatch 触发 deploy-pages 注入 apk-update.json
 
 concurrency:
   group: android-apk-${{ github.ref }}
@@ -165,6 +166,16 @@ jobs:
             gh release create "$TAG" --target "$GITHUB_SHA" --title "OpenFinLens Android v${VERSION_NAME} (build ${VERSION_CODE})" --notes-file release-notes.txt --latest
           fi
           gh release upload "$TAG" OpenFinLens.apk "$VERSIONED" apk-update.json --clobber
+
+      - name: 触发站点重新部署（把最新 apk-update.json 同步到 Pages）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh workflow run deploy-pages.yml --repo "$GITHUB_REPOSITORY" --ref main; then
+            echo "已触发 deploy-pages 重新部署（注入最新 apk-update.json）"
+          else
+            echo "::warning::触发 deploy-pages 失败；下一次 push 的站点部署仍会同步最新元数据"
+          fi
 
       - name: 上传构建日志（排错用）
         if: always()

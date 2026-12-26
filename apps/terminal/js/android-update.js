@@ -5,7 +5,9 @@
 (function (global) {
   'use strict';
 
-  var API_URL = 'https://api.github.com/repos/5777-wq/openfinlens/releases/tags/apk-latest';
+  // 同源静态元数据（deploy-pages 从滚动 Release apk-latest 注入 apk-update.json），
+  // 不走 GitHub API（避免匿名 API 60 次/小时限流与跨域问题）。
+  var API_URL = 'apk-update.json';
   var STABLE_APK_URL = 'https://github.com/5777-wq/openfinlens/releases/download/apk-latest/OpenFinLens.apk';
   var CACHE_KEY = 'cache_apkReleaseV1';
   var CACHE_TTL = 30 * 60 * 1000;
@@ -20,6 +22,20 @@
 
   function parseRelease(rel) {
     if (!rel || typeof rel !== 'object') return null;
+    // 同源 apk-update.json（android-apk.yml 生成，deploy-pages 注入）
+    if (rel.versionCode !== undefined || rel.versionName !== undefined) {
+      var dCode = Number(rel.versionCode) || 0;
+      var dName = String(rel.versionName || '').trim();
+      if (!dCode && !dName) return null;
+      return {
+        versionCode: dCode,
+        versionName: dName || ('v' + dCode),
+        sourceVersion: String(rel.sourceVersion || '').trim(),
+        sha256: String(rel.sha256 || '').toLowerCase(),
+        apkUrl: (typeof rel.apkUrl === 'string' && rel.apkUrl) ? rel.apkUrl : STABLE_APK_URL,
+      };
+    }
+    // 兼容旧 GitHub Release API 对象（正文 apk-version-* 行 + assets）
     var body = String(rel.body || '');
     var codeM = /(?:^|[\r\n])apk-version-code=(\d+)/.exec(body);
     var nameM = /(?:^|[\r\n])apk-version-name=([^\r\n]+)/.exec(body);
@@ -145,8 +161,8 @@
       }, 8000);
     }
     try {
-      fetchFn(API_URL, {
-        headers: { Accept: 'application/vnd.github+json' },
+      fetchFn(API_URL + '?ts=' + Date.now(), {
+        cache: 'no-store',
         signal: ctl ? ctl.signal : undefined,
       }).then(function (res) {
         return res && res.ok ? res.json() : null;

@@ -105,6 +105,18 @@ jobs:
           # Jekyll 会吞下划线开头目录并重写路径，Pages 站一律带 .nojekyll
           touch _site/.nojekyll
 
+      - name: 注入最新 APK 更新元数据（滚动 Release apk-latest）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p _site
+          rm -f _site/apk-update.json
+          if gh release download apk-latest --repo "$GITHUB_REPOSITORY" --pattern apk-update.json --dir _site --clobber 2>/dev/null; then
+            echo "已注入 apk-latest/apk-update.json（同源更新检查元数据）"
+          else
+            echo "::warning::暂未获取 apk-latest 元数据（首次发布前允许缺失；android-apk 完成后会再次触发部署）"
+          fi
+
       - name: 数据新鲜度哨兵（体检 data 分支产物，超龄即红、部署中止）
         run: |
           if [ ! -d data-src/data ]; then
