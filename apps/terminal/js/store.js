@@ -9,6 +9,7 @@ const Store = {
   },
   set(key, val) {
     try { localStorage.setItem('gfd_' + key, JSON.stringify(val)); } catch { /* 隐私模式忽略 */ }
+    if (typeof scheduleLocalSync === 'function') scheduleLocalSync(key);
   },
 
   // 自选：统一存 { symbol, name, market }，symbol 跨市场唯一（sh600519 / usAAPL / BTCUSDT / EM:171.US10Y）
@@ -105,6 +106,76 @@ const Store = {
       return list[i];
     },
   },
+  exportAllRecords() {
+    const named = new Set(['watchlist', 'portfolio', 'portSnaps', 'alerts', 'settings', 'newsPrefsV1', 'homeLayoutV1', 'breadth_hist', 'tabScopeV1']);
+    const skip = /^(cache_|last_|quotes_|macroCnUs)/;
+    const drawings = {};
+    const other = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k.indexOf('gfd_') !== 0) continue;
+        const sub = k.slice(4);
+        if (!sub || skip.test(sub) || named.has(sub)) continue;
+        let v = null;
+        try { v = JSON.parse(localStorage.getItem(k)); } catch { continue; }
+        if (sub.indexOf('draw_') === 0) drawings[sub.slice(5)] = v;
+        else other[sub] = v;
+      }
+    } catch { /* 忽略受限存储 */ }
+    return {
+      watchlist: this.watchlist.all(),
+      portfolio: this.portfolio.all(),
+      portSnaps: this.portSnaps.all(),
+      alerts: this.alerts.all(),
+      settings: this.settings.get(),
+      newsPrefs: this.get('newsPrefsV1', null),
+      homeLayout: this.get('homeLayoutV1', null),
+      breadthHist: this.get('breadth_hist', []),
+      tabScope: this.get('tabScopeV1', null),
+      drawings,
+      other,
+      updatedAt: new Date().toISOString(),
+      origin: (typeof location !== 'undefined' && location && location.pathname) ? location.pathname : '',
+    };
+  },
+  syncLocalNow(useBeacon) {
+    return flushLocalSync(useBeacon);
+  },
 };
+
+let _syncTimer = null;
+function canSyncLocal() {
+  return typeof window !== 'undefined' && window.PROXY === '/proxy' && typeof fetch === 'function';
+}
+function flushLocalSync(useBeacon) {
+  if (!canSyncLocal()) return false;
+  if (_syncTimer) { clearTimeout(_syncTimer); _syncTimer = null; }
+  try {
+    const body = JSON.stringify(Store.exportAllRecords());
+    if (body.length > 500000) return false;
+    if (useBeacon && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function' && typeof Blob === 'function') {
+      return navigator.sendBeacon('/_desktop/records', new Blob([body], { type: 'application/json' }));
+    }
+    fetch('/_desktop/records', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+    return true;
+  } catch { return false; }
+}
+function scheduleLocalSync(key) {
+  if (!canSyncLocal()) return;
+  if (key && /^(cache_|last_|quotes_|macroCnUs)/.test(String(key))) return;
+  if (_syncTimer) clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(() => flushLocalSync(false), 600);
+}
+try {
+  if (typeof window !== 'undefined' && typeof setTimeout === 'function') {
+    const _initSync = setTimeout(() => flushLocalSync(false), 1200);
+    if (_initSync && typeof _initSync.unref === 'function') _initSync.unref();
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('pagehide', () => flushLocalSync(true));
+      window.addEventListener('beforeunload', () => flushLocalSync(true));
+    }
+  }
+} catch { /* 忽略测试沙箱 */ }
 
 window.Store = Store;

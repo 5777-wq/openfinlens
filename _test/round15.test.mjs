@@ -90,7 +90,7 @@ await test('staticEarningsSymbol / staticEarningsCalendar：截断、区间过�
 });
 
 await test('MCP get_earnings_calendar：离线个股模式 + 区间模式 + symbol 叠加区间，summary 自洽', async () => {
-  assert.equal(toolsMod.TOOLS.length, 17);
+  assert.equal(toolsMod.TOOLS.length, 22);
   const def = toolsMod.TOOLS.find((t) => t.name === 'get_earnings_calendar');
   assert.ok(def && (!def.inputSchema.required || def.inputSchema.required.length === 0), 'symbol 应为可选');
   assert.equal(def.inputSchema.properties.limit.minimum, 1);
@@ -148,18 +148,18 @@ await test('MCP get_earnings_calendar：非 A 股 / 坏日期 / from>to / 无快
   assert.ok(big.count <= 8, 'limit 收敛后不应超过快照行数');
 });
 
-await test('契约同步：17 工具文档 / Skill / AGENTS / 包清单 / 采集脚本复用骨架', () => {
+await test('契约同步：22 工具文档 / Skill / AGENTS / 包清单 / 采集脚本复用骨架', () => {
   const docs = read('docs/API.md');
   const readme = read('mcp/README.md');
   const skill = read('skills/openfinlens/SKILL.md');
   const agents = read('AGENTS.md');
   assert.ok(docs.includes('| `get_earnings_calendar` |') && docs.includes('earnings calendar（get_earnings_calendar）'));
-  assert.ok(readme.includes('17 个工具') && readme.includes('`get_earnings_calendar`'));
-  assert.ok(skill.includes('## MCP tools (17)') && skill.includes('### Earnings calendar (`get_earnings_calendar`)'));
-  assert.ok(agents.includes('当前 MCP 工具 17 个') && agents.includes('get_earnings_calendar'));
-  assert.ok(read('README.md').includes('17 个 MCP 工具'));
-  assert.ok(read('docs/ARCHITECTURE.md').includes('17 个工具'));
-  assert.ok(read('docs/TV-ROADMAP.md').includes('17 个工具'));
+  assert.ok(readme.includes('22 个工具') && readme.includes('`get_earnings_calendar`'));
+  assert.ok(skill.includes('## MCP tools (22)') && skill.includes('### Earnings calendar (`get_earnings_calendar`)'));
+  assert.ok(agents.includes('当前 MCP 工具 22 个') && agents.includes('get_earnings_calendar'));
+  assert.ok(read('README.md').includes('22 个 MCP 工具'));
+  assert.ok(read('docs/ARCHITECTURE.md').includes('22 个工具'));
+  assert.ok(read('docs/TV-ROADMAP.md').includes('22 个工具'));
   const pkg = JSON.parse(read('mcp/package.json'));
   assert.ok(pkg.files.includes('earnings-snapshot.json'), 'mcp/package.json 未收录财报日历快照');
   assert.ok(collectSrc.includes('collectUniverse') && collectSrc.includes('fetchEarningsCalendar') && collectSrc.includes('earnings-snapshot.json'));

@@ -67,6 +67,14 @@ const PROXY_ALLOW_HOSTS = new Set([
   's3-symbol-logo.tradingview.com',
   'datacenter.eastmoney.com',
   'api.nasdaq.com',
+  // 7×24 多源极速财经快讯公开主机
+  'flash-api.jin10.com',
+  'www.jin10.com',
+  'm.cls.cn',
+  'api-one-wscn.awtmt.com',
+  'www.gelonghui.com',
+  'np-weblist.eastmoney.com',
+  'zhibo.sina.com.cn',
 ]);
 
 const PROXY_FIRST_HOSTS = [
@@ -187,6 +195,22 @@ function headersFor(host) {
     h['User-Agent'] = MOBILE_UA;
     h.Accept = 'application/json, text/plain, */*';
     h.Referer = 'https://fundmobapi.eastmoney.com/';
+  } else if (host === 'flash-api.jin10.com') {
+    h['x-app-id'] = 'bVBF4FyRTn5NJF5n';
+    h['x-version'] = '1.0.0';
+    h.Accept = 'application/json, text/plain, */*';
+    h.Referer = 'https://www.jin10.com/';
+  } else if (host === 'www.jin10.com') {
+    h.Referer = 'https://www.jin10.com/';
+  } else if (host === 'm.cls.cn') {
+    h.Accept = 'application/json, text/plain, */*';
+    h.Referer = 'https://www.cls.cn/';
+  } else if (host === 'api-one-wscn.awtmt.com') {
+    h.Accept = 'application/json, text/plain, */*';
+    h.Referer = 'https://wallstreetcn.com/';
+  } else if (host === 'www.gelonghui.com') {
+    h.Accept = 'application/json, text/plain, */*';
+    h.Referer = 'https://www.gelonghui.com/';
   } else if (host.includes('sina')) h.Referer = 'https://finance.sina.com.cn/';
   else if (host.includes('eastmoney')) h.Referer = 'https://quote.eastmoney.com/';
   else if (host.includes('gtimg')) h.Referer = 'https://gu.qq.com/';
@@ -202,6 +226,9 @@ function headersFor(host) {
 function proxyTtlFor(u) {
   const h = u.hostname.toLowerCase();
   if (u.searchParams.get('fresh') === '1') return 0;
+  if (h === 'flash-api.jin10.com' || h === 'www.jin10.com' || h === 'm.cls.cn' ||
+      h === 'api-one-wscn.awtmt.com' || h === 'www.gelonghui.com' ||
+      h === 'np-weblist.eastmoney.com' || h === 'zhibo.sina.com.cn') return 15000;
   if (h === 'financialmodelingprep.com' || h === 's3-symbol-logo.tradingview.com') return 86400000;
   if (h === 'datacenter.eastmoney.com' || h === 'api.nasdaq.com' ||
       u.pathname.includes('FundMNDetailInformation') || u.pathname.includes('FundMNInverstPosition')) return 1800000;
@@ -680,6 +707,7 @@ export function createServer(options = {}) {
   }
 
   async function handleDesktopApi(req, res, urlPath) {
+    const recordsFile = path.join(LOCAL_OVERRIDE, 'user-records.json');
     if (urlPath === '/_desktop/status' && req.method === 'GET') {
       return sendJson(req, res, 200, {
         ok: true,
@@ -688,8 +716,68 @@ export function createServer(options = {}) {
         emCircuit: { open: emCircuitOpen(), until: emCircuit.until, fails: emCircuit.fails },
         proxyCacheSize: proxyCache.size,
         dataCacheDir: LOCAL_OVERRIDE,
+        recordsFile,
         uptimeSec: Math.round((Date.now() - startedAt) / 1000),
       });
+    }
+    if (urlPath === '/_desktop/records' && req.method === 'GET') {
+      if (!fs.existsSync(recordsFile)) {
+        return sendJson(req, res, 200, { ok: true, found: false, path: recordsFile, records: null });
+      }
+      try {
+        const records = JSON.parse(fs.readFileSync(recordsFile, 'utf8'));
+        return sendJson(req, res, 200, { ok: true, found: true, path: recordsFile, records });
+      } catch (e) {
+        return sendJson(req, res, 500, { ok: false, error: 'records unreadable: ' + String(e && e.message || e) });
+      }
+    }
+    if (urlPath === '/_desktop/records' && req.method === 'POST') {
+      const MAX_BYTES = 512 * 1024;
+      let rawBuf;
+      try {
+        rawBuf = await new Promise((resolve, reject) => {
+          const chunks = [];
+          let total = 0;
+          let tooLarge = false;
+          req.on('data', (chunk) => {
+            if (tooLarge) return;
+            total += chunk.length;
+            if (total > MAX_BYTES) {
+              tooLarge = true;
+              const err = new Error('payload too large');
+              err.code = 'TOO_LARGE';
+              reject(err);
+              req.destroy();
+              return;
+            }
+            chunks.push(chunk);
+          });
+          req.on('end', () => { if (!tooLarge) resolve(Buffer.concat(chunks)); });
+          req.on('error', reject);
+        });
+      } catch (e) {
+        if (e && e.code === 'TOO_LARGE') return sendJson(req, res, 413, { ok: false, error: 'payload too large' });
+        return sendJson(req, res, 400, { ok: false, error: String(e && e.message || e) });
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(rawBuf.toString('utf8') || '{}');
+      } catch {
+        return sendJson(req, res, 400, { ok: false, error: 'invalid json' });
+      }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return sendJson(req, res, 400, { ok: false, error: 'json object required' });
+      }
+      const syncedAt = new Date().toISOString();
+      const recordObj = { ...parsed, schemaVersion: 1, syncedAt };
+      const outBuf = Buffer.from(JSON.stringify(recordObj, null, 2), 'utf8');
+      if (outBuf.length > MAX_BYTES) return sendJson(req, res, 413, { ok: false, error: 'payload too large' });
+      try {
+        writeAtomic(recordsFile, outBuf);
+        return sendJson(req, res, 200, { ok: true, path: recordsFile, bytes: outBuf.length, syncedAt });
+      } catch (e) {
+        return sendJson(req, res, 500, { ok: false, error: String(e && e.message || e) });
+      }
     }
     if (urlPath === '/_desktop/clear-cache' && req.method === 'POST') {
       proxyCache.clear();

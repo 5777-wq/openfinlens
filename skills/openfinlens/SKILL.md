@@ -1,13 +1,13 @@
 ---
 name: openfinlens
-description: Query OpenFinLens financial market data through its zero-dependency MCP server or static REST snapshots — quotes, OHLC klines, one-page stock briefs, global events, prediction-market probabilities, 13F/factor-ETF/fund holdings, World Bank macro series, Chinese mutual fund profiles, A-share financial reports (key indicators, income statement, balance sheet, cash flow), A-share money flow, A-share valuation multiples (market cap / PE / PB / ROE), A-share company announcements (dates/titles/types), and A-share earnings disclosure schedules. Use when a user asks about market data, A/HK/US/crypto prices, a single-stock fact summary, technical context, macro data, filings/holdings, fund profiles, A-share financial reports, company announcements, valuation multiples, or earnings disclosure schedules.
+description: Query OpenFinLens financial market data, breaking news, live CN/US macro + stress lab, US stock signals, plain-language financial glossary, and ALL local user/workspace records through its zero-dependency MCP server (22 tools) or static REST snapshots — quotes, OHLC klines, one-page stock briefs, global events, 6-wire 7x24 news with user tag filters, live CN/US macro & calendar, 6-factor macro stress lab, US RSI/Vegas signals, prediction-market probabilities, 13F/factor-ETF/fund holdings, World Bank macro series, Chinese mutual fund profiles, A-share financials/money flow/announcements/valuation/earnings calendar, 306-term 白话金融 glossary, and synced user records (watchlist, portfolio, alerts, newsPrefs, homeLayout, settings, drawings, windowState, snapshotInventory). Use when an Agent needs full OpenFinLens market data or the user's complete local workspace records.
 ---
 
 # OpenFinLens Financial Data Skill
 
 Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, zero third-party dependencies, read-only.
 
-## MCP tools (17)
+## MCP tools (22)
 
 | User question | MCP tool | Key arguments |
 | --- | --- | --- |
@@ -27,6 +27,11 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 | A-share company announcements (disclosure date, title, category) | `get_announcements` | `symbol` (required, A-share), `limit?` (1–20, default 10), `since?` (YYYY-MM-DD) |
 | A-share valuation snapshot (market cap, PE dynamic/static/TTM, PB, turnover, ROE, margins, debt ratio, YoY) | `get_valuation` | `symbol` (required, A-share) |
 | A-share earnings disclosure calendar (appointment/actual publish dates per report period, or market-wide window) | `get_earnings_calendar` | `symbol?` (A-share), `from?`, `to?` (YYYY-MM-DD), `limit?` (1–50, default 10) |
+| 6-wire 7×24 breaking financial news + personalized tag filter (Jin10 / CLS / WSCN / Gelonghui / EM 7×24 / Sina 7×24) | `get_news` | `sources?`, `tags?`, `custom_tags?`, `mutes?`, `only_important?`, `keyword?`, `use_my_prefs?`, `records_path?`, `limit?`, `live?` |
+| Live CN/US monthly macro indicators + US economic calendar + 6-factor macro stress lab | `get_macro_live` | `country?` (`all`/`cn`/`us`), `include_calendar?`, `stress_preset?`, `shocks?`, `live?` |
+| US stock technical signals (daily RSI6/14, weekly RSI6, Vegas tunnels, SPMO) | `get_us_signals` | `filter?` (`all`/`ob`/`os`/`obr`/`osr`/`wob`/`wos`/`watch`), `symbol?`, `limit?`, `live?` |
+| 306-term 白话金融 encyclopedia offline lookup & fuzzy search | `search_glossary` | `id?`, `query?`, `category?`, `limit?` |
+| ALL local user & workspace records (watchlist, portfolio, snapshots, alerts, settings, newsPrefs, homeLayout, drawings, windowState, snapshotInventory) | `get_user_records` | `section?`, `records_path?` |
 
 ### Financial reports (`get_financials`)
 - Covers **A-shares only**: `sh600519`, `600519`, `sz000001`, `bj...`, or Chinese name / pinyin resolved via the symbol universe.
@@ -68,12 +73,43 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 - Live public Eastmoney data-center endpoint (`RPT_PUBLIC_BS_APPOIN`); offline or on failure falls back to the bundled `mcp/earnings-snapshot.json` (28 A-shares × latest 8 report periods, `via=static`, `meta.stale=true`).
 - Scheduled dates are exchange disclosure arrangements; actual disclosure may be earlier or later. Report the schedule as facts only; never forecast results or give buy/sell advice.
 
+### Breaking news & personalized stream (`get_news`)
+- Fetches 6 ultra-fast 7×24 financial wires concurrently via Node `fetch()` and reuses the terminal's exact parser, CN/EN deduplication, semantic tagger (16 built-in tags including `watch`, `macro`, `geo`, `ai`, `semicon`, `commodity`, `fxrate`, `usbig`, `earnings`, `nev`, `robot`, `storage`, `pharma`, `defense`, `xinchuang`, `crypto`), and filter logic (`apps/terminal/js/sources/news.js`).
+- Set `use_my_prefs: true` to automatically read the user's saved `newsPrefs` (tags, custom tags, sources, mute words, only-important flag) and `watchlist` from local `user-records.json`.
+- Offline or when all live wires fail, automatically falls back to `api/v1/events/global.json` (`via=static`, `meta.stale=true`) while still applying the same tag/mute/keyword filter.
+
+### Live CN/US macro & stress lab (`get_macro_live`)
+- Reuses `apps/terminal/js/sources/macro-cn-us.js` (China CPI/PPI/PMI/LPR/M2/GDP; US Fed target rate/CPI/core CPI/nonfarm payrolls/unemployment/ISM PMI + upcoming US release calendar) and `apps/terminal/js/engine/macro-lab.js`.
+- Pass `stress_preset` (`neutral` / `hike` / `oilshock` / `riskoff` / `cnweak`) or custom `shocks` (`{ rate, oil, dxy, jpy, cnh, copper }`) to run the deterministic 6-factor Macro Stress Lab — works completely offline.
+- When offline or live macro fails, macro indicators fall back to `api/v1/macro/series.json` (`via=static`, `meta.stale=true`) while stress output stays live. Educational sensitivity illustration only — not a forecast or advice.
+
+### US technical signals (`get_us_signals`)
+- Reads `us-signals.json` (daily RSI6/RSI14, weekly RSI6, 3-channel Vegas positions/breakouts, SPMO momentum tags) from the newest local cache (`.data-local/data/us-signals.json` or desktop `D:\OpenFinLens\user-data\data-cache\data\us-signals.json` or `OPENFINLENS_US_SIGNALS`), or fetches the GitHub `data` branch when `!offline`.
+- Filters: `all`, `ob`, `os`, `obr`, `osr`, `wob`, `wos`, `watch`; optional `symbol` filter (`NVDA`, `AAPL`, `SPMO`). Returns an honest `found: false` empty result if absent offline.
+
+### Plain-language financial glossary (`search_glossary`)
+- 100% offline lookup over all 306 four-part "白话金融" entries (`apps/academy/data/content/glossary.json`: `one` 一句话说清 / `metaphor` 生活比喻 / `number` 真实数字 / `pit` 常见坑, plus `source`, `cat`, `sym`, `lens`).
+- Supports exact `id`, ranked Chinese/English `query`, or `category` browsing.
+
+### Reading ALL local user & workspace records (`get_user_records`)
+External Agents connecting to this Skill should follow this exact workflow to access **every record** in OpenFinLens:
+1. **User & workspace records first**: call `get_user_records()` (or filter via `section`: `watchlist`, `portfolio`, `portSnaps`, `alerts`, `settings`, `newsPrefs`, `homeLayout`, `breadthHist`, `tabScope`, `drawings`, `windowState`, `inventory`).
+2. **Personalized breaking news**: call `get_news({ use_my_prefs: true })` so the stream respects the user's saved tags, custom keywords, sources, mute words, and watchlist.
+3. **Full market context**: pair with `get_quotes`, `get_stock_brief` (for symbols in `watchlist` / `portfolio`), `get_macro_live`, `get_us_signals`, `get_events`, `get_prediction_markets`, `get_institution_holdings`, and `search_glossary`.
+4. **How local records stay synced**: `scripts/serve.mjs` and the Electron desktop app automatically accept localhost-only `POST /_desktop/records` writes from `apps/terminal/js/store.js` (when `window.PROXY === '/proxy'`), writing `user-records.json` into `.data-local/` (dev) or `user-data/data-cache/` (desktop). Zero cloud upload, gitignored. Override the path anytime via `OPENFINLENS_USER_RECORDS` or the `records_path` argument.
+5. **If `found: false`**: tell the user honestly to open the OpenFinLens desktop app or run `node scripts/serve.mjs` once so `localStorage` syncs to `user-records.json`, or pass `records_path`.
+
 ## Running the MCP server
 
 ```bash
 node mcp/server.mjs            # live public sources first, fallback to static snapshots
 node mcp/server.mjs --offline  # local static snapshots only (no network)
 ```
+
+Optional env vars:
+- `OPENFINLENS_USER_RECORDS` — explicit path to `user-records.json`
+- `OPENFINLENS_US_SIGNALS` — explicit path to `us-signals.json`
+- `OPENFINLENS_TIMEOUT_MS` — upstream request timeout in ms (default `12000`)
 
 See `mcp/README.md` for client configuration. Static REST fallback: `https://5777-wq.github.io/openfinlens/api/v1/index.json` (CORS-open, no auth).
 

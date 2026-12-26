@@ -12,7 +12,9 @@ window.MacroView = (() => {
   let root = null;
   let deps = {};                  // { getQuote, openDetail, targetFromSymbol }
   let built = false;
-  let els = null;                 // { curveCn, curveUs, spreadBar, matrix, sigGrid, sub }
+  let els = null;                 // { curveCn, curveUs, spreadBar, matrix, sigGrid, sub, liveGrid, calendar, liveSub, stressHost }
+  let liveLoaded = false;
+  let stressMounted = false;
 
   const pctCls = (p) => (p === null || p === undefined || isNaN(p)) ? 'flat' : (p > 0 ? 'up' : p < 0 ? 'down' : 'flat');
 
@@ -36,7 +38,7 @@ window.MacroView = (() => {
     root.innerHTML = `
       <div class="section" data-fold>
         <div class="section-head">
-          <h2 class="section-title">国债收益率曲线</h2>
+          <h2 class="section-title"><span data-gloss="yield-curve" tabindex="0">国债收益率曲线</span></h2>
           <span class="sec-line"></span>
           <span class="section-sub">东财 171 段国债收益率 · 当日读数</span>
         </div>
@@ -62,13 +64,30 @@ window.MacroView = (() => {
         <div id="macMatrix"><div class="sk sk-row"></div></div>
         <p class="insight-disclaimer">全部标的来自首页已轮询的行情全集，点击任意格子进 K 线详情。外汇与商品无免费历史K线源，所以只有当日涨跌，不提供区间表现。</p>
       </div>
-      <div class="section" data-fold>
+      <div class="section" data-fold id="macSigSec">
         <div class="section-head">
           <h2 class="section-title">宏观读数</h2>
           <span class="sec-line"></span>
           <span class="section-sub" id="macSigSub">—</span>
         </div>
         <div class="mac-sig-grid" id="macSigGrid"></div>
+      </div>
+      <div class="section" data-fold id="macLiveSec">
+        <div class="section-head">
+          <h2 class="section-title"><span data-gloss="cpi" tabindex="0">中美高频宏观与经济日历</span></h2>
+          <span class="sec-line"></span>
+          <span class="section-sub" id="macLiveSub">免密钥月度披露 · 东方财富宏观</span>
+        </div>
+        <div id="macLiveGrid"><div class="sk sk-row"></div></div>
+        <div id="macCalendar"></div>
+      </div>
+      <div class="section" data-fold id="macStressSec">
+        <div class="section-head">
+          <h2 class="section-title"><span data-gloss="stress-test" tabindex="0">宏观压力推演</span></h2>
+          <span class="sec-line"></span>
+          <span class="section-sub">6 因子冲击滑杆 · 历史弹性教学推演，非预测</span>
+        </div>
+        <div id="macStressHost"></div>
       </div>`;
     els = {
       curveCn: root.querySelector('#macCurveCn'),
@@ -77,6 +96,10 @@ window.MacroView = (() => {
       matrix: root.querySelector('#macMatrix'),
       sigGrid: root.querySelector('#macSigGrid'),
       sigSub: root.querySelector('#macSigSub'),
+      liveGrid: root.querySelector('#macLiveGrid'),
+      calendar: root.querySelector('#macCalendar'),
+      liveSub: root.querySelector('#macLiveSub'),
+      stressHost: root.querySelector('#macStressHost'),
     };
   }
 
@@ -104,7 +127,7 @@ window.MacroView = (() => {
       return `<span class="mac-spread ${s && s.inverted ? 'inv' : ''}" title="${id}">
         <b>${escapeHTML(label)}</b>
         <span class="num">${v === null ? '--' : (v > 0 ? '+' : '') + v.toFixed(1) + ' bp'}</span>
-        ${s && s.inverted ? '<i>倒挂</i>' : ''}
+        ${s && s.inverted ? '<i data-gloss="inversion" tabindex="0">倒挂</i>' : ''}
       </span>`;
     }).join('');
   }
@@ -131,26 +154,163 @@ window.MacroView = (() => {
       </div>`).join('');
   }
 
+  const SIG_GLOSS = { 'us-10-2': 'inversion', 'us-10-3m': 'inversion', 'cn-us-10': 'risk-free-rate', 'udi': 'dollar-index' };
   function renderSignals(quotes) {
     if (!els.sigGrid) return;
     const sigs = MC.signals(quotes);
     const filled = sigs.filter(s => s.value !== null).length;
     if (els.sigSub) els.sigSub.textContent = filled ? `${filled} 项读数 · 当日口径` : '';
-    els.sigGrid.innerHTML = sigs.map(s => `
+    els.sigGrid.innerHTML = sigs.map(s => {
+      const gid = SIG_GLOSS[s.id];
+      const lbl = gid ? `<span data-gloss="${gid}" tabindex="0">${escapeHTML(s.label)}</span>` : escapeHTML(s.label);
+      return `
       <div class="sig-card ${s.inverted ? 'inv' : ''}">
-        <div class="sig-label">${escapeHTML(s.label)}</div>
+        <div class="sig-label">${lbl}</div>
         <div class="sig-value num">${s.value === null ? '--' :
           (s.unit === 'bp' ? (s.value > 0 ? '+' : '') + s.value.toFixed(1) : fmt(s.value, 2))}
           <small>${escapeHTML(s.unit || '')}</small></div>
         ${s.changePct !== undefined && s.changePct !== null
           ? `<div class="sig-extra num ${pctCls(s.changePct)}">当日 ${fmtPct(s.changePct)}</div>` : ''}
         <div class="sig-caption">${escapeHTML(s.caption || '')}</div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
+  }
+
+  function renderLiveMacro(data) {
+    if (!els || !els.liveGrid) return;
+    if (!data || ((!data.cn || !data.cn.length) && (!data.us || !data.us.length))) {
+      els.liveGrid.innerHTML = '<div class="empty">高频宏观接口暂不可用，稍后自动重试</div>';
+      if (els.calendar) els.calendar.innerHTML = '';
+      if (els.liveSub) els.liveSub.textContent = '';
+      return;
+    }
+    const card = (it) => {
+      const g = it.gloss ? `<span data-gloss="${escapeHTML(it.gloss)}" tabindex="0">${escapeHTML(it.label)}</span>` : escapeHTML(it.label);
+      const prev = (it.prev !== null && it.prev !== undefined) ? `前值 ${Number(it.prev).toFixed(1)}${escapeHTML(it.unit === '千人' ? '千' : (it.unit || ''))}` : '';
+      return `<div class="mac-live-card">
+        <div class="mac-live-k">${g}</div>
+        <div class="mac-live-v num">${escapeHTML(it.text)}</div>
+        <div class="mac-live-m num">${escapeHTML(it.period || '')}${prev ? ' · ' + prev : ''}</div>
+      </div>`;
+    };
+    let html = '<div class="mac-live-cols">';
+    if (data.cn && data.cn.length) {
+      html += `<div class="mac-live-col"><h3 class="mac-col-title">中国月度 / 季度</h3><div class="mac-live-grid">${data.cn.map(card).join('')}</div></div>`;
+    }
+    if (data.us && data.us.length) {
+      html += `<div class="mac-live-col"><h3 class="mac-col-title">美国月度指标</h3><div class="mac-live-grid">${data.us.map(card).join('')}</div></div>`;
+    }
+    html += '</div>';
+    els.liveGrid.innerHTML = html;
+    if (els.liveSub) els.liveSub.textContent = data.via === 'cache' ? '缓存快照 · 免密钥月度口径' : '东方财富宏观 · 实时拉取';
+    if (els.calendar) {
+      const cal = Array.isArray(data.calendar) ? data.calendar : [];
+      els.calendar.innerHTML = cal.length
+        ? `<h3 class="mac-col-title mac-cal-title">近期重要数据公布日程</h3>
+           <div class="mac-cal-list">${cal.map(c => `
+             <div class="mac-cal-row">
+               <span class="mac-cal-date num">${escapeHTML(c.publishDate)}</span>
+               <span class="mac-cal-name"><span data-gloss="${escapeHTML(c.gloss || 'cpi')}" tabindex="0">${escapeHTML(c.label)}</span></span>
+               <span class="mac-cal-meta num">${escapeHTML(c.period || '')}${c.prev !== null ? ' · 前值 ' + c.prev + (c.unit === '千人' ? '千' : (c.unit || '')) : ''}</span>
+             </div>`).join('')}</div>`
+        : '';
+    }
+  }
+
+  function loadLiveMacro() {
+    if (liveLoaded || !els || !els.liveGrid) return;
+    if (!window.MacroLiveSource || typeof window.MacroLiveSource.getAll !== 'function') return;
+    liveLoaded = true;
+    window.MacroLiveSource.getAll().then(renderLiveMacro).catch(() => {
+      liveLoaded = false;
+      renderLiveMacro(null);
+    });
+  }
+
+  function mountStressPanel() {
+    if (stressMounted || !els || !els.stressHost || !window.MacroLab || !window.MacroLabView) return;
+    stressMounted = true;
+    els.stressHost.innerHTML = '<div class="ml-wrap"><div id="mlAttrib" hidden></div><div id="mlStress" class="ml-stress"></div></div>';
+    // Reuse MacroLab directly (avoid colliding with A股 #mlAttrib/#mlStress IDs)
+    const box = els.stressHost;
+    box.innerHTML = '';
+    const ML = window.MacroLab;
+    const defPreset = ML.STRESS_PRESETS[1] || ML.STRESS_PRESETS[0];
+    let shocks = Object.assign({}, (defPreset && defPreset.shocks) || {});
+    const fmtShock = (v, f) => f.unit === 'bp' ? ((v > 0 ? '+' : '') + Math.round(v) + ' bp') : ((v > 0 ? '+' : '') + Number(Number(v).toFixed(2)) + '%');
+    box.innerHTML = `
+      <div class="ml-stress-bar">
+        <div class="ml-presets" role="group" aria-label="宏观压力情景">
+          ${ML.STRESS_PRESETS.map((p) => `<button type="button" class="chip${defPreset && p.id === defPreset.id ? ' active' : ''}" data-mac-preset="${escapeHTML(p.id)}">${escapeHTML(p.label)}</button>`).join('')}
+        </div>
+        <button type="button" class="pill" data-mac-reset>重置</button>
+      </div>
+      <div class="ml-stress-grid">
+        <div class="ml-controls">
+          ${ML.STRESS_FACTORS.map(f => `<label class="ml-ctrl">
+            <span class="ml-ctrl-top"><span class="ml-ctrl-name">${escapeHTML(f.label)}</span><span class="ml-val num" data-mac-val="${escapeHTML(f.id)}">${fmtShock(shocks[f.id] || 0, f)}</span></span>
+            <input class="ml-range" type="range" data-mac-shock="${escapeHTML(f.id)}" min="${f.min}" max="${f.max}" step="${f.step}" value="${shocks[f.id] || 0}" aria-label="${escapeHTML(f.label)}冲击">
+          </label>`).join('')}
+        </div>
+        <div class="ml-output">
+          <div class="ml-out-head"><span class="ml-out-title">历史经验弹性估算（非预测）</span><span class="ml-level num" data-mac-level>—</span></div>
+          <div class="ml-assets" data-mac-assets></div>
+          <p class="insight-disclaimer ml-disclaimer">${escapeHTML(ML.STRESS_DISCLAIMER)}</p>
+        </div>
+      </div>`;
+    const paint = () => {
+      const out = ML.runStress(shocks);
+      ML.STRESS_FACTORS.forEach(f => {
+        const elv = box.querySelector(`[data-mac-val="${f.id}"]`);
+        if (elv) elv.textContent = fmtShock(out.shocks[f.id], f);
+      });
+      const assetsEl = box.querySelector('[data-mac-assets]');
+      if (assetsEl) {
+        assetsEl.innerHTML = out.assets.map(a => {
+          const dir = a.direction === 'up' ? 'up' : a.direction === 'down' ? 'down' : '';
+          const ratio = Math.min(1, Math.abs(a.estPct) / 12);
+          return `<div class="ml-asset-row"><span class="ml-a-name">${escapeHTML(a.label)}</span><span class="ml-bar ml-a-bar ${dir}" aria-hidden="true"><i style="--w:${ratio.toFixed(3)}"></i></span><span class="ml-a-num num ${dir}">${a.estPct > 0 ? '+' : ''}${a.estPct.toFixed(2)}%</span><span class="ml-a-driver">${a.topDriver && a.topDriver !== '—' ? '主因 ' + escapeHTML(a.topDriver) : '—'}</span></div>`;
+        }).join('');
+      }
+      const lvl = box.querySelector('[data-mac-level]');
+      if (lvl) lvl.textContent = `强度 ${out.intensity}/100（${out.level.label}）`;
+    };
+    box.addEventListener('input', (e) => {
+      const r = e.target.closest('[data-mac-shock]');
+      if (!r) return;
+      shocks[r.getAttribute('data-mac-shock')] = Number(r.value) || 0;
+      box.querySelectorAll('[data-mac-preset]').forEach(b => b.classList.remove('active'));
+      paint();
+    });
+    box.addEventListener('click', (e) => {
+      if (e.target.closest('[data-mac-reset]')) {
+        shocks = {};
+        ML.STRESS_FACTORS.forEach(f => {
+          shocks[f.id] = 0;
+          const inp = box.querySelector(`[data-mac-shock="${f.id}"]`);
+          if (inp) inp.value = '0';
+        });
+        box.querySelectorAll('[data-mac-preset]').forEach(b => b.classList.remove('active'));
+        paint();
+        return;
+      }
+      const pb = e.target.closest('[data-mac-preset]');
+      if (!pb) return;
+      const p = ML.STRESS_PRESETS.find(x => x.id === pb.getAttribute('data-mac-preset'));
+      if (!p) return;
+      ML.STRESS_FACTORS.forEach(f => {
+        shocks[f.id] = (p.shocks && typeof p.shocks[f.id] === 'number') ? p.shocks[f.id] : 0;
+        const inp = box.querySelector(`[data-mac-shock="${f.id}"]`);
+        if (inp) inp.value = String(shocks[f.id]);
+      });
+      box.querySelectorAll('[data-mac-preset]').forEach(b => b.classList.toggle('active', b === pb));
+      paint();
+    });
+    paint();
   }
 
   function render() {
     if (!root || !built || !deps.getQuote) return;
-    // getQuote 包一层 Map 形状，供 MacroCalc 复用同一套取数口径
     const qmap = {
       get: (sym) => { const q = deps.getQuote(sym); return q || undefined; },
     };
@@ -161,6 +321,8 @@ window.MacroView = (() => {
     renderSpreads(us);
     renderMatrix(qmap);
     renderSignals(qmap);
+    loadLiveMacro();
+    mountStressPanel();
   }
 
   const onEnter = render;

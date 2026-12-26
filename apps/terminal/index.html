@@ -18,8 +18,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OpenFinLens">
-<script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='daylight'){document.documentElement.dataset.theme='daylight';document.documentElement.style.colorScheme='light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#F4F4F2';}}catch(e){}})();</script>
-<link rel="stylesheet" href="css/bundle.css?v=20261226a">
+<script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='daylight'){document.documentElement.dataset.theme='daylight';document.documentElement.style.colorScheme='light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#F4F4F2';}if(s&&s.academy===false){document.documentElement.dataset.academy='off';}}catch(e){}})();</script>
+<link rel="stylesheet" href="css/bundle.css?v=20261226d">
 </head>
 <body data-updown="red">
 <a class="skip-link" href="#main">跳到主内容</a>
@@ -40,10 +40,10 @@
     <span class="nav-ink" id="navInk" aria-hidden="true"></span>
     <button class="nav-primary active" id="pnav-market" data-primary="market" role="tab" aria-controls="view-market" aria-selected="true" tabindex="0">市场</button>
     <button class="nav-primary" id="pnav-events" data-primary="events" role="tab" aria-controls="view-events" aria-selected="false" tabindex="-1">事件</button>
-    <button class="nav-primary" id="pnav-assets" data-primary="assets" role="tab" aria-controls="view-watch" aria-selected="false" tabindex="-1">资产</button>
     <button class="nav-primary" id="pnav-fund" data-primary="fund" role="tab" aria-controls="view-compare" aria-selected="false" tabindex="-1">基金</button>
     <button class="nav-primary" id="pnav-insight" data-primary="insight" role="tab" aria-controls="view-chain" aria-selected="false" tabindex="-1">洞察</button>
-    <button class="nav-primary" id="pnav-ussig" data-primary="ussig" role="tab" aria-controls="view-ussig" aria-selected="false" tabindex="-1">美股信号</button>
+    <button class="nav-primary" id="pnav-assets" data-primary="assets" role="tab" aria-controls="view-watch" aria-selected="false" tabindex="-1">资产</button>
+    <button class="nav-primary" id="pnav-ussig" data-primary="ussig" role="tab" aria-controls="view-ussig" aria-selected="false" tabindex="-1" hidden>美股信号</button>
   </div>
   <div class="topbar-actions">
     <a class="topbar-link topbar-cta" id="landingLink" href="landing.html"
@@ -119,6 +119,8 @@
       <h1 class="page-title" id="marketTitle">全球市场</h1>
       <p class="page-sub" id="marketSub">加载中…</p>
     </div>
+    <div class="home-bar" id="homeBar" hidden></div>
+    <div class="home-board" id="homeBoard" hidden></div>
     <div id="globalOverview">
       <div class="hero-cap" id="heroCap" hidden></div>
       <div class="hero" id="heroStrip" role="group" aria-label="关键指数"><div class="hero-cell"><div class="sk sk-hero-a"></div><div class="sk sk-hero-b"></div><div class="sk sk-hero-c"></div></div><div class="hero-cell"><div class="sk sk-hero-a"></div><div class="sk sk-hero-b"></div><div class="sk sk-hero-c"></div></div><div class="hero-cell"><div class="sk sk-hero-a"></div><div class="sk sk-hero-b"></div><div class="sk sk-hero-c"></div></div><div class="hero-cell"><div class="sk sk-hero-a"></div><div class="sk sk-hero-b"></div><div class="sk sk-hero-c"></div></div></div>
@@ -190,7 +192,7 @@
 
     <div class="section" id="moodPanel" data-zone="sentiment" hidden data-fold>
       <div class="section-head">
-        <h2 class="section-title">情绪与市场宽度</h2>
+        <h2 class="section-title">情绪与<span data-gloss="market-breadth" tabindex="0">市场宽度</span></h2>
         <span class="section-sub" id="moodSub">—</span>
       </div>
       <div class="mood-top">
@@ -220,7 +222,7 @@
       </div>
       <div class="section ml-wrap" id="macroLab">
         <div class="section-head">
-          <h2 class="section-title">情绪归因 &amp; 宏观压力推演</h2>
+          <h2 class="section-title">情绪归因 &amp; <span data-gloss="stress-test" tabindex="0">宏观压力推演</span></h2>
           <span class="section-sub">可解释因子贡献 · 教学推演，非预测</span>
         </div>
         <div id="mlAttrib" class="ml-attrib"><div class="sk sk-row"></div></div>
@@ -257,7 +259,7 @@
       <div data-fundspane="lhb" hidden>
         <div class="section" data-fold id="lhbSection">
           <div class="section-head">
-            <h2 class="section-title">今日龙虎榜</h2>
+            <h2 class="section-title"><span data-gloss="dragon-tiger-list" tabindex="0">今日龙虎榜</span></h2>
             <span class="sec-line"></span>
             <span class="section-sub" id="lhbVia">—</span>
           </div>
@@ -268,7 +270,7 @@
       <div data-fundspane="fund" hidden>
         <div class="section" data-fold id="fundSection">
           <div class="section-head">
-            <h2 class="section-title">基金持仓变动</h2>
+            <h2 class="section-title"><span data-gloss="fund-holdings" tabindex="0">基金持仓变动</span></h2>
             <span class="sec-line"></span>
             <span class="section-sub" id="fundVia">—</span>
           </div>
@@ -290,7 +292,7 @@
       <div data-fundspane="13f">
         <div class="section" data-fold id="brkSection">
           <div class="section-head">
-            <h2 class="section-title">机构持仓 · 13F</h2>
+            <h2 class="section-title">机构持仓 · <span data-gloss="sec-13f" tabindex="0">13F</span></h2>
             <span class="sec-line"></span>
             <span class="section-sub" id="brkVia">—</span>
           </div>
@@ -332,7 +334,7 @@
     <div id="hkFundsPanel" data-zone="disclosure" hidden>
       <div class="section" data-fold id="sbSection">
         <div class="section-head">
-          <h2 class="section-title">南向资金持股 · 港股通</h2>
+          <h2 class="section-title"><span data-gloss="southbound" tabindex="0">南向资金持股 · 港股通</span></h2>
           <span class="sec-line"></span>
           <span class="section-sub" id="sbVia">—</span>
         </div>
@@ -390,7 +392,7 @@
           <button class="pill" id="scaleToggle" title="价格标尺：普通/对数/百分比">标尺 ▾</button>
           <span class="ma-menu" id="scaleMenu" hidden>
             <label class="ma-pane-row" data-scale="normal"><input type="radio" name="kscale" value="normal" checked><span>普通</span></label>
-            <label class="ma-pane-row" data-scale="log"><input type="radio" name="kscale" value="log"><span>对数</span></label>
+            <div class="ma-pane-row" data-scale="log"><label class="ma-pane-toggle"><input type="radio" name="kscale" value="log"><span>对数</span></label><button type="button" class="gloss-q" data-gloss="scale-log" aria-label="对数坐标解释" title="查看对数坐标解释">?</button></div>
             <label class="ma-pane-row" data-scale="pct"><input type="radio" name="kscale" value="pct"><span>百分比</span></label>
           </span>
         </span>
@@ -502,11 +504,17 @@
     <div id="evNewsPane" hidden>
       <p class="page-sub" id="newsSub">—</p>
       <div class="heat-toolbar chipbar">
-        <button class="chip active" data-newsmkt="all">全部</button>
+        <button class="chip active" id="newsAllBtn" data-newsmode="all">全部</button>
+        <button class="chip" id="newsMyBtn" data-newsmode="my">我的流</button>
+        <button class="chip" data-newsmkt="imp">重要</button>
         <button class="chip" data-newsmkt="cn">A股</button>
         <button class="chip" data-newsmkt="global">港美</button>
         <button class="chip crypto-only" data-newsmkt="crypto">加密</button>
+        <button class="chip" id="newsCfgBtn" aria-expanded="false">定制我的新闻流</button>
       </div>
+      <div class="news-cfg" id="newsCfgPanel" hidden></div>
+      <div class="heat-toolbar news-catbar chipbar" id="newsTagBar" role="group" aria-label="新闻标签筛选"></div>
+      <div class="heat-toolbar news-catbar chipbar" id="newsSrcBar" role="group" aria-label="新闻源筛选"></div>
       <div class="heat-toolbar news-catbar chipbar" id="newsCatBar"></div>
       <div class="news-list" id="newsList"></div>
 
@@ -569,7 +577,7 @@
   </section>
 
   <section class="view tab-panel" id="view-option" role="tabpanel" tabindex="-1" aria-label="期权">
-    <h1 class="page-title">期权</h1>
+    <h1 class="page-title" data-gloss="options" tabindex="0">期权</h1>
     <p class="page-sub">期权为高风险衍生品 · 数据仅供学习参考 · 不构成投资建议</p>
     <div class="heat-toolbar">
       <span class="heat-mkt-switch" id="optKindBar" role="group" aria-label="期权标的切换">
@@ -589,7 +597,7 @@
     <div class="opt-scroll">
       <div class="opt-table" id="optTable" role="table" aria-label="期权 T 型报价，左认购右认沽"><div class="sk sk-row"></div></div>
     </div>
-    <p class="insight-disclaimer" id="optPcr">认购/认沽成交量比为描述性统计，仅报数不下结论。</p>
+    <p class="insight-disclaimer" id="optPcr" data-gloss="pcr" tabindex="0">认购/认沽成交量比为描述性统计，仅报数不下结论。</p>
   </section>
 
   <!-- ========== 自选 ========== -->
@@ -608,10 +616,10 @@
   <section class="view tab-panel" id="view-compare" role="tabpanel" tabindex="-1" aria-label="基金对比">
     <div class="page-head">
       <h1 class="page-title">基金</h1>
-      <p class="page-sub" id="cmpSub">多标的归一化对比 + 单基金画像（档案 / 净值 / 排名 / 规模 / 持有人 / 重仓股）</p>
+      <p class="page-sub" id="cmpSub">热门 ETF 与公募基金重仓持仓透视 · 净值档案与多标的对比</p>
     </div>
 
-    <div class="cmp-bar" id="cmpBar">
+    <div class="cmp-bar" id="cmpBar" hidden>
       <div class="search-wrap cmp-search">
         <span class="search-icon" aria-hidden="true">⌕</span>
         <input id="cmpInput" class="search-input" type="search" autocomplete="off"
@@ -628,13 +636,13 @@
     <div class="heat-toolbar cmp-toolbar" id="cmpModeBar" role="tablist" aria-label="基金页子视图切换">
       <span class="cmp-ctl-cap">视图</span>
       <div class="cmp-seg cmp-seg-fill" role="presentation">
-        <button class="pill active" data-cmpmode="compare" role="tab" aria-selected="true">对比</button>
-        <button class="pill" data-cmpmode="profile" role="tab" aria-selected="false">画像</button>
+        <button class="pill active" data-cmpmode="profile" role="tab" aria-selected="true">基金画像与持仓</button>
+        <button class="pill" data-cmpmode="compare" role="tab" aria-selected="false">多标的对比</button>
         <button class="pill" data-cmpmode="quiz" role="tab" aria-selected="false">风格测评</button>
       </div>
     </div>
 
-    <div id="cmpComparePane">
+    <div id="cmpComparePane" hidden>
     <div class="cmp-presets" id="cmpPresets" role="group" aria-label="常用组合"></div>
     <div class="cmp-chips-head">
       <span class="cmp-chips-cap">对比标的</span>
@@ -687,7 +695,7 @@
         <div class="cmp-ctl-row">
           <span class="cmp-ctl-cap">坐标</span>
           <div class="cmp-ctl-body cmp-ctl-axis">
-            <button class="pill" id="cmpLog" aria-pressed="false">对数轴</button>
+            <button class="pill" id="cmpLog" data-gloss="scale-log" aria-pressed="false">对数轴</button>
             <span class="tool-status" id="cmpNormHint">起点 = 100</span>
           </div>
         </div>
@@ -732,7 +740,7 @@
     <div class="cmp-note" id="cmpNote"></div>
     </div><!-- /cmpComparePane -->
 
-    <div id="fundProfilePane" hidden></div>
+    <div id="fundProfilePane"></div>
 
     <div id="fundQuizPane" hidden>
       <div class="fq-intro" id="fqIntro">
@@ -799,10 +807,10 @@
     </div>
     <div class="setting-row">
       <div>
-        <div class="setting-label">科普链接</div>
-        <div class="setting-hint">标的旁的「?」给出解释（键盘按 Enter 进科普站）· 可跳到白话金融读完整解释</div>
+        <div class="setting-label">白话金融</div>
+        <div class="setting-hint">开启后显示顶栏「白话金融」入口、概念词虚线解释、标的「?」与站内 Wiki 百科抽屉；关闭后全部隐藏</div>
       </div>
-      <button class="switch on" id="swAcademy" role="switch" aria-checked="true" aria-label="科普链接"></button>
+      <button class="switch on" id="swAcademy" role="switch" aria-checked="true" aria-label="白话金融"></button>
     </div>
     <div class="setting-row">
       <div>
@@ -821,6 +829,13 @@
         <div class="setting-hint">数据来自备源 / 缓存时提示</div>
       </div>
       <button class="switch on" id="swDegraded" role="switch" aria-checked="true" aria-label="降级角标"></button>
+    </div>
+    <div class="setting-row setting-row-block">
+      <div>
+        <div class="setting-label">首页布局与小组件 DIY</div>
+        <div class="setting-hint">一键切换事件流 / 价格行为 / 宏观 / 经典预设，或自由增删、拖拽排序与调整每个小组件宽度</div>
+      </div>
+      <div class="home-diy" id="homeDiyCfg"></div>
     </div>
     <div class="setting-row setting-row-block">
       <div>
@@ -920,7 +935,7 @@
   </div>
 </div>
 
-<script defer src="js/bundle.js?v=20261226a"></script>
+<script defer src="js/bundle.js?v=20261226d"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
 </body>
 </html>

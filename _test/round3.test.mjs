@@ -56,7 +56,8 @@ test('导航：ussig 纳入 tabscope；syncNavDom 不再重入 setTab；隐藏�
   ctx.window = ctx; ctx.globalThis = ctx;
   vm.runInContext(tabscope, ctx, { filename: 'js/tabscope.js' });
   const T = ctx.window.TabScope;
-  assert.ok(T.visibleTabs(null, true).includes('ussig'), 'ussig 必须默认可配置/可见');
+  assert.ok(T.DEFAULT_HIDDEN.includes('ussig') && !T.visibleTabs(null, true).includes('ussig'), 'ussig 默认隐藏');
+  assert.ok(T.visibleTabs({ hidden: [] }, true).includes('ussig'), 'ussig 可在设置里开启');
   assert.equal(T.labelOf('ussig'), '美股信号');
   const syncFn = app.match(/function syncNavDom\(\) \{[\s\S]*?\r?\n  \}/);
   assert.ok(syncFn, '缺少 syncNavDom');

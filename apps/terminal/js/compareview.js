@@ -164,9 +164,12 @@ window.CompareView = (() => {
     /* 页头副标题跟着实际口径走：静态写死"（含分红）"会在降级时与状态行/脚注自相矛盾
        （复核实测：数据全是价格收益，副标题还在说含分红） */
     if (el.sub) {
-      el.sub.textContent = degraded
-        ? '价格收益口径（数据源未含分红）· 归一化曲线 + 年化/回撤/年度收益/相关性'
-        : '总收益口径（含分红，后复权）· 归一化曲线 + 年化/回撤/年度收益/相关性';
+      const pane = document.getElementById('cmpComparePane');
+      if (!pane || !pane.hidden) {
+        el.sub.textContent = degraded
+          ? '价格收益口径（数据源未含分红）· 归一化曲线 + 年化/回撤/年度收益/相关性'
+          : '总收益口径（含分红，后复权）· 归一化曲线 + 年化/回撤/年度收益/相关性';
+      }
     }
   }
 
@@ -268,9 +271,9 @@ window.CompareView = (() => {
   function renderMetrics(rows, gran) {
     if (!el.metrics) return;
     if (!rows.length) { el.metrics.innerHTML = '<div class="empty">没有可对比的标的</div>'; return; }
-    const head = `<div class="cmp-row cmp-head" aria-hidden="true">
+    const head = `<div class="cmp-row cmp-head" role="row">
       <span class="cmp-c-name">基金</span><span>区间</span><span>年数</span><span>总收益</span>
-      <span>年化</span><span>年化波动</span><span>最大回撤</span><span>卡玛</span><span>夏普</span>
+      <span><span data-gloss="compounding" tabindex="0">年化</span></span><span><span data-gloss="volatility" tabindex="0">年化波动</span></span><span><span data-gloss="max-drawdown" tabindex="0">最大回撤</span></span><span>卡玛</span><span><span data-gloss="sharpe" tabindex="0">夏普</span></span>
       <span>最好年</span><span>最差年</span></div>`;
     /* 单根 bar 的区间（比如把起止日期都填成同一天附近）会让 CompareMath.metrics 返回 null：
        这里必须整体容错成 "--"，否则模板里第一个 .toFixed 就抛错——整块表停在骨架上、
@@ -764,6 +767,8 @@ window.CompareView = (() => {
      也好过停在旧值——停在旧值会让"后退/前进"把**已经删掉的标的**按旧 hash 复活（复核实测）。 */
   function syncHash() {
     if (typeof location === 'undefined' || !String(location.hash).startsWith('#tab=compare')) return;
+    const pane = typeof document !== 'undefined' ? document.getElementById('cmpComparePane') : null;
+    if (pane && pane.hidden) return;
     const h = hashFor();
     if (location.hash === h) return;
     try {

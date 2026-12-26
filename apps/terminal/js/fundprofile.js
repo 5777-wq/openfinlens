@@ -1,10 +1,11 @@
-/* fundprofile.js —— 「基金」页的画像子面板（对比/画像两个子视图，切换归 app 管）
-   数据两路（免密钥）：
-     ① fund.eastmoney.com/pingzhongdata/{code}.js —— 档案/净值/收益/排名/规模/申赎/结构/配置/经理
-        （以 script 标签加载，不受 CORS 限制，本地 file:// 也能跑）
-     ② fundmobapi FundMNInverstPosition —— 重仓股（CORS *，直接 fetch）
+/* fundprofile.js —— 「基金」页默认主视图（热门 ETF / 公募目录 + 前十大重仓持仓透视 + 净值档案）
+   数据三路（免密钥）：
+     ① fund.eastmoney.com/pingzhongdata/{code}.js —— 净值/收益/排名/规模/申赎/结构/配置/经理
+     ② fundmobapi FundMNInverstPosition —— 前十大重仓股（含占净值比/环比/报告期，走本地代理移动端 UA）
+     ③ fundmobapi FundMNDetailInformation —— 基金全称/类型/跟踪指数/规模/费率/管理人/投资目标
+     ④ fundsuggest.eastmoney.com JSONP —— 按中文名或代码实时检索基金
    解析在 fundparse.js（纯函数），本文件只负责取数、降级与渲染。
-   安全面：唯一外部输入是基金代码，sanitizeCode 用纯数字捕获组收口，原始参数到不了任何 URL。
+   安全面：代码经 sanitizeCode 纯数字捕获组收口，外部文本全部 escapeHTML 转义。
    红线：只呈现公开披露的历史数据，不给任何操作引导，不构成建议。 */
 
 window.FundProfile = (() => {
@@ -13,15 +14,55 @@ window.FundProfile = (() => {
   const { escapeHTML, fmt, num, fmtDay } = U;
   const FP = window.FundParse;
 
-  const PRESETS = [
-    { code: '005827', label: '易方达蓝筹精选' },
-    { code: '110011', label: '易方达优质精选' },
-    { code: '163406', label: '兴全合润' },
-    { code: '260108', label: '景顺长城新兴成长' },
-    { code: '161725', label: '招商中证白酒' },
+  const CATALOG = [
+    {
+      key: 'broad',
+      label: '热门宽基 ETF',
+      items: [
+        { code: '510300', label: '沪深300ETF' },
+        { code: '510500', label: '中证500ETF' },
+        { code: '588000', label: '科创50ETF' },
+        { code: '159915', label: '创业板ETF' },
+        { code: '510880', label: '红利ETF' },
+      ],
+    },
+    {
+      key: 'sector',
+      label: '行业主题 ETF',
+      items: [
+        { code: '512480', label: '半导体ETF' },
+        { code: '512880', label: '证券ETF' },
+        { code: '512010', label: '医药ETF' },
+        { code: '512690', label: '酒ETF' },
+        { code: '515030', label: '新能源车ETF' },
+      ],
+    },
+    {
+      key: 'global',
+      label: '跨境与商品',
+      items: [
+        { code: '513100', label: '纳指ETF' },
+        { code: '513180', label: '恒生科技ETF' },
+        { code: '513050', label: '中概互联ETF' },
+        { code: '518880', label: '黄金ETF' },
+      ],
+    },
+    {
+      key: 'active',
+      label: '代表公募',
+      items: [
+        { code: '005827', label: '易方达蓝筹精选' },
+        { code: '110011', label: '易方达优质精选' },
+        { code: '163406', label: '兴全合润' },
+        { code: '260108', label: '景顺长城新兴成长' },
+        { code: '161725', label: '招商中证白酒' },
+        { code: '003095', label: '中欧医疗健康' },
+      ],
+    },
   ];
+  const FLAT_CATALOG = CATALOG.reduce((acc, g) => acc.concat(g.items.map(it => ({ ...it, cat: g.key }))), []);
+  const DEFAULT_CODE = '510300';
 
-  // pingzhongdata 会往 window 写一串 var；取完就删，不留 300KB 全局垃圾
   const PZ_GLOBALS = ['fS_name', 'fS_code', 'fund_sourceRate', 'fund_Rate', 'fund_minsg',
     'syl_1n', 'syl_6y', 'syl_3y', 'syl_1y', 'stockCodes', 'Data_fundSharesPositions',
     'Data_netWorthTrend', 'Data_ACWorthTrend', 'Data_grandTotal', 'Data_rateInSimilarType',
@@ -30,10 +71,29 @@ window.FundProfile = (() => {
     'Data_buySedemption'];
 
   let root = null;
-  let deps = {};                 // { openDetail, marketOfSecid, tencentOfSecid }
+  let deps = {};                 // { openDetail, marketOfSecid, tencentOfSecid, openCompare }
   let els = null;
-  let cache = new Map();         // code → { at, data, stocks }
+  let cache = new Map();         // code → { at, data, info, stocks, reportDate }
+  let activeCat = 'broad';
+  let currentCode = null;
+  let loadingCode = null;
+  let searchTimer = 0;
+  let searchSeq = 0;
   const TTL = 10 * 60 * 1000;
+
+  function isExchangeEtf(code) {
+    return /^(50|51|52|56|58|15|16|18)\d{4}$/.test(String(code || ''));
+  }
+
+  function etfSecid(code) {
+    return (/^5/.test(code) ? '1.' : '0.') + code;
+  }
+
+  function fmtCnyYi(raw) {
+    const n = num(raw);
+    if (n === null || n <= 0) return '';
+    return (n / 1e8).toFixed(2) + ' 亿元';
+  }
 
   function mount(node, d) {
     root = node;
@@ -43,53 +103,128 @@ window.FundProfile = (() => {
     bind();
   }
 
+  function renderCatalogChips() {
+    if (!els || !els.presets) return;
+    const grp = CATALOG.find(g => g.key === activeCat) || CATALOG[0];
+    els.presets.innerHTML = grp.items.map(p => {
+      const on = p.code === currentCode ? ' active' : '';
+      return `<button type="button" class="pill fp-preset${on}" data-fpcode="${escapeHTML(p.code)}" aria-pressed="${p.code === currentCode}">${escapeHTML(p.label)}<span class="num fp-preset-code">${escapeHTML(p.code)}</span></button>`;
+    }).join('');
+  }
+
   function buildShell() {
     root.innerHTML = `
       <div class="cmp-bar">
         <span class="search-wrap cmp-search">
           <span class="search-icon" aria-hidden="true">⌕</span>
           <input id="fpInput" class="search-input" type="search" autocomplete="off"
-            placeholder="输入 6 位基金代码后回车（005827 / 161725）"
-            aria-label="基金代码" aria-controls="fpResults" aria-autocomplete="list">
+            placeholder="搜基金代码或名称，如 510300 / 纳指 / 易方达"
+            aria-label="基金代码或名称" aria-controls="fpResults" aria-autocomplete="list">
           <div id="fpResults" class="search-results" role="listbox"></div>
         </span>
-        <button id="fpGo" class="icon-btn">查询</button>
+        <button id="fpGo" type="button" class="icon-btn">查询</button>
         <span class="tool-status" id="fpStatus">天天基金公开披露 · 免密钥</span>
       </div>
-      <div class="cmp-presets" id="fpPresets">
-        ${PRESETS.map(p => `<button class="pill" data-fpcode="${p.code}">${escapeHTML(p.label)}</button>`).join('')}
+      <div class="fp-cats" id="fpCats" role="tablist" aria-label="基金分类">
+        ${CATALOG.map(g => `<button type="button" class="chip fp-cat-btn${g.key === activeCat ? ' active' : ''}" data-fpcat="${g.key}" role="tab" aria-selected="${g.key === activeCat}">${escapeHTML(g.label)}</button>`).join('')}
       </div>
+      <div class="cmp-presets fp-presets" id="fpPresets" role="group" aria-label="热门基金快捷列表"></div>
       <div id="fpBody"></div>`;
     els = {
       input: root.querySelector('#fpInput'),
       results: root.querySelector('#fpResults'),
       go: root.querySelector('#fpGo'),
       status: root.querySelector('#fpStatus'),
+      cats: root.querySelector('#fpCats'),
       presets: root.querySelector('#fpPresets'),
       body: root.querySelector('#fpBody'),
     };
+    renderCatalogChips();
+  }
+
+  function renderSearchRows(rows) {
+    if (!els || !els.results) return;
+    if (!rows.length) {
+      els.results.classList.remove('active');
+      els.results.innerHTML = '';
+      return;
+    }
+    els.results.innerHTML = rows.slice(0, 10).map(r => `<div class="sr-item" data-fpenter="${escapeHTML(r.code)}" role="option">
+      <span class="sr-name">${escapeHTML(r.name)}</span>
+      <span class="sr-code num">${escapeHTML(r.code)}</span>
+      <span class="sr-mkt">${escapeHTML(r.cat || '基金')}</span></div>`).join('');
+    els.results.classList.add('active');
+  }
+
+  function handleSearchInput() {
+    const kw = els.input.value.trim();
+    clearTimeout(searchTimer);
+    if (!kw) {
+      els.results.classList.remove('active');
+      els.results.innerHTML = '';
+      return;
+    }
+    const localHits = FLAT_CATALOG
+      .filter(it => it.code.includes(kw) || it.label.toLowerCase().includes(kw.toLowerCase()))
+      .map(it => ({ code: it.code, name: it.label, cat: '热门' }));
+    if (/^\d{5,6}$/.test(kw)) {
+      const exact = localHits.some(x => x.code === kw);
+      renderSearchRows(exact ? localHits : [{ code: kw, name: '基金 ' + kw, cat: '回车查询' }].concat(localHits));
+    } else if (localHits.length) {
+      renderSearchRows(localHits);
+    }
+    if (kw.length < 2 || typeof U.fetchJSONP !== 'function') return;
+    const seq = ++searchSeq;
+    searchTimer = setTimeout(() => {
+      U.fetchJSONP('https://fundsuggest.eastmoney.com/FundSearch/api/FundSearchAPI.ashx?m=1&key=' + encodeURIComponent(kw), 'callback', 7000)
+        .then(j => {
+          if (seq !== searchSeq || !els || els.input.value.trim() !== kw) return;
+          const datas = (j && Array.isArray(j.Datas)) ? j.Datas : [];
+          const mapped = [];
+          const seen = new Set();
+          datas.forEach(item => {
+            const code = sanitizeCode(item && item.CODE);
+            if (!code || seen.has(code)) return;
+            seen.add(code);
+            const rawName = String((item && item.NAME) || code).replace(/<[^>]+>/g, '').trim();
+            const cat = String((item && item.FundBaseInfo && item.FundBaseInfo.FTYPE) || '基金').trim();
+            mapped.push({ code, name: rawName, cat });
+          });
+          if (mapped.length) renderSearchRows(mapped);
+        })
+        .catch(() => { /* 联网失败保留本地热门命中 */ });
+    }, 220);
   }
 
   function bind() {
-    els.go.addEventListener('click', () => open(els.input.value.trim()));
-    els.input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); open(els.input.value.trim()); }
-      else if (e.key === 'Escape') els.results.classList.remove('active');
-    });
-    els.input.addEventListener('input', () => {
+    els.go.addEventListener('click', () => {
       const kw = els.input.value.trim();
-      if (/^\d{6}$/.test(kw)) {
-        els.results.innerHTML = `<div class="sr-item" data-fpenter="${kw}" role="option">
-          <span class="sr-name">基金 ${kw}</span><span class="sr-code num">${kw}</span>
-          <span class="sr-mkt">回车查询画像</span></div>`;
-        els.results.classList.add('active');
-      } else els.results.classList.remove('active');
+      const hit = FLAT_CATALOG.find(it => it.label === kw);
+      open(hit ? hit.code : kw);
     });
+    els.input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const kw = els.input.value.trim();
+        const firstOpt = els.results.querySelector('[data-fpenter]');
+        if (/^\d{5,6}$/.test(kw)) open(kw);
+        else if (firstOpt) open(firstOpt.getAttribute('data-fpenter'));
+        else open(kw);
+      } else if (e.key === 'Escape') {
+        els.results.classList.remove('active');
+      }
+    });
+    els.input.addEventListener('input', handleSearchInput);
     els.results.addEventListener('click', (e) => {
       const it = e.target.closest('[data-fpenter]');
-      if (it) { e.stopPropagation(); els.results.classList.remove('active'); open(it.getAttribute('data-fpenter')); }
+      if (it) {
+        e.stopPropagation();
+        const code = it.getAttribute('data-fpenter');
+        els.input.value = code;
+        els.results.classList.remove('active');
+        open(code);
+      }
     });
-    // 点候选框外任意处 / 焦点离开后按 Esc → 收起
     document.addEventListener('click', (e) => {
       if (!els.results.classList.contains('active')) return;
       if (els.results.contains(e.target) || e.target === els.input) return;
@@ -98,28 +233,71 @@ window.FundProfile = (() => {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && els.results.classList.contains('active')) els.results.classList.remove('active');
     });
+    els.cats.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-fpcat]');
+      if (!btn) return;
+      activeCat = btn.getAttribute('data-fpcat');
+      els.cats.querySelectorAll('[data-fpcat]').forEach(b => {
+        const on = b.getAttribute('data-fpcat') === activeCat;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      renderCatalogChips();
+    });
     els.presets.addEventListener('click', (e) => {
       const b = e.target.closest('[data-fpcode]');
-      if (b) { els.input.value = b.getAttribute('data-fpcode'); open(b.getAttribute('data-fpcode')); }
+      if (b) {
+        const code = b.getAttribute('data-fpcode');
+        els.input.value = code;
+        open(code);
+      }
     });
     els.body.addEventListener('click', (e) => {
+      const cmpBtn = e.target.closest('[data-fpcompare]');
+      if (cmpBtn && deps.openCompare) {
+        deps.openCompare(cmpBtn.getAttribute('data-fpcompare'));
+        return;
+      }
+      const detBtn = e.target.closest('[data-fpdetail]');
+      if (detBtn && deps.openDetail) {
+        const code = detBtn.getAttribute('data-fpdetail');
+        const name = detBtn.getAttribute('data-fpdetailname') || code;
+        const secid = etfSecid(code);
+        deps.openDetail({ symbol: 'EM:' + secid, name, code, market: 'cn', secid });
+        return;
+      }
       const row = e.target.closest('[data-fpstock]');
       if (!row || !deps.openDetail) return;
       const secid = row.getAttribute('data-fpstock');
       const name = row.getAttribute('data-fpstockname') || secid;
-      const market = deps.marketOfSecid ? deps.marketOfSecid(secid) : 'cn';
-      deps.openDetail({
-        symbol: 'EM:' + secid, name, code: secid.split('.')[1], market, secid,
-        tencent: deps.tencentOfSecid ? deps.tencentOfSecid('EM:' + secid) : undefined,
-      });
+      const parts = secid.split('.');
+      const ex = parts[0];
+      const code = parts[1] || secid;
+      if (ex === '105' || ex === '106' || ex === '107') {
+        const usSym = 'us' + code.toUpperCase();
+        deps.openDetail({ symbol: usSym, name, code: code.toUpperCase(), market: 'us', secid, tencent: usSym });
+      } else if (ex === '116' || ex === '128' || ex === '124') {
+        const hkCode = code.padStart(5, '0');
+        const hkSym = 'hk' + hkCode;
+        deps.openDetail({ symbol: hkSym, name, code: hkCode, market: 'hk', secid, tencent: hkSym });
+      } else {
+        const market = deps.marketOfSecid ? deps.marketOfSecid(secid) : 'cn';
+        deps.openDetail({
+          symbol: 'EM:' + secid, name, code, market, secid,
+          tencent: deps.tencentOfSecid ? deps.tencentOfSecid('EM:' + secid) : undefined,
+        });
+      }
+    });
+    els.body.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const row = e.target.closest('[data-fpstock]');
+      if (row) { e.preventDefault(); row.click(); }
     });
   }
 
-  function setStatus(msg) { if (els.status) els.status.textContent = msg; }
+  function setStatus(msg) { if (els && els.status) els.status.textContent = msg; }
 
   /* ---- 取数 ---- */
-
-  // 经典跨域脚本加载：script 标签不受 CORS 限制，顶层 var 落到 window；超时兜底防挂死
   function loadScript(src, { timeout = 12000 } = {}) {
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
@@ -141,11 +319,18 @@ window.FundProfile = (() => {
     return got;
   }
 
-  // 唯一合法输入形态：5~6 位纯数字基金代码。原始参数（hash/输入框）必须先过这里，
-  // 之后所有取数只用捕获组结果，污点链在源头截断
   function sanitizeCode(raw) {
     const m = String(raw == null ? '' : raw).trim().match(/^(\d{5,6})$/);
     return m ? m[1] : null;
+  }
+
+  async function requestMobApi(url) {
+    const j = await U.request(url).catch(() => null);
+    if (j && j.Datas) return j;
+    if (window.PROXY && window.PROXY !== '/proxy') {
+      return U.request(window.PROXY + '?url=' + encodeURIComponent(url)).catch(() => null);
+    }
+    return j;
   }
 
   async function fetchProfile(code) {
@@ -153,34 +338,63 @@ window.FundProfile = (() => {
     if (hit && Date.now() - hit.at < TTL) return hit;
     const c = sanitizeCode(code);
     if (!c) return null;
-    // 两路互不依赖；重仓股失败只隐藏对应卡，不拖垮整页。
-    // 重仓股主源 mobapi（CORS *），但个别代理出口会被它拒绝 → 兜底用 pingzhongdata 的
-    // stockCodes 名单（无占比，如实标注）；jjcc .aspx 因 Referer 防盗链弃用。
     let got = null;
-    const [pzVals, mobStocks] = await Promise.all([
+    const uPos = 'https://fundmobapi.eastmoney.com/FundMNewApi/FundMNInverstPosition?FCODE=' +
+      encodeURIComponent(c) + '&deviceid=Wap&plat=Wap&product=EFund&version=6.2.8';
+    const uInfo = 'https://fundmobapi.eastmoney.com/FundMNewApi/FundMNDetailInformation?FCODE=' +
+      encodeURIComponent(c) + '&deviceid=Wap&plat=Wap&product=EFund&version=6.2.8';
+
+    const [pzVals, posRes, infoRes] = await Promise.all([
       loadScript('https://fund.eastmoney.com/pingzhongdata/' + encodeURIComponent(c) + '.js')
         .then(() => { got = harvest(PZ_GLOBALS); return FP.normalizePingzhong(got); })
         .catch(() => null),
-      U.request('https://fundmobapi.eastmoney.com/FundMNewApi/FundMNInverstPosition?FCODE=' +
-          encodeURIComponent(c) + '&deviceid=wap&plat=Wap&product=EFund&version=6.2.8')
-        .then(j => FP.normalizeInverst(j && j.Datas))
-        .catch(() => null),
+      requestMobApi(uPos),
+      requestMobApi(uInfo),
     ]);
-    if (!pzVals) return null;
-    const stocks = mobStocks || FP.parseStockCodes(got.stockCodes);
-    const rec = { at: Date.now(), data: pzVals, stocks };
+
+    const info = infoRes && infoRes.Datas ? infoRes.Datas : null;
+    if (!pzVals && !info) return null;
+
+    const data = pzVals || {
+      name: String((info && (info.SHORTNAME || info.FULLNAME)) || c),
+      code: c,
+      rateOld: null, rateNew: null, minBuy: null,
+      returns: { m1: null, m3: null, m6: null, y1: null },
+      position: null, netWorth: null, acWorth: null, rank: null,
+      scale: null, buyRedeem: null, holders: null, alloc: null, perfEval: null, managers: null,
+    };
+    const mobStocks = posRes && posRes.Datas ? FP.normalizeInverst(posRes.Datas) : null;
+    const reportDate = (posRes && typeof posRes.Expansion === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(posRes.Expansion.trim()))
+      ? posRes.Expansion.trim()
+      : '';
+    const fallbackStocks = got ? FP.parseStockCodes(got.stockCodes) : null;
+    const rec = { at: Date.now(), data, info, stocks: mobStocks || fallbackStocks, reportDate };
     cache.set(c, rec);
     return rec;
   }
 
   async function open(raw) {
     const code = sanitizeCode(raw);
-    if (!code) { setStatus('请输入 5~6 位数字基金代码'); return; }
+    if (!code) { setStatus('请输入 5~6 位数字基金代码，或从下拉结果选择'); return; }
     if (!els) return;
+    loadingCode = code;
     els.results.classList.remove('active');
-    els.body.innerHTML = '<div class="sk sk-row"></div>';
+    const inCat = FLAT_CATALOG.find(it => it.code === code);
+    if (inCat && inCat.cat !== activeCat) {
+      activeCat = inCat.cat;
+      els.cats.querySelectorAll('[data-fpcat]').forEach(b => {
+        const on = b.getAttribute('data-fpcat') === activeCat;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+    }
+    currentCode = code;
+    renderCatalogChips();
+    els.body.innerHTML = '<div class="sk sk-row"></div><div class="sk sk-row"></div>';
     setStatus('拉取公开披露数据…');
     const rec = await fetchProfile(code).catch(() => null);
+    if (loadingCode !== code) return;
+    loadingCode = null;
     if (!rec) {
       els.body.innerHTML = '<div class="empty">取不到这只基金的公开数据：代码可能不存在，或数据源暂时不可达（稍后重试）</div>';
       setStatus('查询失败');
@@ -190,15 +404,19 @@ window.FundProfile = (() => {
     render(rec);
   }
 
-  /* ---- 渲染 ---- */
+  function onEnter() {
+    if (!currentCode && !loadingCode && els) open(DEFAULT_CODE);
+  }
 
-  function section(no, title, sub, bodyHTML, fold = true) {
-    // 折叠区块自带 id 与键盘角色：动态插入也能被 app.js 的委托折叠 + 记忆折叠态
+  /* ---- 渲染 ---- */
+  const FP_KV_GLOSS = { '跟踪标的': 'tracking-error', '费率': 'management-fee', '股票仓位': 'position-sizing' };
+  function section(no, title, sub, bodyHTML, fold = true, glossId = '') {
     const fid = 'fp-sec-' + String(no).replace(/[^0-9a-z]/gi, '');
+    const tHtml = glossId ? `<span data-gloss="${escapeHTML(glossId)}" tabindex="0">${escapeHTML(title)}</span>` : escapeHTML(title);
     return `<div class="section"${fold ? ` id="${fid}" data-fold` : ''}>
       <div class="section-head"${fold ? ' role="button" tabindex="0" aria-expanded="true"' : ''}>
         <span class="sec-no">${no}</span>
-        <h2 class="section-title">${escapeHTML(title)}</h2>
+        <h2 class="section-title">${tHtml}</h2>
         <span class="sec-line"></span>
         <span class="section-sub">${sub}</span>
       </div>
@@ -206,55 +424,139 @@ window.FundProfile = (() => {
     </div>`;
   }
 
+  function secidMarketName(secid) {
+    const m = String(secid).split('.')[0];
+    return ({ 116: '港股', 128: '港股', 124: '港股', 105: '美股', 106: '美股', 107: '美股', 1: '沪市', 0: '深市' })[m] || '其他';
+  }
+
   function render(rec) {
     const d = rec.data;
+    const info = rec.info || {};
     const parts = [];
+    const feeParts = [];
+    if (info.MGREXP) feeParts.push('管理 ' + String(info.MGREXP).trim());
+    if (info.TRUSTEXP) feeParts.push('托管 ' + String(info.TRUSTEXP).trim());
+    const feeTxt = feeParts.length ? feeParts.join(' / ') : (d.rateNew !== null ? `申购 ${fmt(d.rateNew, 2)}%` : '');
+    const trackTxt = String(info.INDEXNAME || '').trim();
+    const mgrTxt = String(info.JJJL || '').trim() || (d.managers && d.managers.length ? d.managers.map(m => m.name).join('、') : '');
+    const kv = [
+      ['基金类型', String(info.FTYPE || '').trim()],
+      ['跟踪标的', trackTxt && trackTxt !== '--' ? trackTxt : ''],
+      ['资产规模', fmtCnyYi(info.ENDNAV)],
+      ['基金管理人', String(info.JJGS || '').trim()],
+      ['基金经理', mgrTxt],
+      ['费率', feeTxt],
+      ['股票仓位', d.position ? fmt(d.position.pct, 2) + '%' : ''],
+      ['成立日期', info.ESTABDATE ? String(info.ESTABDATE).trim().slice(0, 10) : ''],
+    ].filter(x => x[1]);
 
-    /* 档案头：不折叠，一眼看到这只基金是什么 */
-    parts.push(`<div class="fp-head">
-      <div class="fp-title"><h2 class="section-title">${escapeHTML(d.name)}</h2>
-        <span class="num fp-code">${escapeHTML(d.code)}</span></div>
-      <div class="fp-meta">
-        ${d.rateNew !== null ? `<span>申购费率 ${fmt(d.rateOld, 2)}% → ${fmt(d.rateNew, 2)}%</span>` : ''}
-        ${d.minBuy ? `<span>最小申购 ${escapeHTML(d.minBuy)} 元</span>` : ''}
-        ${d.position ? `<span>股票仓位 ${fmt(d.position.pct, 2)}%</span>` : ''}
-        ${d.managers && d.managers.length ? `<span>经理 ${d.managers.map(m => escapeHTML(m.name)).join('、')}</span>` : ''}
-      </div></div>`);
+    const actions = [];
+    if (isExchangeEtf(d.code)) {
+      actions.push(`<button type="button" class="pill" data-fpdetail="${escapeHTML(d.code)}" data-fpdetailname="${escapeHTML(d.name)}">看 K 线详情</button>`);
+    }
+    actions.push(`<button type="button" class="pill" data-fpcompare="${escapeHTML(d.code)}">加入对比</button>`);
 
-    /* 01 阶段收益与同类排名 */
-    const rk = d.rank;
-    parts.push(section('01', '阶段收益与同类排名',
-      rk ? `同类排名 ${rk.rank}${rk.total ? ' / ' + rk.total : ''}${rk.percent !== null ? ' · 百分位 ' + fmt(rk.percent, 1) + '%' : ''}` : '排名数据缺失',
-      `<div class="fp-returns">
-        ${[['近1月', d.returns.m1], ['近3月', d.returns.m3], ['近6月', d.returns.m6], ['近1年', d.returns.y1]]
-          .map(([lb, v]) => `<div class="fp-ret"><span class="fp-ret-label">${lb}</span>
-            <span class="num fp-ret-val ${v > 0 ? 'up' : v < 0 ? 'down' : 'flat'}">${v === null ? '--' : (v > 0 ? '+' : '') + fmt(v, 2) + '%'}</span></div>`).join('')}
+    parts.push(`<div class="fp-head fp-head-card">
+      <div class="fp-head-top">
+        <div class="fp-title">
+          <h2 class="section-title">${escapeHTML(String(info.FULLNAME || d.name))}</h2>
+          <span class="num fp-code">${escapeHTML(d.code)}</span>
+        </div>
+        <div class="fp-head-actions">${actions.join('')}</div>
       </div>
-      <p class="insight-disclaimer">阶段收益与同类排名来自基金销售平台的公开披露，历史业绩不代表未来表现。</p>`));
+      ${kv.length ? `<div class="fp-kv-grid">${kv.map(([k, v]) => {
+        const gid = FP_KV_GLOSS[k];
+        const kHtml = gid ? `<span class="fp-kv-k" data-gloss="${escapeHTML(gid)}" tabindex="0">${escapeHTML(k)}</span>` : `<span class="fp-kv-k">${escapeHTML(k)}</span>`;
+        return `<div class="fp-kv">${kHtml}<span class="fp-kv-v">${escapeHTML(v)}</span></div>`;
+      }).join('')}</div>` : ''}
+      ${info.INVTGT ? `<div class="fp-goal">${escapeHTML(String(info.INVTGT).trim())}</div>` : ''}
+    </div>`);
 
-    /* 02 净值走势（单位净值） */
+    /* 01 前十大重仓股（置顶为核心视角） */
+    if (rec.stocks && rec.stocks.length) {
+      const withPct = rec.stocks.some(s => s.pct !== null);
+      const topSum = withPct ? rec.stocks.reduce((acc, s) => acc + (typeof s.pct === 'number' ? s.pct : 0), 0) : null;
+      const maxPct = withPct ? Math.max(...rec.stocks.map(s => (typeof s.pct === 'number' ? s.pct : 0)), 1) : 1;
+      const subParts = [withPct ? `前 ${rec.stocks.length} 大合计 ${fmt(topSum, 2)}%` : '持仓股票名单（无占比口径）'];
+      if (rec.reportDate) subParts.push('报告期 ' + escapeHTML(rec.reportDate));
+      subParts.push('点击行进个股 K 线与简介');
+      parts.push(section('01', '前十大重仓股', subParts.join(' · '),
+        `<div class="fp-table">
+          <div class="fp-tr fp-th"><span>#</span><span>股票</span><span>${withPct ? '占净值比' : '代码'}</span><span>${withPct ? '较上期' : '市场'}</span></div>
+          ${rec.stocks.map((s, i) => {
+            const w = (withPct && typeof s.pct === 'number') ? Math.max(2, Math.min(100, s.pct / maxPct * 100)).toFixed(1) : 0;
+            const mktLabel = secidMarketName(s.secid);
+            const chgText = withPct
+              ? (s.chg !== null ? (s.chgType ? escapeHTML(s.chgType) + ' ' : '') + (s.chg > 0 ? '+' : '') + fmt(s.chg, 2) : (s.chgType ? escapeHTML(s.chgType) : '--'))
+              : escapeHTML(mktLabel);
+            const chgCls = s.chg !== null ? (s.chg > 0 ? 'up' : s.chg < 0 ? 'down' : 'flat') : '';
+            return `<div class="fp-tr fp-click" data-fpstock="${escapeHTML(s.secid)}"
+              data-fpstockname="${escapeHTML(s.name || s.code)}" tabindex="0" role="button"
+              aria-label="${escapeHTML(s.name || s.code)}${s.pct === null ? '' : ' 占净值比 ' + fmt(s.pct, 2) + '%'}">
+              <span class="num">${String(i + 1).padStart(2, '0')}</span>
+              <span class="fp-stock-cell"><span>${escapeHTML(s.name || s.code)}</span><span class="num fp-stock-code">${escapeHTML(s.code)}</span><span class="fp-mkt-tag">${escapeHTML(mktLabel)}</span></span>
+              <span class="fp-hold-bar-wrap">${withPct ? `<span class="fp-hold-bar"><i style="width:${w}%"></i></span><span class="num">${s.pct === null ? '--' : fmt(s.pct, 2) + '%'}</span>` : `<span class="num">${escapeHTML(s.code)}</span>`}</span>
+              <span class="num ${chgCls}">${chgText}</span>
+            </div>`;
+          }).join('')}
+        </div>
+        <p class="insight-disclaimer">定期报告公开披露的重仓持仓（滞后于报告期）${withPct ? '，「较上期」为占净值比的期间变动' : '；当前仅有名单口径，占比字段不可用'}；点击任意行可查看 A/港/美对应公司的 K 线与简介。不代表实时仓位，不构成投资建议。</p>`, true, 'fund-holdings'));
+    } else {
+      parts.push(section('01', '前十大重仓股', '暂未披露股票重仓',
+        '<div class="fp-empty-hold">该基金暂无可披露的股票重仓（如商品/黄金 ETF、货币或纯债基金主要持有实物合约或债券资产）。</div>', true, 'fund-holdings'));
+    }
+
+    /* 02 阶段收益与同类排名 */
+    const rk = d.rank;
+    if (d.returns && (d.returns.m1 !== null || d.returns.m3 !== null || d.returns.m6 !== null || d.returns.y1 !== null || rk)) {
+      parts.push(section('02', '阶段收益与同类排名',
+        rk ? `同类排名 ${rk.rank}${rk.total ? ' / ' + rk.total : ''}${rk.percent !== null ? ' · 百分位 ' + fmt(rk.percent, 1) + '%' : ''}` : '阶段收益',
+        `<div class="fp-returns">
+          ${[['近1月', d.returns.m1], ['近3月', d.returns.m3], ['近6月', d.returns.m6], ['近1年', d.returns.y1]]
+            .map(([lb, v]) => `<div class="fp-ret"><span class="fp-ret-label">${lb}</span>
+              <span class="num fp-ret-val ${v > 0 ? 'up' : v < 0 ? 'down' : 'flat'}">${v === null ? '--' : (v > 0 ? '+' : '') + fmt(v, 2) + '%'}</span></div>`).join('')}
+        </div>
+        <p class="insight-disclaimer">阶段收益与同类排名来自基金销售平台的公开披露，历史业绩不代表未来表现。</p>`));
+    }
+
+    /* 03 净值走势（单位净值） */
     if (d.netWorth && d.netWorth.length > 1) {
-      parts.push(section('02', '净值走势',
+      parts.push(section('03', '净值走势',
         `单位净值 · ${d.netWorth.length} 个交易日 · ${fmtDay(d.netWorth[0].t)} 至 ${fmtDay(d.netWorth[d.netWorth.length - 1].t)}`,
         `<div class="fp-chart-wrap"><canvas id="fpNetChart" height="220" role="img"
           aria-label="${escapeHTML(d.name)} 单位净值走势"></canvas></div>
-        <p class="insight-disclaimer">口径是<strong>单位净值</strong>（未含分红再投资）；累计净值含分红口径如需另查，两者差异大时以累计为准。</p>`));
+        <p class="insight-disclaimer">口径是<strong>单位净值</strong>（未含分红再投资）；累计净值含分红口径如需另查，两者差异大时以累计为准。</p>`, true, 'fund-nav'));
     }
 
-    /* 03 五维评价 */
-    if (d.perfEval && d.perfEval.scores.some(s => s !== null)) {
-      const pe = d.perfEval;
-      parts.push(section('03', '五维评价',
-        `综合 ${pe.avr === null ? '--' : fmt(pe.avr, 1)} 分（平台口径）`,
-        `<div class="fp-bars">${pe.categories.map((c, i) => `
-          <div class="fp-bar-row"><span class="fp-bar-label">${escapeHTML(c)}</span>
-            <span class="fp-bar"><i style="width:${Math.max(0, Math.min(100, pe.scores[i] || 0)).toFixed(0)}%"></i></span>
-            <span class="num fp-bar-val">${pe.scores[i] === null ? '--' : fmt(pe.scores[i], 0)}</span></div>`).join('')}
-        </div>
-        <p class="insight-disclaimer">五维评价是数据平台按历史数据打的分（0~100），只反映过去，不构成任何判断。</p>`));
+    /* 04 持有人结构与资产配置 */
+    if (d.holders || d.alloc) {
+      let body = '';
+      if (d.holders) {
+        const i = d.holders.inst ? d.holders.inst.length - 1 : -1;
+        if (i >= 0) {
+          body += `<h3 class="fp-sub">持有人结构（最新一期 ${escapeHTML(String(arrAt(d.holders.cats, i) || ''))}）</h3>
+          <div class="fp-stack">
+            ${stackSeg('机构', arrAt(d.holders.inst, i), 'var(--accent-signature)')}
+            ${stackSeg('个人', arrAt(d.holders.personal, i), 'var(--ma-1)')}
+            ${stackSeg('内部', arrAt(d.holders.internal, i), 'var(--border-hover)')}
+          </div>`;
+        }
+      }
+      if (d.alloc) {
+        const i = d.alloc.stock ? d.alloc.stock.length - 1 : -1;
+        if (i >= 0) {
+          body += `<h3 class="fp-sub">资产配置（最新一期占净比）</h3>
+          <div class="fp-stack">
+            ${stackSeg('股票', arrAt(d.alloc.stock, i), 'var(--ma-1)')}
+            ${stackSeg('债券', arrAt(d.alloc.bond, i), 'var(--accent-signature)')}
+            ${stackSeg('现金', arrAt(d.alloc.cash, i), 'var(--border-hover)')}
+          </div>`;
+        }
+      }
+      if (body) parts.push(section('04', '持有人与资产配置', '定期报告披露', body + '<p class="insight-disclaimer">占比为定期报告披露口径，滞后于报告期，不是实时仓位。</p>'));
     }
 
-    /* 04 规模与申赎 */
+    /* 05 规模与申赎 */
     if (d.scale || d.buyRedeem) {
       let body = '';
       if (d.scale) {
@@ -275,52 +577,20 @@ window.FundProfile = (() => {
               <span class="num">${fmt(arrAt(d.buyRedeem.shares, i), 2)}</span></div>`).join('')}
           </div>`;
       }
-      parts.push(section('04', '规模与申赎', '定期报告披露口径', body));
+      parts.push(section('05', '规模与申赎', '定期报告披露口径', body));
     }
 
-    /* 05 持有人结构与资产配置 */
-    if (d.holders || d.alloc) {
-      let body = '';
-      if (d.holders) {
-        const i = d.holders.inst ? d.holders.inst.length - 1 : -1;
-        if (i >= 0) {
-          body += `<h3 class="fp-sub">持有人结构（最新一期 ${escapeHTML(String(arrAt(d.holders.cats, i) || ''))}）</h3>
-          <div class="fp-stack">
-            ${stackSeg('机构', arrAt(d.holders.inst, i), 'var(--accent-signature)')}
-            ${stackSeg('个人', arrAt(d.holders.personal, i), 'rgba(77,182,172,0.75)')}
-            ${stackSeg('内部', arrAt(d.holders.internal, i), 'rgba(255,255,255,0.35)')}
-          </div>`;
-        }
-      }
-      if (d.alloc) {
-        const i = d.alloc.stock ? d.alloc.stock.length - 1 : -1;
-        if (i >= 0) {
-          body += `<h3 class="fp-sub">资产配置（最新一期占净比）</h3>
-          <div class="fp-stack">
-            ${stackSeg('股票', arrAt(d.alloc.stock, i), 'var(--ma-1)')}
-            ${stackSeg('债券', arrAt(d.alloc.bond, i), 'var(--accent-signature)')}
-            ${stackSeg('现金', arrAt(d.alloc.cash, i), 'rgba(255,255,255,0.35)')}
-          </div>`;
-        }
-      }
-      if (body) parts.push(section('05', '持有人与资产配置', '定期报告披露', body + '<p class="insight-disclaimer">占比为定期报告披露口径，滞后于报告期，不是实时仓位。</p>'));
-    }
-
-    /* 06 重仓股：主源 mobapi（含占净值比与环比）；代理出口被拒时降级为披露名单（无占比，如实标注） */
-    if (rec.stocks && rec.stocks.length) {
-      const withPct = rec.stocks.some(s => s.pct !== null);
-      parts.push(section('06', '重仓股', (withPct ? `披露口径 · 共 ${rec.stocks.length} 只` : '持仓股票名单 · 披露顺序，无占比口径') + ' · 点击行进K线',
-        `<div class="fp-table">
-          <div class="fp-tr fp-th"><span>#</span><span>股票</span><span>${withPct ? '占净值比' : '代码'}</span><span>${withPct ? '环比' : '市场'}</span></div>
-          ${rec.stocks.map((s, i) => `<div class="fp-tr fp-click" data-fpstock="${escapeHTML(s.secid)}"
-            data-fpstockname="${escapeHTML(s.name || s.code)}" tabindex="0" role="button"
-            aria-label="${escapeHTML(s.name || s.code)}${s.pct === null ? '' : ' 占净值比 ' + fmt(s.pct, 2) + '%'}">
-            <span class="num">${String(i + 1).padStart(2, '0')}</span>
-            <span>${escapeHTML(s.name || '')}<span class="num fp-stock-code">${escapeHTML(s.code)}</span></span>
-            <span class="num">${withPct ? (s.pct === null ? '--' : fmt(s.pct, 2) + '%') : ''}</span>
-            <span class="num ${s.chg !== null ? (s.chg > 0 ? 'up' : s.chg < 0 ? 'down' : 'flat') : ''}">${withPct ? (s.chg !== null ? (s.chgType || '') + ' ' + (s.chg > 0 ? '+' : '') + fmt(s.chg, 2) : '--') : secidMarketName(s.secid)}</span></div>`).join('')}
+    /* 06 五维评价 */
+    if (d.perfEval && d.perfEval.scores.some(s => s !== null)) {
+      const pe = d.perfEval;
+      parts.push(section('06', '五维评价',
+        `综合 ${pe.avr === null ? '--' : fmt(pe.avr, 1)} 分（平台口径）`,
+        `<div class="fp-bars">${pe.categories.map((c, i) => `
+          <div class="fp-bar-row"><span class="fp-bar-label">${escapeHTML(c)}</span>
+            <span class="fp-bar"><i style="width:${Math.max(0, Math.min(100, pe.scores[i] || 0)).toFixed(0)}%"></i></span>
+            <span class="num fp-bar-val">${pe.scores[i] === null ? '--' : fmt(pe.scores[i], 0)}</span></div>`).join('')}
         </div>
-        <p class="insight-disclaimer">定期报告披露的重仓持仓（滞后于报告期）${withPct ? '，「环比」为占净值比的期间变动' : '；当前只有名单口径，占比字段不可用'}；点击行进个股K线。这是公开披露的历史事实，不代表当前仓位，不构成任何建议。</p>`));
+        <p class="insight-disclaimer">五维评价是数据平台按历史数据打的分（0~100），只反映过去，不构成任何判断。</p>`));
     }
 
     els.body.innerHTML = parts.join('');
@@ -339,12 +609,7 @@ window.FundProfile = (() => {
       style="flex:${pct.toFixed(2)};background:${color}">
       ${pct >= 12 ? `<i class="num">${escapeHTML(label)} ${fmt(v, 1)}%</i>` : ''}</span>`;
   }
-  function secidMarketName(secid) {
-    const m = String(secid).split('.')[0];
-    return ({ 116: '港股', 1: '沪市', 0: '深市' })[m] || '其他';
-  }
 
-  /* 净值走势：手绘 canvas 折线（DPR 适配，端点标首末净值） */
   function drawNetChart(series) {
     const cv = document.getElementById('fpNetChart');
     if (!cv) return;
@@ -362,10 +627,12 @@ window.FundProfile = (() => {
     const X = (i) => pad.l + (w - pad.l - pad.r) * (i / (vals.length - 1));
     const Y = (v) => pad.t + (h - pad.t - pad.b) * (1 - (v - min) / span);
     const css = getComputedStyle(document.documentElement);
-    const accent = css.getPropertyValue('--accent-signature').trim() || '#e8a33d';
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-    ctx.fillStyle = 'rgba(255,255,255,0.45)';
-    ctx.font = '11px sans-serif';
+    const accent = css.getPropertyValue('--accent-signature').trim() || '#f0a500';
+    const gridC = css.getPropertyValue('--border').trim() || 'rgba(255,255,255,0.08)';
+    const textC = css.getPropertyValue('--text-tertiary').trim() || 'rgba(255,255,255,0.55)';
+    ctx.strokeStyle = gridC;
+    ctx.fillStyle = textC;
+    ctx.font = '11px ui-monospace, monospace';
     [min, max].forEach(v => {
       const y = Y(v);
       ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
@@ -383,11 +650,11 @@ window.FundProfile = (() => {
     ctx.fillStyle = accent;
     ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.fillStyle = textC;
     ctx.fillText(fmt(vals[0], 4), pad.l, Y(vals[0]) - 6);
     const lastV = vals[vals.length - 1];
     ctx.fillText(fmt(lastV, 4), w - pad.r - ctx.measureText(fmt(lastV, 4)).width, Y(lastV) - 6);
   }
 
-  return { mount, open, onEnter: () => {} };
+  return { mount, open, onEnter };
 })();

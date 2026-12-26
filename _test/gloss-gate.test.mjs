@@ -116,5 +116,38 @@ test('index.html 必须加载这个模块', () => {
   assert.ok(/id="swAcademy"/.test(html), '设置里没有这个开关');
 });
 
+test('关掉白话金融：收起 WikiDrawer、隐藏标的百科链接并写入 body 标记', () => {
+  const { ctx } = boot({});
+  let closed = 0;
+  const assetLink = makeEl('assetLink');
+  ctx.WikiDrawer = { close() { closed++; } };
+  ctx.document.querySelectorAll = (sel) => (sel === '.detail-asset-link' ? [assetLink] : []);
+  ctx.AcademyGate.apply(false);
+  assert.equal(closed, 1, '关闭时没有收起 WikiDrawer');
+  assert.equal(assetLink.hidden, true, '关闭时没有隐藏 .detail-asset-link');
+  assert.equal(ctx.document.body.dataset.academy, 'off');
+  ctx.AcademyGate.apply(true);
+  assert.equal(assetLink.hidden, false, '重新开启时没有恢复 .detail-asset-link');
+  assert.equal(ctx.document.body.dataset.academy, 'on');
+});
+
+test('CSS 在 data-academy="off" 下隐藏 .ask / .gloss-q / .detail-asset-link / .explain-box', () => {
+  const css = readFileSync(path.join(ROOT, 'css/ui/03-panels.css'), 'utf8');
+  for (const sel of ['.ask', '.gloss-q', '.detail-asset-link', '.explain-box', '#academyLink']) {
+    assert.ok(css.includes(sel), '03-panels.css 缺少关闭态规则：' + sel);
+  }
+  assert.ok(/body\[data-academy="off"\]\s*\.gloss-q\s*\{\s*display:\s*none;/.test(css));
+  assert.ok(/body\[data-academy="off"\]\s*\.ask[\s\S]{0,120}display:\s*none;/.test(css));
+});
+
+test('app.js 在懒加载到达前兜底同步 academy 设置并在 mountLazyPanels 中重应用', () => {
+  const app = readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+  assert.ok(/document\.body\.dataset\.academy\s*=\s*acadOn\s*\?\s*'on'\s*:\s*'off'/.test(app),
+    'applySettings 缺少懒加载前的同步兜底');
+  assert.ok(/function mountLazyPanels\(\)[\s\S]{0,300}AcademyGate\.apply/.test(app),
+    'mountLazyPanels 到齐后未重应用 AcademyGate');
+  assert.ok(/function syncDetailGloss\(/.test(app), '缺少 syncDetailGloss 统一同步详情页链接');
+});
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

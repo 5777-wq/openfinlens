@@ -370,6 +370,22 @@ html[data-theme="nexus"] .dt-btn:hover { box-shadow: none; }
   display: block;
 }
 .dt-news-body a:hover { color: var(--accent-signature); text-decoration: underline; }
+.dt-news-tag {
+  display: inline-block;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text-secondary);
+  font-size: var(--fs-12);
+  line-height: 1.35;
+}
+.dt-news-imp .dt-news-tag {
+  border-color: var(--accent-signature);
+  color: var(--accent-signature);
+}
+.dt-news-imp a { color: var(--text); font-weight: 600; }
+.dt-news-mode { margin-left: auto; padding: 2px var(--sp-8); font-size: var(--fs-12); }
+.dt-news-mode.on { border-color: var(--accent-signature); color: var(--accent-signature); }
 .dt-news-time { color: var(--text-tertiary); font-size: 11px; }
 
 /* ---------- 美股信号 ---------- */

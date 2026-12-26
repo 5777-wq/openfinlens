@@ -25,12 +25,19 @@
   function apply(on) {
     const v = !!on;
     if (document.body) document.body.dataset.academy = v ? 'on' : 'off';
+    if (document.documentElement && document.documentElement.dataset) {
+      document.documentElement.dataset.academy = v ? 'on' : 'off';
+    }
 
     const link = document.getElementById('academyLink');
     if (link) link.hidden = !v;
 
     const gl = document.getElementById('detailGloss');
     if (gl) gl.hidden = !v;
+
+    if (document.querySelectorAll) {
+      document.querySelectorAll('.detail-asset-link').forEach((a) => { a.hidden = !v; });
+    }
 
     // ETF 面板里那条「看不懂这些基金」的科普入口，跟顶栏链接一起开关
     const eg = document.getElementById('etfGloss');
@@ -43,6 +50,7 @@
     }
 
     if (window.GlossTip) window.GlossTip.apply(v);
+    if (!v && window.WikiDrawer && typeof window.WikiDrawer.close === 'function') window.WikiDrawer.close();
     return v;
   }
 

@@ -460,6 +460,47 @@
 
   /* ---------- 新闻流 ---------- */
   var News = {
+    lastList: [],
+    myMode: false,
+    render: function () {
+      var body = $('dtNewsBody');
+      if (!body) return;
+      var btn = $('dtNewsMode');
+      var prefs = null;
+      try { prefs = Store && Store.get ? Store.get('newsPrefsV1', null) : null; } catch (e) { prefs = null; }
+      var hasRules = !!(NEWS && NEWS.hasActiveMyRules && NEWS.hasActiveMyRules(prefs));
+      if (btn) {
+        btn.hidden = !hasRules;
+        btn.classList.toggle('on', this.myMode && hasRules);
+        btn.textContent = (this.myMode && hasRules) ? '我的流' : '全部';
+        btn.title = hasRules ? '切换 全部 / 我的流（Tag 订阅）' : '';
+      }
+      var list = this.lastList || [];
+      if (this.myMode && hasRules && NEWS && NEWS.filterList) {
+        var wl = Watch.items ? Watch.items() : [];
+        var p = Object.assign({}, prefs, { mode: 'my' });
+        list = NEWS.filterList(list, p, { watchlist: wl, cryptoOn: true });
+      }
+      if (!list.length) {
+        body.innerHTML = '<li class="dt-empty">' + (this.myMode && hasRules ? '当前订阅规则下暂无匹配快讯' : '新闻源暂不可达') + '</li>';
+        return;
+      }
+      body.innerHTML = list.slice(0, 45).map(function (n) {
+        var badge = n.feedLabel || n.source || '';
+        var cls = n.important ? ' class="dt-news-imp"' : '';
+        return '<li' + cls + '><a href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">' +
+          (badge ? '<span class="dt-news-tag">' + esc(badge) + '</span> ' : '') +
+          esc(n.title) + '</a><span class="dt-news-time"> ' + fmtTime(n.time) + '</span></li>';
+      }).join('');
+    },
+    bind: function () {
+      var self = this;
+      var btn = $('dtNewsMode');
+      if (btn) btn.addEventListener('click', function () {
+        self.myMode = !self.myMode;
+        self.render();
+      });
+    },
     fetch: function () {
       var body = $('dtNewsBody');
       if (!body) return Promise.resolve();
@@ -469,16 +510,14 @@
         body.innerHTML = '<li class="dt-empty">新闻源未就绪（news.js 未加载）</li>';
         return Promise.resolve();
       }
+      var self = this;
       return NEWS.getNews().then(function (res) {
-        var list = (res && res.list) || [];
-        if (!list.length) {
+        self.lastList = (res && res.list) || [];
+        if (!self.lastList.length) {
           body.innerHTML = '<li class="dt-empty">新闻源暂不可达</li>';
           return;
         }
-        body.innerHTML = list.slice(0, 30).map(function (n) {
-          return '<li><a href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">' +
-            esc(n.title) + '</a><span class="dt-news-time"> ' + fmtTime(n.time) + '</span></li>';
-        }).join('');
+        self.render();
       }).catch(function () {
         body.innerHTML = '<li class="dt-empty">新闻源暂不可达</li>';
       });
@@ -832,6 +871,7 @@
     Theme.init();
     Kline.init();
     Watch.bind();
+    News.bind();
     UsSig.bind();
     Search.init();
     Split.init();
@@ -861,7 +901,7 @@
     UsSig.fetch();
 
     Sched.add(30000, function () { Tape.fetch().then(updateStat); Watch.fetch(); });
-    Sched.add(300000, function () { News.fetch(); });
+    Sched.add(45000, function () { News.fetch(); });
     Sched.add(600000, function () { UsSig.fetch(); });
     Sched.start();
 

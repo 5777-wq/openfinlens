@@ -16,9 +16,9 @@ mcp/
   package.json            type=module，bin 指向 server.mjs
   lib/
     rpc.mjs               JSON-RPC 2.0 协议层
-    tools.mjs             17 个工具的定义与实现
+    tools.mjs             22 个工具的定义与实现
     api-store.mjs         读静态 API、统一信封校验、标的模糊匹配
-    live-sources.mjs      实时行情/K线/基金画像（经 vm 复用 js/sources/*.js）
+    live-sources.mjs      实时行情/K线/基金画像/6源快讯/宏观/美股信号/百科/本机记录
     window-env.mjs        用 vm + 假 window 加载前端模块
 ```
 
@@ -118,6 +118,8 @@ Windows 的 `args` 写绝对路径并保留反斜杠转义，例如 `"D:\\57的v
 | --- | --- | --- |
 | `OPENFINLENS_OFFLINE` | 未设置 | 设为 `1` 等价于 `--offline`，只读静态快照 |
 | `OPENFINLENS_TIMEOUT_MS` | `12000` | 单次上游请求超时（毫秒），小于 1000 时按 12000 处理 |
+| `OPENFINLENS_USER_RECORDS` | 自动探测 | 显式指定本机 `user-records.json` 路径（未设置时自动按 `.data-local/` 与桌面端 `user-data/data-cache/` 最新修改文件查找） |
+| `OPENFINLENS_US_SIGNALS` | 自动探测 | 显式指定本机 `us-signals.json` 路径 |
 
 ## 工具一览
 
@@ -140,6 +142,11 @@ Windows 的 `args` 写绝对路径并保留反斜杠转义，例如 `"D:\\57的v
 | `get_announcements` | A 股公告检索：最近 N 条公告的披露日期、标题与分类（默认 10，最多 20，可按 `since` 过滤）；离线/失败回退 `announcements-snapshot.json` |
 | `get_valuation` | A 股估值快照：总/流通市值、市盈率（动态/静态/TTM）、市净率、换手率、ROE、毛利率/净利率/负债率、营收/净利同比；离线/失败回退 `valuation-snapshot.json` |
 | `get_earnings_calendar` | A 股财报预约披露日历：个股最近报告期安排，或日期窗口全市场预约披露（升序）；离线/失败回退 `earnings-snapshot.json` |
+| `get_news` | 6 源 7×24 极速快讯（金十/财联社/见闻/格隆汇/东财7×24/新浪7×24），支持标签/来源/屏蔽词过滤与 `use_my_prefs` 读取本机偏好 |
+| `get_macro_live` | 中美月度高频宏观 + 美国经济日历 + 六因子压力推演（预设或自定义冲击，始终可离线运行） |
+| `get_us_signals` | 美股技术信号扫描（日/周线 RSI6/14、Vegas 三通道与 SPMO），优先读本机缓存 |
+| `search_glossary` | 离线检索「白话金融」306 条四段式百科术语 |
+| `get_user_records` | 只读读取本机全部用户与工作台记录（自选/持仓/资产曲线/提醒/设置/新闻流偏好/首页 DIY 布局/画线/窗口状态/快照清单） |
 
 每个工具都有中文 `description` 与 JSON Schema `inputSchema`；`tools/call` 返回 `content: [{type:"text", text:"<JSON>"}]`。参数错误、未识别标的、离线不可用等情况返回 `isError: true`，文本里是可读的中文错误信息，不会抛异常栈。
 
@@ -152,7 +159,7 @@ Windows 的 `args` 写绝对路径并保留反斜杠转义，例如 `"D:\\57的v
 1. `list_datasets`：确认有哪些数据、哪些已经 stale；
 2. `get_manifest({dataset:"..."})`：看字段名、单位与样例；
 3. `search_symbols({query:"茅台"})`：把用户口语解析成标准 `symbol`；
-4. 按问题选数据工具：行情 `get_quotes`、走势 `get_klines`、事件 `get_events`、概率 `get_prediction_markets`、持仓 `get_institution_holdings`、宏观 `get_macro_series`、基金 `get_fund_profile`、A 股财报 `get_financials`（`statement=indicators|income|balance|cashflow`）；一页纸个股简报用 `get_stock_brief`（组合现有工具与静态快照，分项标注 via/stale）；A 股资金流用 `get_money_flow`（主力/超大单/大单/中单/小单净流入与占比，离线回退静态快照）；A 股公告用 `get_announcements`（披露日期/标题/分类，离线回退静态快照）；A 股估值用 `get_valuation`（市值/PE 动·静·TTM/PB/ROE，离线回退静态快照）；财报预约披露日用 `get_earnings_calendar`（个股报告期安排或日期窗口预约披露，离线回退静态快照）。
+4. 按问题选数据工具：行情 `get_quotes`、走势 `get_klines`、事件 `get_events`、概率 `get_prediction_markets`、持仓 `get_institution_holdings`、宏观 `get_macro_series`、基金 `get_fund_profile`、A 股财报 `get_financials`（`statement=indicators|income|balance|cashflow`）；一页纸个股简报用 `get_stock_brief`；A 股资金流用 `get_money_flow`；A 股公告用 `get_announcements`；A 股估值用 `get_valuation`；财报预约披露日用 `get_earnings_calendar`；6 源快讯与个人订阅流用 `get_news`（`use_my_prefs:true` 自动读取用户偏好与自选）；中美高频宏观+压力推演用 `get_macro_live`；美股技术信号用 `get_us_signals`；白话金融百科用 `search_glossary`；一次性读取本机全部用户与工作台记录用 `get_user_records`。
 
 回答用户时请把 `meta.asof` 与 `meta.stale` 一并考虑：`stale=true` 表示数据滞后或已降级，应主动说明，不要当成实时数据。
 

@@ -60,7 +60,11 @@
     heatCryptoFetchedAt: 0,   // 加密全市场最近一次成功抓取时间（与 A股分开记，别让加密刷新顶掉 A股保活判断）
     news: [],
     newsMkt: 'all',
+    newsSrc: 'all',
+    newsTag: 'all',
     newsCat: 'all',            // 新闻产业链板块过滤（链 id / macro / all）
+    newsCfgOpen: false,
+    newsFeeds: [],
     watchSort: 'default',      // 自选排序：default | pctDesc | pctAsc
     newsVia: null,
     newsCachedAt: null,
@@ -181,7 +185,7 @@
     'ktypeToggle', 'ktypeMenu',
     // 多图布局 + 联动开关（详情工具条，与标尺/类型同一弹层语言）
     'layoutToggle', 'layoutMenu', 'syncToggle',
-    'globeBar', 'macroBox', 'voicesList', 'voicesSub', 'newsCatBar',
+    'globeBar', 'macroBox', 'voicesList', 'voicesSub', 'newsTagBar', 'newsSrcBar', 'newsCatBar', 'newsCfgPanel', 'newsCfgBtn', 'newsMyBtn', 'newsAllBtn',
     'liveStat', 'globeStatus', 'mapLegend', 'mapStatusPts',
     'evGlobePane', 'evNewsPane', 'evPmPane', 'evTypeBar', 'eventList', 'eventDetail', 'mapStage',
     'pmSub', 'pmList', 'pmOverview',
@@ -202,7 +206,7 @@
     // 基金页子视图（对比/画像）
     'cmpComparePane', 'fundProfilePane', 'fundQuizPane',
     // 宏观策略面板 + 持仓跟踪页（新板块，视图模块自持 DOM，这里只交根节点）
-    'macroStrategy', 'portRoot',
+    'macroStrategy', 'portRoot', 'homeBar', 'homeBoard', 'homeDiyCfg',
     // 到价提醒（AlertCenter 视图模块，alerts.js）
     'alertBell', 'alertPanel', 'alertBadge', 'alertPerm', 'alertList', 'alertHint',
     'alertModal', 'alertModalTarget', 'alertDir', 'alertPrice', 'alertNote',
@@ -677,6 +681,7 @@
     if (state.view === 'portfolio' && window.PortfolioView) window.PortfolioView.patch();
     if (state.tab === 'fxmacro' && window.MacroView) window.MacroView.patch();
     if (state.view === 'market' && state.tab === 'cn' && window.MacroLabView) window.MacroLabView.refresh();
+    if (state.view === 'market' && state.tab === 'all' && window.HomeWidgets) window.HomeWidgets.patch();
     if (state.view === 'detail') {
       refreshDetailQuote();
       // 停在分时页时分钟线跟着刷新（chartGen 守卫保证不与手动切换打架）
@@ -2625,6 +2630,24 @@
     }
   }
 
+  /* 同步详情页顶栏「在白话金融里看解释 / 查」链接：关闭时也填充有效 href，重新开启即可点击 */
+  function syncDetailGloss(target) {
+    if (!el.detailGloss || !target) return;
+    const gt = window.AcademyGloss
+      ? window.AcademyGloss.targetFor(target.symbol, target.name || '')
+      : null;
+    const acadOn = window.Store.settings.get().academy !== false;
+    if (gt) {
+      el.detailGloss.href = gt.href + '?from=lens&sym=' + encodeURIComponent(target.symbol);
+      el.detailGloss.textContent = gt.kind === 'search' ? '在白话金融里查 ↗' : '在白话金融里看解释 ↗';
+      el.detailGloss.title = '去「白话金融 OpenFin Academy」把这个词讲清楚';
+      el.detailGloss.hidden = !acadOn;
+    } else {
+      el.detailGloss.hidden = true;
+      el.detailGloss.removeAttribute('href');
+    }
+  }
+
   /* ==================== 技术面板块（替换原"大师视角"） ==================== */
 
   /* ---- 详情页财报摘要（A 股静态快照）：按需读 data/financials.json（约 33KB，成功一次后内存缓存）----
@@ -2779,8 +2802,19 @@
   const finPct = (v) => (v === null || v === undefined || !isFinite(v)) ? '--'
     : (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%';
   const finRatio = (v) => (v === null || v === undefined || !isFinite(v)) ? '--' : Number(v).toFixed(2) + '%';
+  const FIN_GLOSS = {
+    '营业总收入': 'revenue', '归母净利润': 'net-profit', '净资产收益率': 'roe',
+    '毛利率': 'gross-margin', '净利率': 'net-margin', '资产负债率': 'debt-ratio',
+    '总市值': 'market-cap', '流通市值': 'float-market-cap',
+    '市盈率（TTM）': 'pe-ratio', '市净率': 'pb-ratio', '换手率': 'turnover-rate',
+    '股息率': 'dividend-yield', '自由现金流': 'free-cash-flow',
+  };
   function finKpi(label, value, sub) {
-    return '<div class="bd-cell"><div class="bd-label">' + escapeHTML(label) + '</div>'
+    const gid = FIN_GLOSS[label];
+    const lblHtml = gid
+      ? `<span data-gloss="${gid}" tabindex="0">${escapeHTML(label)}</span>`
+      : escapeHTML(label);
+    return '<div class="bd-cell"><div class="bd-label">' + lblHtml + '</div>'
       + '<div class="bd-value"><span>' + escapeHTML(value) + '</span></div>'
       + '<div class="bd-sub">' + escapeHTML(sub || '') + '</div></div>';
   }
@@ -3061,11 +3095,11 @@
       ? ((an.price - prof.low52w) / (prof.high52w - prof.low52w) * 100) : null;
     const kpis = [
       {
-        label: '趋势', value: trendTxt, cls: trendCls,
+        label: '趋势', gloss: 'moving-average', value: trendTxt, cls: trendCls,
         sub: an.ma ? ('站上 ' + an.ma.above + '/4 条均线') : '均线数据不足',
       },
       {
-        label: '20日动量', value: pctText(prof && prof.mom20Pct), cls: prof && prof.mom20Pct !== null ? pctClass(prof.mom20Pct) : '',
+        label: '20日动量', gloss: 'momentum', value: pctText(prof && prof.mom20Pct), cls: prof && prof.mom20Pct !== null ? pctClass(prof.mom20Pct) : '',
         sub: '近 20 个交易日涨跌',
       },
       {
@@ -3073,21 +3107,21 @@
         sub: prof ? ('距高 ' + pctText(prof.offHighPct) + ' · 距低 ' + pctText(prof.offLowPct)) : '区间数据不足',
       },
       {
-        label: '最大回撤', value: pctText(prof && prof.maxDDPct), cls: prof && prof.maxDDPct !== null ? 'down' : '',
+        label: '最大回撤', gloss: 'max-drawdown', value: pctText(prof && prof.maxDDPct), cls: prof && prof.maxDDPct !== null ? 'down' : '',
         sub: '近一年峰谷回撤',
       },
       {
-        label: '年化波动', value: prof && prof.volAnnual !== null ? prof.volAnnual.toFixed(1) + '%' : '--', cls: '',
+        label: '年化波动', gloss: 'volatility', value: prof && prof.volAnnual !== null ? prof.volAnnual.toFixed(1) + '%' : '--', cls: '',
         sub: an.atr && an.atr.pct !== null ? ('ATR 日均 ' + an.atr.pct.toFixed(1) + '%') : '日收益年化',
       },
       {
-        label: '量比', value: an.volRatio !== null ? an.volRatio.toFixed(2) : '--',
+        label: '量比', gloss: 'volume-ratio', value: an.volRatio !== null ? an.volRatio.toFixed(2) : '--',
         cls: an.volRatio !== null ? (an.volRatio >= 1.5 ? 'up' : an.volRatio <= 0.7 ? 'down' : '') : '',
         sub: 'vs 5 日均量',
       },
     ];
     const kpiHtml = kpis.map(k => `<div class="bd-cell">
-        <div class="bd-label">${k.label}</div>
+        <div class="bd-label">${k.gloss ? `<span data-gloss="${k.gloss}" tabindex="0">${k.label}</span>` : k.label}</div>
         <div class="bd-value"><span class="${k.cls}">${escapeHTML(k.value)}</span></div>
         <div class="bd-sub">${escapeHTML(k.sub)}</div>
       </div>`).join('');
@@ -3330,20 +3364,7 @@
       try { detailPanel.focus({ preventScroll: true }); } catch (e) { detailPanel.focus(); }
     }
     // 详情页顶栏：给一个去科普站看解释的入口（每个标的都有；设置里可关）
-    if (el.detailGloss) {
-      const gt = window.AcademyGloss
-        ? window.AcademyGloss.targetFor(target.symbol, target.name || '')
-        : null;
-      const acadOn = window.Store.settings.get().academy !== false;
-      if (gt && acadOn) {
-        el.detailGloss.href = gt.href + '?from=lens&sym=' + encodeURIComponent(target.symbol);
-        el.detailGloss.textContent = gt.kind === 'search' ? '在白话金融里查 ↗' : '在白话金融里看解释 ↗';
-        el.detailGloss.title = '去「白话金融 OpenFin Academy」把这个词讲清楚';
-        el.detailGloss.hidden = false;
-      } else {
-        el.detailGloss.hidden = true;
-      }
-    }
+    syncDetailGloss(target);
     el.detailStats.innerHTML = '';
     document.title = (target.name || target.code || '详情') + ' · OpenFinLens';
     updateStar();
@@ -3409,13 +3430,18 @@
     // 港/美指数的成交量与成交额同源（腾讯 f[36]≈f[37]），同屏两个一样的数是假象；
     // A股指数成交量是真实手数，保留
     const volIsFake = t.market === 'index' && !/^(sh|sz|bj)/.test(t.symbol || '');
+    const STAT_GLOSS = { '成交量': 'volume-price', '成交额': 'amount' };
     el.detailStats.innerHTML = [
       ['今开', fmt(q.open, digits)], ['昨收', fmt(q.prevClose, digits)],
       ['最高', fmt(q.high, digits)], ['最低', fmt(q.low, digits)],
       volIsFake ? null : ['成交量', fmtVol(q.volume)],
       q.amount ? ['成交额', fmtVol(q.amount)] : null,
       ['更新', fmtTime(q.updatedAt)],
-    ].filter(Boolean).map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
+    ].filter(Boolean).map(([k, v]) => {
+      const gid = STAT_GLOSS[k];
+      const lbl = gid ? `<span data-gloss="${gid}" tabindex="0">${k}</span>` : k;
+      return `<div>${lbl}<b>${v}</b></div>`;
+    }).join('');
   }
 
   function disposeChart() {
@@ -3975,25 +4001,177 @@
 
   async function loadNews() {
     if (!window.NewsSource) return;   // 懒加载包未到（进入该页已由 setTab 挂起）
-    const { list, via, cachedAt } = await window.NewsSource.getNews();
+    const { list, via, feeds, cachedAt } = await window.NewsSource.getNews();
     const known = new Set(state.news.map(x => x.id));
     state.news = list;
     state.newsVia = via;
+    state.newsFeeds = Array.isArray(feeds) ? feeds : [];
     state.newsCachedAt = cachedAt;
     state.newsLoadedAt = Date.now();   // 进入新闻 tab 时据此判断要不要立刻重拉
     renderNews(known);
+    if (window.HomeWidgets) window.HomeWidgets.patch();
+  }
+
+  const NEWS_SRC_ORDER = ['jin10', 'cls', 'wscn', 'gelonghui', 'em', 'sina'];
+  const NEWS_SRC_LABELS = { all: '全部来源', jin10: '金十', cls: '财联社', wscn: '见闻', gelonghui: '格隆汇', em: '东财', sina: '新浪' };
+  function newsSourceGroup(it) {
+    if (window.NewsSource && typeof window.NewsSource.sourceGroupOf === 'function') {
+      return window.NewsSource.sourceGroupOf(it);
+    }
+    const f = it && it.feed;
+    if (f === 'em724' || f === 'eastmoney') return 'em';
+    if (f === 'sina724' || f === 'sina') return 'sina';
+    return f || 'other';
+  }
+
+  function getNewsPrefs() {
+    const raw = window.Store ? window.Store.get('newsPrefsV1', null) : null;
+    if (window.NewsSource && typeof window.NewsSource.normalizePrefs === 'function') {
+      return window.NewsSource.normalizePrefs(raw);
+    }
+    return { mode: 'all', tags: [], customTags: [], sources: [], mutes: [], onlyImportant: false };
+  }
+
+  function saveNewsPrefs(next) {
+    if (!window.NewsSource) return;
+    const norm = window.NewsSource.normalizePrefs(next);
+    if (window.Store) window.Store.set('newsPrefsV1', norm);
+    if (window.Bus) window.Bus.emit('newsPrefs', norm);
+  }
+
+  function getWatchlistSafe() {
+    return (window.Store && window.Store.watchlist) ? window.Store.watchlist.all() : [];
+  }
+
+  function renderNewsSrcBar() {
+    if (!el.newsSrcBar) return;
+    const counts = Object.create(null);
+    state.news.forEach(it => {
+      const g = newsSourceGroup(it);
+      counts[g] = (counts[g] || 0) + 1;
+    });
+    const active = NEWS_SRC_ORDER.filter(g => counts[g] > 0);
+    if (state.newsSrc !== 'all' && !counts[state.newsSrc]) state.newsSrc = 'all';
+    if (active.length < 2) { el.newsSrcBar.innerHTML = ''; return; }
+    el.newsSrcBar.innerHTML = ['all'].concat(active).map(g =>
+      `<button class="chip${state.newsSrc === g ? ' active' : ''}" data-newssrc="${g}">${escapeHTML(NEWS_SRC_LABELS[g] || g)}<b class="num">${g === 'all' ? state.news.length : counts[g]}</b></button>`
+    ).join('');
+  }
+
+  function renderNewsCfgPanel() {
+    if (!el.newsCfgPanel) return;
+    if (!window.NewsSource) return;
+    const prefs = getNewsPrefs();
+    const ruleCnt = prefs.tags.length + prefs.customTags.length +
+      ((prefs.sources.length > 0 && prefs.sources.length < NEWS_SRC_ORDER.length) ? 1 : 0) +
+      prefs.mutes.length + (prefs.onlyImportant ? 1 : 0);
+    if (el.newsAllBtn) el.newsAllBtn.classList.toggle('active', prefs.mode === 'all');
+    if (el.newsMyBtn) {
+      el.newsMyBtn.classList.toggle('active', prefs.mode === 'my');
+      el.newsMyBtn.innerHTML = ruleCnt > 0 ? `我的流<b class="num">${ruleCnt}</b>` : '我的流';
+    }
+    if (el.newsCfgBtn) {
+      el.newsCfgBtn.classList.toggle('active', state.newsCfgOpen);
+      el.newsCfgBtn.setAttribute('aria-expanded', String(state.newsCfgOpen));
+    }
+    if (!state.newsCfgOpen) {
+      el.newsCfgPanel.hidden = true;
+      return;
+    }
+    const NS = window.NewsSource;
+    const presetsHtml = (NS.PREFS_PRESETS || []).map(p =>
+      `<button type="button" class="chip" data-evncpreset="${escapeHTML(p.id)}">${escapeHTML(p.label)}</button>`
+    ).join('');
+    const builtinTags = (NS.TAG_DEFS || []).filter(t => !(t.cryptoOnly && !CRYPTO_ON)).map(t =>
+      `<button type="button" class="chip${prefs.tags.includes(t.id) ? ' active' : ''}" data-evnctag="${escapeHTML(t.id)}">${escapeHTML(t.label)}</button>`
+    ).join('');
+    const customTagsHtml = prefs.customTags.map(kw =>
+      `<span class="chip active nc-rem"><span>${escapeHTML(kw)}</span><button type="button" class="nc-del" data-evncdeltag="${escapeHTML(kw)}" aria-label="删除自定义标签 ${escapeHTML(kw)}">×</button></span>`
+    ).join('');
+    const srcHtml = (NS.SRC_GROUPS || NEWS_SRC_ORDER).map(g =>
+      `<button type="button" class="chip${prefs.sources.includes(g) ? ' active' : ''}" data-evncsrc="${escapeHTML(g)}">${escapeHTML((NS.SRC_LABELS && NS.SRC_LABELS[g]) || NEWS_SRC_LABELS[g] || g)}</button>`
+    ).join('');
+    const muteHtml = prefs.mutes.map(kw =>
+      `<span class="chip nc-rem"><span>${escapeHTML(kw)}</span><button type="button" class="nc-del" data-evncdelmute="${escapeHTML(kw)}" aria-label="移除屏蔽词 ${escapeHTML(kw)}">×</button></span>`
+    ).join('');
+    el.newsCfgPanel.innerHTML = `
+      <div class="nc-sec nc-top">
+        <span class="nc-label">一键模板</span>
+        <div class="nc-chips">${presetsHtml}</div>
+        <div class="nc-top-acts">
+          <button type="button" class="hw-more" data-evncreset>重置</button>
+          <button type="button" class="hw-more" data-evncclose>收起</button>
+        </div>
+      </div>
+      <div class="nc-sec">
+        <span class="nc-label">关注标签（多选）</span>
+        <div class="nc-chips">${builtinTags}${customTagsHtml}</div>
+        <form class="nc-form" data-evncaddtag-form>
+          <input class="nc-inp" type="text" maxlength="20" placeholder="添加自定义标签，如 英伟达 / 降息 / 黄金" aria-label="自定义新闻标签">
+          <button type="submit" class="chip">+ 添加</button>
+        </form>
+      </div>
+      <div class="nc-sec">
+        <span class="nc-label">订阅新闻源（不选=全源）</span>
+        <div class="nc-chips">${srcHtml}</div>
+      </div>
+      <div class="nc-sec">
+        <span class="nc-label">降噪过滤</span>
+        <div class="nc-chips">
+          <button type="button" class="chip${prefs.onlyImportant ? ' active' : ''}" data-evncimp>仅看重要快讯</button>
+          ${muteHtml}
+        </div>
+        <form class="nc-form" data-evncaddmute-form>
+          <input class="nc-inp" type="text" maxlength="20" placeholder="屏蔽噪音词，如 票房 / 天气 / 寒潮" aria-label="屏蔽词">
+          <button type="submit" class="chip">屏蔽</button>
+        </form>
+      </div>`;
+    el.newsCfgPanel.hidden = false;
+  }
+
+  function renderNewsTagBar() {
+    if (!el.newsTagBar) return;
+    if (!window.NewsSource) return;
+    const prefs = getNewsPrefs();
+    const watchlist = getWatchlistSafe();
+    const counts = Object.create(null);
+    const labels = Object.create(null);
+    state.news.forEach(it => {
+      window.NewsSource.tagsOf(it, { watchlist, customTags: prefs.customTags, cryptoOn: CRYPTO_ON }).forEach(t => {
+        counts[t.id] = (counts[t.id] || 0) + 1;
+        if (!labels[t.id]) labels[t.id] = t.watch ? '自选相关' : t.label;
+      });
+    });
+    if (state.newsTag !== 'all' && !counts[state.newsTag]) state.newsTag = 'all';
+    const ordered = [];
+    const used = new Set();
+    const push = (id) => { if (!used.has(id) && counts[id]) { used.add(id); ordered.push(id); } };
+    if (counts.watch) push('watch');
+    prefs.customTags.forEach(kw => push('custom:' + kw));
+    prefs.tags.forEach(id => push(id));
+    Object.keys(counts).sort((a, b) => counts[b] - counts[a]).forEach(push);
+    if (!ordered.length) { el.newsTagBar.innerHTML = ''; return; }
+    const subSet = new Set(prefs.tags.concat(prefs.customTags.map(k => 'custom:' + k)));
+    el.newsTagBar.innerHTML = `<button class="chip${state.newsTag === 'all' ? ' active' : ''}" data-newstag="all">全部标签</button>` +
+      ordered.map(id => {
+        const sub = subSet.has(id) ? ' is-sub' : '';
+        return `<button class="chip${state.newsTag === id ? ' active' : ''}${sub}" data-newstag="${escapeHTML(id)}">${escapeHTML(labels[id] || id)}<b class="num">${counts[id]}</b></button>`;
+      }).join('');
   }
 
   function newsFiltered() {
-    if (!window.NewsSource) return [];   // 懒加载包未到：当作没有新闻（不抛）
+    if (!window.NewsSource) return [];
     const kw = (el.searchInput.value || '').trim();
     const isNewsView = state.tab === 'events' && state.eventsSub === 'news';
-    return state.news.filter(it => {
-      if (!CRYPTO_ON && window.NewsSource.matchMarket(it, 'crypto')) return false;   // 合规开关：加密快讯不放行
-      if (!window.NewsSource.matchMarket(it, state.newsMkt)) return false;
-      if (state.newsCat !== 'all' && window.NewsSource.classify(it) !== state.newsCat) return false;
-      if (isNewsView && kw) return (it.title + ' ' + (it.summary || '')).toLowerCase().includes(kw.toLowerCase());
-      return true;
+    const prefs = getNewsPrefs();
+    return window.NewsSource.filterList(state.news, prefs, {
+      watchlist: getWatchlistSafe(),
+      cryptoOn: CRYPTO_ON,
+      activeTag: state.newsTag,
+      market: state.newsMkt,
+      source: state.newsSrc,
+      cat: state.newsCat,
+      keyword: isNewsView ? kw : '',
     });
   }
 
@@ -4027,41 +4205,74 @@
       : (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
 
-  const newsItemHTML = (it, isNew) => {
+  const newsItemHTML = (it, isNew, itemTags) => {
     // 只放行 http(s)，防 javascript: 之类 scheme（escapeHTML 挡不住协议层）
     const safeUrl = /^https?:\/\//i.test(it.url || '') ? it.url : '';
-    const tag = safeUrl ? 'a' : 'div';
-    const href = safeUrl ? ` href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener"` : '';
-    return `<${tag} class="news-item${isNew ? ' news-new' : ''}" data-id="${escapeHTML(it.id)}"${href}>
+    const titleHtml = safeUrl
+      ? `<a class="news-title" href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener">${escapeHTML(it.title)}</a>`
+      : `<div class="news-title">${escapeHTML(it.title)}</div>`;
+    const impCls = it.important ? ' is-imp' : '';
+    const tags = Array.isArray(itemTags) ? itemTags.slice(0, 3) : [];
+    const tagsHtml = tags.length
+      ? `<div class="news-tags">${tags.map(tg => {
+        const cls = tg.watch ? ' is-watch' : (tg.custom ? ' is-custom' : '');
+        return `<button type="button" class="news-tag${cls}" data-newspicktag="${escapeHTML(tg.id)}">#${escapeHTML(tg.label)}</button>`;
+      }).join('')}</div>`
+      : '';
+    return `<div class="news-item${isNew ? ' news-new' : ''}${impCls}" data-id="${escapeHTML(it.id)}">
         <div class="news-meta">
           <span class="num">${escapeHTML(fmtNewsTime(it.time))}</span>
-          <span class="news-src">${escapeHTML(it.source)}</span>
+          ${it.important ? '<span class="news-imp">重要</span>' : ''}
+          <span class="news-src">${escapeHTML(it.source || it.feedLabel || '财经快讯')}</span>
         </div>
-        <div class="news-title">${escapeHTML(it.title)}</div>
+        ${titleHtml}
         ${it.summary ? `<div class="news-summary">${escapeHTML(it.summary)}</div>` : ''}
-      </${tag}>`;
+        ${tagsHtml}
+      </div>`;
   };
 
   function renderNews(knownIds) {
+    if (!window.NewsSource) return;
+    renderNewsCfgPanel();
+    renderNewsTagBar();
+    renderNewsSrcBar();
     renderNewsCatBar();
-    const list = newsFiltered();
+    const prefs = getNewsPrefs();
+    const watchlist = getWatchlistSafe();
+    const hasRules = window.NewsSource.hasActiveMyRules(prefs);
+    const fm = window.NewsSource.FEED_META || {};
     const viaTxt = state.newsVia === 'cache' ? '缓存 · ' + fmtTime(state.newsCachedAt)
-      : state.newsVia === 'eastmoney' ? '备用源 · 东方财富'
-        : state.newsVia === 'sina' ? '新浪滚动' : '暂无数据源';
+      : state.newsVia === 'multi'
+        ? '多源快讯（' + [...new Set(state.newsFeeds.map(f => (fm[f] && fm[f].label) || f))].join('·') + '）'
+        : state.newsVia === 'eastmoney' ? '备用源 · 东方财富'
+          : (state.newsVia && fm[state.newsVia]) ? fm[state.newsVia].full
+            : state.newsVia === 'sina' ? '新浪滚动' : '暂无数据源';
+    if (prefs.mode === 'my' && !hasRules) {
+      el.newsSub.textContent = `${viaTxt} · 尚未配置「我的流」规则 · 页面每 30s 拉取`;
+      const pBtns = (window.NewsSource.PREFS_PRESETS || []).map(p =>
+        `<button type="button" class="chip" data-evncpreset="${escapeHTML(p.id)}">${escapeHTML(p.label)}</button>`
+      ).join('');
+      el.newsList.innerHTML = `<div class="hw-news-onboard">
+        <div class="hw-no-title">打造你的专属新闻流</div>
+        <div class="hw-no-sub">选择一个模板，或点上方「定制我的新闻流」自由选择关注标签、自选股、新闻源与屏蔽词。</div>
+        <div class="nc-chips">${pBtns}<button type="button" class="chip active" id="newsOnboardCfg">打开定制</button></div>
+      </div>`;
+      state.newsFilterKey = null;
+      return;
+    }
+    const list = newsFiltered();
     const shown = Math.min(list.length, 120);
-    el.newsSub.textContent = `${viaTxt} · 显示 ${shown} / 共 ${list.length} 条 · 页面每 60s 拉取`;
+    const modeNote = prefs.mode === 'my' ? ` · 我的流命中 ${list.length}/${state.news.length}` : '';
+    el.newsSub.textContent = `${viaTxt}${modeNote} · 显示 ${shown} / 共 ${list.length} 条 · 页面每 30s 拉取`;
     if (!list.length) {
-      el.newsList.innerHTML = '<div class="empty">暂无相关新闻</div>';
+      el.newsList.innerHTML = '<div class="empty">当前标签或筛选条件下暂无相关新闻</div>';
       state.newsFilterKey = null;
       return;
     }
 
-    // 过滤键没变且是"纯顶部插入"（旧条目无删除、相对顺序不变）→ 只插新条目、
-    // 原地刷新时间文案；过滤/搜索变化才整体重建
-    // 搜索词只在事件页快讯面板参与过滤（与 newsFiltered 的 isNewsView 同口径），
-    // 旧代码判断的 state.view === 'news' 是永假死条件，搜索词永远进不了过滤键
+    const tagsFor = (it) => window.NewsSource.tagsOf(it, { watchlist, customTags: prefs.customTags, cryptoOn: CRYPTO_ON });
     const isNewsSearch = state.tab === 'events' && state.eventsSub === 'news';
-    const filterKey = state.newsMkt + '|' + state.newsCat + '|' +
+    const filterKey = JSON.stringify(prefs) + '|' + state.newsTag + '|' + state.newsSrc + '|' + state.newsMkt + '|' + state.newsCat + '|' +
       (isNewsSearch ? (el.searchInput.value || '').trim().toLowerCase() : '');
     const domSeq = Array.from(el.newsList.querySelectorAll('.news-item')).map(n => n.dataset.id);
     const newList = list.slice(0, shown);
@@ -4076,7 +4287,7 @@
     if (purePrepend) {
       if (fresh.length) {
         const frag = document.createElement('template');
-        frag.innerHTML = fresh.map(it => newsItemHTML(it, anim && !knownIds.has(it.id))).join('');
+        frag.innerHTML = fresh.map(it => newsItemHTML(it, anim && !knownIds.has(it.id), tagsFor(it))).join('');
         el.newsList.prepend(frag.content);
       }
       // 超出 120 条的旧节点从尾部裁掉；时间文案原地刷新（"X 分钟前"随时间走）
@@ -4094,7 +4305,7 @@
       return;
     }
 
-    el.newsList.innerHTML = list.slice(0, 120).map(it => newsItemHTML(it, anim && knownIds && !knownIds.has(it.id))).join('');
+    el.newsList.innerHTML = list.slice(0, 120).map(it => newsItemHTML(it, anim && knownIds && !knownIds.has(it.id), tagsFor(it))).join('');
     state.newsFilterKey = filterKey;
   }
 
@@ -4181,6 +4392,7 @@
       qs.forEach(function (q) { if (q && q.secid) Cache.set('gq:' + q.secid, q); });
       state.globeQuotes = new Map(qs.map(q => [q.secid, q]));
       renderGlobe();
+      if (window.HomeWidgets) window.HomeWidgets.patch();
     } else if (!state.globeQuotes || !state.globeQuotes.size) {
       // 首拉失败/空结果：不能把 6 个骨架格永远钉在地球条上（骨架是静态 HTML，没人来收）。
       // 置成空 Map（真值）让 60s 调度器照常重试，同时铺一条诚实空态。
@@ -4231,6 +4443,7 @@
     renderGlobeLegend();
     applyDetailEvents();   // 新事件可能补上 K 线标记
     syncGeoViews();
+    if (window.HomeWidgets) window.HomeWidgets.patch();
   }
 
   // 状态行：新鲜度看"最新事件的年龄"而不是文件生成时间——
@@ -4333,6 +4546,7 @@
     state.pmHistory = (hist && hist.grid) ? hist.grid : null;
     state.pmLoadedAt = Date.now();
     renderPmList();
+    if (window.HomeWidgets) window.HomeWidgets.patch();
   }
 
   function renderPmList() {
@@ -4631,7 +4845,7 @@
       state.newsCat = 'all';   // 进快讯面板重置板块过滤（旧新闻 tab 行为）
       el.newsList.innerHTML = '<div class="sk sk-row"></div>'.repeat(6);
       loadNews();
-    } else if (Date.now() - (state.newsLoadedAt || 0) > 55000) {
+    } else if (Date.now() - (state.newsLoadedAt || 0) > 25000) {
       loadNews();
     } else {
       renderNews();
@@ -5769,7 +5983,14 @@
      顶栏按钮原本是 index.html 里的静态标签：改顺序/隐藏只能改源码。
      现在改成**运行时渲染**——按用户配置重排、隐藏，多余的按钮直接不建。 */
   function tabCfg() {
-    return window.Store.get('tabCfg', null) || { order: [], hidden: [] };
+    const saved = window.Store.get('tabCfg', null);
+    if (saved) return saved;
+    return {
+      order: [],
+      hidden: window.TabScope && Array.isArray(window.TabScope.DEFAULT_HIDDEN)
+        ? window.TabScope.DEFAULT_HIDDEN.slice()
+        : ['ussig'],
+    };
   }
 
   function saveTabCfg(cfg) {
@@ -6023,6 +6244,18 @@
     const bar = el.zoneBar;
     const view = $('view-market');
     if (!bar || !view) return;
+    // 首页由 HomeWidgets 12 栅格工作台接管，避免分区栏隐藏已挂载的小组件节点
+    if (state.tab === 'all' && window.HomeWidgets) {
+      bar.hidden = true;
+      bar.innerHTML = '';
+      bar.dataset.zones = '';
+      view.querySelectorAll('[data-zone]').forEach(n => {
+        n.classList.remove('zone-off');
+        n.classList.remove('zone-in');
+      });
+      view.classList.remove('zone-active');
+      return;
+    }
     const avail = zoneAvailability();
     const keys = window.Zones.keysOf(avail);
     if (!window.Zones.shouldShowBar(keys)) {
@@ -6130,6 +6363,7 @@
     // Wave 1：旧版美股信号站（Meridian）的迁移深链是裸 #ussig（redirect 页写的），
     // 终端 hash 语法只有 #tab= ——不认就落默认市场页，老用户"看起来跳了但没到位"
     if (h === '#ussig' || h === '#us-signals') {
+      state.allowHiddenUssig = true;
       setTab('ussig', { push: false });
       return;
     }
@@ -6167,6 +6401,7 @@
         if (state.view === 'actor') leaveActor();
         leaveDetail();
         // 别名原样传给 setTab（它负责 eventsSub=news 等副作用）；其余走解析结果
+        if (tabKey === 'ussig') state.allowHiddenUssig = true;
         setTab(TAB_ALIAS[mTab[1]] ? mTab[1] : tabKey, { push: false });
         return;
       }
@@ -6199,35 +6434,45 @@
     document.title = 'OpenFinLens · 全球金融看板';
   }
 
-  /* ---- 基金页子视图（对比 / 画像）----
-     hash 带 m=profile 或 p=基金代码 时进画像并直接打开；画像模式只读 hash 不写
-     （对比模式的 hash 仍由 CompareView 维护，两套参数不互踩）。 */
-  let cmpMode = 'compare';
+  /* ---- 基金页子视图（画像与持仓 / 多标的对比 / 风格测评）----
+     默认落点是「基金画像与持仓」（直接展示热门 ETF/公募与前十大重仓股）；
+     对比分享链接（m=compare 或 s=）切到「多标的对比」，m=quiz 切到「风格测评」。 */
+  let cmpMode = 'profile';
   function setCmpMode(mode) {
-    cmpMode = mode === 'profile' ? 'profile' : mode === 'quiz' ? 'quiz' : 'compare';
+    cmpMode = mode === 'compare' ? 'compare' : mode === 'quiz' ? 'quiz' : 'profile';
     document.querySelectorAll('[data-cmpmode]').forEach(b => {
       const on = b.getAttribute('data-cmpmode') === cmpMode;
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', String(on));
     });
+    if (el.cmpBar) el.cmpBar.hidden = cmpMode !== 'compare';
     if (el.cmpComparePane) el.cmpComparePane.hidden = cmpMode !== 'compare';
     if (el.fundProfilePane) el.fundProfilePane.hidden = cmpMode !== 'profile';
     if (el.fundQuizPane) el.fundQuizPane.hidden = cmpMode !== 'quiz';
+    if (el.cmpSub) {
+      el.cmpSub.textContent = cmpMode === 'compare'
+        ? '多标的归一化对比 · 区间指标 / 年度收益 / 相关性'
+        : cmpMode === 'quiz'
+          ? '6 道题了解自身波动承受度与资产配置偏好 · 不构成投资建议'
+          : '热门 ETF 与公募基金重仓持仓透视 · 净值档案与多标的对比';
+    }
     syncRovingTab(el.cmpModeBar);
-    // 从画像切回对比：进 tab 时对比的 onEnter 被跳过了，这里补上（内部自带加载去重）
     if (cmpMode === 'compare' && window.CompareView) window.CompareView.onEnter();
+    if (cmpMode === 'profile' && window.FundProfile && window.FundProfile.onEnter) window.FundProfile.onEnter();
   }
   function applyCmpModeFromHash(h) {
     const mMode = h.match(/[?&]m=([a-z]+)/);
     const mP = h.match(/[?&]p=([^&]+)/);
-    if ((mMode && mMode[1] === 'profile') || mP) {
+    const hasCompareList = /[?&](?:s|f)=[^&]+/.test(h);
+    if ((mMode && mMode[1] === 'compare') || (hasCompareList && !mP && (!mMode || mMode[1] === 'compare'))) {
+      setCmpMode('compare');
+    } else if (mMode && mMode[1] === 'quiz') {
+      setCmpMode('quiz');
+    } else {
       setCmpMode('profile');
-      // 深链参数只允许 5~6 位纯数字基金代码：这里就用捕获组收口，
-      // open() 内部还有同一形态的二次校验（fundprofile 同口径）
-      // h 已经解码过，这里不再解第二次（畸形 % 序列会抛未捕获的 URIError）
       const codeM = mP ? mP[1].trim().match(/^(\d{5,6})$/) : null;
       if (codeM && window.FundProfile) window.FundProfile.open(codeM[1]);
-    } else setCmpMode('compare');
+    }
   }
 
   /* ==================== 一级 tab（ARIA tabs）====================
@@ -6299,10 +6544,15 @@
     }
     if (tab === 'crypto' && !CRYPTO_ON) tab = 'all';   // 合规开关：加密深链/快捷键归位「全部」
     if (tab === 'option' && !OPTIONS_ON) tab = 'all';   // 合规开关：期权深链/快捷键归位「全部」（照抄加密）
-    // 被用户在设置里隐藏的板块 / 失效深链 → 归位「全部」（渲染函数不再重入 setTab）
+    // 被用户在设置里隐藏的板块 / 失效深链 → 归位「全部」（渲染函数不再重入 setTab）；
+    // 直链 #tab=ussig 放行一次性 allowHiddenUssig 标记，方便作者本人书签直达。
+    const allowHiddenUssig = (tab === 'ussig' && state.allowHiddenUssig);
+    state.allowHiddenUssig = false;
     if (window.TabScope && window.Navmap && window.Navmap.ALL_TABS.indexOf(tab) >= 0) {
       const keys = window.TabScope.visibleTabs(tabCfg(), CRYPTO_ON, OPTIONS_ON);
-      if (keys.indexOf(tab) < 0) tab = 'all';
+      if (!allowHiddenUssig) {
+        if (keys.indexOf(tab) < 0) tab = 'all';
+      }
     }
     const animate = !opts || opts.animate !== false;   // 返回详情/改设置时不重播入场动画
     const prevView = state.view;                       // 用于区分「换面板」与「同面板换二级」
@@ -6362,7 +6612,8 @@
     // 标的计数跟随 tab：renderStatus 平时只在轮询 tick 里跑，不补这次的话
     // 切板块后"47 个标的"要等下一个刷新周期才变
     renderStatus();
-    // 「全球市场」总览（hero + 全球指数条）只在「全部」出现；各板块用自己的标题（用户反馈：别到处粘）
+    // 「全球市场」总览：切离首页时先归还 HomeWidgets 接管的节点（#globalOverview/#watchSection/#heatSection）
+    if (tab !== 'all' && window.HomeWidgets) window.HomeWidgets.leaveHome();
     const MKT_TITLE = { all: '全球市场', cn: 'A股市场', hk: '港股市场', us: '美股市场', crypto: '加密市场', fxmacro: '宏观策略', portfolio: '持仓跟踪' };
     if (el.marketTitle) el.marketTitle.textContent = MKT_TITLE[tab] || '全球市场';
     if (el.globalOverview) el.globalOverview.hidden = tab !== 'all';
@@ -6417,6 +6668,7 @@
       renderHero();
       renderHomeWatch();
       ensureSparks();
+      if (window.HomeWidgets) window.HomeWidgets.enterHome();
     }
     // 分区重算：必须等各 section 的 hidden 全部定下来（renderHomeWatch 才会解开自选块），
     // 否则可用分区会算错——比如把「概览」误判成这个市场没有内容
@@ -6428,15 +6680,18 @@
     // hash 深链：除非本次切换本身由"后退/前进"触发（push=false），否则写入历史。
     // 基金对比把自己的选择（标的/区间/口径）写进 hash，复制地址就是把这个对比分享出去。
     if (!opts || opts.push !== false) {
-      navigate(view === 'compare' && window.CompareView ? window.CompareView.hashFor() : '#tab=' + tab);
+      navigate(view === 'compare' && cmpMode === 'compare' && window.CompareView ? window.CompareView.hashFor() : '#tab=' + tab);
     }
 
     if (view === 'market') renderCardWall(animate);
     if (view === 'watch') renderWatchlist();
     if (view === 'portfolio' && window.PortfolioView) window.PortfolioView.onEnter();
     if (view === 'events') setEventsSub(state.eventsSub);
-    // 画像模式下对比面板不可见，别为它白拉 6 条十几年长历史
-    if (view === 'compare' && cmpMode !== 'profile' && window.CompareView) window.CompareView.onEnter();
+    // 默认落「画像与持仓」自动展示 510300 重仓；对比模式下才拉多标的十年长历史
+    if (view === 'compare') {
+      if (cmpMode === 'profile' && window.FundProfile && window.FundProfile.onEnter) window.FundProfile.onEnter();
+      else if (cmpMode === 'compare' && window.CompareView) window.CompareView.onEnter();
+    }
     if (tab === 'cn') {
       if (state.breadth) renderMood();
       loadMood();
@@ -6672,13 +6927,13 @@
     const prcC = (s) => cell(fmtPrice(s && s.price));
     // 单边缺失（call/put 为 null）：fmt 系列对 null 一律出 '--'，该侧三格自然全 '--'
     const head = '<div class="opt-tr opt-th" role="row">'
-      + '<span class="opt-cell" role="columnheader">认购量</span>'
+      + '<span class="opt-cell" role="columnheader"><span data-gloss="option-call" tabindex="0">认购量</span></span>'
       + '<span class="opt-cell" role="columnheader">认购涨跌%</span>'
-      + '<span class="opt-cell" role="columnheader">认购最新价</span>'
-      + '<span class="opt-strike" role="columnheader">行权价</span>'
-      + '<span class="opt-cell" role="columnheader">认沽最新价</span>'
+      + '<span class="opt-cell" role="columnheader"><span data-gloss="option-call" tabindex="0">认购最新价</span></span>'
+      + '<span class="opt-strike" role="columnheader"><span data-gloss="strike-price" tabindex="0">行权价</span></span>'
+      + '<span class="opt-cell" role="columnheader"><span data-gloss="option-put" tabindex="0">认沽最新价</span></span>'
       + '<span class="opt-cell" role="columnheader">认沽涨跌%</span>'
-      + '<span class="opt-cell" role="columnheader">认沽量</span>'
+      + '<span class="opt-cell" role="columnheader"><span data-gloss="option-put" tabindex="0">认沽量</span></span>'
       + '</div>';
     box.classList.remove('is-empty');
     box.innerHTML = head + rows.map(r =>
@@ -6790,8 +7045,26 @@
       el.swDegraded.classList.toggle('on', !!s.showDegraded);
       el.swDegraded.setAttribute('aria-checked', String(!!s.showDegraded));
     }
-    // 科普入口（白话金融）：设置里可关——关掉后浮层、顶栏链接、详情页链接一起消失
-    if (window.AcademyGate) window.AcademyGate.apply(s.academy !== false);
+    // 白话金融（科普与 Wiki 解释）：设置里可关；懒加载包到达前同步兜底，避免刷新回弹
+    const acadOn = s.academy !== false;
+    if (window.AcademyGate) {
+      window.AcademyGate.apply(acadOn);
+    } else {
+      document.body.dataset.academy = acadOn ? 'on' : 'off';
+      if (document.documentElement && document.documentElement.dataset) {
+        document.documentElement.dataset.academy = acadOn ? 'on' : 'off';
+      }
+      if (el.academyLink) el.academyLink.hidden = !acadOn;
+      if (el.detailGloss) el.detailGloss.hidden = !acadOn;
+      const eg = $('etfGloss');
+      if (eg) eg.hidden = !acadOn;
+      if (el.swAcademy) {
+        el.swAcademy.classList.toggle('on', acadOn);
+        el.swAcademy.setAttribute('aria-checked', String(acadOn));
+      }
+      if (window.GlossTip) window.GlossTip.apply(acadOn);
+      if (!acadOn && window.WikiDrawer && typeof window.WikiDrawer.close === 'function') window.WikiDrawer.close();
+    }
     applyTheme(s.theme);
     syncLiveStat(s);
     // 红涨绿跌切换会改 --up-rgb/--down-rgb，价格闪烁的颜色缓存要失效
@@ -7002,6 +7275,7 @@
     });
     // 对比页图表由 CompareView 懒加载模块自持：换肤时也要重读主题（旧版漏了，日光下仍画深色底）
     if (window.CompareView && typeof window.CompareView.retheme === 'function') window.CompareView.retheme();
+    if (window.HomeWidgets && typeof window.HomeWidgets.retheme === 'function') window.HomeWidgets.retheme();
   }
 
   /* 滚动显现（阶跃/Kimi/Apple 官网式）：区块进入视口才淡入上浮，hidden 面板在
@@ -7125,9 +7399,11 @@
     // 新闻 / 研报 / 产业链行情只在用户处于对应视图时轮询（进入 tab 时 setTab 会立即补一次），
     // 否则 163 只成分股每 10s、新闻每 60s 白跑请求，浪费配额还提高被上游限流的风险
     schedule('news', async () => {
-      if (!(state.view === 'events' && state.eventsSub === 'news')) return;
+      const onNews = state.view === 'events' && state.eventsSub === 'news';
+      const onHomeNews = state.view === 'all' && window.HomeWidgets && window.HomeWidgets.isWidgetOn('news');
+      if (!onNews && !onHomeNews) return;
       await loadNews();
-    }, 60000);
+    }, 30000);
     schedule('chain', async () => {
       if (state.view !== 'chain') return;
       await loadChainQuotes();
@@ -7566,10 +7842,106 @@
         }
         return;
       }
+      const newsModeBtn = e.target.closest('[data-newsmode]');
+      if (newsModeBtn) {
+        const p = getNewsPrefs();
+        p.mode = newsModeBtn.dataset.newsmode === 'my' ? 'my' : 'all';
+        if (p.mode === 'all') state.newsTag = 'all';
+        saveNewsPrefs(p);
+        return;
+      }
+      if (e.target.closest('#newsCfgBtn') || e.target.closest('#newsOnboardCfg')) {
+        state.newsCfgOpen = !state.newsCfgOpen;
+        renderNewsCfgPanel();
+        return;
+      }
+      const newsTagBtn = e.target.closest('[data-newstag]');
+      if (newsTagBtn) {
+        state.newsTag = newsTagBtn.dataset.newstag;
+        renderNewsTagBar();
+        renderNews();
+        return;
+      }
+      const newsPickBtn = e.target.closest('[data-newspicktag]');
+      if (newsPickBtn) {
+        const tid = newsPickBtn.dataset.newspicktag;
+        state.newsTag = (state.newsTag === tid) ? 'all' : tid;
+        renderNewsTagBar();
+        renderNews();
+        return;
+      }
+      const evNcPreset = e.target.closest('[data-evncpreset]');
+      if (evNcPreset && window.NewsSource) {
+        const found = (window.NewsSource.PREFS_PRESETS || []).find(x => x.id === evNcPreset.dataset.evncpreset);
+        if (found) saveNewsPrefs(found.prefs);
+        return;
+      }
+      if (e.target.closest('[data-evncreset]')) {
+        saveNewsPrefs({ mode: 'all', tags: [], customTags: [], sources: [], mutes: [], onlyImportant: false });
+        state.newsTag = 'all';
+        return;
+      }
+      if (e.target.closest('[data-evncclose]')) {
+        state.newsCfgOpen = false;
+        renderNewsCfgPanel();
+        return;
+      }
+      const evNcTag = e.target.closest('[data-evnctag]');
+      if (evNcTag) {
+        const id = evNcTag.dataset.evnctag;
+        const p = getNewsPrefs();
+        const idx = p.tags.indexOf(id);
+        if (idx >= 0) p.tags.splice(idx, 1); else p.tags.push(id);
+        p.mode = 'my';
+        saveNewsPrefs(p);
+        return;
+      }
+      const evNcDelTag = e.target.closest('[data-evncdeltag]');
+      if (evNcDelTag) {
+        const kw = evNcDelTag.dataset.evncdeltag;
+        const p = getNewsPrefs();
+        p.customTags = p.customTags.filter(x => x !== kw);
+        if (state.newsTag === 'custom:' + kw) state.newsTag = 'all';
+        saveNewsPrefs(p);
+        return;
+      }
+      const evNcSrc = e.target.closest('[data-evncsrc]');
+      if (evNcSrc) {
+        const g = evNcSrc.dataset.evncsrc;
+        const p = getNewsPrefs();
+        const idx = p.sources.indexOf(g);
+        if (idx >= 0) p.sources.splice(idx, 1); else p.sources.push(g);
+        p.mode = 'my';
+        saveNewsPrefs(p);
+        return;
+      }
+      if (e.target.closest('[data-evncimp]')) {
+        const p = getNewsPrefs();
+        p.onlyImportant = !p.onlyImportant;
+        p.mode = 'my';
+        saveNewsPrefs(p);
+        return;
+      }
+      const evNcDelMute = e.target.closest('[data-evncdelmute]');
+      if (evNcDelMute) {
+        const kw = evNcDelMute.dataset.evncdelmute;
+        const p = getNewsPrefs();
+        p.mutes = p.mutes.filter(x => x !== kw);
+        saveNewsPrefs(p);
+        return;
+      }
       const newsBtn = e.target.closest('[data-newsmkt]');
       if (newsBtn) {
-        state.newsMkt = newsBtn.dataset.newsmkt;
-        document.querySelectorAll('[data-newsmkt]').forEach(b => b.classList.toggle('active', b === newsBtn));
+        const mkt = newsBtn.dataset.newsmkt;
+        state.newsMkt = (state.newsMkt === mkt) ? 'all' : mkt;
+        document.querySelectorAll('[data-newsmkt]').forEach(b => b.classList.toggle('active', b.dataset.newsmkt === state.newsMkt));
+        renderNews();
+        return;
+      }
+      const newsSrcBtn = e.target.closest('[data-newssrc]');
+      if (newsSrcBtn) {
+        state.newsSrc = newsSrcBtn.dataset.newssrc;
+        renderNewsSrcBar();
         renderNews();
         return;
       }
@@ -7965,6 +8337,7 @@
       // 副图：管理清单（勾选=上图表，≤3 个）+ 激活行的参数与上下重排。
       // cap 满时未勾行禁用并给 title——"为什么勾不上"要看得见；
       // ↑/↓ 首行无↑、末行无↓（disabled 表达），与相邻条目交换即重排。
+      const PANE_GLOSS = { vol: 'volume-price', rsi: 'rsi', macd: 'macd', vwap: 'vwap', atr: 'atr', stochrsi: 'stoch-rsi', cci: 'cci', dmi: 'dmi' };
       const pdefs = (window.Panes && window.Panes.PANE_DEFS) || [];
       paneBox.innerHTML = pdefs.map(d => {
         const entry = paneList.find(p => p.key === d.key) || null;
@@ -7974,6 +8347,8 @@
           return `<input type="number" min="${p.min}" max="${p.max}" value="${v}" title="${p.label}" aria-label="${d.label} ${p.label}" data-paneparam="${d.key}:${p.key}">`;
         }).join('') : '';
         const blocked = !entry && capFull;
+        const pg = PANE_GLOSS[d.key];
+        const qBtn = pg ? `<button type="button" class="gloss-q" data-gloss="${pg}" aria-label="${d.label} 白话解释" title="查看 ${d.label} 解释">?</button>` : '';
         const btns = !entry ? '' :
           `<button type="button" data-paneup="${d.key}" aria-label="${d.label} 上移" title="上移"${idx > 0 ? '' : ' disabled'}>↑</button>` +
           `<button type="button" data-panedown="${d.key}" aria-label="${d.label} 下移" title="下移"${idx < paneList.length - 1 ? '' : ' disabled'}>↓</button>` +
@@ -7982,7 +8357,7 @@
           <label class="ma-pane-toggle"${blocked ? ' title="最多同时显示 ' + paneMax + ' 个副图"' : ''}>
             <input type="checkbox"${entry ? ' checked' : ''}${blocked ? ' disabled' : ''} data-pane="${d.key}">
             <span>${d.label}</span>
-          </label>${params}${btns}
+          </label>${qBtn}${params}${btns}
         </div>`;
       }).join('');
 
@@ -8535,10 +8910,16 @@
     if (el.settingsReset) {
       el.settingsReset.addEventListener('click', () => {
         window.Store.settings.set({ updown: 'red', refresh: 10, showDegraded: true, theme: DEFAULT_THEME, academy: true });
-        window.Store.set('tabCfg', { order: [], hidden: [] });
+        window.Store.set('tabCfg', { order: [], hidden: window.TabScope ? window.TabScope.DEFAULT_HIDDEN.slice() : ['ussig'] });
+        window.Store.set('homeLayoutV1', null);
         applySettings();
         applyTabCfg();
+        if (window.HomeWidgets && typeof window.HomeWidgets.refreshConfig === 'function') window.HomeWidgets.refreshConfig();
         onUpdownChanged();
+        if (state.view === 'detail' && state.detail) {
+          syncDetailGloss(state.detail);
+          mountDetailContext(state.detail);
+        }
         schedule('quotes', quotesTick, refreshMs);
         scheduleMood();
         renderStatus();
@@ -8552,11 +8933,20 @@
       if (state.view === 'market') renderCardWall(false);
       if (state.view === 'watch') renderWatchlist();
     });
-    // 科普入口开关：浮层、顶栏链接、详情页链接一起开关
+    // 白话金融开关：顶栏入口、虚线解释、问号、Wiki 抽屉与详情页链接一起开关
     if (el.swAcademy) {
       el.swAcademy.addEventListener('click', () => {
-        if (window.AcademyGate) window.AcademyGate.toggle();
-        else applySettings();
+        if (window.AcademyGate) {
+          window.AcademyGate.toggle();
+        } else {
+          const cur = window.Store.settings.get().academy !== false;
+          window.Store.settings.set({ academy: !cur });
+          applySettings();
+        }
+        if (state.view === 'detail' && state.detail) {
+          syncDetailGloss(state.detail);
+          mountDetailContext(state.detail);
+        }
       });
     }
 
@@ -8614,6 +9004,9 @@
     if (_lazyMounted || !_lazyDone) return;
     _lazyMounted = true;
 
+    // 懒加载包到齐后立刻再同步一次白话金融开关（确保 AcademyGate 与 GlossTip 状态一致）
+    if (window.AcademyGate) window.AcademyGate.apply(window.Store.settings.get().academy !== false);
+
     // 分享卡片（pmshare.js，懒加载）
     if (window.PMShare) {
       window.PMShare.mount({
@@ -8643,10 +9036,17 @@
       });
     }
 
-    // 基金画像子面板：自持 DOM，进画像模式时由用户/深链触发查询
+    // 基金画像与持仓子面板：自持 DOM，默认进入时自动载入 510300
     if (window.FundProfile) {
       window.FundProfile.mount(el.fundProfilePane, {
-        openDetail, marketOfSecid: window.EastmoneySource.marketOfSecid, tencentOfSecid,
+        openDetail,
+        marketOfSecid: window.EastmoneySource.marketOfSecid,
+        tencentOfSecid,
+        openCompare: (code) => {
+          setCmpMode('compare');
+          if (el.cmpInput) el.cmpInput.value = code;
+          if (el.cmpAdd) el.cmpAdd.click();
+        },
       });
     }
 
@@ -8677,6 +9077,73 @@
         openDetail,
         targetFromSymbol,
       });
+    }
+
+    // 首页 12 栅格 DIY 小组件工作台（事件流指挥台 / 价格行为盘面 / 宏观全局 / 经典总览）
+    if (window.HomeWidgets && window.HomeLayout) {
+      window.HomeWidgets.mount(
+        { bar: el.homeBar, board: el.homeBoard, diy: el.homeDiyCfg },
+        {
+          getLayout: () => window.Store.get('homeLayoutV1', null),
+          saveLayout: (cfg) => window.Store.set('homeLayoutV1', cfg),
+          getQuote: (sym) => state.quotes.get(sym) || state.watchQuotes.get(sym) || null,
+          getGlobeQuote: (sym) => {
+            if (!state.globeQuotes) return null;
+            const sec = String(sym || '').replace(/^EM:/, '');
+            return state.globeQuotes.get(sec) || state.globeQuotes.get(sym) || null;
+          },
+          getEvents: () => state.events || [],
+          loadEvents: () => { if (window.EventsSource) loadEvents().catch(() => {}); },
+          getNews: () => state.news || [],
+          loadNews: () => { if (window.NewsSource) loadNews().catch(() => {}); },
+          getNewsPrefs: () => window.Store.get('newsPrefsV1', null),
+          saveNewsPrefs: (cfg) => {
+            window.Store.set('newsPrefsV1', cfg);
+            if (window.Bus) window.Bus.emit('newsPrefs', cfg);
+          },
+          cryptoOn: () => CRYPTO_ON,
+          getPm: () => state.pmEvents || [],
+          loadPm: () => { if (window.PmSource) loadPmMarkets().catch(() => {}); },
+          getMarketItems: (mkt) => (state.heatItems && state.heatItems[mkt]) || [],
+          loadMarketItems: (mkt) => {
+            const fn = mkt === 'hk' ? ensureHKRows : mkt === 'us' ? ensureUSRows : loadHeatCN;
+            return Promise.resolve(fn()).then(() => {
+              if (window.HomeWidgets) window.HomeWidgets.patch();
+            }).catch(() => {});
+          },
+          getWatchlist: () => (window.Store && window.Store.watchlist ? window.Store.watchlist.all() : []),
+          klineFor: (t, period) => {
+            if (!t) return Promise.resolve([]);
+            const enriched = t.tencent || t.secid ? t : (targetFromHashSymbol(t.symbol) || t);
+            if (enriched.market === 'crypto' && window.BinanceSource) {
+              const iv = period === 'week' ? '1w' : period === 'm5' ? '5m' : '1d';
+              return window.BinanceSource.getKline(enriched.binance || enriched.code || enriched.symbol, iv, 160);
+            }
+            return klineFor(enriched, period);
+          },
+          loadMapVendors,
+          openDetail,
+          setTab,
+          openEventsSub: (sub) => {
+            state.eventsSub = sub;
+            setTab('events');
+            const btn = document.querySelector(`[data-evsub="${sub}"]`);
+            if (btn) btn.click();
+          },
+          openSettingsDiy: () => {
+            if (el.settingsBtn) el.settingsBtn.click();
+            setTimeout(() => {
+              if (el.homeDiyCfg && el.homeDiyCfg.scrollIntoView) el.homeDiyCfg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 60);
+          },
+          drawHeat,
+          ensureSparks,
+        }
+      );
+      if (state.tab === 'all') {
+        syncZones();
+        window.HomeWidgets.enterHome();
+      }
     }
 
     // 持仓跟踪：本机记账 + 实时盈亏；行情走统一 getQuote（轮询全集 + 自选/持仓补抓）
@@ -9105,6 +9572,33 @@
   window.Bus.on('symbol:open', function (t) { openDetail(t); });
   window.Bus.on('chart:event', renderChartEventCard);
   window.Bus.on('chart:event-hover', renderChartEventTip);
+  window.Bus.on('newsPrefs', function () { renderNewsCfgPanel(); renderNews(); });
+  window.Bus.on('watchlist', function () { if (state.news.length) renderNews(); });
+  document.addEventListener('submit', function (e) {
+    const tagForm = e.target.closest('[data-evncaddtag-form]');
+    if (tagForm) {
+      e.preventDefault();
+      const inp = tagForm.querySelector('.nc-inp');
+      const kw = inp ? inp.value.trim().slice(0, 20) : '';
+      if (!kw) return;
+      const p = getNewsPrefs();
+      if (!p.customTags.some(x => x.toLowerCase() === kw.toLowerCase())) p.customTags.push(kw);
+      p.mode = 'my';
+      saveNewsPrefs(p);
+      return;
+    }
+    const muteForm = e.target.closest('[data-evncaddmute-form]');
+    if (muteForm) {
+      e.preventDefault();
+      const inp = muteForm.querySelector('.nc-inp');
+      const kw = inp ? inp.value.trim().slice(0, 20) : '';
+      if (!kw) return;
+      const p = getNewsPrefs();
+      if (!p.mutes.some(x => x.toLowerCase() === kw.toLowerCase())) p.mutes.push(kw);
+      p.mode = 'my';
+      saveNewsPrefs(p);
+    }
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

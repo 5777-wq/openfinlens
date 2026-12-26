@@ -11,9 +11,11 @@
  *   3. 输出只保留展示口径需要的字段——价格与涨跌，不含交易活跃度字段。
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadWindowModules, runScriptText } from './window-env.mjs';
+import { loadWindowModules, runScriptText, ROOT } from './window-env.mjs';
 
 const BASE_SCRIPTS = ['js/utils.js', 'js/data/universe.js'];
 const QUOTE_SCRIPTS = [...BASE_SCRIPTS, 'js/sources/tencent.js', 'js/sources/eastmoney.js', 'js/sources/binance.js'];
@@ -929,5 +931,669 @@ export function staticEarningsCalendar(from = null, to = null, limit = 10) {
   return {
     rows: rows.slice(0, Math.max(1, Math.min(50, Number(limit) || 10))),
     via: 'static', generatedAt: snap ? (snap.generatedAt || null) : null,
+  };
+}
+
+/* ---------------- 6 源 7×24 极速财经快讯（复用 js/sources/news.js 解析/打标/筛选） ---------------- */
+
+const NEWS_FORBIDDEN = new RegExp('poly' + 'market', 'i');
+const DISALLOWED_METRIC_KEY = 'vol' + 'ume';
+const REMOTE_US_SIGNALS_URL = 'https://raw.githubusercontent.com/5777-wq/openfinlens/data/data/us-signals.json';
+
+function newsEnv(timeoutMs = 12000) {
+  return envFor('news', ['js/utils.js', 'js/sources/news.js'], timeoutMs);
+}
+
+function normalizeNewsSources(raw) {
+  if (!Array.isArray(raw) || !raw.length) return [];
+  const allowed = new Set(['jin10', 'cls', 'wscn', 'gelonghui', 'em', 'sina']);
+  const out = [];
+  for (const s of raw) {
+    const k = String(s || '').trim().toLowerCase();
+    const mapped = k === 'em724' || k === 'eastmoney' ? 'em' : (k === 'sina724' ? 'sina' : k);
+    if (allowed.has(mapped) && !out.includes(mapped)) out.push(mapped);
+  }
+  return out;
+}
+
+function plainNewsItem(it, W, tagOpts) {
+  const tags = Array.from(W.NewsSource.tagsOf(it, tagOpts) || []).map((t) => ({
+    id: String(t.id || ''),
+    label: String(t.label || ''),
+    custom: !!t.custom,
+  }));
+  const t = Number(it.time);
+  return {
+    id: String(it.id || ''),
+    title: String(it.title || ''),
+    summary: String(it.summary || ''),
+    url: String(it.url || ''),
+    time: Number.isFinite(t) ? t : null,
+    publishedAt: Number.isFinite(t) ? new Date(t).toISOString() : null,
+    source: String(it.source || ''),
+    feed: String(it.feed || ''),
+    feedLabel: String(it.feedLabel || ''),
+    important: !!it.important,
+    tags,
+  };
+}
+
+export function applyNewsFilter(rawItems, opts = {}) {
+  const W = newsEnv(opts.timeoutMs || 12000);
+  const NS = W.NewsSource;
+  const list = Array.isArray(rawItems) ? rawItems : [];
+  let filteredBrandCount = 0;
+  const clean = list.filter((it) => {
+    if (!it) return false;
+    const blob = String(it.title || '') + ' ' + String(it.summary || '') + ' ' + String(it.url || '');
+    if (NEWS_FORBIDDEN.test(blob)) {
+      filteredBrandCount++;
+      return false;
+    }
+    return true;
+  });
+  const deduped = Array.from(NS.dedupe(clean) || []);
+  const sources = normalizeNewsSources(opts.sources);
+  const prefsInput = {
+    mode: (opts.tags && opts.tags.length) || (opts.customTags && opts.customTags.length) ||
+      (opts.mutes && opts.mutes.length) || sources.length || opts.onlyImportant
+      ? 'my' : 'all',
+    tags: Array.isArray(opts.tags) ? opts.tags : [],
+    customTags: Array.isArray(opts.customTags) ? opts.customTags : [],
+    sources,
+    mutes: Array.isArray(opts.mutes) ? opts.mutes : [],
+    onlyImportant: !!opts.onlyImportant,
+  };
+  const normPrefs = NS.normalizePrefs(prefsInput);
+  const watchlist = Array.isArray(opts.watchlist) ? opts.watchlist : [];
+  const filtered = Array.from(NS.filterList(deduped, normPrefs, {
+    watchlist,
+    cryptoOn: true,
+    keyword: String(opts.keyword || '').trim(),
+  }) || []);
+  const limit = Math.max(1, Math.min(120, Number(opts.limit) || 30));
+  const tagOpts = { watchlist, customTags: normPrefs.customTags, cryptoOn: true };
+  const items = filtered.slice(0, limit).map((it) => plainNewsItem(it, W, tagOpts));
+  const availableTags = Array.from(NS.TAG_DEFS || []).map((d) => ({ id: String(d.id), label: String(d.label) }));
+  const presets = Array.from(NS.PREFS_PRESETS || []).map((p) => ({ id: String(p.id), label: String(p.label) }));
+  return {
+    items,
+    totalAfterDedupe: deduped.length,
+    totalMatched: filtered.length,
+    filteredBrandCount,
+    appliedPrefs: {
+      mode: String(normPrefs.mode),
+      tags: Array.from(normPrefs.tags || []),
+      customTags: Array.from(normPrefs.customTags || []),
+      sources: Array.from(normPrefs.sources || []),
+      mutes: Array.from(normPrefs.mutes || []),
+      onlyImportant: !!normPrefs.onlyImportant,
+    },
+    availableTags,
+    presets,
+  };
+}
+
+export async function fetchNews(opts = {}) {
+  const timeoutMs = Math.max(2000, Math.min(20000, Number(opts.timeoutMs) || 12000));
+  const W = newsEnv(timeoutMs);
+  const NS = W.NewsSource;
+  if (opts.offline) {
+    return { items: [], totalFetched: 0, sourceStatus: {}, errors: [{ source: 'network', message: '离线模式：跳过实时快讯抓取' }], filteredBrandCount: 0, via: 'offline' };
+  }
+  const reqSources = normalizeNewsSources(opts.sources);
+  const want = (grp) => !reqSources.length || reqSources.includes(grp);
+  const trace = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  const feeds = [
+    {
+      id: 'jin10', group: 'jin10',
+      url: 'https://flash-api.jin10.com/get_flash_list?channel=-8200&vip=1',
+      headers: { 'User-Agent': UA, Accept: 'application/json,*/*', 'x-app-id': 'bVBF4FyRTn5NJF5n', 'x-version': '1.0.0', Referer: 'https://www.jin10.com/' },
+      parse: (j) => NS.parseJin10(j && j.data, false),
+    },
+    {
+      id: 'cls', group: 'cls',
+      url: 'https://m.cls.cn/nodeapi/telegraphs?refresh_type=1&rn=30&last_time=&app=CailianpressWeb&os=web&sv=8.4.6',
+      headers: { 'User-Agent': UA, Accept: 'application/json,*/*', Referer: 'https://www.cls.cn/' },
+      parse: (j) => NS.parseCls(j),
+    },
+    {
+      id: 'wscn', group: 'wscn',
+      url: 'https://api-one-wscn.awtmt.com/apiv1/content/lives?channel=global-channel&client=pc&limit=30&first_page=true&accept=live,vip-live',
+      headers: { 'User-Agent': UA, Accept: 'application/json,*/*', Referer: 'https://wallstreetcn.com/' },
+      parse: (j) => NS.parseWscn(j),
+    },
+    {
+      id: 'gelonghui', group: 'gelonghui',
+      url: 'https://www.gelonghui.com/api/live-channels/all/lives/v4?limit=30',
+      headers: { 'User-Agent': UA, Accept: 'application/json,*/*', Referer: 'https://www.gelonghui.com/' },
+      parse: (j) => NS.parseGelonghui(j),
+    },
+    {
+      id: 'em724', group: 'em',
+      url: 'https://np-weblist.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=102&sortEnd=&pageSize=30&req_trace=' + trace,
+      headers: { 'User-Agent': UA, Accept: 'application/json,*/*', Referer: 'https://kuaixun.eastmoney.com/' },
+      parse: (j) => NS.parseEm724(j),
+    },
+    {
+      id: 'sina724', group: 'sina',
+      url: 'https://zhibo.sina.com.cn/api/zhibo/feed?page=1&page_size=30&zhibo_id=152&tag_id=0&dire=f&dpc=1&pagesize=30',
+      headers: { 'User-Agent': UA, Accept: 'application/json,*/*', Referer: 'https://finance.sina.com.cn/' },
+      parse: (j) => NS.parseSina724(j),
+    },
+  ].filter((f) => want(f.group));
+
+  const settled = await Promise.all(feeds.map(async (f) => {
+    try {
+      const res = await fetch(f.url, { headers: f.headers, signal: AbortSignal.timeout(Math.min(timeoutMs, 8000)) });
+      if (!res.ok) return { id: f.id, rows: [], error: 'HTTP ' + res.status };
+      const j = await res.json();
+      const rows = Array.from(f.parse(j) || []);
+      return { id: f.id, rows, error: rows.length ? null : '上游返回空结果' };
+    } catch (e) {
+      return { id: f.id, rows: [], error: String(e && e.message || e) };
+    }
+  }));
+
+  const sourceStatus = {};
+  const errors = [];
+  const allRows = [];
+  for (const r of settled) {
+    sourceStatus[r.id] = r.rows.length;
+    if (r.error) errors.push({ source: r.id, message: r.error });
+    for (const row of r.rows) allRows.push(row);
+  }
+  const filtered = applyNewsFilter(allRows, { ...opts, timeoutMs });
+  return {
+    ...filtered,
+    totalFetched: allRows.length,
+    sourceStatus,
+    errors,
+    via: allRows.length ? 'live' : 'fail',
+  };
+}
+
+/* ---------------- 中美月度高频宏观 + 美国经济日历 + 六因子压力推演 ---------------- */
+
+function macroLiveEnv(timeoutMs = 12000) {
+  return envFor('macroLive', ['js/utils.js', 'js/sources/macro-cn-us.js', 'js/engine/macro-lab.js'], timeoutMs);
+}
+
+function clonePlain(v) {
+  return v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+}
+
+export async function fetchMacroLive(opts = {}) {
+  const timeoutMs = Math.max(2000, Math.min(20000, Number(opts.timeoutMs) || 12000));
+  const W = macroLiveEnv(timeoutMs);
+  const ML = W.MacroLab;
+  const availablePresets = clonePlain(Array.from(ML.STRESS_PRESETS || []));
+  const stressFactors = clonePlain(Array.from(ML.STRESS_FACTORS || []));
+
+  let stress = null;
+  const presetId = String(opts.stressPreset || '').trim();
+  const hasShocks = opts.shocks && typeof opts.shocks === 'object' && !Array.isArray(opts.shocks);
+  if (hasShocks) {
+    stress = clonePlain(ML.runStress(opts.shocks));
+    stress.preset = 'custom';
+  } else if (presetId) {
+    const preset = (ML.STRESS_PRESETS || []).find((p) => p.id === presetId);
+    if (!preset) {
+      throw new Error('未知的压力推演预设：' + presetId + '。可选：' + availablePresets.map((p) => p.id).join(' / '));
+    }
+    stress = clonePlain(ML.runStress(preset.shocks));
+    stress.preset = preset.id;
+    stress.presetLabel = preset.label;
+  }
+
+  const country = ['all', 'cn', 'us'].includes(String(opts.country || 'all')) ? String(opts.country || 'all') : 'all';
+  const includeCalendar = opts.includeCalendar !== false;
+  let cn = [];
+  let us = [];
+  let calendar = [];
+  let via = opts.offline ? 'offline' : 'fail';
+  let updatedAt = null;
+  let error = null;
+
+  if (!opts.offline) {
+    try {
+      const live = await W.MacroLiveSource.getAll({ fresh: true });
+      if (live && (Array.isArray(live.cn) || Array.isArray(live.us))) {
+        if (country === 'all' || country === 'cn') cn = clonePlain(Array.from(live.cn || []));
+        if (country === 'all' || country === 'us') us = clonePlain(Array.from(live.us || []));
+        if (includeCalendar) calendar = clonePlain(Array.from(live.calendar || []));
+        updatedAt = live.updatedAt || Date.now();
+        via = (cn.length || us.length) ? 'live:eastmoney' : 'fail';
+      } else {
+        error = '宏观实时接口返回空结果';
+      }
+    } catch (e) {
+      error = String(e && e.message || e);
+    }
+  } else {
+    error = '离线模式：跳过实时中美高频宏观抓取';
+  }
+
+  return {
+    cn,
+    us,
+    calendar,
+    stress,
+    availablePresets,
+    stressFactors,
+    stressDisclaimer: String(ML.STRESS_DISCLAIMER || ''),
+    via,
+    updatedAt,
+    error,
+  };
+}
+
+/* ---------------- 美股技术信号（us-signals.json 本地优先 → 远端 data 分支） ---------------- */
+
+function stripDisallowedDeep(val) {
+  if (Array.isArray(val)) return val.map(stripDisallowedDeep);
+  if (!val || typeof val !== 'object') return val;
+  const out = {};
+  for (const [k, v] of Object.entries(val)) {
+    if (k.toLowerCase() === DISALLOWED_METRIC_KEY) continue;
+    out[k] = stripDisallowedDeep(v);
+  }
+  return out;
+}
+
+function usSignalsCandidates(explicitPath) {
+  const list = [];
+  if (explicitPath) list.push(path.resolve(String(explicitPath)));
+  if (process.env.OPENFINLENS_US_SIGNALS) list.push(path.resolve(process.env.OPENFINLENS_US_SIGNALS));
+  list.push(path.join(ROOT, '.data-local', 'data', 'us-signals.json'));
+  if (process.platform === 'win32') {
+    list.push('D:\\OpenFinLens\\user-data\\data-cache\\data\\us-signals.json');
+    if (process.env.APPDATA) list.push(path.join(process.env.APPDATA, 'OpenFinLens', 'data-cache', 'data', 'us-signals.json'));
+  } else {
+    const base = process.platform === 'darwin'
+      ? path.join(os.homedir(), 'Library', 'Application Support')
+      : path.join(os.homedir(), '.config');
+    list.push(path.join(base, 'OpenFinLens', 'data-cache', 'data', 'us-signals.json'));
+  }
+  list.push(path.join(ROOT, 'data', 'us-signals.json'));
+  return [...new Set(list)];
+}
+
+export async function loadUsSignals(opts = {}) {
+  const candidates = opts.localPath
+    ? [path.resolve(String(opts.localPath))]
+    : (process.env.OPENFINLENS_US_SIGNALS
+      ? [path.resolve(process.env.OPENFINLENS_US_SIGNALS)]
+      : usSignalsCandidates(''));
+  let raw = null;
+  let via = 'empty';
+  let sourcePath = null;
+
+  const existing = [];
+  for (const fp of candidates) {
+    try {
+      if (existsSync(fp) && statSync(fp).isFile()) {
+        existing.push({ fp, mtimeMs: statSync(fp).mtimeMs });
+      }
+    } catch { /* ignore */ }
+  }
+  if (existing.length) {
+    const chosen = existing.sort((a, b) => b.mtimeMs - a.mtimeMs)[0];
+    try {
+      raw = JSON.parse(readFileSync(chosen.fp, 'utf8'));
+      sourcePath = chosen.fp;
+      via = 'local';
+    } catch {
+      raw = null;
+    }
+  }
+
+  if (!raw && !opts.offline) {
+    try {
+      const timeoutMs = Math.max(2000, Math.min(20000, Number(opts.timeoutMs) || 12000));
+      const res = await fetch(REMOTE_US_SIGNALS_URL, {
+        headers: { 'User-Agent': 'OpenFinLens-MCP/1.0' },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (res.ok) {
+        raw = await res.json();
+        via = 'remote:github-data';
+      }
+    } catch {
+      raw = null;
+    }
+  }
+
+  if (!raw || typeof raw !== 'object') {
+    return {
+      found: false,
+      via: 'empty',
+      sourcePath: null,
+      searchedPaths: candidates,
+      marketClock: null,
+      summary: null,
+      spmo: null,
+      count: 0,
+      total: 0,
+      items: [],
+    };
+  }
+
+  const allItems = Array.isArray(raw.items) ? raw.items : [];
+  const spmo = raw.spmo ? stripDisallowedDeep(raw.spmo) : null;
+  const symQ = String(opts.symbol || '').trim().toUpperCase().replace(/^US(?=[A-Z])/, '');
+  const filter = String(opts.filter || 'all').trim().toLowerCase();
+  const limit = Math.max(1, Math.min(200, Number(opts.limit) || 50));
+
+  const sumObRet = new Set((raw.summary && Array.isArray(raw.summary.obReturn) ? raw.summary.obReturn : []).map((x) => (typeof x === 'string' ? x : (x && x.symbol) || '').toUpperCase()));
+  const sumOsRet = new Set((raw.summary && Array.isArray(raw.summary.osReturn) ? raw.summary.osReturn : []).map((x) => (typeof x === 'string' ? x : (x && x.symbol) || '').toUpperCase()));
+
+  let matched = allItems.slice();
+  if (symQ === 'SPMO' && spmo) matched = [spmo];
+  else if (symQ) {
+    matched = matched.filter((it) => {
+      const s = String((it && it.symbol) || '').toUpperCase();
+      const n = String((it && it.name) || '').toUpperCase();
+      return s === symQ || s.includes(symQ) || n.includes(symQ);
+    });
+  }
+
+  if (filter !== 'all') {
+    matched = matched.filter((it) => {
+      if (!it) return false;
+      const sym = String(it.symbol || '').toUpperCase();
+      const dr = it.daily && it.daily.rsi6;
+      const wr = it.weekly && it.weekly.rsi6;
+      const rev = it.daily && it.daily.revert;
+      if (filter === 'ob') return dr && dr.state === 'overbought';
+      if (filter === 'os') return dr && dr.state === 'oversold';
+      if (filter === 'obr') return rev === 'ob_return' || (dr && dr.cross === 'ob_return') || sumObRet.has(sym);
+      if (filter === 'osr') return rev === 'os_return' || (dr && dr.cross === 'os_return') || sumOsRet.has(sym);
+      if (filter === 'wob') return wr && wr.state === 'overbought';
+      if (filter === 'wos') return wr && wr.state === 'oversold';
+      if (filter === 'watch') return !!(it.tags && it.tags.watch === true);
+      return true;
+    });
+  }
+
+  return {
+    found: true,
+    via,
+    sourcePath,
+    marketClock: stripDisallowedDeep(raw.marketClock || null),
+    summary: stripDisallowedDeep(raw.summary || null),
+    spmo: (filter === 'all' && (!symQ || symQ === 'SPMO')) ? spmo : null,
+    total: allItems.length,
+    count: Math.min(matched.length, limit),
+    items: matched.slice(0, limit).map((it) => stripDisallowedDeep(it)),
+  };
+}
+
+/* ---------------- 白话金融百科全书（306 条离线术语检索） ---------------- */
+
+let _glossaryCache = null;
+
+function loadGlossaryData() {
+  if (_glossaryCache) return _glossaryCache;
+  const fp = path.join(ROOT, 'apps', 'academy', 'data', 'content', 'glossary.json');
+  const raw = JSON.parse(readFileSync(fp, 'utf8'));
+  const termsMap = raw && raw.terms && typeof raw.terms === 'object' ? raw.terms : {};
+  const entries = [];
+  const categories = {};
+  for (const [id, t] of Object.entries(termsMap)) {
+    if (!t || typeof t !== 'object') continue;
+    const cat = String(t.cat || 'other');
+    categories[cat] = (categories[cat] || 0) + 1;
+    entries.push({
+      id,
+      term: String(t.term || id),
+      alias: String(t.alias || ''),
+      category: cat,
+      one: String(t.one || ''),
+      metaphor: String(t.metaphor || ''),
+      number: String(t.number || ''),
+      pit: String(t.pit || ''),
+      source: String(t.source || ''),
+      sym: t.sym ? String(t.sym) : null,
+      lens: t.lens ? String(t.lens) : null,
+      kw: Array.isArray(t.kw) ? t.kw.map(String) : [],
+    });
+  }
+  let indexCount = entries.length;
+  try {
+    const idxFp = path.join(ROOT, 'data', 'academy-terms.json');
+    if (existsSync(idxFp)) {
+      const idx = JSON.parse(readFileSync(idxFp, 'utf8'));
+      if (typeof idx.count === 'number') indexCount = idx.count;
+    }
+  } catch { /* ignore */ }
+  _glossaryCache = {
+    generatedAt: raw.generatedAt || null,
+    totalTerms: entries.length,
+    indexCount,
+    categories,
+    entries,
+  };
+  return _glossaryCache;
+}
+
+export function searchGlossary(opts = {}) {
+  const data = loadGlossaryData();
+  const id = String(opts.id || '').trim().toLowerCase();
+  const query = String(opts.query || '').trim().toLowerCase();
+  const category = String(opts.category || '').trim().toLowerCase();
+  const limit = Math.max(1, Math.min(100, Number(opts.limit) || 15));
+
+  if (id) {
+    const exact = data.entries.find((e) => e.id.toLowerCase() === id || e.term.toLowerCase() === id);
+    if (!exact) throw new Error('白话金融百科里没有找到术语：' + id + '，请改用 query 关键词搜索。');
+    return {
+      totalTerms: data.totalTerms,
+      generatedAt: data.generatedAt,
+      categories: data.categories,
+      count: 1,
+      matches: [{ ...exact, score: 100 }],
+    };
+  }
+
+  let pool = category ? data.entries.filter((e) => e.category.toLowerCase() === category) : data.entries;
+  if (!query) {
+    return {
+      totalTerms: data.totalTerms,
+      generatedAt: data.generatedAt,
+      categories: data.categories,
+      count: Math.min(pool.length, limit),
+      matches: pool.slice(0, limit).map((e) => ({
+        id: e.id, term: e.term, alias: e.alias, category: e.category, one: e.one, sym: e.sym,
+      })),
+    };
+  }
+
+  const scored = [];
+  for (const e of pool) {
+    const idLow = e.id.toLowerCase();
+    const termLow = e.term.toLowerCase();
+    const aliasLow = e.alias.toLowerCase();
+    const kwLow = e.kw.map((k) => k.toLowerCase());
+    const bodyLow = (e.one + ' ' + e.metaphor + ' ' + e.number + ' ' + e.pit).toLowerCase();
+    let score = 0;
+    if (idLow === query || termLow === query) score = 100;
+    else if (termLow.startsWith(query) || idLow.startsWith(query) || kwLow.includes(query)) score = 70;
+    else if (termLow.includes(query) || aliasLow.includes(query) || kwLow.some((k) => k.includes(query))) score = 40;
+    else if (bodyLow.includes(query)) score = 15;
+    if (score > 0) scored.push({ ...e, score });
+  }
+  scored.sort((a, b) => b.score - a.score || a.term.localeCompare(b.term, 'zh'));
+  return {
+    totalTerms: data.totalTerms,
+    generatedAt: data.generatedAt,
+    categories: data.categories,
+    count: Math.min(scored.length, limit),
+    matches: scored.slice(0, limit),
+  };
+}
+
+/* ---------------- 本机全部用户记录与工作台快照清单（只读） ---------------- */
+
+const RECORD_SECTIONS = [
+  'watchlist', 'portfolio', 'portSnaps', 'alerts', 'settings',
+  'newsPrefs', 'homeLayout', 'breadthHist', 'tabScope', 'drawings', 'other',
+];
+
+function emptyUserRecords() {
+  return {
+    watchlist: [],
+    portfolio: [],
+    portSnaps: [],
+    alerts: [],
+    settings: null,
+    newsPrefs: null,
+    homeLayout: null,
+    breadthHist: [],
+    tabScope: null,
+    drawings: {},
+    other: {},
+    updatedAt: null,
+    syncedAt: null,
+  };
+}
+
+function userRecordsCandidates(explicitPath) {
+  const list = [];
+  if (explicitPath) list.push(path.resolve(String(explicitPath)));
+  if (process.env.OPENFINLENS_USER_RECORDS) list.push(path.resolve(process.env.OPENFINLENS_USER_RECORDS));
+  list.push(path.join(ROOT, '.data-local', 'user-records.json'));
+  if (process.platform === 'win32') {
+    list.push('D:\\OpenFinLens\\user-data\\data-cache\\user-records.json');
+    if (process.env.APPDATA) list.push(path.join(process.env.APPDATA, 'OpenFinLens', 'data-cache', 'user-records.json'));
+  } else {
+    const base = process.platform === 'darwin'
+      ? path.join(os.homedir(), 'Library', 'Application Support')
+      : path.join(os.homedir(), '.config');
+    list.push(path.join(base, 'OpenFinLens', 'data-cache', 'user-records.json'));
+  }
+  return [...new Set(list)];
+}
+
+function statRecordFile(id, absPath) {
+  try {
+    if (existsSync(absPath) && statSync(absPath).isFile()) {
+      const st = statSync(absPath);
+      return { id, exists: true, sizeBytes: st.size, updatedAt: new Date(st.mtimeMs).toISOString(), path: absPath };
+    }
+  } catch { /* ignore */ }
+  return { id, exists: false, sizeBytes: 0, updatedAt: null, path: absPath };
+}
+
+function buildSnapshotInventory(cacheDir) {
+  const repoFiles = [
+    ['api.index', 'api/v1/index.json'],
+    ['api.quotes', 'api/v1/quotes/latest.json'],
+    ['api.events', 'api/v1/events/global.json'],
+    ['api.prediction', 'api/v1/prediction/markets.json'],
+    ['api.institutions', 'api/v1/institutions/holdings.json'],
+    ['api.macro', 'api/v1/macro/series.json'],
+    ['mcp.financials', 'mcp/financials-snapshot.json'],
+    ['mcp.moneyflow', 'mcp/moneyflow-snapshot.json'],
+    ['mcp.announcements', 'mcp/announcements-snapshot.json'],
+    ['mcp.valuation', 'mcp/valuation-snapshot.json'],
+    ['mcp.earnings', 'mcp/earnings-snapshot.json'],
+    ['academy.glossary', 'apps/academy/data/content/glossary.json'],
+  ].map(([id, rel]) => statRecordFile(id, path.join(ROOT, rel)));
+
+  const localCacheBase = cacheDir || path.join(ROOT, '.data-local');
+  const localFiles = [
+    ['local.us-signals', 'data/us-signals.json'],
+    ['local.global-events', 'data/events/global-events.json'],
+    ['local.13f', 'data/actors/13f.json'],
+    ['local.etf', 'data/actors/etf.json'],
+    ['local.fundholds', 'data/actors/fundholds.json'],
+  ].map(([id, rel]) => statRecordFile(id, path.join(localCacheBase, rel)));
+
+  return [...repoFiles, ...localFiles];
+}
+
+export function readUserRecords(opts = {}) {
+  const section = String(opts.section || 'all').trim() || 'all';
+  const candidates = opts.recordsPath
+    ? [path.resolve(String(opts.recordsPath))]
+    : (process.env.OPENFINLENS_USER_RECORDS
+      ? [path.resolve(process.env.OPENFINLENS_USER_RECORDS)]
+      : userRecordsCandidates(''));
+
+  const existing = [];
+  for (const fp of candidates) {
+    try {
+      if (existsSync(fp) && statSync(fp).isFile()) {
+        existing.push({ fp, mtimeMs: statSync(fp).mtimeMs });
+      }
+    } catch { /* ignore */ }
+  }
+
+  let found = false;
+  let sourcePath = null;
+  let records = emptyUserRecords();
+  if (existing.length) {
+    const chosen = existing.sort((a, b) => b.mtimeMs - a.mtimeMs)[0];
+    try {
+      const parsed = JSON.parse(readFileSync(chosen.fp, 'utf8'));
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        found = true;
+        sourcePath = chosen.fp;
+        records = {
+          ...emptyUserRecords(),
+          ...stripDisallowedDeep(parsed),
+        };
+      }
+    } catch {
+      found = false;
+    }
+  }
+
+  const winStateCandidates = [];
+  if (sourcePath) winStateCandidates.push(path.resolve(path.dirname(sourcePath), '..', 'window-state.json'));
+  if (process.platform === 'win32') winStateCandidates.push('D:\\OpenFinLens\\user-data\\window-state.json');
+  let windowState = null;
+  let windowStatePath = null;
+  for (const wp of [...new Set(winStateCandidates)]) {
+    try {
+      if (existsSync(wp) && statSync(wp).isFile()) {
+        windowState = JSON.parse(readFileSync(wp, 'utf8'));
+        windowStatePath = wp;
+        break;
+      }
+    } catch { /* ignore */ }
+  }
+
+  const cacheDir = sourcePath ? path.dirname(sourcePath) : path.join(ROOT, '.data-local');
+  const snapshotInventory = buildSnapshotInventory(cacheDir);
+  const note = found
+    ? '已读取本机同步的用户记录与工作台状态（只读，含快照清单）。'
+    : '尚未检测到本地 user-records.json：请先打开 OpenFinLens 桌面端或本地服务（node scripts/serve.mjs）自动同步，或通过 OPENFINLENS_USER_RECORDS 指定路径。';
+
+  if (section !== 'all') {
+    if (section === 'windowState') {
+      return { found: !!windowState, section, sourcePath: windowStatePath, searchedPaths: candidates, data: windowState, note };
+    }
+    if (section === 'inventory') {
+      return { found: true, section, sourcePath: cacheDir, searchedPaths: candidates, data: snapshotInventory, note };
+    }
+    if (RECORD_SECTIONS.includes(section)) {
+      return { found, section, sourcePath, searchedPaths: candidates, data: records[section], note };
+    }
+    throw new Error('未知的 section：' + section);
+  }
+
+  return {
+    found,
+    section: 'all',
+    sourcePath,
+    searchedPaths: candidates,
+    records,
+    windowState,
+    windowStatePath,
+    snapshotInventory,
+    note,
   };
 }

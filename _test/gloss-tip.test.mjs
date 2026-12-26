@@ -323,7 +323,8 @@ test('设置里有科普入口的开关，且默认开', () => {
   assert.ok(/academy:\s*true/.test(store), '设置默认值里没有 academy: true');
   const html = readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.ok(html.includes('id="swAcademy"'), '设置面板里没有开关');
-  assert.ok(/aria-label="科普链接"/.test(html), '开关缺少无障碍标签');
+  assert.ok(/<div class="setting-label">白话金融<\/div>/.test(html), '设置面板标签不是「白话金融」');
+  assert.ok(/aria-label="白话金融"/.test(html), '开关缺少无障碍标签');
   assert.ok(html.includes('id="academyLink"'), '顶栏链接没有 id，没法关');
 });
 
@@ -565,6 +566,159 @@ test('基金持股变动行的 data-fundname 同样能被取到（祖先查找�
   const tip = created[created.length - 1];
   assert.ok(tip && tip.innerHTML.includes('贵州茅台'),
     '没取到 data-fundname：' + (tip ? tip.innerHTML.slice(0, 200) : '(无浮层)'));
+});
+
+/* ---------------- 全站 data-gloss 死链守卫 & WikiDrawer ---------------- */
+
+test('全站所有 data-gloss / GLOSS 映射词条必须在 Explain、academy-terms.json 与 glossary.json 三端齐备', () => {
+  const glossary = JSON.parse(readFileSync(path.join(REPO, 'apps/academy/data/content/glossary.json'), 'utf8')).terms || {};
+  const notes = EX.CONCEPT_NOTES || {};
+  const files = [
+    'index.html',
+    'js/app.js',
+    'js/profile.js',
+    'js/fundprofile.js',
+    'js/pmview.js',
+    'js/compareview.js',
+    'js/macroview.js',
+    'js/home-widgets.js',
+    'js/sources/macro-cn-us.js',
+    'js/us-signals.js',
+  ];
+  const ids = new Set();
+  for (const rel of files) {
+    const text = readFileSync(path.join(ROOT, rel), 'utf8');
+    // 静态或模板里的 data-gloss="id"（跳过 ${...} 动态插值）
+    for (const m of text.matchAll(/data-gloss="([a-z0-9-]+)"/g)) {
+      ids.add(m[1]);
+    }
+    // 对象映射表里的 value：FIN_GLOSS / PANE_GLOSS / META_GLOSS / FP_KV_GLOSS / SIG_GLOSS / STAT_GLOSS
+    for (const m of text.matchAll(/(?:FIN_GLOSS|PANE_GLOSS|META_GLOSS|FP_KV_GLOSS|SIG_GLOSS|STAT_GLOSS)\s*=\s*\{([\s\S]*?)\};/g)) {
+      for (const v of m[1].matchAll(/:\s*['"]([a-z0-9-]+)['"]/g)) ids.add(v[1]);
+    }
+  }
+  assert.ok(ids.size >= 40, '扫描到的全站概念词条过少：' + ids.size);
+  const missNotes = [], missManifest = [], missGlossary = [];
+  for (const id of ids) {
+    if (!notes[id]) missNotes.push(id);
+    if (!ACADEMY_TERM_IDS.includes(id)) missManifest.push(id);
+    if (!glossary[id]) missGlossary.push(id);
+  }
+  assert.deepEqual(missNotes, [], 'Explain.CONCEPT_NOTES 缺少词条：' + missNotes.join(', '));
+  assert.deepEqual(missManifest, [], 'data/academy-terms.json 缺少词条：' + missManifest.join(', '));
+  assert.deepEqual(missGlossary, [], 'apps/academy/data/content/glossary.json 缺少词条：' + missGlossary.join(', '));
+});
+
+test('wiki-drawer.js 必须登记在 manifest（files + lazy）且富文本交叉链接安全转义', () => {
+  const manifest = JSON.parse(readFileSync(path.join(REPO, '_scripts/js-bundle.manifest.json'), 'utf8'));
+  assert.ok(manifest.files.includes('js/wiki-drawer.js'), 'files 未登记 js/wiki-drawer.js');
+  assert.ok(manifest.lazy.includes('js/wiki-drawer.js'), 'lazy 未登记 js/wiki-drawer.js');
+  assert.ok(manifest.files.indexOf('js/wiki-drawer.js') < manifest.files.indexOf('js/gloss-tip.js'),
+    'js/wiki-drawer.js 必须排在 js/gloss-tip.js 之前');
+
+  const wctx = vm.createContext({
+    console, Math, Date, JSON, Number, String, Array, Object, Boolean, RegExp, encodeURIComponent,
+    document: { body: makeNode(), createElement: () => makeNode(), addEventListener: () => {} },
+    fetch: () => Promise.reject(new Error('offline')),
+  });
+  wctx.window = wctx;
+  wctx.globalThis = wctx;
+  wctx.AcademyGloss = { BASE: 'academy/' };
+  vm.runInContext(readFileSync(path.join(ROOT, 'js/wiki-drawer.js'), 'utf8'), wctx, { filename: 'wiki-drawer.js' });
+  assert.equal(typeof wctx.WikiDrawer.openTerm, 'function');
+  assert.equal(typeof wctx.WikiDrawer.openNote, 'function');
+  const html = wctx.WikiDrawer._renderRichText('<script>x</script> [[rsi|相对强弱]] **重点** [[missing|纯文字]]', {
+    rsi: { term: 'RSI 相对强弱指标', cat: 'tech' },
+  });
+  assert.ok(!html.includes('<script>'), '未转义 script 标签');
+  assert.ok(html.includes('&lt;script&gt;'), '未转义尖括号');
+  assert.ok(html.includes('data-wikiterm="rsi"'), '已知词条未生成交叉跳转按钮');
+  assert.ok(html.includes('<strong>重点</strong>'), '加粗未渲染');
+  assert.ok(html.includes('纯文字') && !html.includes('data-wikiterm="missing"'), '不存在词条不应生成死跳转');
+});
+
+test('gloss-tip.js 点击独立 [data-gloss] 和 .gloss-q 打开 WikiDrawer，不拦截主交互按钮', () => {
+  const opened = [];
+  const wHandlers = {};
+  const body = makeNode();
+  const c2 = vm.createContext({
+    console, Math, Date, JSON, Number, String, Array, Object, Boolean, RegExp, encodeURIComponent,
+    isNaN, parseInt, parseFloat, Infinity, isFinite,
+    innerWidth: 1280, innerHeight: 800,
+    addEventListener: () => {},
+    document: {
+      readyState: 'complete',
+      body,
+      activeElement: null,
+      createElement: () => makeNode(),
+      addEventListener: (t, fn) => { (wHandlers[t] = wHandlers[t] || []).push(fn); },
+      getElementById: () => null,
+    },
+    Explain: EX,
+    AcademyGloss: { BASE: 'academy/', targetFor: echoTarget },
+    OpenFinMeta: { of: () => null },
+    WikiDrawer: {
+      openTerm: (id, opts) => opened.push({ kind: 'term', id, opts }),
+      openNote: (opts) => opened.push({ kind: 'note', opts }),
+    },
+  });
+  c2.window = c2;
+  c2.globalThis = c2;
+  vm.runInContext(readFileSync(path.join(ROOT, 'js/gloss-tip.js'), 'utf8'), c2, { filename: 'gloss-tip.js' });
+
+  const makeMatchNode = (tag, attrs, cls, parent) => {
+    const n = makeNode(attrs, parent);
+    n.tag = tag;
+    n.className = cls || '';
+    const matchOne = (p, cur) => {
+      const curCls = (cur.className || '').split(/\s+/).filter(Boolean);
+      if (p === 'button:not(.gloss-q):not(.ask)') return cur.tag === 'BUTTON' && !curCls.includes('gloss-q') && !curCls.includes('ask');
+      if (p === 'a[href]') return cur.tag === 'A' && cur.getAttribute('href') !== null;
+      if (/^[a-z]+$/i.test(p)) return cur.tag === p.toUpperCase();
+      const am = /^\[([^\]=]+)\]$/.exec(p);
+      if (am) return cur.getAttribute(am[1]) !== null;
+      return false;
+    };
+    n.closest = (sel) => {
+      const parts = String(sel).split(',').map(s => s.trim());
+      let cur = n;
+      while (cur) {
+        if (parts.some((p) => matchOne(p, cur))) return cur;
+        cur = cur.parent;
+      }
+      return null;
+    };
+    return n;
+  };
+
+  let prevented = 0, stopped = 0;
+  const fireClick = (target) => {
+    (wHandlers.click || []).forEach(fn => fn({
+      target, button: 0, clientX: 10, clientY: 10,
+      preventDefault: () => { prevented++; },
+      stopPropagation: () => { stopped++; },
+    }));
+  };
+
+  // 1) 独立概念 span → 打开 WikiDrawer 且拦冒泡
+  const span = makeMatchNode('SPAN', { 'data-gloss': 'vwap' });
+  fireClick(span);
+  assert.equal(opened.length, 1);
+  assert.equal(opened[0].id, 'vwap');
+  assert.ok(prevented === 1 && stopped === 1);
+
+  // 2) .gloss-q 问号按钮 → 打开 WikiDrawer 且拦冒泡
+  const qbtn = makeMatchNode('BUTTON', { 'data-gloss': 'dmi' }, 'gloss-q');
+  fireClick(qbtn);
+  assert.equal(opened.length, 2);
+  assert.equal(opened[1].id, 'dmi');
+  assert.ok(prevented === 2 && stopped === 2);
+
+  // 3) 主功能按钮（如 SPMO）→ 绝不拦截、绝不抢点击
+  const funcBtn = makeMatchNode('BUTTON', { 'data-etfsub': 'spmo', 'data-gloss': 'momentum' }, 'pill');
+  fireClick(funcBtn);
+  assert.equal(opened.length, 2, '主交互按钮不应被拦截打开 WikiDrawer');
+  assert.ok(prevented === 2 && stopped === 2, '主交互按钮的点击事件不应被阻断');
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

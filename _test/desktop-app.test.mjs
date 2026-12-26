@@ -237,6 +237,24 @@ await test('回归守卫：#pmList 不挂 .news-list 且空列表与预测页隐
   assert.ok(/\.news-list:not\(:has\(\.news-item\)\)::before\s*\{\s*display:\s*none\s*;?\s*\}/.test(css), 'bundle.css 缺少空 .news-list 时间轴守卫');
 });
 
+await test('回归守卫：资产栏居末、美股信号默认隐藏、基金默认落画像与重仓持仓', () => {
+  const html = read('apps/terminal/index.html');
+  const iFund = html.indexOf('id="pnav-fund"');
+  const iInsight = html.indexOf('id="pnav-insight"');
+  const iAssets = html.indexOf('id="pnav-assets"');
+  const iUssig = html.indexOf('id="pnav-ussig"');
+  assert.ok(iFund > 0 && iInsight > iFund && iAssets > iInsight && iUssig > iAssets, '一级栏顺序应为 基金 < 洞察 < 资产 < 美股信号(hidden)');
+  assert.ok(/<button[^>]*id="pnav-ussig"[^>]*\bhidden\b/.test(html), '#pnav-ussig 默认应带 hidden');
+  assert.ok(/data-cmpmode="profile"[^>]*aria-selected="true"/.test(html), '基金页默认选中画像与持仓');
+  assert.ok(/id="cmpBar"\s+hidden/.test(html) && /id="cmpComparePane"\s+hidden/.test(html), '默认画像态下 #cmpBar 与 #cmpComparePane 应隐藏');
+  assert.ok(/<div id="fundProfilePane"><\/div>/.test(html), '#fundProfilePane 默认应可见');
+  const fp = read('apps/terminal/js/fundprofile.js');
+  assert.ok(fp.includes("DEFAULT_CODE = '510300'") && fp.includes('function onEnter()'), 'fundprofile.js 应默认自动载入 510300');
+  assert.ok(fp.includes('fundsuggest.eastmoney.com') && fp.includes("section('01', '前十大重仓股'"), 'fundprofile.js 应支持中文检索与置顶前十大重仓股');
+  const css = read('apps/terminal/css/bundle.css');
+  assert.ok(/\.cmp-bar\[hidden\]\s*\{\s*display:\s*none\s*;?\s*\}/.test(css), 'bundle.css 缺少 .cmp-bar[hidden] { display: none }');
+});
+
 setTimeout(() => {
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exitCode = fail ? 1 : 0;

@@ -167,8 +167,8 @@ const PMView = (() => {
     }
 
     const badge = e.partition
-      ? '<span class="pm-badge" title="各档位互斥且穷尽，概率可加总——环图成立">互斥档位</span>'
-      : '<span class="pm-badge pm-badge-ind" title="各档位是彼此独立的问句（如 持续到10月22吗 / 24吗），概率不可加总——只给概率条">独立问句</span>';
+      ? '<span class="pm-badge" data-gloss="prediction-market" tabindex="0" title="各档位互斥且穷尽，概率可加总——环图成立">互斥档位</span>'
+      : '<span class="pm-badge pm-badge-ind" data-gloss="prediction-market" tabindex="0" title="各档位是彼此独立的问句（如 持续到10月22吗 / 24吗），概率不可加总——只给概率条">独立问句</span>';
 
     /* 模板题（标题带省略号）的展示：标题只到词干，缺的那截由档位名补全
        ——"美伊停火一直持续到" + 档位"10月22日" 读起来才是一句完整问话。 */
@@ -181,7 +181,7 @@ const PMView = (() => {
         <div class="pm-card-meta">
           ${badge}
           <span class="num">24h 成交 $${vol(e.volume24hr)}</span>
-          <span class="num">流动性 $${vol(e.liquidity)}</span>
+          <span class="num"><span data-gloss="liquidity" tabindex="0">流动性</span> $${vol(e.liquidity)}</span>
           <span class="num">${e.endDate ? '截止 ' + fullDay(e.endDate) : '长期有效'}</span>
           <button class="pm-share" data-pm-share="${esc(e.id)}" title="分享为图片" aria-label="分享为图片">分享</button>
         </div>

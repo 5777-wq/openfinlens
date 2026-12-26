@@ -22,10 +22,12 @@ ctx.window = ctx; ctx.globalThis = ctx;
 vm.runInContext(readFileSync(path.join(ROOT, 'js/tabscope.js'), 'utf8'), ctx, { filename: 'js/tabscope.js' });
 const T = ctx.window.TabScope;
 
-await test('默认：全部板块可见且「全部」在最前', () => {
+await test('默认：除了 defaultHidden（ussig）外全部板块可见且「全部」在最前', () => {
   const keys = T.visibleTabs(null, true);
   assert.equal(keys[0], 'all', '「全部」必须排第一');
-  assert.equal(keys.length, T.TAB_DEFS.length, '默认应全部可见');
+  assert.equal(keys.length, T.TAB_DEFS.length - T.DEFAULT_HIDDEN.length, '默认仅隐藏 defaultHidden 板块');
+  assert.ok(!keys.includes('ussig'), 'ussig 默认应隐藏');
+  assert.equal(T.visibleTabs({ hidden: [] }, true).length, T.TAB_DEFS.length, '显式 hidden:[] 应全部可见');
 });
 
 await test('加密板块受合规开关控制：关掉后既不可见也不在顺序里', () => {
@@ -115,10 +117,13 @@ await test('切换显隐：藏到不足两个可见时拒绝', () => {
   assert.ok(hidden.length <= many.length - 1);
 });
 
-await test('美股信号（ussig）纳入同一套显隐配置：默认可见、可单独隐藏、合规开关不影响', () => {
-  assert.ok(T.visibleTabs(null, true).includes('ussig'), '默认应包含 ussig');
-  assert.ok(T.visibleTabs(null, true, false).includes('ussig'), '期权关闭不影响 ussig');
-  assert.ok(!T.visibleTabs({ hidden: ['ussig'] }, true).includes('ussig'), '应可隐藏 ussig');
+await test('美股信号（ussig）纳入同一套显隐配置：默认隐藏、可在设置开启、合规开关不影响', () => {
+  assert.ok(T.DEFAULT_HIDDEN.includes('ussig'), 'ussig 必须在 DEFAULT_HIDDEN 中');
+  assert.ok(!T.visibleTabs(null, true).includes('ussig'), '默认应隐藏 ussig');
+  assert.ok(T.visibleTabs({ hidden: [] }, true).includes('ussig'), '显式空 hidden 应包含 ussig');
+  assert.ok(T.visibleTabs({ hidden: [] }, true, false).includes('ussig'), '期权关闭不影响 ussig');
+  assert.ok(!T.toggleHidden(null, 'ussig', true).includes('ussig'), 'toggleHidden(null, ussig) 应移除隐藏以开启显示');
+  assert.ok(!T.visibleTabs({ hidden: ['ussig'] }, true).includes('ussig'), '应可再次隐藏 ussig');
   assert.equal(T.labelOf('ussig'), '美股信号');
 });
 

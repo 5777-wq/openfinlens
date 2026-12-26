@@ -235,6 +235,75 @@ function fakeSinaRoll() {
   return { result: { data } };
 }
 
+function fakeJin10Flash() {
+  return [
+    { id: 'j1', time: '2026-01-02 10:05:00', type: 0, important: 1, data: { content: '【共享重磅快讯】金十数据快讯正文' } },
+    { id: 'j2', time: '2026-01-02 10:04:00', type: 0, important: 0, data: { content: '【金十专属】Stub 中文快讯' } },
+    { id: 'j3', time: '2026-01-02 10:03:00', type: 0, important: 0, data: { content: 'VIP专享快讯，解锁直达', lock: true } },
+  ];
+}
+
+function fakeWscnLives() {
+  return {
+    data: {
+      items: [
+        { id: 101, display_time: 1767319500, score: 2, title: '共享重磅快讯', content_text: '见闻同步正文', uri: 'https://wallstreetcn.com/livenews/101' },
+        { id: 102, display_time: 1767319400, score: 1, title: '见闻快讯 1', content_text: '见闻正文 1', uri: 'https://wallstreetcn.com/livenews/102' },
+      ],
+    },
+  };
+}
+
+function fakeGelonghuiLives() {
+  return {
+    result: [
+      { id: 201, createTimestamp: 1767319450, level: 1, title: '格隆汇快讯 1', content: '格隆汇正文 1', route: 'https://www.gelonghui.com/live/201' },
+    ],
+  };
+}
+
+function fakeEm724() {
+  return {
+    data: {
+      fastNewsList: [
+        { code: '301', showTime: '2026-01-02 10:02:00', title: '东财7x24快讯 1', summary: '【东财7x24快讯 1】东财正文 1' },
+      ],
+    },
+  };
+}
+
+function fakeClsTelegraphs() {
+  return {
+    data: {
+      roll_data: [
+        { id: 401, ctime: 1767319480, type: -1, is_ad: 0, level: 'A', title: '财联社电报 1', content: '【财联社电报 1】财联社正文 1', shareurl: 'https://www.cls.cn/detail/401' },
+      ],
+    },
+  };
+}
+
+function fakeSina724() {
+  return {
+    result: {
+      data: {
+        feed: {
+          list: [
+            { id: 501, create_time: '2026-01-02 10:01:00', rich_text: '【新浪7x24快讯 1】新浪直播正文', docurl: 'https://finance.sina.cn/7x24/501.d.html', tag: [{ name: '焦点' }] },
+          ],
+        },
+      },
+    },
+  };
+}
+
+const NEWS_FAST_HOSTS = [
+  'flash-api.jin10.com', 'www.jin10.com', 'm.cls.cn',
+  'api-one-wscn.awtmt.com', 'www.gelonghui.com',
+  'np-weblist.eastmoney.com', 'zhibo.sina.com.cn',
+  'feed.mix.sina.com.cn',
+];
+const NEWS_ALL_HOSTS = NEWS_FAST_HOSTS.concat(['np-listapi.eastmoney.com']);
+
 // 按主机+路径挑假上游；没有对应假上游时返回 null（交回真实网络/失败）
 function fakeResponse(absUrl) {
   const u = new URL(absUrl);
@@ -249,6 +318,11 @@ function fakeResponse(absUrl) {
   if (h === 'push2delay.eastmoney.com' && p === '/api/qt/stock/kline/get') return { json: fakeEmKline(u) };
   if (h === 'push2his.eastmoney.com' && p === '/api/qt/stock/kline/get') return { json: fakeEmKline(u) };
   if (h === 'np-listapi.eastmoney.com') return { json: fakeEmNews() };
+  if (h === 'np-weblist.eastmoney.com') return { json: fakeEm724() };
+  if (h === 'flash-api.jin10.com') return { json: { status: 200, data: fakeJin10Flash() } };
+  if (h === 'm.cls.cn') return { json: fakeClsTelegraphs() };
+  if (h === 'api-one-wscn.awtmt.com') return { json: fakeWscnLives() };
+  if (h === 'www.gelonghui.com') return { json: fakeGelonghuiLives() };
   if (h === 'datacenter-web.eastmoney.com') return { json: fakeEmDatacenter(u) };
   if (/binance/.test(h) && p === '/api/v3/ticker/24hr') return { json: fakeBinance(u) };
   if (/binance/.test(h) && p === '/api/v3/klines') return { json: fakeBinanceKline() };
@@ -256,10 +330,11 @@ function fakeResponse(absUrl) {
   return null;
 }
 
-// JSONP 假上游（新浪滚动）：浏览器靠 <script> 注入回调，node 沙箱里用同样的回调名模拟
+// JSONP 假上游（新浪滚动 / 新浪7x24）
 function fakeJsonp(absUrl) {
   const u = new URL(absUrl);
   if (u.host === 'feed.mix.sina.com.cn') return fakeSinaRoll();
+  if (u.host === 'zhibo.sina.com.cn') return fakeSina724();
   return null;
 }
 
@@ -376,6 +451,12 @@ function makeEnv(opts = {}) {
         if (o.blockHosts.some(h => src.includes(h))) {
           o.blocked.push(src.slice(0, 80));
           setTimeout(() => { try { s.onerror && s.onerror(); } catch { } }, 0);
+          return;
+        }
+        if (o.fake && src.includes('www.jin10.com/flash_newest.js')) {
+          setTimeout(() => {
+            try { ctx.newest = fakeJin10Flash(); s.onload && s.onload(); } catch { }
+          }, 0);
           return;
         }
         const payload = o.fake ? fakeJsonp(src) : null;
@@ -553,11 +634,11 @@ if (!NET) {
     assert.ok(cached.at > 0, '缓存缺时间戳（界面要显示缓存时间）');
   });
 
-  /* ---------- 链 D：新闻 主源(新浪 JSONP) → 备源(东财) → 缓存 → 诚实空态 ---------- */
-  await test('降级链D1：新浪主源挂 → 东财备源接管（via=eastmoney）', async () => {
-    const { W, blocked } = makeEnv({ blockHosts: ['feed.mix.sina.com.cn'] });
+  /* ---------- 链 D：新闻 主通道(多源极速并发) → 备源(东财) → 缓存 → 诚实空态 ---------- */
+  await test('降级链D1：主通道全挂 → 东财备源接管（via=eastmoney）', async () => {
+    const { W, blocked } = makeEnv({ blockHosts: NEWS_FAST_HOSTS });
     const r = await W.NewsSource.getNews();
-    assert.ok(blocked.length > 0, '未拦截到新浪请求');
+    assert.ok(blocked.length > 0, '未拦截到主通道请求');
     assert.ok(r.list.length > 0, '备源也没数据');
     assert.equal(r.via, 'eastmoney', '应标记为备源，实际 ' + r.via);
     r.list.slice(0, 5).forEach(it => {
@@ -570,27 +651,43 @@ if (!NET) {
     console.log('   （东财接管 ' + r.list.length + ' 条，首条："' + r.list[0].title + '")');
   });
 
-  await test('降级链D2：新闻双源全挂 → 走缓存 + 标记 cache（带缓存时间戳）', async () => {
+  await test('降级链D2：新闻全源全挂 → 走缓存 + 标记 cache（带缓存时间戳）', async () => {
     const storage = makeStorage();
     const e1 = makeEnv({ storage });
     const first = await e1.W.NewsSource.getNews();
     assert.ok(first.list.length > 0, '首次抓取失败，无法验证缓存');
-    // 复用同一份 localStorage，新沙箱里两个源都挂
-    const e2 = makeEnv({ storage, blockHosts: ['feed.mix.sina.com.cn', 'np-listapi.eastmoney.com'] });
+    // 复用同一份 localStorage，新沙箱里所有源都挂
+    const e2 = makeEnv({ storage, blockHosts: NEWS_ALL_HOSTS });
     const second = await e2.W.NewsSource.getNews();
     assert.equal(second.via, 'cache', '应回落到缓存，实际 ' + second.via);
     assert.ok(second.list.length > 0, '缓存为空');
     assert.ok(second.cachedAt > 0, '缺缓存时间戳（界面要显示 · 缓存 HH:MM:SS）');
     assert.equal(second.list.length, first.list.length, '缓存条数与首次一致');
-    assert.equal(e2.W.SourceState.get('news').ok, false, '双源全挂应登记降级');
+    assert.equal(e2.W.SourceState.get('news').ok, false, '全源全挂应登记降级');
   });
 
-  await test('降级链D3：新闻双源全挂 + 无缓存 → via=none，诚实空态（不白屏）', async () => {
-    const { W } = makeEnv({ blockHosts: ['feed.mix.sina.com.cn', 'np-listapi.eastmoney.com'] });
+  await test('降级链D3：新闻全源全挂 + 无缓存 → via=none，诚实空态（不白屏）', async () => {
+    const { W } = makeEnv({ blockHosts: NEWS_ALL_HOSTS });
     const r = await W.NewsSource.getNews();
     assert.equal(r.via, 'none', '应标 none，实际 ' + r.via);
     assert.equal(r.list.length, 0);
     assert.equal(W.SourceState.get('news').ok, false);
+  });
+
+  await test('降级链D4：多源极速并发聚合 + 跨源去重 + 单源故障不影响其余源', async () => {
+    const { W } = makeEnv({ blockHosts: ['www.gelonghui.com'] });
+    const r = await W.NewsSource.getNews();
+    assert.equal(r.via, 'multi', '多源并发应返回 via=multi，实际 ' + r.via);
+    assert.ok(r.feeds.includes('jin10'), '应含金十');
+    assert.ok(r.feeds.includes('wscn'), '应含华尔街见闻');
+    assert.ok(r.feeds.includes('em724'), '应含东财7x24');
+    assert.ok(r.feeds.includes('sina724'), '应含新浪7x24');
+    assert.ok(!r.feeds.includes('gelonghui'), '已屏蔽格隆汇不应出现');
+    const shared = r.list.filter(it => it.title === '共享重磅快讯');
+    assert.equal(shared.length, 1, '跨源重复快讯必须去重为 1 条');
+    assert.equal(shared[0].feed, 'jin10', '去重应优先保留金十');
+    assert.equal(shared[0].important, true, '去重应保留重要标记');
+    console.log('   （多源聚合 ' + r.feeds.join(',') + '，共 ' + r.list.length + ' 条）');
   });
 
   /* ---------- 链 E：行情 腾讯挂 → 东财 secid 接管 ---------- */
@@ -767,8 +864,8 @@ if (!NET) {
     const { W } = makeEnv({
       blockHosts: [
         'qt.gtimg.cn', 'ifzq.gtimg.cn', 'eastmoney.com', 'binance', 'okx.com',
-        'sinajs.cn', 'feed.mix.sina.com.cn', 'stlouisfed.org', STATIC_HOST,
-      ],
+        'sinajs.cn', 'stlouisfed.org', STATIC_HOST,
+      ].concat(NEWS_ALL_HOSTS),
     });
     const results = await Promise.all([
       W.TencentSource.getQuotes(['sh600519']),
@@ -886,8 +983,8 @@ if (NET) {
       (backup.length ? '' : '：本网 push2his 不可达，界面显示空态提示') + '）');
   });
 
-  await test('降级链N5：新闻主源挂 → 东财备源接管（实网）', async () => {
-    const env = netEnv(['feed.mix.sina.com.cn']);
+  await test('降级链N5：新闻主通道全挂 → 东财备源接管（实网）', async () => {
+    const env = netEnv(NEWS_FAST_HOSTS);
     const { W } = env;
     const r = await W.NewsSource.getNews();
     if (down(env)) skipBecause('本机外网不可达：' + env.netErrors[0]);
@@ -901,14 +998,14 @@ if (NET) {
     console.log('   （东财接管 ' + r.list.length + ' 条，首条："' + r.list[0].title.slice(0, 24) + '..."）');
   });
 
-  await test('降级链N6：新闻双源全挂 → 用缓存 + 标记 cache（不白屏，实网）', async () => {
+  await test('降级链N6：新闻全源全挂 → 用缓存 + 标记 cache（不白屏，实网）', async () => {
     const storage = makeStorage();
     const e1 = makeEnv({ fake: false, offline: false, storage });
     const first = await e1.W.NewsSource.getNews();
     if (e1.netErrors.length) skipBecause('本机外网不可达：' + e1.netErrors[0]);
     assert.ok(first.list.length > 0, '首次抓取失败，无法验证缓存');
-    // 复用同一份缓存，但让两个源都挂
-    const e2 = makeEnv({ fake: false, offline: false, storage, blockHosts: ['feed.mix.sina.com.cn', 'np-listapi.eastmoney.com'] });
+    // 复用同一份缓存，但让所有源都挂
+    const e2 = makeEnv({ fake: false, offline: false, storage, blockHosts: NEWS_ALL_HOSTS });
     const second = await e2.W.NewsSource.getNews();
     assert.equal(second.via, 'cache', '应回落到缓存，实际 ' + second.via);
     assert.ok(second.list.length > 0, '缓存为空');

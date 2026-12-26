@@ -36,12 +36,12 @@ const ALL_TABS = ['all', 'cn', 'hk', 'us', 'crypto', 'fxmacro', 'option', 'event
 test('6 个一级入口，且每个一级都有 label 与非空子项', () => {
   const P = Nav.PRIMARY_DEFS;
   assert.ok(Array.isArray(P), 'PRIMARY_DEFS 应为数组');
-  assert.equal(P.length, 6, '一级入口应为 6 个（市场/事件/资产/基金/洞察/美股信号）');
+  assert.equal(P.length, 6, '一级入口应为 6 个（市场/事件/基金/洞察/资产/美股信号）');
   P.forEach(d => {
     assert.ok(d.key && d.label, '一级项缺 key/label：' + JSON.stringify(d));
     assert.ok(Array.isArray(d.children) && d.children.length >= 1, d.key + ' 没有子项');
   });
-  assert.deep(P.map(d => d.key), ['market', 'events', 'assets', 'fund', 'insight', 'ussig'], '一级顺序固定（市场/事件/资产/基金/洞察/美股信号）');
+  assert.deep(P.map(d => d.key), ['market', 'events', 'fund', 'insight', 'assets', 'ussig'], '一级顺序固定（市场/事件/基金/洞察/资产/美股信号）');
 });
 
 test('12 个旧 key + ussig 一个不落地被某个一级认领（一个 key 只能属于一个一级）', () => {

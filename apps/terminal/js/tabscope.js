@@ -30,10 +30,11 @@
     { key: 'watch', label: '自选' },
     { key: 'portfolio', label: '持仓' },
     { key: 'compare', label: '基金' },
-    { key: 'ussig', label: '美股信号' },   // 独立视图（一级「美股信号」唯一子项；收进同一套显隐配置）
+    { key: 'ussig', label: '美股信号', defaultHidden: true },   // 独立视图（个人量化工作流，默认隐藏，可在「设置 → 顶栏板块」开启）
   ];
 
   const DEFAULT_ORDER = TAB_DEFS.map(d => d.key);
+  const DEFAULT_HIDDEN = TAB_DEFS.filter(d => d.defaultHidden).map(d => d.key);
 
   const byKey = {};
   TAB_DEFS.forEach(d => { byKey[d.key] = d; });
@@ -68,9 +69,10 @@
     const allIdx = order.indexOf('all');
     if (allIdx > 0) { order.splice(allIdx, 1); order.unshift('all'); }
 
-    // 隐藏集合：只认合法可用且不是「全部」的
-    let hidden = new Set((Array.isArray(c.hidden) ? c.hidden : [])
-      .filter(k => typeof k === 'string' && usable.has(k) && k !== 'all'));
+    // 隐藏集合：缺省时（未传入 cfg.hidden 数组）使用 DEFAULT_HIDDEN（如 ussig 默认收起）；
+    // 传入显式数组（例如 hidden: []）时严格尊重用户配置，且永远剔除未知 key 与「全部」。
+    const rawHidden = Array.isArray(c.hidden) ? c.hidden : DEFAULT_HIDDEN;
+    let hidden = new Set(rawHidden.filter(k => typeof k === 'string' && usable.has(k) && k !== 'all'));
 
     // 可见数不足 2 → 撤销隐藏（优先保留靠前的，恢复用户最近藏掉的那个太绕，
     // 这里直接把隐藏集合清空：宁可全显示，也不要一个只剩一个板块的顶栏）
@@ -117,7 +119,7 @@
   }
 
   global.TabScope = {
-    TAB_DEFS, DEFAULT_ORDER,
+    TAB_DEFS, DEFAULT_ORDER, DEFAULT_HIDDEN,
     normalize, visibleTabs, move, toggleHidden, labelOf,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

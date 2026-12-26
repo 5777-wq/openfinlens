@@ -122,8 +122,14 @@ async function syncSnapshots() {
   }
 }
 
-function openAcademyWindow() {
+function openAcademyWindow(targetUrl) {
+  const dest = (typeof targetUrl === 'string' && targetUrl.startsWith(baseUrl + '/academy'))
+    ? targetUrl
+    : `${baseUrl}/academy/`;
   if (academyWin && !academyWin.isDestroyed()) {
+    if (dest !== `${baseUrl}/academy/` || academyWin.webContents.getURL() !== dest) {
+      academyWin.loadURL(dest);
+    }
     academyWin.show();
     academyWin.focus();
     return;
@@ -141,7 +147,7 @@ function openAcademyWindow() {
     },
   });
   academyWin.setMenuBarVisibility(false);
-  academyWin.loadURL(`${baseUrl}/academy/`);
+  academyWin.loadURL(dest);
   academyWin.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url)) shell.openExternal(url);
     return { action: 'deny' };
@@ -152,7 +158,7 @@ function openAcademyWindow() {
 function attachWindowHandlers(win) {
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith(baseUrl + '/academy')) {
-      openAcademyWindow();
+      openAcademyWindow(url);
       return { action: 'deny' };
     }
     if (url.startsWith(baseUrl + '/')) {
@@ -269,7 +275,7 @@ function registerIpc() {
     buildMenu();
     return next;
   });
-  ipcMain.handle('ofl:open-academy', () => { openAcademyWindow(); return true; });
+  ipcMain.handle('ofl:open-academy', (_e, targetUrl) => { openAcademyWindow(targetUrl); return true; });
 }
 
 async function wait(ms) { return new Promise(r => setTimeout(r, ms)); }

@@ -768,10 +768,15 @@
       : ((p && p.name) || rawTargetName || (target && target.code) || '');
     const sub = (p && p.source ? p.source + ' · ' : '') + '公开信息整理 · 仅陈述事实';
 
+    const META_GLOSS = { '跟踪标的': 'tracking-error', '费率': 'etf-fee', '参考费率': 'etf-fee', '股息率': 'dividend-yield', 'Beta': 'beta' };
     const metaArr = (p && Array.isArray(p.meta)) ? p.meta.slice() : [];
-    const metaCells = metaArr.map(([k, v]) => (
-      '<div class="dp-kv"><span class="dp-k">' + esc(k) + '</span><span class="dp-v">' + esc(v) + '</span></div>'
-    ));
+    const metaCells = metaArr.map(([k, v]) => {
+      const gid = META_GLOSS[k];
+      const kHtml = gid
+        ? '<span class="dp-k" data-gloss="' + esc(gid) + '" tabindex="0">' + esc(k) + '</span>'
+        : '<span class="dp-k">' + esc(k) + '</span>';
+      return '<div class="dp-kv">' + kHtml + '<span class="dp-v">' + esc(v) + '</span></div>';
+    });
     if (p && p.website && p.website.href) {
       metaCells.push(
         '<div class="dp-kv"><span class="dp-k">官方网站</span><span class="dp-v"><a href="' +
@@ -819,7 +824,7 @@
           (h.pct ? '<b>' + esc(h.pct) + '</b>' : '') + '</button>';
       }).join('');
       bodyParts.push(
-        '<div class="dp-row"><span class="dp-label">' + esc(hLabel) + '</span>' +
+        '<div class="dp-row"><span class="dp-label" data-gloss="fund-holdings" tabindex="0">' + esc(hLabel) + '</span>' +
         '<div class="dp-holdings">' + hBtns + '</div></div>',
       );
     }

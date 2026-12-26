@@ -24,9 +24,9 @@
   const PRIMARY_DEFS = [
     { key: 'market', label: '市场', children: ['all', 'cn', 'hk', 'us', 'crypto', 'fxmacro', 'option'] },
     { key: 'events', label: '事件', children: ['events'] },
-    { key: 'assets', label: '资产', children: ['watch', 'portfolio'] },
     { key: 'fund', label: '基金', children: ['compare'] },
     { key: 'insight', label: '洞察', children: ['chain'] },
+    { key: 'assets', label: '资产', children: ['watch', 'portfolio'] },
     { key: 'ussig', label: '美股信号', children: ['ussig'] },
   ];
 

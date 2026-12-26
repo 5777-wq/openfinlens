@@ -219,6 +219,15 @@
     return out;
   }
 
+  function academyEnabled() {
+    if (global.AcademyGate && typeof global.AcademyGate.isOn === 'function' && !global.AcademyGate.isOn()) return false;
+    try {
+      const s = global.Store && global.Store.settings ? global.Store.settings.get() : null;
+      if (s && s.academy === false) return false;
+    } catch (e) { /* 隔离单测环境默认放行 */ }
+    return true;
+  }
+
   function buildAll(query) {
     const q = String(query || '').trim();
     const cmds = buildCommands();
@@ -228,11 +237,14 @@
       return cmds.filter((c) => c.group === '导航').slice(0, 14)
         .concat(cmds.filter((c) => c.group === '操作'));
     }
+    const acadOn = academyEnabled();
     const scored = [];
     cmds.forEach((c) => { const s = score(q, c); if (s) scored.push({ item: c, s }); });
     locals.forEach((c) => { const s = score(q, c); if (s) scored.push({ item: c, s }); });
-    (termItems || []).forEach((c) => { const s = score(q, c); if (s) scored.push({ item: c, s }); });
-    (articleItems || []).forEach((c) => { const s = score(q, c); if (s) scored.push({ item: c, s }); });
+    if (acadOn) {
+      (termItems || []).forEach((c) => { const s = score(q, c); if (s) scored.push({ item: c, s }); });
+      (articleItems || []).forEach((c) => { const s = score(q, c); if (s) scored.push({ item: c, s }); });
+    }
     remoteItems.forEach((c) => { const s = score(q, c); if (s) scored.push({ item: c, s }); });
     // 功能命令排在标的之前（命令面板的约定：先给"能做的事"，再给"能看的标的"），
     // 组内仍按相关度。否则输入「日光」会被「日光控股」这类标的抢走默认选中项。

@@ -104,6 +104,9 @@
       text,
       href: base + '#/term/' + encodeURIComponent(id) + '?from=lens',
       label: '在白话金融里看完整解释 ↗',
+      termId: id,
+      name: '',
+      sym: '',
     };
   }
 
@@ -138,13 +141,44 @@
     /* 没有可信的科普站去处时（那边会拒给"搜不到的词"，免得给一条必然扑空的死路），
        解释照给，只是不带链接——「这是什么」是本站的静态知识，与科普站有没有这一页无关；
        反过来，链接没有就不给，不硬凑一条死路。 */
-    if (!target) return { text: ex.text, href: '', label: '' };
+    if (!target) return { text: ex.text, href: '', label: '', termId: '', name: meta.name, sym: hit.symbol };
 
+    const tm = /#\/term\/([a-z0-9-]+)/i.exec(target.href || '');
     // 带上来源与这只标的：科普站那边能给出"去看历史数据"和"回到 OpenFinLens"
     const sep = target.href.indexOf('?') >= 0 ? '&' : '?';
     const href = target.href + sep + 'from=lens&sym=' + encodeURIComponent(hit.symbol);
 
-    return { text: ex.text, href, label: target.label };
+    return { text: ex.text, href, label: target.label, termId: tm ? tm[1].toLowerCase() : '', name: meta.name, sym: hit.symbol };
+  }
+
+  /** 是否本身是主交互控件（按钮/链接/输入框/页签等）——这类元素保留原本点击行为，只在悬停时预览 Wiki */
+  function isFunctionalControl(el) {
+    if (!el || !el.closest) return false;
+    const sel = 'a[href], button:not(.gloss-q):not(.ask), input, select, textarea, label, [role="tab"]';
+    return !!(el.closest(sel));
+  }
+
+  /** 打开站内 Wiki 解释抽屉（不可用时退回新开完整站或悬停提示） */
+  function openWikiFor(host, info, x, y) {
+    if (!info) return false;
+    hide(true);
+    const W = window.WikiDrawer;
+    if (W) {
+      if (info.termId && typeof W.openTerm === 'function') {
+        const opts = info.name ? { title: info.name, lead: info.text, href: info.href, label: info.label } : undefined;
+        W.openTerm(info.termId, opts);
+        return true;
+      }
+      if (typeof W.openNote === 'function') {
+        W.openNote({ title: info.name || info.sym, lead: info.text, href: info.href, label: info.label });
+        return true;
+      }
+    }
+    if (info.href && typeof window.open === 'function') {
+      window.open(info.href, '_blank', 'noopener');
+      return true;
+    }
+    return show(host, x, y);
   }
 
   function show(el, x, y) {
@@ -247,16 +281,68 @@
       if (current) scheduleHide();
     });
 
-    /* 键盘拿得到浮层里的链接。
+    /* 点击解释（类似维基百科词条）：
+       · 浮层内「在白话金融里看完整解释 ↗」若指向术语页 → 站内抽屉直接打开
+       · [data-ask] 问号按钮 → 截获点击打开站内 Wiki（不进个股详情）
+       · 独立概念标记 [data-gloss] 或 .gloss-q → 截获点击打开站内 Wiki（不折叠标题/不勾复选框）
+       · 主交互按钮（如 SPMO / #cmpLog）保留原本点击行为，只在悬停时预览 Wiki */
+    document.addEventListener('click', (e) => {
+      if (!enabled) return;
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (tip && tip.contains && tip.contains(t)) {
+        const gtLink = t.closest('.gt-link');
+        if (gtLink && window.WikiDrawer && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+          const m = /#\/term\/([a-z0-9-]+)/i.exec(gtLink.getAttribute('href') || '');
+          if (m) {
+            e.preventDefault();
+            hide(true);
+            window.WikiDrawer.openTerm(m[1].toLowerCase());
+          }
+        }
+        return;
+      }
+      const ask = t.closest('[data-ask]');
+      if (ask) {
+        const info = resolve(ask);
+        if (!info) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openWikiFor(ask, info, e.clientX || 0, e.clientY || 0);
+        return;
+      }
+      const gl = t.closest('[data-gloss]');
+      if (gl && !isFunctionalControl(gl)) {
+        const info = resolve(gl);
+        if (!info) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openWikiFor(gl, info, e.clientX || 0, e.clientY || 0);
+      }
+    }, true);
+
+    /* 键盘拿得到浮层里的链接，也能直接用 Enter/Space 打开独立概念词条。
        浮层挂在 body 末尾，Tab 序在最后——从「?」按钮 Tab 过去要穿过整页，
-       键盘用户根本够不到那条科普链接。所以焦点在触发器上按 Enter 时，
-       把焦点直接送进浮层里的链接；Esc 再退回触发器。 */
+       键盘用户根本够不到那条科普链接。所以焦点在触发器上按 Enter 时：
+       · 独立概念标记 / .gloss-q（有 WikiDrawer）→ 直接开站内抽屉
+       · 其他触发器（.ask / 带 data-gloss 的主按钮）→ 把焦点直接送进浮层里的链接；Esc 再退回触发器。 */
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
+      const act = document.activeElement;
+      if (!act || !act.closest) return;
+      const gl = act.closest('[data-gloss]');
+      if (enabled && gl && !isFunctionalControl(gl) && !act.closest('[data-ask]') && window.WikiDrawer) {
+        const info = resolve(gl);
+        if (info) {
+          e.preventDefault();
+          e.stopPropagation();
+          openWikiFor(gl, info, 0, 0);
+          return;
+        }
+      }
       if (!current || !tip) return;
       // 只有焦点真的在触发器上时才送进浮层：current 在鼠标悬停时也会被设上
-      const act = document.activeElement;
-      if (!act || (act !== current && !(current.contains && current.contains(act)))) return;
+      if (act !== current && !(current.contains && current.contains(act))) return;
       const link = tip.querySelector && tip.querySelector('.gt-link');
       if (!link) return;
       e.preventDefault();

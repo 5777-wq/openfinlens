@@ -64,10 +64,12 @@ const groups = [
   { file: 'pmcharts.test.mjs', net: false },   // 市场预测图形层：环图扇区角度/走势坐标（纯函数，画歪了才算错）
   { file: 'pmview.test.mjs', net: false },     // 市场预测视图层：事件卡 HTML 结构/走势图跟选中的档位（纯渲染映射）
   { file: 'worldmap.test.mjs', net: false }, // 平面地图几何：跨180°unwrap/缩放聚类阈值（纯函数）
+  { file: 'home-layout.test.mjs', net: false }, // 首页 12 栅格 DIY 小组件引擎 + 中美高频宏观解析 + 多实例地图 API
   { file: 'engine.test.mjs', net: false },  // 语义引擎：新闻标准化/去重/分类/聚类/AI闸门/影响边
   { file: 'actors.test.mjs', net: false },  // Actor/Activity 模型（席位聚合/合并/口径）
   { file: 'seeds.test.mjs', net: false },   // 采集产物体检（全球事件/伯克希尔13F 种子 JSON）
   { file: 'api.test.mjs', net: false },     // API 链路：统一信封/manifest/openapi/合规 + MCP 协议冒烟（离线）
+  { file: 'mcp-records.test.mjs', net: false }, // MCP 22 工具新增 5 项 + 本机用户记录同步桥 + Skill 契约（纯离线）
   { file: 'financials.test.mjs', net: false }, // MCP get_financials：A 股代码归一 + F10 主要指标字段映射/排序/空值
   { file: 'chart-round.test.mjs', net: false }, // Round 1 详情页：关键读数/事件聚合与浮层/get_financials 文档同步
   { file: 'round2.test.mjs', net: false },       // Round 2：三表扩展/财报离线快照（Vegas 门槛已在 Round 3 删除）

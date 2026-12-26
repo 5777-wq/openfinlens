@@ -34,8 +34,8 @@
   } catch (e) { /* 隐私模式保持静态值 */ }
 })();
 </script>
-<link rel="stylesheet" href="css/bundle.css?v=20261226a">
-<link rel="stylesheet" href="css/desktop.css?v=20261226a">
+<link rel="stylesheet" href="css/bundle.css?v=20261226d">
+<link rel="stylesheet" href="css/desktop.css?v=20261226d">
 </head>
 <body>
 <div class="dt-app">
@@ -109,7 +109,8 @@
         <section class="dt-panel dt-news" aria-label="新闻流">
           <div class="dt-panel-head">
             <h2>新闻流</h2>
-            <span class="dt-muted">财经快讯 · 5 分钟轮询</span>
+            <span class="dt-muted">金十 / 财联社 / 见闻多源快讯 · 45s 轮询</span>
+            <button id="dtNewsMode" class="dt-btn dt-news-mode" type="button" hidden>我的流</button>
           </div>
           <ol id="dtNewsBody" class="dt-news-body">
             <li class="dt-empty">载入中…</li>
@@ -136,10 +137,10 @@
 </div>
 
 <script src="core/vendor/lightweight-charts.standalone.production.js?v=4.2.3" defer></script>
-<script src="js/bundle.js?v=20261226a" defer></script>
+<script src="js/bundle.js?v=20261226d" defer></script>
 <!-- NewsSource 在懒加载包里，桌面版不载懒加载包，单独挂这一个源模块（window.U 依赖 → 必须在 bundle.js 之后） -->
-<script src="js/sources/news.js?v=20261226a" defer></script>
-<script src="js/desktop.js?v=20261226a" defer></script>
+<script src="js/sources/news.js?v=20261226d" defer></script>
+<script src="js/desktop.js?v=20261226d" defer></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
 </body>
 </html>

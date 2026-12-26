@@ -1,0 +1,409 @@
+/* wiki-drawer.js —— 终端内「白话金融」Wiki 侧边解释抽屉
+ * 点击终端里任意带虚线下划线的概念词、[?] 按钮或标的问号，即在右侧滑出完整四段式词条卡片：
+ *   一句话 / 换个比喻 / 看组数字 / 容易踩的坑 + 文内 [[id|显示文本]] 交叉跳转 + 同类相关词条 + 词条搜索。
+ * 数据来源：首次打开时懒加载一次 academy/data/content/glossary.json（本地静态文件，零第三方依赖）；
+ * 离线或加载失败时平滑回退到 window.Explain.CONCEPT_NOTES。
+ */
+(function () {
+  'use strict';
+
+  const CAT_LABEL = {
+    data: '盘面与数据',
+    fund: '基金与策略',
+    asset: '资产与市场',
+    option: '期权',
+    macro: '宏观与利率',
+    basic: '基础概念',
+    micro: '行为与微观',
+    player: '市场参与者',
+    risk: '风险管理',
+    tech: '技术指标',
+  };
+
+  const STOCK_QUICK_TERMS = ['pe-ratio', 'pb-ratio', 'roe', 'max-drawdown', 'turnover-rate', 'dividend-yield'];
+
+  let termsCache = null;
+  let termsPromise = null;
+  let backdrop = null;
+  let drawer = null;
+  let els = null;
+  let stack = [];         // [{ kind:'term'|'note', id, opts }]
+  let lastFocus = null;
+  let openState = false;
+
+  const esc = (s) => (window.U && window.U.escapeHTML
+    ? window.U.escapeHTML(s)
+    : String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    )));
+
+  function academyBase() {
+    return (window.AcademyGloss && window.AcademyGloss.BASE) ? window.AcademyGloss.BASE : 'academy/';
+  }
+
+  function safeAcademyHref(raw) {
+    const s = String(raw || '').trim();
+    const base = academyBase();
+    if (!s) return '';
+    if (s.indexOf(base) === 0 && !/^(javascript|data|vbscript):/i.test(s)) return s;
+    return '';
+  }
+
+  function loadGlossary() {
+    if (termsCache) return Promise.resolve(termsCache);
+    if (termsPromise) return termsPromise;
+    const url = academyBase() + 'data/content/glossary.json';
+    termsPromise = fetch(url)
+      .then((r) => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then((j) => {
+        termsCache = (j && j.terms && typeof j.terms === 'object') ? j.terms : {};
+        return termsCache;
+      })
+      .catch(() => {
+        termsPromise = null;
+        return null;
+      });
+    return termsPromise;
+  }
+
+  /* 将 **加粗** 与 [[id|显示文本]] 转为安全 HTML；先整体转义，再做受控标签替换 */
+  function renderRichText(raw, terms) {
+    const map = terms || termsCache || {};
+    let out = esc(raw == null ? '' : raw);
+    out = out.replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/gi, (m, id, label) => {
+      const key = String(id).toLowerCase();
+      const hit = map[key];
+      const text = label || (hit && hit.term) || id;
+      if (hit) {
+        return `<button type="button" class="wiki-xref" data-wikiterm="${esc(key)}">${text}</button>`;
+      }
+      return text;
+    });
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    return out;
+  }
+
+  function relatedIds(id, cat, terms) {
+    const map = terms || {};
+    const notes = (window.Explain && window.Explain.CONCEPT_NOTES) || {};
+    const sameCat = [];
+    for (const k of Object.keys(map)) {
+      if (k === id) continue;
+      if (cat && map[k].cat === cat) sameCat.push(k);
+    }
+    sameCat.sort((a, b) => {
+      const ha = notes[a] ? 1 : 0;
+      const hb = notes[b] ? 1 : 0;
+      if (ha !== hb) return hb - ha;
+      return String(map[a].term || a).localeCompare(String(map[b].term || b), 'zh-CN');
+    });
+    return sameCat.slice(0, 6);
+  }
+
+  function searchTerms(q, terms) {
+    const kw = String(q || '').trim().toLowerCase();
+    if (!kw || !terms) return [];
+    const scored = [];
+    for (const [id, t] of Object.entries(terms)) {
+      if (!t) continue;
+      const term = String(t.term || '').toLowerCase();
+      const alias = String(t.alias || '').toLowerCase();
+      const kws = Array.isArray(t.kw) ? t.kw.join(' ').toLowerCase() : '';
+      let score = 0;
+      if (term === kw || id === kw) score = 100;
+      else if (term.startsWith(kw) || id.startsWith(kw)) score = 70;
+      else if (term.includes(kw)) score = 50;
+      else if (alias.includes(kw) || kws.includes(kw)) score = 30;
+      else if (String(t.one || '').toLowerCase().includes(kw)) score = 10;
+      if (score > 0) scored.push({ id, t, score });
+    }
+    scored.sort((a, b) => b.score - a.score || String(a.t.term).localeCompare(String(b.t.term), 'zh-CN'));
+    return scored.slice(0, 8);
+  }
+
+  function ensureDom() {
+    if (drawer) return drawer;
+    backdrop = document.createElement('div');
+    backdrop.className = 'wiki-backdrop';
+    backdrop.hidden = true;
+
+    drawer = document.createElement('aside');
+    drawer.className = 'wiki-drawer';
+    drawer.id = 'wikiDrawer';
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    drawer.setAttribute('aria-labelledby', 'wikiTitle');
+    drawer.hidden = true;
+    drawer.innerHTML = `<div class="wiki-hd">
+        <div class="wiki-hd-left">
+          <button type="button" class="wiki-back" id="wikiBack" hidden>← 上一条</button>
+          <span class="wiki-eyebrow">白话金融 · WIKI</span>
+        </div>
+        <button type="button" class="wiki-close" id="wikiClose" aria-label="关闭解释">×</button>
+      </div>
+      <div class="wiki-search-wrap">
+        <input class="wiki-search" id="wikiSearch" type="search" autocomplete="off"
+               placeholder="搜白话金融词条（如 市盈率 / VWAP / 13F）" aria-label="搜索白话金融词条">
+        <div class="wiki-search-res" id="wikiSearchRes" role="listbox" hidden></div>
+      </div>
+      <div class="wiki-body" id="wikiBody"></div>
+      <div class="wiki-foot" id="wikiFoot"></div>`;
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(drawer);
+
+    els = {
+      back: drawer.querySelector('#wikiBack'),
+      close: drawer.querySelector('#wikiClose'),
+      search: drawer.querySelector('#wikiSearch'),
+      searchRes: drawer.querySelector('#wikiSearchRes'),
+      body: drawer.querySelector('#wikiBody'),
+      foot: drawer.querySelector('#wikiFoot'),
+    };
+
+    backdrop.addEventListener('click', close);
+    els.close.addEventListener('click', close);
+    els.back.addEventListener('click', () => {
+      if (stack.length <= 1) return;
+      stack.pop();
+      const prev = stack[stack.length - 1];
+      paintEntry(prev, termsCache);
+    });
+
+    drawer.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-wikiterm]') : null;
+      if (!btn) return;
+      e.preventDefault();
+      const id = btn.getAttribute('data-wikiterm');
+      if (!id) return;
+      els.searchRes.hidden = true;
+      els.search.value = '';
+      openTerm(id);
+    });
+
+    els.search.addEventListener('input', () => {
+      const q = els.search.value;
+      if (!q.trim()) {
+        els.searchRes.hidden = true;
+        els.searchRes.innerHTML = '';
+        return;
+      }
+      const run = (terms) => {
+        const hits = searchTerms(q, terms);
+        if (!hits.length) {
+          els.searchRes.innerHTML = '<div class="wiki-sr-empty">没有找到匹配词条</div>';
+          els.searchRes.hidden = false;
+          return;
+        }
+        els.searchRes.innerHTML = hits.map(({ id, t }) => `<button type="button" class="wiki-sr-item" role="option" data-wikiterm="${esc(id)}">
+            <span class="wiki-sr-t">${esc(t.term)}</span>
+            <span class="wiki-sr-c">${esc(CAT_LABEL[t.cat] || t.cat || '')}</span>
+          </button>`).join('');
+        els.searchRes.hidden = false;
+      };
+      if (termsCache) run(termsCache);
+      else loadGlossary().then((t) => { if (t && els.search.value === q) run(t); });
+    });
+
+    els.search.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !els.searchRes.hidden) {
+        e.stopPropagation();
+        els.searchRes.hidden = true;
+        return;
+      }
+      if (e.key === 'Enter') {
+        const first = els.searchRes.querySelector('[data-wikiterm]');
+        if (first) {
+          e.preventDefault();
+          first.click();
+        }
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!openState || e.key !== 'Escape') return;
+      e.preventDefault();
+      close();
+    });
+    return drawer;
+  }
+
+  function showDrawer() {
+    ensureDom();
+    if (!openState) {
+      lastFocus = document.activeElement;
+    }
+    backdrop.hidden = false;
+    drawer.hidden = false;
+    openState = true;
+    // Focus close button so keyboard users land inside dialog immediately
+    if (els && els.close && els.close.focus) {
+      try { els.close.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ }
+    }
+  }
+
+  function renderFooter(href, label) {
+    const safe = safeAcademyHref(href);
+    const linkHtml = safe
+      ? `<a class="wiki-ext" href="${esc(safe)}" target="_blank" rel="noopener">${esc(label || '在白话金融完整站打开 ↗')}</a>`
+      : `<a class="wiki-ext" href="${esc(academyBase())}" target="_blank" rel="noopener">打开白话金融词库 ↗</a>`;
+    els.foot.innerHTML = `${linkHtml}<span class="wiki-foot-hint">Esc 关闭</span>`;
+  }
+
+  function renderTermEntry(id, opts, terms) {
+    const t = terms && terms[id];
+    const notes = (window.Explain && window.Explain.CONCEPT_NOTES) || {};
+    const fallbackOne = notes[id] || '';
+    const leadHtml = (opts && opts.lead)
+      ? `<div class="wiki-lead"><span class="wiki-lead-k">${esc(opts.title || '当前标的')}</span><p>${esc(opts.lead)}</p></div>`
+      : '';
+
+    if (!t) {
+      els.body.innerHTML = `${leadHtml}
+        <h2 id="wikiTitle" class="wiki-title">${esc((opts && opts.title) || id)}</h2>
+        <div class="wiki-sec"><div class="wiki-sec-k">一句话</div><p class="wiki-sec-v">${esc(fallbackOne || '词库暂未加载到完整解释，可点击下方链接打开白话金融完整站查阅。')}</p></div>`;
+      renderFooter((opts && opts.href) || (academyBase() + '#/term/' + encodeURIComponent(id) + '?from=lens'), (opts && opts.label) || '在白话金融完整站打开 ↗');
+      return;
+    }
+
+    const catName = CAT_LABEL[t.cat] || t.cat || '';
+    const rel = relatedIds(id, t.cat, terms);
+    const relHtml = rel.length
+      ? `<div class="wiki-rel">
+          <div class="wiki-sec-k">相关词条</div>
+          <div class="wiki-rel-list">${rel.map((rid) => `<button type="button" class="pill wiki-rel-btn" data-wikiterm="${esc(rid)}">${esc((terms[rid] && terms[rid].term) || rid)}</button>`).join('')}</div>
+        </div>`
+      : '';
+
+    els.body.innerHTML = `${leadHtml}
+      <div class="wiki-title-row">
+        <h2 id="wikiTitle" class="wiki-title">${esc(t.term)}</h2>
+        ${catName ? `<span class="wiki-cat">${esc(catName)}</span>` : ''}
+      </div>
+      ${t.alias ? `<p class="wiki-alias">${esc(t.alias)}</p>` : ''}
+      <div class="wiki-sec">
+        <div class="wiki-sec-k">一句话</div>
+        <p class="wiki-sec-v wiki-one">${renderRichText(t.one, terms)}</p>
+      </div>
+      <div class="wiki-sec">
+        <div class="wiki-sec-k">换个比喻</div>
+        <p class="wiki-sec-v">${renderRichText(t.metaphor, terms)}</p>
+      </div>
+      <div class="wiki-sec">
+        <div class="wiki-sec-k">看组数字</div>
+        <p class="wiki-sec-v">${renderRichText(t.number, terms)}</p>
+      </div>
+      <div class="wiki-sec wiki-sec-pit">
+        <div class="wiki-sec-k">容易踩的坑</div>
+        <p class="wiki-sec-v">${renderRichText(t.pit, terms)}</p>
+      </div>
+      ${t.source ? `<p class="wiki-source">出处：${esc(t.source)}</p>` : ''}
+      ${relHtml}`;
+
+    const fullHref = (opts && opts.href) || (academyBase() + '#/term/' + encodeURIComponent(id) + '?from=lens');
+    const fullLabel = (opts && opts.label) || '在白话金融完整站打开 ↗';
+    renderFooter(fullHref, fullLabel);
+  }
+
+  function renderNoteEntry(opts, terms) {
+    const o = opts || {};
+    const quickIds = STOCK_QUICK_TERMS.filter((k) => !terms || !!terms[k]);
+    const quickHtml = quickIds.length
+      ? `<div class="wiki-rel">
+          <div class="wiki-sec-k">读懂这只标的常用指标</div>
+          <div class="wiki-rel-list">${quickIds.map((rid) => {
+            const label = (terms && terms[rid] && terms[rid].term) || rid;
+            return `<button type="button" class="pill wiki-rel-btn" data-wikiterm="${esc(rid)}">${esc(label)}</button>`;
+          }).join('')}</div>
+        </div>`
+      : '';
+    els.body.innerHTML = `<div class="wiki-title-row">
+        <h2 id="wikiTitle" class="wiki-title">${esc(o.title || '标的说明')}</h2>
+        <span class="wiki-cat">白话摘要</span>
+      </div>
+      <div class="wiki-sec">
+        <div class="wiki-sec-k">这是什么</div>
+        <p class="wiki-sec-v wiki-one">${esc(o.lead || '暂无补充说明。')}</p>
+      </div>
+      ${quickHtml}`;
+    renderFooter(o.href || '', o.label || '在白话金融里看这一页 ↗');
+  }
+
+  function paintEntry(entry, terms) {
+    if (!els || !entry) return;
+    els.back.hidden = stack.length <= 1;
+    els.body.scrollTop = 0;
+    if (entry.kind === 'term') renderTermEntry(entry.id, entry.opts, terms);
+    else renderNoteEntry(entry.opts, terms);
+  }
+
+  function updatePlaceholder(terms) {
+    if (!els || !els.search || !terms) return;
+    const n = Object.keys(terms).length;
+    if (n > 0) els.search.placeholder = `搜白话金融 ${n} 个金融词条…`;
+  }
+
+  function openTerm(id, opts) {
+    const key = String(id || '').trim().toLowerCase();
+    if (!key) return false;
+    showDrawer();
+    const top = stack[stack.length - 1];
+    const entry = { kind: 'term', id: key, opts: opts || null };
+    if (!top || top.kind !== 'term' || top.id !== key) stack.push(entry);
+    else stack[stack.length - 1] = entry;
+    els.searchRes.hidden = true;
+    els.body.innerHTML = '<div class="wiki-loading">加载白话金融词条…</div>';
+    if (termsCache) {
+      updatePlaceholder(termsCache);
+      paintEntry(entry, termsCache);
+      return true;
+    }
+    paintEntry(entry, null);
+    loadGlossary().then((terms) => {
+      if (!terms || !openState) return;
+      updatePlaceholder(terms);
+      const cur = stack[stack.length - 1];
+      if (cur && cur.kind === 'term' && cur.id === key) paintEntry(cur, terms);
+    });
+    return true;
+  }
+
+  function openNote(opts) {
+    showDrawer();
+    const entry = { kind: 'note', id: '', opts: opts || {} };
+    stack.push(entry);
+    els.searchRes.hidden = true;
+    paintEntry(entry, termsCache);
+    if (!termsCache) {
+      loadGlossary().then((terms) => {
+        if (!terms || !openState) return;
+        updatePlaceholder(terms);
+        const cur = stack[stack.length - 1];
+        if (cur === entry) paintEntry(cur, terms);
+      });
+    }
+    return true;
+  }
+
+  function close() {
+    if (!drawer) return;
+    openState = false;
+    drawer.hidden = true;
+    if (backdrop) backdrop.hidden = true;
+    if (els && els.searchRes) els.searchRes.hidden = true;
+    if (els && els.search) els.search.value = '';
+    stack = [];
+    const back = lastFocus;
+    lastFocus = null;
+    if (back && back.focus && back.isConnected) {
+      try { back.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ }
+    }
+  }
+
+  function isOpen() { return openState; }
+
+  window.WikiDrawer = { openTerm, openNote, close, isOpen, _renderRichText: renderRichText, _searchTerms: searchTerms };
+})();

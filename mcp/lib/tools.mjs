@@ -14,7 +14,13 @@ import {
   readEnvelope, slimMeta, universeSymbols,
   searchSymbols, resolveSymbol,
 } from './api-store.mjs';
-import { fetchQuotes, fetchKlines, fetchFundProfile, fetchFinancials, staticFinancials, fetchMoneyFlow, staticMoneyFlow, fetchAnnouncements, staticAnnouncements, selectAnnouncements, fetchValuation, staticValuation, fetchEarningsCalendar, staticEarningsSymbol, staticEarningsCalendar, cnFlowTarget } from './live-sources.mjs';
+import {
+  fetchQuotes, fetchKlines, fetchFundProfile, fetchFinancials, staticFinancials,
+  fetchMoneyFlow, staticMoneyFlow, fetchAnnouncements, staticAnnouncements,
+  selectAnnouncements, fetchValuation, staticValuation, fetchEarningsCalendar,
+  staticEarningsSymbol, staticEarningsCalendar, cnFlowTarget,
+  fetchNews, applyNewsFilter, fetchMacroLive, loadUsSignals, searchGlossary, readUserRecords,
+} from './live-sources.mjs';
 
 const CN_NUM = {
   type: 'integer',
@@ -1202,6 +1208,306 @@ async function tGetEarningsCalendar(args, ctx) {
   };
 }
 
+/* ---------------- 工具 18~22：6 源快讯 / 实时宏观+压力推演 / 美股信号 / 白话金融 / 本机用户记录 ---------------- */
+
+async function tGetNews(args, ctx) {
+  const limit = asInt(args.limit, 30, 1, 120);
+  const liveAllowed = !ctx.offline && asBool(args.live, true);
+  const useMyPrefs = asBool(args.use_my_prefs, false);
+  const recordsPath = asStr(args.records_path);
+
+  let sources = asList(args.sources);
+  let tags = asList(args.tags);
+  let customTags = asList(args.custom_tags);
+  let mutes = asList(args.mutes);
+  let onlyImportant = asBool(args.only_important, false);
+  let watchlist = [];
+  let prefsAppliedFrom = null;
+
+  if (useMyPrefs) {
+    const rec = readUserRecords({ section: 'all', recordsPath });
+    if (rec && rec.records) {
+      if (Array.isArray(rec.records.watchlist)) watchlist = rec.records.watchlist;
+      const np = rec.records.newsPrefs;
+      if (np && typeof np === 'object') {
+        if (!sources.length && Array.isArray(np.sources)) sources = np.sources.slice();
+        if (!tags.length && Array.isArray(np.tags)) tags = np.tags.slice();
+        if (!customTags.length && Array.isArray(np.customTags)) customTags = np.customTags.slice();
+        if (!mutes.length && Array.isArray(np.mutes)) mutes = np.mutes.slice();
+        if (args.only_important === undefined && np.onlyImportant) onlyImportant = true;
+      }
+      prefsAppliedFrom = rec.found ? rec.sourcePath : null;
+    }
+  }
+
+  const keyword = asStr(args.keyword);
+  const filterOpts = { sources, tags, customTags, mutes, onlyImportant, keyword, watchlist, limit, timeoutMs: ctx.timeoutMs };
+
+  let result = null;
+  let via = 'static';
+  let stale = true;
+  let sourceLabel = 'api/v1/events/global.json 静态事件快照';
+  let asof = null;
+  let errors = [];
+  const notes = [];
+
+  if (liveAllowed) {
+    try {
+      const live = await fetchNews({ ...filterOpts, offline: false });
+      if (live && live.totalFetched > 0) {
+        result = live;
+        via = 'live';
+        stale = false;
+        sourceLabel = '6 源 7×24 极速财经快讯（金十 / 财联社 / 华尔街见闻 / 格隆汇 / 东财7×24 / 新浪7×24）';
+        errors = live.errors || [];
+        const times = (live.items || []).map((x) => x.time).filter((v) => Number.isFinite(v));
+        asof = times.length ? new Date(Math.max(...times)).toISOString() : nowIso();
+      } else {
+        errors = (live && live.errors) || [{ source: 'news', message: '实时快讯返回空结果' }];
+      }
+    } catch (e) {
+      errors = [{ source: 'news', message: String(e && e.message || e) }];
+    }
+  } else {
+    notes.push(ctx.offline ? '离线模式，已回退静态全球事件快照。' : 'live=false，已回退静态全球事件快照。');
+  }
+
+  if (!result) {
+    const env = readEnvelope('api/v1/events/global.json');
+    const rawEvents = env.data && Array.isArray(env.data.events) ? env.data.events : [];
+    const adapted = rawEvents.map((ev) => ({
+      id: ev.id,
+      title: ev.title,
+      summary: '',
+      url: ev.sourceUrl || '',
+      time: ev.publishedAt ? Date.parse(ev.publishedAt) : NaN,
+      source: ev.source || '全球事件',
+      feed: 'events',
+      feedLabel: ev.source || '事件',
+      important: ev.importance === 'high',
+    }));
+    const fb = applyNewsFilter(adapted, filterOpts);
+    result = { ...fb, totalFetched: adapted.length, sourceStatus: { events: adapted.length }, errors };
+    via = 'static';
+    stale = true;
+    asof = env.meta.asof;
+    if (liveAllowed) notes.push('实时快讯不可用，已回退 api/v1/events/global.json 静态快照。');
+  }
+
+  if (useMyPrefs) {
+    notes.push(prefsAppliedFrom ? '已读取用户本机新闻流偏好与自选股。' : 'use_my_prefs=true，但本机未找到 user-records.json，按显式参数/默认规则返回。');
+  }
+  if (result.filteredBrandCount > 0) {
+    notes.push('按合规口径剔除 ' + result.filteredBrandCount + ' 条含第三方预测平台品牌字样的快讯。');
+  }
+  notes.push('仅展示客观快讯与语义标签，不构成投资建议。');
+
+  return {
+    ok: true,
+    meta: {
+      dataset: 'news.wire',
+      asof,
+      generatedAt: nowIso(),
+      source: sourceLabel,
+      stale,
+      license: '公开快讯聚合，仅用于信息展示与研究；不构成投资建议。',
+      note: notes.join(' '),
+    },
+    via,
+    useMyPrefs,
+    prefsSource: prefsAppliedFrom,
+    totalFetched: result.totalFetched,
+    totalAfterDedupe: result.totalAfterDedupe,
+    totalMatched: result.totalMatched,
+    filteredBrandCount: result.filteredBrandCount || 0,
+    sourceStatus: result.sourceStatus || {},
+    appliedPrefs: result.appliedPrefs,
+    availableTags: result.availableTags,
+    presets: result.presets,
+    count: result.items.length,
+    items: result.items,
+    errors: result.errors || errors,
+  };
+}
+
+async function tGetMacroLive(args, ctx) {
+  const country = asStr(args.country) || 'all';
+  if (!['all', 'cn', 'us'].includes(country)) throw new Error('country 只支持 all / cn / us');
+  const includeCalendar = asBool(args.include_calendar, true);
+  const stressPreset = asStr(args.stress_preset);
+  const shocks = args.shocks && typeof args.shocks === 'object' && !Array.isArray(args.shocks) ? args.shocks : null;
+  const liveAllowed = !ctx.offline && asBool(args.live, true);
+
+  const live = await fetchMacroLive({
+    country,
+    includeCalendar,
+    stressPreset,
+    shocks,
+    offline: !liveAllowed,
+    timeoutMs: ctx.timeoutMs,
+  });
+
+  let via = live.via;
+  let stale = via !== 'live:eastmoney';
+  let asof = live.updatedAt ? new Date(live.updatedAt).toISOString() : null;
+  let staticFallback = null;
+  const notes = [];
+
+  if (stale) {
+    try {
+      const env = readEnvelope('api/v1/macro/series.json');
+      const rows = env.data && Array.isArray(env.data.series) ? env.data.series : [];
+      const pickIso = country === 'cn' ? ['CN'] : (country === 'us' ? ['US'] : ['CN', 'US']);
+      const matched = rows.filter((s) => pickIso.includes(String(s.iso || '').toUpperCase()));
+      staticFallback = matched.map((s) => {
+        const pts = Array.isArray(s.points) ? s.points : [];
+        const latest = pts.length ? pts[pts.length - 1] : null;
+        return { id: s.id, name: s.name, country: s.country, iso: s.iso, indicator: s.indicator, unit: s.unit, freq: s.freq, latest };
+      });
+      via = 'static';
+      asof = env.meta.asof;
+      notes.push((live.error || '实时宏观接口不可用') + '，已回退世界银行年度快照。');
+    } catch {
+      notes.push(live.error || '实时宏观接口不可用且无静态快照。');
+    }
+  }
+  notes.push('宏观压力推演基于示例经验弹性，始终可离线运行；仅用于理解传导方向与相对敏感度，非预测、不构成投资建议。');
+
+  return {
+    ok: true,
+    meta: {
+      dataset: 'macro.live',
+      asof,
+      generatedAt: nowIso(),
+      source: via === 'live:eastmoney'
+        ? '东方财富数据中心（中美月度宏观 + 美国经济日历）+ MacroLab 六因子压力推演'
+        : '世界银行年度宏观快照（回退）+ MacroLab 六因子压力推演',
+      stale,
+      license: '公开宏观统计与教学性压力推演；不构成投资建议。',
+      note: notes.join(' '),
+    },
+    via,
+    country,
+    cn: live.cn,
+    us: live.us,
+    calendar: includeCalendar ? live.calendar : [],
+    staticFallback,
+    stress: live.stress,
+    availablePresets: live.availablePresets,
+    stressFactors: live.stressFactors,
+    stressDisclaimer: live.stressDisclaimer,
+    error: live.error,
+  };
+}
+
+async function tGetUsSignals(args, ctx) {
+  const filter = asStr(args.filter) || 'all';
+  if (!['all', 'ob', 'os', 'obr', 'osr', 'wob', 'wos', 'watch'].includes(filter)) {
+    throw new Error('filter 只支持 all / ob / os / obr / osr / wob / wos / watch');
+  }
+  const symbol = asStr(args.symbol);
+  const limit = asInt(args.limit, 50, 1, 200);
+  const liveAllowed = !ctx.offline && asBool(args.live, true);
+
+  const res = await loadUsSignals({ filter, symbol, limit, offline: !liveAllowed, timeoutMs: ctx.timeoutMs });
+  if (!res.found) {
+    return {
+      ok: true,
+      meta: {
+        dataset: 'us.signals',
+        asof: null,
+        generatedAt: nowIso(),
+        source: '本机 us-signals.json 缓存 / GitHub data 分支',
+        stale: true,
+        license: '公开技术指标计算结果，仅用于事实陈述；不构成投资建议。',
+        note: liveAllowed
+          ? '本机与远端均未找到 us-signals.json 快照。'
+          : '本机未找到 us-signals.json 快照且当前处于离线模式。',
+      },
+      found: false,
+      via: 'empty',
+      filter,
+      symbol: symbol || null,
+      searchedPaths: res.searchedPaths || [],
+      count: 0,
+      total: 0,
+      spmo: null,
+      items: [],
+    };
+  }
+
+  return {
+    ok: true,
+    meta: {
+      dataset: 'us.signals',
+      asof: (res.marketClock && res.marketClock.marketDate) || null,
+      generatedAt: nowIso(),
+      source: res.via === 'local' ? '本机 us-signals.json 快照' : 'GitHub data 分支 us-signals.json',
+      stale: res.via === 'local',
+      license: '公开技术指标计算结果，仅用于事实陈述；不构成投资建议。',
+      note: '美股日/周线 RSI6/14 与 Vegas 三通道扫描结果（含 SPMO 标签）；只报技术指标事实，不构成买卖建议。',
+    },
+    found: true,
+    via: res.via,
+    sourcePath: res.sourcePath,
+    filter,
+    symbol: symbol || null,
+    marketClock: res.marketClock,
+    summary: res.summary,
+    spmo: res.spmo,
+    total: res.total,
+    count: res.count,
+    items: res.items,
+  };
+}
+
+async function tSearchGlossary(args) {
+  const id = asStr(args.id);
+  const query = asStr(args.query);
+  const category = asStr(args.category);
+  const limit = asInt(args.limit, 15, 1, 100);
+  const res = searchGlossary({ id, query, category, limit });
+  return {
+    ok: true,
+    meta: {
+      dataset: 'academy.glossary',
+      asof: res.generatedAt,
+      generatedAt: nowIso(),
+      source: 'OpenFinLens 白话金融百科全书（apps/academy/data/content/glossary.json，本地离线）',
+      stale: false,
+      license: '科普解释文本，仅用于知识查阅；不构成投资建议。',
+      note: '共收录 ' + res.totalTerms + ' 条四段式金融术语（一句话说清 / 生活比喻 / 真实数字 / 常见坑）。',
+    },
+    totalTerms: res.totalTerms,
+    categories: res.categories,
+    id: id || null,
+    query: query || null,
+    category: category || null,
+    count: res.count,
+    matches: res.matches,
+  };
+}
+
+async function tGetUserRecords(args) {
+  const section = asStr(args.section) || 'all';
+  const recordsPath = asStr(args.records_path);
+  const res = readUserRecords({ section, recordsPath });
+  const asof = (res.records && (res.records.syncedAt || res.records.updatedAt)) || null;
+  return {
+    ok: true,
+    meta: {
+      dataset: 'user.records',
+      asof,
+      generatedAt: nowIso(),
+      source: res.sourcePath ? ('本机同步记录 ' + res.sourcePath) : '本机用户记录（未检测到 user-records.json）',
+      stale: !res.found,
+      license: '仅读取本机用户工作台记录（只读，不上传任何外部服务器）；不构成投资建议。',
+      note: res.note,
+    },
+    ...res,
+  };
+}
+
 /* ---------------- 工具清单（顺序即 tools/list 返回顺序） ---------------- */
 
 export const TOOLS = [
@@ -1443,6 +1749,103 @@ export const TOOLS = [
       additionalProperties: false,
     },
     handler: tGetEarningsCalendar,
+  },
+  {
+    name: 'get_news',
+    description: '获取 6 源 7×24 极速财经快讯（金十/财联社/华尔街见闻/格隆汇/东财7×24/新浪7×24），支持来源/语义标签/自定义关键词/屏蔽词/重要程度过滤；设 use_my_prefs=true 时自动读取用户在终端保存的「我的新闻流」偏好与自选股。离线或实时失败自动回退 api/v1/events/global.json。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        sources: { type: 'array', items: { type: 'string' }, description: '来源过滤：jin10 / cls / wscn / gelonghui / em / sina' },
+        tags: { type: 'array', items: { type: 'string' }, description: '内置语义标签过滤：watch / macro / geo / ai / semicon / commodity / fxrate / usbig / earnings / nev / robot / storage / pharma / defense / xinchuang / crypto' },
+        custom_tags: { type: 'array', items: { type: 'string' }, description: '自定义关键词标签列表' },
+        mutes: { type: 'array', items: { type: 'string' }, description: '屏蔽词列表' },
+        only_important: { type: 'boolean', default: false, description: '仅保留重要/加粗快讯' },
+        keyword: { type: 'string', description: '标题或摘要关键词过滤' },
+        use_my_prefs: { type: 'boolean', default: false, description: '自动读取本机 user-records.json 中保存的「我的新闻流」偏好与自选股' },
+        records_path: { type: 'string', description: '可选，显式指定 user-records.json 路径（配合 use_my_prefs）' },
+        limit: LIMIT(30, 120),
+        live: LIVE,
+      },
+      additionalProperties: false,
+    },
+    handler: tGetNews,
+  },
+  {
+    name: 'get_macro_live',
+    description: '获取中美月度高频宏观指标（中国 CPI/PPI/PMI/LPR/M2/GDP；美国联邦基金目标利率/CPI/核心CPI/非农/失业率/ISM PMI）、未来美国重要宏观公布日历，以及六因子宏观压力推演（支持预设场景或自定义冲击）。离线或实时失败时宏观指标回退世界银行年度快照，压力推演始终可离线运行。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        country: { type: 'string', enum: ['all', 'cn', 'us'], default: 'all', description: '筛选国家：all / cn / us' },
+        include_calendar: { type: 'boolean', default: true, description: '是否附带未来美国重要宏观公布日历' },
+        stress_preset: { type: 'string', enum: ['', 'neutral', 'hike', 'oilshock', 'riskoff', 'cnweak'], default: '', description: '压力推演预设场景 id，空串则不运行预设' },
+        shocks: {
+          type: 'object',
+          description: '自定义六因子冲击（传入时优先于 stress_preset）',
+          properties: {
+            rate: { type: 'number', description: '美债10Y收益率冲击（bp，-100~100）' },
+            oil: { type: 'number', description: 'WTI原油冲击（%，-30~30）' },
+            dxy: { type: 'number', description: '美元指数冲击（%，-5~5）' },
+            jpy: { type: 'number', description: '美元/日元冲击（%，-5~5）' },
+            cnh: { type: 'number', description: '美元/离岸人民币冲击（%，-3~3）' },
+            copper: { type: 'number', description: 'COMEX铜冲击（%，-15~15）' },
+          },
+          additionalProperties: false,
+        },
+        live: LIVE,
+      },
+      additionalProperties: false,
+    },
+    handler: tGetMacroLive,
+  },
+  {
+    name: 'get_us_signals',
+    description: '查询美股技术信号扫描结果（日线 RSI6/RSI14、周线 RSI6、Vegas 三通道位置/突破与 SPMO 动量标签）：优先读取本机最新缓存（.data-local 或桌面端 data-cache），联网模式下本机缺失时可拉取远端 data 分支快照；只报技术指标事实，不构成买卖建议。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        filter: { type: 'string', enum: ['all', 'ob', 'os', 'obr', 'osr', 'wob', 'wos', 'watch'], default: 'all', description: '筛选条件：all / ob / os / obr / osr / wob / wos / watch' },
+        symbol: { type: 'string', description: '可选，按美股代码或名称过滤（如 NVDA / AAPL / SPMO）' },
+        limit: LIMIT(50, 200),
+        live: LIVE,
+      },
+      additionalProperties: false,
+    },
+    handler: tGetUsSignals,
+  },
+  {
+    name: 'search_glossary',
+    description: '离线检索 OpenFinLens「白话金融」百科全书（306 条金融术语，含四段式解释：一句话说清 / 生活比喻 / 真实数字 / 常见坑，以及关联标的与分类）：支持按 id 精确查询、关键词模糊搜索或按分类浏览。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: '精确术语 id 或名称（例如 cpi / pe-ratio / 应收账款）' },
+        query: { type: 'string', description: '模糊搜索关键词（支持中英文）' },
+        category: { type: 'string', description: '按分类浏览（例如 basic / asset / data / macro / fund / risk / tech）' },
+        limit: LIMIT(15, 100),
+      },
+      additionalProperties: false,
+    },
+    handler: tSearchGlossary,
+  },
+  {
+    name: 'get_user_records',
+    description: '读取 OpenFinLens 本机全部用户与工作台记录（自选股 watchlist、持仓 portfolio、资产曲线快照 portSnaps、到价提醒 alerts、个人设置 settings、定制新闻流偏好 newsPrefs、首页 DIY 布局 homeLayout、市场情绪历史 breadthHist、顶栏板块配置 tabScope、K 线画线 drawings、桌面端窗口状态 windowState，以及本机快照清单 snapshotInventory），供外部 Agent 一次性掌握用户完整上下文。只读。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        section: {
+          type: 'string',
+          enum: ['all', 'watchlist', 'portfolio', 'portSnaps', 'alerts', 'settings', 'newsPrefs', 'homeLayout', 'breadthHist', 'tabScope', 'drawings', 'windowState', 'inventory'],
+          default: 'all',
+          description: '只返回指定记录分段；默认 all 返回全部',
+        },
+        records_path: { type: 'string', description: '可选，显式指定 user-records.json 路径' },
+      },
+      additionalProperties: false,
+    },
+    handler: tGetUserRecords,
   },
 ];
 

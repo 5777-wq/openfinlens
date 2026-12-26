@@ -433,6 +433,11 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 | `get_announcements` | A 股公告检索：最近 N 条公告的披露日期、标题与分类（按披露日期倒序，可按起始日期过滤）；实时失败或离线自动回退静态快照 | `symbol`（必填，A 股）、`limit?`、`since?` |
 | `get_valuation` | A 股估值快照：总/流通市值、市盈率（动态/静态/TTM）、市净率、换手率、ROE、毛利率/净利率/资产负债率、营收/净利同比；实时失败或离线自动回退静态快照 | `symbol`（必填，A 股） |
 | `get_earnings_calendar` | A 股财报预约披露日历：按个股查最近报告期的预约/实际披露安排，或按日期窗口查全市场预约披露（按预约披露日升序）；实时失败或离线自动回退静态快照 | `symbol?`、`from?`、`to?`、`limit?` |
+| `get_news` | 6 源 7×24 极速财经快讯（金十/财联社/见闻/格隆汇/东财7×24/新浪7×24）：支持来源/标签/自定义词/屏蔽词/重要程度过滤，`use_my_prefs=true` 读取本机「我的新闻流」偏好与自选股；离线/失败回退全球事件快照 | `sources?`、`tags?`、`custom_tags?`、`mutes?`、`only_important?`、`keyword?`、`use_my_prefs?`、`records_path?`、`limit?`、`live?` |
+| `get_macro_live` | 中美月度高频宏观（CN CPI/PPI/PMI/LPR/M2/GDP；US 利率/CPI/核心CPI/非农/失业率/ISM PMI）+ 美国经济日历 + 六因子宏观压力推演（始终可离线） | `country?`、`include_calendar?`、`stress_preset?`、`shocks?`、`live?` |
+| `get_us_signals` | 美股技术信号扫描（日/周线 RSI6/14、Vegas 三通道与 SPMO 标签）：读本机最新缓存（`.data-local`/桌面端 `data-cache`），联网缺失时可拉远端 `data` 分支 | `filter?`、`symbol?`、`limit?`、`live?` |
+| `search_glossary` | 离线检索「白话金融」百科全书（306 条四段式术语：一句话/比喻/数字/坑），支持精确 id、模糊词或分类浏览 | `id?`、`query?`、`category?`、`limit?` |
+| `get_user_records` | 读取本机全部用户与工作台记录（自选/持仓/资产曲线/提醒/设置/新闻流偏好/首页 DIY 布局/情绪历史/顶栏配置/画线/窗口状态/本机快照清单），只读 | `section?`、`records_path?` |
 
 ### 5.1 参数细节
 
@@ -448,6 +453,11 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 - **valuation（get_valuation）**：目前仅支持 A 股（`sh/sz/bj` + 6 位或中文名/拼音）。返回 `price`、`totalMarketCap` / `floatMarketCap`（元，另给 `totalMarketCapYi` / `floatMarketCapYi` 亿元）、`peDynamic`（动态：最新报告期年化）/ `peStatic`（静态：最近年报）/ `peTtm`（TTM：最近四个季度）、`pb`、`turnoverPct`、`roe`、`grossMargin` / `netMargin` / `debtRatio`、`revenueYoY` / `netProfitYoY`；百分比字段为百分点数值（如 24.47 = 24.47%），亏损股 PE 可为负或 null，缺失值为 null（不补 0）。实时源为东财公开行情接口 `push2.eastmoney.com/api/qt/stock/get`；实时失败或 `--offline` 自动回退 `mcp/valuation-snapshot.json`（universe 内 28 只 A 股，`via=static`、`meta.stale=true`）。
 - **earnings calendar（get_earnings_calendar）**：`symbol` 可选（仅 A 股）；不传 `symbol`（或传 `from`/`to`）走日历模式：按 `appointDate`（预约披露日）升序返回，`from`/`to` 为 `YYYY-MM-DD` 预约披露日窗口，缺省为「今天起 90 天」。`limit` 默认 10（范围 1~50）。每行：`code`、`name`、`reportDate`（报告期）、`reportName`（如「2026年三季报」）、`appointDate`（预约披露日）、`firstAppointDate`（首次预约日）、`actualPublishDate`（实际披露日，未披露为 null）、`published`（以实际披露日存在为准）、`residualDays`；`summary` 给 `count` / `publishedCount` / `unpublishedCount` / `latestReportDate` / `latestReportName` / `nextAppointDate`。实时源为东财数据中心 `datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_PUBLIC_BS_APPOIN`；实时失败或 `--offline` 自动回退 `mcp/earnings-snapshot.json`（universe 内 28 只 A 股 × 最近 8 个报告期，`via=static`、`meta.stale=true`）。预约日为交易所披露安排，实际披露可能提前或延后，以公司公告为准。
 - **limit**：每个工具有自己的上限（最大 400/200/100 不等），超出会被收敛到上限。
+- **breaking news（get_news）**：并发抓取金十 / 财联社 / 华尔街见闻 / 格隆汇 / 东财 7×24 / 新浪 7×24 六条快讯流，复用 `apps/terminal/js/sources/news.js` 的解析、中英别名去重、16 类内置语义标签与筛选口径。`use_my_prefs=true` 会自动读取本机 `user-records.json` 中的 `newsPrefs`（标签/自定义词/来源/屏蔽词/仅看重要）与 `watchlist`；离线或全部源失败时回退 `api/v1/events/global.json`（`via=static`、`meta.stale=true`）。含第三方预测平台品牌字样的快讯按合规口径整条剔除并记录 `filteredBrandCount`。
+- **live macro & stress lab（get_macro_live）**：`country` 为 `all`/`cn`/`us`；`include_calendar` 默认 `true`；`stress_preset` 支持 `neutral`/`hike`/`oilshock`/`riskoff`/`cnweak`，`shocks` 支持自定义 `{ rate, oil, dxy, jpy, cnh, copper }`（优先级高于预设）。实时宏观接口失败或离线时回退世界银行年度快照（`staticFallback`），六因子压力推演始终可离线运行，且仅作教学性传导方向演示，非预测、不构成建议。
+- **us signals（get_us_signals）**：按 `OPENFINLENS_US_SIGNALS` → `.data-local/data/us-signals.json` → 桌面端 `data-cache/data/us-signals.json` → `data/us-signals.json` 顺序读本机快照；联网模式下本机缺失则尝试拉取远端 `data` 分支 `us-signals.json`。`filter` 支持 `all`/`ob`/`os`/`obr`/`osr`/`wob`/`wos`/`watch`；离线无本机文件时诚实返回 `found:false` 与空数组。
+- **glossary（search_glossary）**：纯离线检索 `apps/academy/data/content/glossary.json`（306 条四段式白话金融术语）；支持精确 `id`（或术语名）、打分模糊 `query` 与 `category` 过滤。
+- **user records（get_user_records）**：只读读取本机由 `scripts/serve.mjs` / Electron 桌面端通过 `POST /_desktop/records` 同步的 `user-records.json`（不上传云端，`.data-local/` 已 gitignore），以及 `window-state.json` 和本机快照清单 `snapshotInventory`。`section` 支持 `all`/`watchlist`/`portfolio`/`portSnaps`/`alerts`/`settings`/`newsPrefs`/`homeLayout`/`breadthHist`/`tabScope`/`drawings`/`windowState`/`inventory`；可通过 `OPENFINLENS_USER_RECORDS` 或 `records_path` 显式指定路径。未同步过时诚实返回 `found:false`、空默认结构与 `searchedPaths`。
 
 ### 5.2 JSON-RPC 示例
 
@@ -530,6 +540,11 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 | "贵州茅台最近发了哪些公告？" | `get_announcements({symbol:"sh600519", limit:10})`：按披露日期倒序列出 `rows[].noticeDate` / `title` / `type`，只列事实不解读 |
 | "贵州茅台现在估值贵不贵？" | `get_valuation({symbol:"sh600519"})`：看 `peTtm` / `peStatic` / `pb` / `totalMarketCapYi`，只陈述估值事实，不判断贵贱、不给买卖建议 |
 | "贵州茅台什么时候披露下一份财报？" | `get_earnings_calendar({symbol:"sh600519"})`：看 `rows[].reportName` / `appointDate` / `actualPublishDate` / `published`，只报披露安排，不预测业绩 |
+| "按我的新闻流偏好给我看最新快讯" | `get_news({use_my_prefs:true, limit:30})`：自动读取本机标签/来源/屏蔽词与自选股过滤 6 源快讯 |
+| "中美最近 CPI/利率怎么样？加息场景下黄金和纳指怎么传导？" | `get_macro_live({country:"all", stress_preset:"hike"})`：带月度高频宏观、未来美国经济日历与六因子示例压力推演 |
+| "现在美股有哪些 RSI6 超买或 Vegas 突破？" | `get_us_signals({filter:"ob", limit:20})`：报技术指标事实，不构成买卖建议 |
+| "LPR / 久期是什么意思？" | `search_glossary({query:"LPR"})`：返回四段式白话金融解释 |
+| "读取我在 OpenFinLens 里的全部记录和配置" | `get_user_records({section:"all"})` → 再按需配合 `get_quotes` / `get_stock_brief` / `get_news({use_my_prefs:true})` |
 
 通用原则：
 
