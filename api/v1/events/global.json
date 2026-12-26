@@ -1,54 +1,62 @@
 {
   "ok": true,
   "data": {
-    "count": 48,
+    "count": 72,
     "windowHours": 6,
     "categories": [
       {
-        "id": "macro",
-        "count": 17
-      },
-      {
         "id": "market",
-        "count": 16
-      },
-      {
-        "id": "conflict",
-        "count": 11
+        "count": 20
       },
       {
         "id": "geopolitics",
-        "count": 3
+        "count": 16
+      },
+      {
+        "id": "macro",
+        "count": 14
+      },
+      {
+        "id": "conflict",
+        "count": 12
       },
       {
         "id": "central_bank",
-        "count": 1
+        "count": 6
+      },
+      {
+        "id": "trade",
+        "count": 4
       }
     ],
     "countries": [
+      {
+        "name": "伊朗",
+        "count": 7
+      },
       {
         "name": "乌克兰",
         "count": 7
       },
       {
-        "name": "伊朗",
-        "count": 4
+        "name": "日本",
+        "count": 6
       },
       {
-        "name": "日本",
-        "count": 4
+        "name": "俄罗斯",
+        "count": 5
       },
       {
         "name": "印度",
         "count": 4
       },
       {
-        "name": "韩国",
+        "name": "以色列",
         "count": 3
       },
       {
-        "name": "俄罗斯",
-        "count": 2
+        "name": "韩国",
+        "count": 3
       },
       {
         "name": "美国",
@@ -59,7 +67,7 @@
         "count": 2
       },
       {
-        "name": "以色列",
+        "name": "阿联酋",
         "count": 2
       },
       {
@@ -75,15 +83,135 @@
         "count": 1
       },
       {
-        "name": "阿联酋",
+        "name": "朝鲜",
         "count": 1
       },
       {
-        "name": "南非",
+        "name": "英国",
         "count": 1
       }
     ],
     "events": [
+      {
+        "id": "日本多地大雪致大量航班取消和列车停运 据日本媒体26日报道 日本北部和西部地区当天遭遇大雪天气 已导致117个航班取消 400多趟列车停运 位于日本北海道的新千岁机场暂时停止航班进港 据日本广播协会报道 截至当地时间26日18时 日本鸟取县大山地区的24小时降雪量达到77厘米 北海道罗臼町和大树町均为52厘米||1798284284000",
+        "category": "market",
+        "title": "【日本多地大雪致大量航班取消和列车停运】据日本媒体26日报道，日本北部和西部地区当天遭遇大雪天气，已导致117个航班取消，400多趟列车停运，位于日本北海道的新千岁机场暂时停止航班进港。据日本广播协会报道，截至当地时间26日18时，日本鸟取县大山地区的24小时降雪量达到77厘米，北海道罗臼町和大树町均为52厘米，广岛县庄原市高野地区为51厘米。报道说，受降雪影响，截至当地时间26日15时，日本国内已有117个航班取消，部分高速路段封闭。（新华社）",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T11:24:44.000Z",
+        "country": "日本",
+        "lat": 35.68,
+        "lng": 139.69,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "普京总结俄全年社会经济发展成果 据俄罗斯 导报 网站12月25日报道 俄罗斯总统普京25日会见内阁成员 并总结即将过去的一年的工作 普京表示 经济增长已得到保障 尽管它本可以更高 他表示|7|1798284120000",
+        "category": "market",
+        "title": "【普京总结俄全年社会经济发展成果】据俄罗斯《导报》网站12月25日报道，俄罗斯总统普京25日会见内阁成员，并总结即将过去的一年的工作。 普京表示，经济增长已得到保障，尽管它本可以更高。他表示，俄罗斯货币政策保持稳健，财政状况稳定。今年预算赤字率将为2.7%，低于此前计划的指标。 普京称，俄罗斯经济结构的变化是政府这一年工作中的一个切实成果。经济的科技含量正在提高。因此，有必要增加非原料出口，并基于以俄罗斯科学和工程成就为基础的新技术来提高劳动生产率。 普京说，国防支出在联邦预算中位列第三。他强调，重要的是，在解决民用领域任务与提升国防能力之间保持平衡。俄总统称，明年的增长基础是内部市场和需求的拓展，包括通过进一步提高居民实际收入水平来实现。 最后，普京强调，俄罗斯人民提出的任务将得以完成，而民众的评价仍是衡量劳动成果的最客观评判。（参考消息）",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T11:22:00.000Z",
+        "country": "俄罗斯",
+        "lat": 55.76,
+        "lng": 37.62,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "以色列军方 在加沙北部击毙的两名武装分子其中一人是 伊斯兰圣战组织 火箭系统成员||1798283519000",
+        "category": "conflict",
+        "title": "以色列军方：在加沙北部击毙的两名武装分子其中一人是“伊斯兰圣战组织”火箭系统成员。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T11:11:59.000Z",
+        "country": "以色列",
+        "lat": 32.08,
+        "lng": 34.78,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗称霍尔木兹海峡以西发生两起油轮爆炸事件 当地时间26日 伊朗伊斯兰革命卫队海军表示 当天上午 两艘油轮在霍尔木兹海峡以西海域触雷发生爆炸并起火 卫队称 这两艘油轮原本试图在美军战机的护航下 通过霍尔木兹海峡秘密运输石油 尽管有空中掩护 但它们最终未能完成任务||1798282164000",
+        "category": "conflict",
+        "title": "【伊朗称霍尔木兹海峡以西发生两起油轮爆炸事件】当地时间26日，伊朗伊斯兰革命卫队海军表示，当天上午，两艘油轮在霍尔木兹海峡以西海域触雷发生爆炸并起火。卫队称，这两艘油轮原本试图在美军战机的护航下，通过霍尔木兹海峡秘密运输石油，尽管有空中掩护，但它们最终未能完成任务。（央视）",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T10:49:24.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗革命卫队海军 整个霍尔木兹海峡均处于伊朗伊斯兰革命卫队海军的情报监视与智能管控之下 针对海上违规行为所采取的行动 将不受地理界限的限制||1798281805000",
+        "category": "market",
+        "title": "伊朗革命卫队海军：整个霍尔木兹海峡均处于伊朗伊斯兰革命卫队海军的情报监视与智能管控之下。 针对海上违规行为所采取的行动，将不受地理界限的限制。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T10:43:25.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "日本出光兴产据悉计划最早于2029年实现新材料 eo聚合物 的商业化 据报道 出光兴产计划最早于2029年实现一种用于光通信组件的新材料 eo聚合物 的商业化 该材料支持可将通信速度提升至2倍的下一代标准||1798281247000",
+        "category": "market",
+        "title": "【日本出光兴产据悉计划最早于2029年实现新材料“EO聚合物”的商业化】据报道，出光兴产计划最早于2029年实现一种用于光通信组件的新材料“EO聚合物”的商业化。该材料支持可将通信速度提升至2倍的下一代标准。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T10:34:07.000Z",
+        "country": "日本",
+        "lat": 35.68,
+        "lng": 139.69,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗方面称两艘油轮在霍尔木兹海峡以西触雷||1798281193000",
+        "category": "market",
+        "title": "伊朗方面称两艘油轮在霍尔木兹海峡以西触雷。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T10:33:13.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "伊朗革命卫队航空安保部队发言人表示 过去42年间挫败了228起劫机企图||1798280611000",
+        "category": "market",
+        "title": "伊朗革命卫队航空安保部队发言人表示，过去42年间挫败了228起劫机企图。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T10:23:31.000Z",
+        "country": "伊朗",
+        "lat": 35.69,
+        "lng": 51.39,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
       {
         "id": "俄罗斯发射 联盟 2 1b 运载火箭 俄罗斯国防部12月26日称 俄空天军从普列谢茨克航天发射场成功发射一枚 联盟 2 1b|2|1798279154000",
         "category": "market",
@@ -415,6 +543,83 @@
         "relatedAssets": []
       },
       {
+        "id": "households urged to seek out fixed deals ahead of january|1|1798266600000",
+        "category": "trade",
+        "title": "Households urged to seek out fixed deals ahead of January 1 energy price jump",
+        "source": "clactonandfrintongazette.co.uk",
+        "sourceUrl": "https://www.clactonandfrintongazette.co.uk/news/national/26847518.households-urged-seek-fixed-deals-ahead-january-1-energy-price-jump/",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 85,
+        "importance": "high",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "dunelm 3p an hour to run cosy heated throw now|15|1798266600000",
+        "category": "trade",
+        "title": "Dunelm 3p - an - hour to run  cosy  heated throw now £15  saves money on heating",
+        "source": "chroniclelive.co.uk",
+        "sourceUrl": "https://www.chroniclelive.co.uk/whats-on/shopping/dunelms-3p-hour-run-cosy-35092097",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 85,
+        "importance": "high",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "wall street banks forecast gold 2027 rebound after sell off|2027|1798266600000",
+        "category": "central_bank",
+        "title": "Wall Street banks forecast gold 2027 rebound after sell - off , FT reports · Digg",
+        "source": "digg.com",
+        "sourceUrl": "https://digg.com/world-business/p1i9qpfx",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": "美国",
+        "lat": 38.895,
+        "lng": -77.036,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [
+          "EM:101.GC00Y"
+        ],
+        "relatedAssets": []
+      },
+      {
+        "id": "pulse list 6 major political controversies that dominated ghana in|2026,6|1798266600000",
+        "category": "central_bank",
+        "title": "Pulse List : 6 major political controversies that dominated Ghana in 2026 – Ghanamma . com",
+        "source": "ghanamma.com",
+        "sourceUrl": "https://www.ghanamma.com/2026/12/26/pulse-list-6-major-political-controversies-that-dominated-ghana-in-2026-365/",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "scam alert 9 global online scams to watch for according|9|1798266600000",
+        "category": "central_bank",
+        "title": "Scam alert : 9 global online scams to watch for , according to the UAE Central Bank",
+        "source": "emirates247.com",
+        "sourceUrl": "https://www.emirates247.com/uae-guide/scam-alert-9-global-online-scams-to-watch-for-according-to-the-uae-central-bank/9259",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": "阿联酋",
+        "lat": 24.47,
+        "lng": 54.37,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
         "id": "right speak how the trump admin can crack down further||1798266600000",
         "category": "macro",
         "title": "RIGHT SPEAK : How The Trump Admin Can Crack Down Further On Food Stamp Fraud : Ending BBCE Tightens the Front Door ; the Trump Administration Still Needs an Enforcement Plan to Lock the Back",
@@ -426,6 +631,66 @@
         "lng": null,
         "severity": 55,
         "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "bangladesh ousted leader hasina to return home monday as tensions||1798266600000",
+        "category": "geopolitics",
+        "title": "Bangladesh ousted leader Hasina to return home Monday as tensions rise in the country",
+        "source": "clickorlando.com",
+        "sourceUrl": "https://www.clickorlando.com/news/world/2026/12/26/bangladeshs-ousted-leader-hasina-to-return-home-monday-as-tensions-rise-in-the-country/",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "north korea leader attends opening of ski resort with daughter||1798266600000",
+        "category": "geopolitics",
+        "title": "North Korea leader attends opening of ski resort with daughter in tow | Kim Jong Un News",
+        "source": "aljazeera.com",
+        "sourceUrl": "https://www.aljazeera.com/news/2026/12/26/north-koreas-leader-attends-opening-of-ski-resort-with-daughter-in-tow",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": "朝鲜",
+        "lat": 39.02,
+        "lng": 125.75,
+        "severity": 55,
+        "importance": "med",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "recently released census figures show more than 4 000 chattooga|000,4|1798266600000",
+        "category": "central_bank",
+        "title": "Recently Released Census Figures Show More Than 4 , 000 Chattooga County Residents Living In Poverty",
+        "source": "chattooga1180.com",
+        "sourceUrl": "https://chattooga1180.com/recently-released-census-figures-show-more-than-4000-chattooga-county-residents-living-in-poverty/",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "rbi consolidates 10 digital payment circulars into single regulatory framework|10|1798266600000",
+        "category": "central_bank",
+        "title": "RBI consolidates 10 digital payment circulars into single regulatory framework , covers FASTag , UPI and QR codes",
+        "source": "brazilsun.com",
+        "sourceUrl": "http://www.brazilsun.com/news/279523067/rbi-consolidates-10-digital-payment-circulars-into-single-regulatory-framework-covers-fastag-upi-and-qr-codes",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
       },
@@ -442,23 +707,6 @@
         "severity": 30,
         "importance": "low",
         "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "wall street banks forecast gold 2027 rebound after sell off|2027|1798266600000",
-        "category": "macro",
-        "title": "Wall Street banks forecast gold 2027 rebound after sell - off , FT reports · Digg",
-        "source": "digg.com",
-        "sourceUrl": "https://digg.com/world-business/p1i9qpfx",
-        "publishedAt": "2026-12-26T06:30:00.000Z",
-        "country": "美国",
-        "lat": 38.895,
-        "lng": -77.036,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [
-          "EM:101.GC00Y"
-        ],
         "relatedAssets": []
       },
       {
@@ -591,6 +839,210 @@
         "country": "印度",
         "lat": 28.61,
         "lng": 77.21,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "beyond tariffs india next seafood revolution starts at the pond||1798266600000",
+        "category": "trade",
+        "title": "Beyond tariffs : India next seafood revolution starts at the pond",
+        "source": "thehindubusinessline.com",
+        "sourceUrl": "https://www.thehindubusinessline.com/economy/agri-business/beyond-tariffs-indias-next-seafood-revolution-starts-at-the-pond/article71856663.ece",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": "印度",
+        "lat": 28.61,
+        "lng": 77.21,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": [
+          {
+            "sym": "sh000001",
+            "rel": "RELATED"
+          },
+          {
+            "sym": "EM:133.USDCNH",
+            "rel": "RELATED"
+          }
+        ]
+      },
+      {
+        "id": "dvla has no record of exact registered vehicles in ghana||1798266600000",
+        "category": "trade",
+        "title": "DVLA has no record of exact registered vehicles in Ghana ; the data is missing – DVLA boss Kotey discloses why new registration , plate is necessary – Ghanamma . com",
+        "source": "ghanamma.com",
+        "sourceUrl": "https://www.ghanamma.com/2026/12/26/dvla-has-no-record-of-exact-registered-vehicles-in-ghana-the-data-is-missing-dvla-boss-kotey-discloses-why-new-registration-plate-is-necessary-42/",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "one day in burning britain inside the wildfire crisis that||1798266600000",
+        "category": "geopolitics",
+        "title": "One day in burning Britain : inside the wildfire crisis that took hold this summer",
+        "source": "theguardian.com",
+        "sourceUrl": "https://www.theguardian.com/world/2026/dec/26/wildfires-britain-new-normal",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": "英国",
+        "lat": 51.51,
+        "lng": -0.13,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "russia and ukraine christmas truce holds but kremlin resists calls||1798266600000",
+        "category": "geopolitics",
+        "title": "Russia and Ukraine Christmas truce holds but Kremlin resists calls to extend it",
+        "source": "akipress.com",
+        "sourceUrl": "https://akipress.com/news:938729:Russia_and_Ukraine_Christmas_truce_holds_but_Kremlin_resists_calls_to_extend_it/",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": "乌克兰",
+        "lat": 50.45,
+        "lng": 30.52,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "trump questions suspected russian sabotage behind serbia blasts||1798266600000",
+        "category": "geopolitics",
+        "title": "Trump questions suspected Russian sabotage behind Serbia blasts",
+        "source": "kcci.com",
+        "sourceUrl": "https://www.kcci.com/article/trump-questions-suspected-russian-sabotage-serbia-blasts/74795019",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": "俄罗斯",
+        "lat": 55.76,
+        "lng": 37.62,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "best family friendly boxing day walks in bristol for the||1798266600000",
+        "category": "geopolitics",
+        "title": "Best family - friendly Boxing Day walks in Bristol for the festive period",
+        "source": "bristolpost.co.uk",
+        "sourceUrl": "https://www.bristolpost.co.uk/news/bristol-news/best-family-friendly-boxing-day-11289134",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "arguing the second amendment||1798266600000",
+        "category": "geopolitics",
+        "title": "Arguing the Second Amendment",
+        "source": "newswithviews.com",
+        "sourceUrl": "https://newswithviews.com/arguing-the-second-amendment/",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "three dead as sudan army says rsf attacked from ethiopia||1798266600000",
+        "category": "geopolitics",
+        "title": "Three dead as Sudan army says RSF attacked from Ethiopia – Ghanamma . com",
+        "source": "ghanamma.com",
+        "sourceUrl": "https://www.ghanamma.com/2026/12/26/three-dead-as-sudan-army-says-rsf-attacked-from-ethiopia-15/",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "nearly 1m paid out by welsh councils over school assaults||1798266600000",
+        "category": "geopolitics",
+        "title": "Nearly £1m paid out by Welsh councils over school assaults and injuries",
+        "source": "dailypost.co.uk",
+        "sourceUrl": "https://www.dailypost.co.uk/news/north-wales-news/nearly-1m-paid-out-welsh-35084370",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "louisiana leader looks to fort wayne housing developer program||1798266600000",
+        "category": "geopolitics",
+        "title": "Louisiana leader looks to Fort Wayne housing developer program",
+        "source": "journalgazette.net",
+        "sourceUrl": "https://www.journalgazette.net/local/louisiana-leader-looks-to-fort-wayne-housing-developer-program/article_bb7b040a-247b-4f14-9131-def700868a71.html",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "never have i ever climbed everest||1798266600000",
+        "category": "geopolitics",
+        "title": "Never Have I Ever ... Climbed Everest",
+        "source": "newstalk.com",
+        "sourceUrl": "https://www.newstalk.com/podcasts/clairebyrne/never-have-i-ever-climbed-everest-2",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "fort wayne program helps small scale developers with courses||1798266600000",
+        "category": "geopolitics",
+        "title": "Fort Wayne program helps small - scale developers with courses",
+        "source": "journalgazette.net",
+        "sourceUrl": "https://www.journalgazette.net/local/fort-wayne-program-helps-small-scale-developers-with-courses/article_45b067d0-2ec2-49f6-af0e-7d629676aae3.html",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": null,
+        "lat": null,
+        "lng": null,
+        "severity": 30,
+        "importance": "low",
+        "relatedSymbols": [],
+        "relatedAssets": []
+      },
+      {
+        "id": "finland summons russian ambassador after serious and exceptional violation of||1798266600000",
+        "category": "geopolitics",
+        "title": "Finland summons Russian ambassador after  serious and exceptional  violation of country airspace – Ghanamma . com",
+        "source": "ghanamma.com",
+        "sourceUrl": "https://www.ghanamma.com/2026/12/26/finland-summons-russian-ambassador-after-serious-and-exceptional-violation-of-countrys-airspace-7/",
+        "publishedAt": "2026-12-26T06:30:00.000Z",
+        "country": "俄罗斯",
+        "lat": 55.76,
+        "lng": 37.62,
         "severity": 30,
         "importance": "low",
         "relatedSymbols": [],
@@ -730,88 +1182,13 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "印度宣布高续航自主水下航行器深潜试验成功 据 印度时报 网站12月25日报道 印度国防研究与发展组织下属海军科技实验室研发的高续航自主水下航行器 已在阿拉伯海成功完成深潜试验 该航行器进行了多次下潜 展示了自主导航 制导与控制能力 其动力控制核心采用印度自主研发的自动驾驶仪||1798262620000",
-        "category": "market",
-        "title": "【印度宣布高续航自主水下航行器深潜试验成功】据《印度时报》网站12月25日报道，印度国防研究与发展组织下属海军科技实验室研发的高续航自主水下航行器，已在阿拉伯海成功完成深潜试验。该航行器进行了多次下潜，展示了自主导航、制导与控制能力，其动力控制核心采用印度自主研发的自动驾驶仪。航行器还使用印度自主研发的声呐开展了实验。这些系统成功探测到目标并绘制了海床地图。（参考消息）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-26T05:23:40.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "第一阶段节日停火结束 俄称对乌实施集群打击 当地时间12月26日 俄罗斯国防部通报称 随着停火期限结束 俄军当天凌晨使用陆基高精度武器对乌克兰实施了集群打击 俄国防部称 俄军打击了位于乌首都基辅 为乌军工企业提供能源保障的一座热电厂 此外||1798261571000",
-        "category": "conflict",
-        "title": "【第一阶段节日停火结束 俄称对乌实施集群打击】当地时间12月26日，俄罗斯国防部通报称，随着停火期限结束，俄军当天凌晨使用陆基高精度武器对乌克兰实施了集群打击。俄国防部称，俄军打击了位于乌首都基辅、为乌军工企业提供能源保障的一座热电厂。此外，俄军还打击了一艘正在海上航行、向敖德萨港运送军用物资的干货船。另据总台记者消息，当地时间26日凌晨，乌克兰首都基辅响起爆炸声。（央视新闻）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-26T05:06:11.000Z",
-        "country": "乌克兰",
-        "lat": 50.45,
-        "lng": 30.52,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "伊朗议长 仔细研究过中国 十五五 规划 与伊朗发展规划高度契合 期待合作 日前 伊朗议长卡利巴夫在回答记者提问时表示 自己和同事下了很大功夫研究中国的 十五五||1798260121000",
-        "category": "market",
-        "title": "【伊朗议长：仔细研究过中国“十五五”规划，与伊朗发展规划高度契合，期待合作】日前，伊朗议长卡利巴夫在回答记者提问时表示，自己和同事下了很大功夫研究中国的“十五五”规划，和伊朗第七个发展规划高度契合。两国可以朝着同一个方向努力，互相促进。卡里巴夫还谈到中伊相似的新年习俗。他说，无论身在何处，两国民众过年时都希望回到家与亲人团聚。他也向中国人民送上新年祝福。（中新社）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-26T04:42:01.000Z",
-        "country": "伊朗",
-        "lat": 35.69,
-        "lng": 51.39,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "遵义 吉安天然气管道开工建设 年输气能力达90亿立方米 今天 12月26日 国家 十五五 油气管道重点项目 遵义 吉安天然气管道在湖南开工建设||1798259834000",
-        "category": "macro",
-        "title": "【遵义—吉安天然气管道开工建设 年输气能力达90亿立方米】今天（12月26日），国家“十五五”油气管道重点项目，遵义—吉安天然气管道在湖南开工建设。这条横跨黔、湘、赣三省的主干输气通道建成后，将进一步提升“全国一张网”的资源调配和应急保供能力。遵义—吉安天然气管道起自贵州遵义联络压气站，止于江西吉安，途经黔、湘、赣三省8市29个县（市、区），全长约1050公里，设计年输气能力90亿立方米。本次首段开工建设的怀化至衡阳段线路全长413.6公里，途经湖南怀化、邵阳、衡阳三市9县（市），将新建站场5座。（央视新闻）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-26T04:37:14.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "南非厄尔尼诺冲击可可产量 巧克力制造商承压 近日 世界气象组织发布报告称 当前强厄尔尼诺现象预计将持续至2027年第一季度 非洲多国面临强降雨 洪涝和干旱等极端天气带来的挑战 世界银行数据显示 受市场对厄尔尼诺现象可能冲击可可主要产区的担忧影响 今年第三季度国际可可价格环比上涨46||1798259348000",
-        "category": "macro",
-        "title": "【南非厄尔尼诺冲击可可产量 巧克力制造商承压】近日，世界气象组织发布报告称，当前强厄尔尼诺现象预计将持续至2027年第一季度，非洲多国面临强降雨、洪涝和干旱等极端天气带来的挑战。世界银行数据显示，受市场对厄尔尼诺现象可能冲击可可主要产区的担忧影响，今年第三季度国际可可价格环比上涨46%。极端天气的影响正从上游农业生产端向下游食品加工和消费端传导。（央视新闻）",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-26T04:29:08.000Z",
-        "country": "南非",
-        "lat": -25.75,
-        "lng": 28.19,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
       }
     ]
   },
   "meta": {
     "dataset": "events.global",
-    "asof": "2026-12-26T10:16:00.372Z",
-    "generatedAt": "2026-12-26T10:16:50.393Z",
+    "asof": "2026-12-26T11:25:45.273Z",
+    "generatedAt": "2026-12-26T11:26:00.197Z",
     "source": "GDELT DOC 2.0 (artlist) + 新浪财经7x24",
     "stale": false,
     "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
