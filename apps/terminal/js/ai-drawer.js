@@ -427,15 +427,31 @@
     if (!els || !els.meter) return;
     var cfg = loadCfg();
     var P = getProviders();
+    var H = getHarness();
     var caps = (P && P.resolveModelCaps) ? P.resolveModelCaps(cfg.model) : { contextLimit: 64000 };
     var usage = session && session.lastUsage;
-    var real = !!(usage && Number(usage.totalInputTokens) > 0);
-    var val = real ? Number(usage.totalInputTokens) : est;
+    var real = false;
+    var baseTokens = 0;
+    var tailTokens = 0;
+    if (usage && Number(usage.totalInputTokens) > 0) {
+      var msgs = (session && Array.isArray(session.messages)) ? session.messages : [];
+      var count = Number(session.lastUsageMsgCount) || 0;
+      if (count > 0 && count <= msgs.length) {
+        baseTokens = Number(usage.totalInputTokens);
+        tailTokens = (H && typeof H.estimateTokens === 'function')
+          ? H.estimateTokens(msgs.slice(count), '', [])
+          : 0;
+        real = true;
+      }
+    }
+    // 与 isOverflow 口径对齐：实测输入 + lastUsageMsgCount 之后新增消息/工具结果的尾部估算
+    var val = real ? (baseTokens + tailTokens) : est;
     var kVal = (val / 1000).toFixed(1) + 'k';
     var kBud = Math.round(budget / 1000) + 'k';
     els.meter.textContent = (real ? '' : '~') + kVal + ' / ' + kBud + (compacted ? ' · 已压缩' : '');
     els.meter.title = real
-      ? '实测输入 ' + usage.totalInputTokens + ' / 缓存命中 ' + (usage.cachedInputTokens || 0) + ' / 模型上限 ' + caps.contextLimit
+      ? '实测输入 ' + baseTokens + (tailTokens > 0 ? '（含尾部 +' + tailTokens + '）' : '') +
+        ' / 缓存命中 ' + (usage.cachedInputTokens || 0) + ' / 模型上限 ' + caps.contextLimit
       : '估算上下文 token 占用 / 压缩阈值（模型上限 ' + caps.contextLimit + '）';
     els.meter.classList.toggle('warn', val > budget * 0.78);
   }
@@ -504,7 +520,7 @@
         var dropped = Number(m.droppedCount) || 0;
         return '<div class="ai-cmp-divider">' +
           '<span class="ai-cmp-line" aria-hidden="true"></span>' +
-          '<details class="ai-cmp-details"><summary>已压缩早期 ' + dropped + ' 条对话（' + (m.usedLlm ? '模型摘要' : '本地摘要') + '）</summary>' +
+          '<details class="ai-cmp-details"><summary>' + (m.auto ? '已自动压缩早期 ' : '已压缩早期 ') + dropped + ' 条对话（' + (m.usedLlm ? '模型摘要' : '本地摘要') + '）</summary>' +
           '<div class="ai-cmp-body">' + renderMarkdown(m.summary || '') + '</div></details>' +
           '<span class="ai-cmp-line" aria-hidden="true"></span>' +
         '</div>';
@@ -681,9 +697,10 @@
     if (!session) session = H.createSession();
 
     if (els) els.input.value = '';
-    var snap = (cfg.includeScreen && !(sendOpts && sendOpts.skipSnapshot)) ? currentSnapshot() : null;
+    var skipContext = !!(sendOpts && sendOpts.skipSnapshot);
+    var snap = (cfg.includeScreen && !skipContext) ? currentSnapshot() : null;
     var image = null;
-    if (cfg.includeImage && global.AppNav && typeof global.AppNav.captureChartImage === 'function') {
+    if (cfg.includeImage && !skipContext && global.AppNav && typeof global.AppNav.captureChartImage === 'function') {
       image = global.AppNav.captureChartImage();
     }
 
@@ -758,6 +775,20 @@
         },
         onContextUpdate: function (st) {
           if (turnId === activeSessionId) updateTokenMeter(st.estimatedTokens, st.budget, st.compacted);
+        },
+        onCompact: function (cRes) {
+          var idx = turnUiMsgs.indexOf(aiMsg);
+          var compMsg = {
+            role: 'compaction',
+            summary: (cRes && cRes.summary) || '',
+            usedLlm: !!(cRes && cRes.usedLlm),
+            droppedCount: (cRes && cRes.droppedCount) || 0,
+            at: new Date().toISOString(),
+            auto: true,
+          };
+          if (idx >= 0) turnUiMsgs.splice(idx, 0, compMsg);
+          else turnUiMsgs.push(compMsg);
+          if (turnId === activeSessionId) scheduleRender();
         },
       });
       aiMsg.streaming = false;

@@ -369,6 +369,25 @@ await test('机制1：模型能力表 / 动态预算 / 三协议精细 usage / A
     Object.keys(o).forEach((k) => walk(o[k]));
   })(rMulti.body);
   assert.equal(cacheControls, 3, 'Anthropic 总断点应为 3 个（上限 4 内）');
+
+  // 压缩后多轮：断点必须前移到倒数第 2 个 user，不能卡死在第 0 条 <compacted_history>
+  const compactedMsgs = [
+    { role: 'user', content: '<compacted_history>\n## 关注标的\nsh600519\n</compacted_history>' },
+    { role: 'assistant', content: 'a1' },
+    { role: 'user', content: 'u2' },
+    { role: 'assistant', content: 'a2' },
+    { role: 'user', content: 'u3' },
+  ];
+  const rComp = provMod.buildRequest({ preset: 'anthropic', apiKey: 'k', model: 'claude-sonnet-4-6' }, { system: 'sys', messages: compactedMsgs });
+  assert.equal(rComp.body.messages[0].role, 'user');
+  assert.equal(rComp.body.messages[0].content[0].cache_control, undefined, '多轮后缓存断点不应卡死在第 0 条摘要');
+  assert.equal(rComp.body.messages[2].role, 'user');
+  assert.equal(rComp.body.messages[2].content[rComp.body.messages[2].content.length - 1].cache_control.type, 'ephemeral');
+  const rSingleAnchor = provMod.buildRequest({ preset: 'anthropic', apiKey: 'k', model: 'claude-sonnet-4-6' }, {
+    system: 'sys',
+    messages: [{ role: 'user', content: '<compacted_history>\n摘要\n</compacted_history>' }],
+  });
+  assert.equal(rSingleAnchor.body.messages[0].content[0].cache_control.type, 'ephemeral', '仅 1 条 user 时应回退锚点断点');
 });
 
 await test('机制2：isOverflow（usage 优先/estimate 回退）+ pruneToolOutputs 保护窗/门槛 + 持久化切片工具成对', async () => {
@@ -456,6 +475,45 @@ await test('机制2：isOverflow（usage 优先/estimate 回退）+ pruneToolOut
   const assistantIdx = slicedCmp.findIndex((m) => m.role === 'assistant' && Array.isArray(m.toolCalls) && m.toolCalls.length);
   const toolIdx = slicedCmp.findIndex((m) => m.role === 'tool');
   assert.ok(assistantIdx >= 0 && toolIdx > assistantIdx, '压缩与持久化都不得留下孤立 tool 消息');
+
+  // 自动压缩回调与返回值 + 本地摘要多次降级按栏归并去重
+  let autoCompactRes = null;
+  const autoSess = harnessMod.createSession();
+  autoSess.messages = Array.from({ length: 8 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: 'msg sh600519 ' + i }));
+  autoSess.lastUsage = { inputTokens: 60000, outputTokens: 1, cachedInputTokens: 0, cacheCreationTokens: 0, reasoningTokens: 0, totalInputTokens: 60000 };
+  autoSess.lastUsageMsgCount = 8;
+  const autoOut = await harnessMod.runTurn(autoSess, '自动压缩测试', {
+    cfg: { preset: 'openai', apiKey: 'k', model: 'gpt-4.1', enableTools: false },
+    compactLocalOnly: true,
+    onCompact: (r) => { autoCompactRes = r; },
+    chatFn: async () => ({ text: 'auto-ok', reasoning: '', toolCalls: [], usage: { inputTokens: 10, outputTokens: 2 } }),
+  });
+  assert.ok(autoCompactRes && autoCompactRes.compacted, 'runTurn 自动压缩应触发 onCompact 回调');
+  assert.equal(autoOut.compactions.length, 1, 'runTurn 返回值应暴露自动压缩结果');
+  assert.equal(autoOut.compactions[0].compactionPart.role, 'compaction');
+  assert.ok(autoSess.messages.some((m) => m.role === 'compaction' && m.auto !== true));
+  assert.equal(autoOut.text, 'auto-ok');
+
+  const sumA = harnessMod.buildLocalCompactionSummary([
+    { role: 'user', content: 'sh600519 问题A' }, { role: 'assistant', content: '事实A' },
+  ]);
+  const sumB = harnessMod.buildLocalCompactionSummary([
+    { role: 'user', content: 'sz000001 问题B' }, { role: 'assistant', content: '事实B' },
+  ]);
+  let mergedSum = harnessMod.mergeCompactionSummaries(sumA, sumB);
+  for (let k = 0; k < 4; k++) mergedSum = harnessMod.mergeCompactionSummaries(mergedSum, sumB);
+  assert.equal((mergedSum.match(/## 关注标的/g) || []).length, 1, '四栏标题不得重复叠加');
+  assert.equal((mergedSum.match(/## 已核实事实/g) || []).length, 1);
+  assert.ok(mergedSum.includes('sh600519') && mergedSum.includes('sz000001'));
+  assert.ok(mergedSum.length <= sumA.length + sumB.length + 120, '合并摘要长度应受控');
+
+  const repSess = harnessMod.createSession();
+  repSess.messages = Array.from({ length: 8 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: 'msg sh600519 ' + i }));
+  await harnessMod.compactConversation(repSess, {}, { keepRecent: 4, localOnly: true });
+  repSess.messages.push(...Array.from({ length: 6 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: 'msg sz000001 ' + i })));
+  const repRes = await harnessMod.compactConversation(repSess, {}, { keepRecent: 4, localOnly: true });
+  assert.equal(repRes.compacted, true);
+  assert.equal((repRes.summary.match(/## 关注标的/g) || []).length, 1, '重复本地压缩不得叠加四栏标题');
 });
 
 await test('机制3+4：死循环熔断器（DOOM_LOOP_THRESHOLD=3）+ 工具输出入口截断', async () => {
@@ -539,6 +597,12 @@ await test('机制3+4：死循环熔断器（DOOM_LOOP_THRESHOLD=3）+ 工具输
   assert.equal(smallTr.truncated, false);
   assert.equal(smallTr.text, '{"ok":true}');
 
+  const linesText = Array.from({ length: 150 }, (_, i) => 'line ' + i + ' ' + 'z'.repeat(8)).join('\n');
+  const trLines = harnessMod.truncateToolOutput('get_news', linesText, { maxChars: 3200, maxLines: 120 });
+  assert.equal(trLines.truncated, true, '超 maxLines 但字符数未超限的短文本也必须截断');
+  assert.ok(trLines.text.includes('已截断'));
+  assert.ok(trLines.text.split(/\r?\n/).length <= 120, '行截断后行数应回到 maxLines 内');
+
   const exRes = await harnessMod.executeTool('get_klines', {}, {
     executor: async () => ({ ok: true, data: { symbol: 'sh600519', meta: { asof: '2026-12-26' }, rows: Array.from({ length: 200 }, (_, i) => ({ t: '2026-01-' + (i + 1), close: 100 + i })) } }),
   });
@@ -592,6 +656,12 @@ await test('Review 回归：usage 下标失效回退估算 / 强制收尾剥离�
   assert.ok(/raw\.tokenBudgetMode === undefined && raw\.tokenBudget !== undefined/.test(drawerSrc), '旧配置缺少 tokenBudgetMode 应迁移为 auto');
   assert.ok(/usageAligned \? \(s\.lastUsage \|\| null\) : null/.test(drawerSrc), '持久化裁剪消息时应重置 lastUsage');
   assert.ok(/luc > 0 && luc <= s1\.messages\.length/.test(drawerSrc), '恢复会话时应校验 lastUsageMsgCount 范围');
+  assert.ok(/if \(cfg\.includeImage && !skipContext/.test(drawerSrc), '「继续生成」应同时跳过 K 线截图');
+  assert.ok(/onCompact: function \(cRes\)/.test(drawerSrc), '浮窗应消费自动压缩回调插入分界');
+  assert.ok(/实测输入 ' \+ baseTokens \+ \(tailTokens > 0/.test(drawerSrc), 'token 仪表应叠加尾部估算');
+  assert.ok(/compactions: autoCompactions/.test(read('apps/terminal/js/ai-harness.js')), 'runTurn 返回值应包含自动压缩结果');
+  const panelsCss = read('apps/terminal/css/ui/03-panels.css');
+  assert.ok(/@media \(max-width: 360px\) \{[\s\S]{0,120}\.ai-ctx-opts \{ flex-wrap: wrap; \}/.test(panelsCss), '≤360px 应允许 .ai-ctx-opts 折行');
 });
 
 await test('机制5：指数退避重试器（parseRetryAfterMs / 429 重试 / 401 不重试 / Abort 中止 / 流已吐字不重放）', async () => {

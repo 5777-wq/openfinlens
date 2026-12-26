@@ -222,6 +222,16 @@ try {
   check('「继续生成」按钮可见且不裁切', !!(dark.contInfo && dark.contInfo.visible && dark.contInfo.withinDrawer && dark.contInfo.withinList), JSON.stringify(dark.contInfo));
   check('overflowX = 0', dark.overflowX === 0, 'overflowX=' + dark.overflowX);
   check('真实 token 仪表（无 ~ 前缀 + title 含实测）', !!(dark.meter && !dark.meter.text.startsWith('~') && dark.meter.title.includes('实测输入')), JSON.stringify(dark.meter));
+  const meterTail = await evaluate(`(() => {
+    const raw = JSON.parse(localStorage.getItem('gfd_aiSessionsV1') || '{}');
+    const rec = raw && raw.byId && raw.byId[raw.activeId];
+    const H = window.AiHarness;
+    const el = document.querySelector('#aiTokenMeter');
+    if (!rec || !rec.lastUsage || !H || !el) return null;
+    const tail = H.estimateTokens((rec.messages || []).slice(rec.lastUsageMsgCount), '', []);
+    return { expected: ((rec.lastUsage.totalInputTokens + tail) / 1000).toFixed(1) + 'k', text: el.textContent, title: el.title, tail };
+  })()`);
+  check('token 仪表叠加 lastUsage 尾部估算', !!(meterTail && meterTail.tail > 0 && meterTail.text.startsWith(meterTail.expected) && meterTail.title.includes('含尾部 +')), JSON.stringify(meterTail));
 
   const before = await evaluate('document.querySelector("#aiThinkQuick").value');
   const beforeFull = await evaluate('document.querySelector("#aiCfgThink").value');
@@ -266,6 +276,25 @@ try {
   check('overflowX = 0', mob.overflowX === 0, 'overflowX=' + mob.overflowX);
   check('移动端场景 0 JS 异常', errors.length === 0, errors.join(' | '));
   await capture('ai-harness-mobile-390.png');
+
+  await send('Emulation.setDeviceMetricsOverride', { width: 350, height: 844, deviceScaleFactor: 2, mobile: true });
+  await sleep(250);
+  const narrow = await evaluate(`(() => {
+    const opts = document.querySelector('.ai-ctx-opts');
+    const dr = document.querySelector('#aiDrawer').getBoundingClientRect();
+    const children = Array.from(opts.children).map((el) => el.getBoundingClientRect());
+    const tops = Array.from(new Set(children.map((r) => Math.round(r.top))));
+    return {
+      wrap: getComputedStyle(opts).flexWrap,
+      overflow: opts.scrollWidth > opts.clientWidth + 1,
+      overflowX: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
+      allInside: children.every((r) => r.right <= dr.right + 1 && r.left >= dr.left - 1),
+      rows: tops.length,
+      drawerRight: Math.round(dr.right),
+      w: window.innerWidth,
+    };
+  })()`);
+  check('350px 超窄屏 .ai-ctx-opts 折行且无溢出', narrow.wrap === 'wrap' && !narrow.overflow && narrow.overflowX === 0 && narrow.allInside && narrow.rows >= 2, JSON.stringify(narrow));
 
   console.log('\n' + (failures.length ? '✗ 未通过项：\n  - ' + failures.join('\n  - ') : '✓ 全部核验通过（0 异常 / 0 横向溢出 / 布局与快捷键通过）'));
   process.exitCode = failures.length ? 1 : 0;

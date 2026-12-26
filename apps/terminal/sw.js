@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v39';                // ← 发版时修改这个版本号（20261226g：Harness review 修复——持久化 usage 对齐/恢复校验、强制收尾剥离孤立 toolCalls、生成中禁止压缩、清空重置标题、提示合并、旧配置预算 auto 迁移）
+const CACHE = 'ofl-v40';                // ← 发版时修改这个版本号（20261226h：审查第 2 轮修复——Anthropic 断点前移、自动压缩分界回调、四栏摘要归并限长、继续生成跳过截图、token 仪表尾部估算、≤360px 折行、行截断兜底）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

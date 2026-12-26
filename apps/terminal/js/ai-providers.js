@@ -446,26 +446,29 @@
     return out;
   }
 
-  /* Anthropic 多断点 Prompt Caching：在历史倒数第 2 个 user 消息（或 <compacted_history> 锚点）末块附加 ephemeral */
+  /* Anthropic 多断点 Prompt Caching：
+   * 多轮对话优先在历史倒数第 2 个 user 消息末块打断点（前缀里的压缩摘要会一同命中缓存）；
+   * 仅当只有 1 条 user（如压缩后首轮）时，回退打在 <compacted_history> 锚点消息上。 */
   function addAnthropicHistoryCacheBreakpoint(anthMessages) {
     if (!Array.isArray(anthMessages)) return;
-    var targetIdx = -1;
-    for (var i = 0; i < anthMessages.length; i++) {
-      var msg = anthMessages[i];
-      var content = msg && msg.content;
-      if (msg && msg.role === 'user' && Array.isArray(content) && content.some(function (b) {
-        return b && typeof b.text === 'string' && b.text.indexOf('<compacted_history>') >= 0;
-      })) {
-        targetIdx = i;
-        break;
-      }
+    var userIdx = [];
+    for (var j = 0; j < anthMessages.length; j++) {
+      if (anthMessages[j] && anthMessages[j].role === 'user') userIdx.push(j);
     }
-    if (targetIdx < 0) {
-      var userIdx = [];
-      for (var j = 0; j < anthMessages.length; j++) {
-        if (anthMessages[j] && anthMessages[j].role === 'user') userIdx.push(j);
+    var targetIdx = -1;
+    if (userIdx.length >= 2) {
+      targetIdx = userIdx[userIdx.length - 2];
+    } else if (userIdx.length === 1) {
+      for (var i = 0; i < anthMessages.length; i++) {
+        var msg = anthMessages[i];
+        var content = msg && msg.content;
+        if (msg && msg.role === 'user' && Array.isArray(content) && content.some(function (b) {
+          return b && typeof b.text === 'string' && b.text.indexOf('<compacted_history>') >= 0;
+        })) {
+          targetIdx = i;
+          break;
+        }
       }
-      if (userIdx.length >= 2) targetIdx = userIdx[userIdx.length - 2];
     }
     if (targetIdx < 0) return;
     var target = anthMessages[targetIdx];

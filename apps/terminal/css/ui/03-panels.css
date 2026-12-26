@@ -3651,3 +3651,6 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
   .ai-orb-wrap { right: var(--sp-12); bottom: var(--sp-16); }
   .ai-orb-act { opacity: 1; pointer-events: auto; transform: translateX(0); }
 }
+@media (max-width: 360px) {
+  .ai-ctx-opts { flex-wrap: wrap; }
+}

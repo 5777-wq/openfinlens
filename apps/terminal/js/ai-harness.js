@@ -197,14 +197,36 @@
 
     var headLen = Math.floor(maxChars * 0.65);
     var tailLen = Math.floor(maxChars * 0.25);
-    if (text.length <= headLen + tailLen) {
-      return { text: text, truncated: false, rawChars: rawChars };
+    if (text.length > headLen + tailLen) {
+      var head = text.slice(0, headLen);
+      var tail = tailLen > 0 ? text.slice(text.length - tailLen) : '';
+      var omitted = Math.max(0, text.length - headLen - tailLen);
+      var marker = '\n...[已截断 ' + omitted + ' 字符（原始 ' + text.length + '）；请缩小工具查询范围]...\n';
+      return { text: head + marker + tail, truncated: true, rawChars: rawChars };
     }
-    var head = text.slice(0, headLen);
-    var tail = tailLen > 0 ? text.slice(text.length - tailLen) : '';
-    var omitted = Math.max(0, text.length - headLen - tailLen);
-    var marker = '\n...[已截断 ' + omitted + ' 字符（原始 ' + text.length + '）；请缩小工具查询范围]...\n';
-    return { text: head + marker + tail, truncated: true, rawChars: rawChars };
+    var outLines = text ? text.split(/\r?\n/) : [];
+    if (outLines.length > maxLines) {
+      if (maxLines <= 1) {
+        var firstLine = outLines[0].slice(0, Math.max(0, maxChars));
+        return {
+          text: firstLine + '\n...[已截断 ' + Math.max(0, outLines.length - 1) + ' 行；请缩小工具查询范围]...',
+          truncated: true,
+          rawChars: rawChars,
+        };
+      }
+      var headLines = Math.max(1, Math.floor(maxLines * 0.65));
+      var tailLines = Math.max(0, Math.floor(maxLines * 0.25));
+      if (headLines + tailLines >= outLines.length) {
+        headLines = 1;
+        tailLines = outLines.length > 1 ? 1 : 0;
+      }
+      var omittedLines = Math.max(1, outLines.length - headLines - tailLines);
+      var lineHead = outLines.slice(0, headLines).join('\n');
+      var lineTail = tailLines > 0 ? '\n' + outLines.slice(outLines.length - tailLines).join('\n') : '';
+      var lineMarker = '\n...[已截断 ' + omittedLines + ' 行（原始 ' + outLines.length + ' 行 / ' + text.length + ' 字符）；请缩小工具查询范围]...';
+      return { text: lineHead + lineMarker + lineTail, truncated: true, rawChars: rawChars };
+    }
+    return { text: text, truncated: false, rawChars: rawChars };
   }
 
   /* 机制 2：Token 保护窗裁剪（仅扫描最后一个 CompactionPart 之后的活跃区间） */
@@ -306,6 +328,74 @@
     ].join('\n');
   }
 
+  /* 本地规则压缩多次降级时按四栏归并去重并限长，避免 ## 标题与内容无界叠加 */
+  function mergeCompactionSummaries(prevSummary, nextSummary) {
+    var prev = String(prevSummary || '').trim();
+    var next = String(nextSummary || '').trim();
+    if (!prev) return next;
+    if (!next) return prev;
+    var HEAD_RE = /^##\s+/;
+    var parse = function (text) {
+      var order = [];
+      var map = {};
+      var cur = null;
+      var lines = text.split(/\r?\n/);
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (HEAD_RE.test(line)) {
+          cur = line;
+          if (!map[cur]) { map[cur] = []; order.push(cur); }
+        } else if (cur && line) {
+          map[cur].push(line);
+        }
+      }
+      return { order: order, map: map };
+    };
+    var p = parse(prev);
+    var n = parse(next);
+    var order = p.order.slice();
+    for (var oi = 0; oi < n.order.length; oi++) {
+      if (order.indexOf(n.order[oi]) < 0) order.push(n.order[oi]);
+    }
+    var MAX_ITEMS = 6;
+    var MAX_SECTION_CHARS = 900;
+    var out = [];
+    for (var hi = 0; hi < order.length; hi++) {
+      var heading = order[hi];
+      var items = [];
+      var seen = {};
+      var addArr = function (arr) {
+        for (var ai = 0; ai < arr.length; ai++) {
+          var raw = String(arr[ai] || '').trim();
+          if (!raw || raw === '暂未锁定特定代码' || raw === '- 暂无') continue;
+          var parts = heading.indexOf('关注标的') >= 0 ? raw.split(/[、,，]\s*/) : [raw];
+          for (var pi = 0; pi < parts.length; pi++) {
+            var t = parts[pi].trim();
+            if (!t || seen[t]) continue;
+            seen[t] = true;
+            items.push(t);
+          }
+        }
+      };
+      addArr(p.map[heading] || []);
+      addArr(n.map[heading] || []);
+      var kept = [];
+      var used = 0;
+      for (var ii = items.length - 1; ii >= 0; ii--) {
+        if (kept.length >= MAX_ITEMS) break;
+        var item = items[ii];
+        if (kept.length && used + item.length > MAX_SECTION_CHARS) continue;
+        kept.unshift(item);
+        used += item.length;
+      }
+      out.push(heading);
+      if (kept.length) out.push(heading.indexOf('关注标的') >= 0 ? kept.join('、') : kept.join('\n'));
+      else out.push(heading.indexOf('关注标的') >= 0 ? '暂未锁定特定代码' : '- 暂无');
+      out.push('');
+    }
+    return out.join('\n').trim();
+  }
+
   /* 机制 2：CompactionPart 无损分界压缩 */
   async function compactConversation(session, rawCfg, opts) {
     var s = session || { messages: [], compactedSummary: '' };
@@ -356,8 +446,8 @@
       }
     }
     if (!summaryText) {
-      var prev = s.compactedSummary ? s.compactedSummary + '\n\n' : '';
-      summaryText = prev + buildLocalCompactionSummary(older);
+      var localSummary = buildLocalCompactionSummary(older);
+      summaryText = s.compactedSummary ? mergeCompactionSummaries(s.compactedSummary, localSummary) : localSummary;
     }
 
     var compactionPart = {
@@ -551,8 +641,13 @@
     s.messages = pruned.messages;
     // 三级防线 3：真实 usage 优先溢出检测 → CompactionPart 无损分界
     var ov = isOverflow(s, cfg, SYSTEM_PROMPT, tools);
+    var autoCompactions = [];
     if (ov.overflow) {
-      await compactConversation(s, cfg, { keepRecent: 4, signal: o.signal, fetchImpl: o.fetchImpl, localOnly: !!(o.compactLocalOnly) });
+      var compactRes = await compactConversation(s, cfg, { keepRecent: 4, signal: o.signal, fetchImpl: o.fetchImpl, localOnly: !!(o.compactLocalOnly) });
+      if (compactRes && compactRes.compacted) {
+        autoCompactions.push(compactRes);
+        if (o.onCompact) o.onCompact(compactRes);
+      }
     }
 
     var modelMsgs = buildModelMessages(s.messages, s.compactedSummary);
@@ -693,6 +788,7 @@
       finishReason: finishReason,
       truncated: truncated,
       doomLoopTriggered: doomLoopTriggered,
+      compactions: autoCompactions,
       thinkingFallbackNote: fallbackNote,
       estimatedTokens: est,
       budget: budget,
@@ -717,6 +813,7 @@
     compactToolObservations: compactToolObservations,
     evictStaleSnapshots: evictStaleSnapshots,
     buildLocalCompactionSummary: buildLocalCompactionSummary,
+    mergeCompactionSummaries: mergeCompactionSummaries,
     compactConversation: compactConversation,
     buildModelMessages: buildModelMessages,
     sliceMessagesForPersistence: sliceMessagesForPersistence,
