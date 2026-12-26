@@ -13,8 +13,6 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import org.json.JSONArray;
-import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -127,28 +125,17 @@ public class MainActivity extends Activity {
             StringBuilder sb = new StringBuilder();
             String line;
             while ((line = br.readLine()) != null) sb.append(line).append('\n');
-            JSONObject rel = new JSONObject(sb.toString());
-            String body = rel.optString("body", "");
-            int latestCode = parseIntField(body, "apk-version-code=");
+            // android16 编译平台 jar 不含 org.json：直接在 GitHub API 原始 JSON 文本中
+            // 读取滚动 Release 正文里的纯文本元数据行（apk-version-*），无需 JSON 解析库。
+            String raw = sb.toString();
+            int latestCode = parseIntField(raw, "apk-version-code=");
             if (latestCode <= 0) return null;
-            String latestName = parseStringField(body, "apk-version-name=");
+            String latestName = parseStringField(raw, "apk-version-name=");
             if (latestName.length() == 0) latestName = "v" + latestCode;
-            String apkUrl = "";
-            JSONArray assets = rel.optJSONArray("assets");
-            if (assets != null) {
-                for (int i = 0; i < assets.length(); i++) {
-                    JSONObject asset = assets.optJSONObject(i);
-                    if (asset != null && "OpenFinLens.apk".equals(asset.optString("name", ""))) {
-                        apkUrl = asset.optString("browser_download_url", "");
-                        break;
-                    }
-                }
-            }
-            if (apkUrl.length() == 0) apkUrl = APK_FALLBACK_URL;
             UpdateInfo info = new UpdateInfo();
             info.versionCode = latestCode;
             info.versionName = latestName;
-            info.apkUrl = apkUrl;
+            info.apkUrl = APK_FALLBACK_URL;
             return info;
         } catch (Exception ignored) {
             // 网络/限流/JSON 异常：静默降级，不打扰正常启动
@@ -181,7 +168,12 @@ public class MainActivity extends Activity {
         if (idx < 0) return "";
         int start = idx + key.length();
         int end = start;
-        while (end < body.length() && body.charAt(end) != '\n' && body.charAt(end) != '\r') end++;
+        while (end < body.length()) {
+            char ch = body.charAt(end);
+            // JSON 字符串里换行是转义的 \n（反斜杠 + n），所以遇到反斜杠/引号也要截断
+            if (ch == '\n' || ch == '\r' || ch == '\\' || ch == '"') break;
+            end++;
+        }
         return body.substring(start, end).trim();
     }
 
