@@ -112,7 +112,8 @@ public class MainActivity extends Activity {
         HttpURLConnection conn = null;
         InputStream in = null;
         try {
-            URL url = new URL(META_URL);
+            // 加时间戳查询参数，绕过 GitHub Pages CDN 最多 600s 的静态缓存，确保刚发布的新版本尽快可检测
+            URL url = new URL(META_URL + "?ts=" + System.currentTimeMillis());
             conn = (HttpURLConnection) url.openConnection();
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(8000);
