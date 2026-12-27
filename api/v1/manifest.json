@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-27T02:57:40.120Z",
+          "generatedAt": "2026-12-27T05:08:54.127Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-27T02:57:40.120Z",
+        "asof": "2026-12-27T05:08:54.127Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-27T02:57:40.120Z",
+          "generatedAt": "2026-12-27T05:08:54.127Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-27T02:57:40.120Z",
+        "asof": "2026-12-27T05:08:54.127Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-27T02:57:40.120Z",
+        "asof": "2026-12-27T05:08:54.127Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,14 +314,14 @@
           "change": 0.07,
           "changePct": 1.22,
           "quoteAt": 1798186499000,
-          "updatedAt": 1798340261076,
+          "updatedAt": 1798348135360,
           "source": "tencent"
         },
-        "asof": "2026-12-27T02:57:41.459Z",
-        "stale": false,
+        "asof": "2026-12-27T05:08:55.362Z",
+        "stale": true,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
-        "note": "实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。"
+        "note": "本轮构建有 29 个标的未取到实时行情，已沿用上一次提交的快照补齐；其余 165 个标的为本次实时抓取。请结合各条 quoteAt 与 meta.asof 判断时效。"
       },
       {
         "id": "klines.catalog",
@@ -559,23 +559,23 @@
           }
         ],
         "sample": {
-          "id": "菲律宾西达沃省附近海域发生5 5级地震 据菲律宾火山地震研究所消息 12月27日10时30分 菲律宾棉兰老岛西达沃省东南97公里海域发生5 5级地震 震源深度10公里 央视新闻||1798339932000",
+          "id": "美媒爆料 基地 组织盟友 在乌克兰接受训练 法国 快报 周刊网站12月22日刊发报道 题为 基辅为对抗莫斯科而与 基地||1798347441000",
           "category": "market",
-          "title": "【菲律宾西达沃省附近海域发生5.5级地震】据菲律宾火山地震研究所消息，12月27日10时30分，菲律宾棉兰老岛西达沃省东南97公里海域发生5.5级地震，震源深度10公里。（央视新闻）",
+          "title": "【美媒爆料：“基地”组织盟友，在乌克兰接受训练】法国《快报》周刊网站12月22日刊发报道，题为《基辅为对抗莫斯科而与“基地”组织结下危险关系》，内容如下：冲突早已超出乌克兰边界，但代价是什么？据《华盛顿邮报》近期的一项调查，基辅参与了对马里一个反叛组织的武装和训练。该组织在马里与俄军作战，使乌克兰得以打击俄罗斯在非洲大陆的利益。但这支叛军与“基地”组织分支有联系，这在乌克兰的西方伙伴中引发了顾虑。报道援引四名西方和马里官员以及一名叛军成员的证词称，乌克兰情报部门向马里阿扎瓦德解放阵线的武装人员提供无人机和训练。该组织以图阿雷格人为主体，主张位于马里北部的阿扎瓦德地区独立。阿扎瓦德解放阵线与“基地”组织在马里的分支临时结盟，对马里政府和驻当地俄军采取行动。（参考消息）",
           "source": "新浪财经7x24",
           "sourceUrl": "https://finance.sina.com.cn/7x24/",
-          "publishedAt": "2026-12-27T02:52:12.000Z",
-          "country": "菲律宾",
-          "lat": 14.6,
-          "lng": 120.98,
-          "severity": 55,
-          "importance": "med",
+          "publishedAt": "2026-12-27T04:57:21.000Z",
+          "country": "乌克兰",
+          "lat": 50.45,
+          "lng": 30.52,
+          "severity": 30,
+          "importance": "low",
           "relatedSymbols": [],
           "relatedAssets": []
         },
-        "asof": "2026-12-27T02:56:03.914Z",
+        "asof": "2026-12-27T05:08:32.211Z",
         "stale": false,
-        "count": 47,
+        "count": 89,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
         "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
       },
@@ -654,14 +654,14 @@
           "category": "election",
           "partition": true,
           "endDate": 1857272340000,
-          "updatedAt": 1798339944778,
+          "updatedAt": 1798347865488,
           "outcomeCount": 61,
           "outcomes": [
             {
               "id": "pm:561261",
               "label": "Jon Ossoff",
               "labelZh": "乔恩·奥索夫",
-              "probability": 0.152,
+              "probability": 0.153,
               "change24h": 0.1
             },
             {
@@ -676,20 +676,20 @@
               "label": "JD Vance",
               "labelZh": "JD万斯",
               "probability": 0.071,
-              "change24h": 0.1
+              "change24h": null
             },
             {
               "id": "pm:561230",
               "label": "Gavin Newsom",
               "labelZh": "加文·纽森",
               "probability": 0.065,
-              "change24h": -0.8
+              "change24h": 0.1
             },
             {
               "id": "pm:561232",
               "label": "Pete Buttigieg",
               "labelZh": "皮特·布蒂吉格",
-              "probability": 0.045,
+              "probability": 0.047,
               "change24h": null
             },
             {
@@ -701,11 +701,11 @@
             }
           ],
           "rest": {
-            "probability": 0.415,
+            "probability": 0.416,
             "count": 55
           }
         },
-        "asof": "2026-12-27T02:56:27.274Z",
+        "asof": "2026-12-27T05:08:53.579Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -937,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-27T02:57:40.120Z",
+          "generatedAt": "2026-12-27T05:08:54.127Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-27T02:57:40.120Z",
+              "lastBuilt": "2026-12-27T05:08:54.127Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-27T02:57:40.120Z",
+        "asof": "2026-12-27T05:08:54.127Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -959,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-27T02:57:40.120Z",
-    "generatedAt": "2026-12-27T02:57:40.120Z",
+    "asof": "2026-12-27T05:08:54.127Z",
+    "generatedAt": "2026-12-27T05:08:54.127Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
