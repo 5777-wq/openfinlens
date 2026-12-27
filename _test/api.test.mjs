@@ -408,6 +408,7 @@ await test('MCP：get_klines 离线回退静态快照且只含 OHLC', () => {
   assert.equal(res.period, 'day');
   assert.ok(res.count > 0 && res.rows.length > 0, 'K 线为空');
   assert.equal(res.via, 'static');
+  assert.equal(res.meta.stale, true, '离线回退静态快照必须标 stale');
   for (const row of res.rows) {
     assert.deepEqual(Object.keys(row).sort(), ['close', 'high', 'low', 'open', 'time']);
   }
@@ -426,9 +427,15 @@ await test('MCP：离线时 get_quotes 回退静态快照并说明原因', () =>
   assert.equal(res.ok, true);
   assert.equal(res.via, 'static');
   assert.equal(res.meta.dataset, 'quotes.latest');
+  assert.equal(res.meta.stale, true, '回退静态快照必须标 stale=true');
   assert.ok(res.count >= 2 && res.quotes.length >= 2, '静态快照行情为空');
   assert.match(res.meta.note, /静态快照/, '没有说明回退原因');
-  for (const q of res.quotes) assert.ok(Number.isFinite(q.price), q.symbol + ' 缺少有效价格');
+  assert.match(res.meta.note, /行级 via=static/, '未说明行级 via/stale');
+  for (const q of res.quotes) {
+    assert.ok(Number.isFinite(q.price), q.symbol + ' 缺少有效价格');
+    assert.equal(q.via, 'static');
+    assert.equal(q.stale, true);
+  }
 });
 
 await test('MCP：get_macro_series 返回序列与 points', () => {

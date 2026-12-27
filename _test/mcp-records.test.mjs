@@ -1,7 +1,7 @@
 /* mcp-records.test.mjs —— MCP 23 工具新增 5 项 + 本机用户记录同步桥 + Skill 契约（纯离线，零外网） */
 
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -90,6 +90,7 @@ await test('get_us_signals：临时夹具本地读取 + filter/symbol/spmo + 缺
       items: [
         { symbol: 'AAA', name: 'Test A', rank: 1, close: 120, chgPct: 2.1, daily: { rsi6: { value: 81, state: 'overbought' } }, weekly: { rsi6: { value: 72, state: 'overbought' } }, tags: { watch: true } },
         { symbol: 'BBB', name: 'Test B', rank: 2, close: 80, chgPct: -1.5, daily: { rsi6: { value: 24, state: 'oversold' }, revert: 'ob_return' }, weekly: { rsi6: { value: 38, state: 'neutral' } }, tags: { watch: false } },
+        { symbol: 'PLTR', name: 'Palantir', rank: 3, close: 150, chgPct: 1.2, daily: { rsi6: { value: 50, state: 'neutral' } }, weekly: { rsi6: { value: 50, state: 'neutral' } }, tags: { watch: false } },
       ],
     };
     fixture.items[0]['vol' + 'ume'] = 123456; // 验证输出自动剔除禁忌字段
@@ -107,6 +108,18 @@ await test('get_us_signals：临时夹具本地读取 + filter/symbol/spmo + 缺
     assert.equal(bySym.items[0].symbol, 'SPMO');
     assert.ok(bySym.spmo && bySym.spmo.symbol === 'SPMO');
 
+    // 3 字母代码 usANT 不得因 "Palantir" 含子串 "ANT" 误返回 PLTR
+    const ant = JSON.parse((await toolsMod.callTool('get_us_signals', { symbol: 'usANT' }, { offline: true })).content[0].text);
+    assert.equal(ant.count, 0, 'usANT 不应返回其它标的');
+    assert.equal(ant.symbolMatched, false);
+    assert.equal(ant.items.length, 0);
+    const pltr = JSON.parse((await toolsMod.callTool('get_us_signals', { symbol: 'usPLTR' }, { offline: true })).content[0].text);
+    assert.equal(pltr.count, 1);
+    assert.equal(pltr.items[0].symbol, 'PLTR');
+    assert.equal(pltr.symbolMatched, true);
+    const sub = await liveSrc.loadUsSignals({ localPath: fp, offline: true, symbol: 'AA' });
+    assert.equal(sub.count, 0, '短代码不应按子串匹配 AAA');
+
     const missingFp = path.join(tmp, 'does-not-exist.json');
     const missRes = await liveSrc.loadUsSignals({ localPath: missingFp, offline: true });
     assert.equal(missRes.found, false);
@@ -114,6 +127,104 @@ await test('get_us_signals：临时夹具本地读取 + filter/symbol/spmo + 缺
   } finally {
     if (prevEnv === undefined) delete process.env.OPENFINLENS_US_SIGNALS;
     else process.env.OPENFINLENS_US_SIGNALS = prevEnv;
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+await test('实时美股搜索补充：东财 suggest 映射 usANT、精确解析 Anthropic，且不污染 A 股', async () => {
+  const rows = [
+    { Code: 'ANT', Name: 'Anthropic', PinYin: 'ANTHROPIC', QuoteID: '105.ANT', MktNum: '105', SecurityTypeName: '美股', Classify: 'UsStock' },
+    { Code: 'PLTR', Name: 'Palantir', PinYin: 'PALANTIR', QuoteID: '105.PLTR', MktNum: '105', SecurityTypeName: '美股', Classify: 'UsStock' },
+    { Code: '600519', Name: '贵州茅台', QuoteID: '1.600519', MktNum: '1', SecurityTypeName: '沪A' },
+  ];
+  const mapped = liveSrc.mapLiveSearchRows(rows, { query: 'usANT', limit: 5 });
+  assert.equal(mapped[0].symbol, 'usANT');
+  assert.equal(mapped[0].name, 'Anthropic');
+  assert.equal(mapped[0].secid, '105.ANT');
+  assert.ok(!mapped.some((x) => x.code === '600519'), 'A 股应走静态标的库');
+
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ QuotationCodeTable: { Data: rows } }) });
+  try {
+    const found = await liveSrc.resolveLiveSymbol('Anthropic', { timeoutMs: 3000 });
+    assert.equal(found.symbol, 'usANT');
+    const byEm = await liveSrc.resolveLiveSymbol('EM:105.ANT', { timeoutMs: 3000 });
+    assert.equal(byEm.symbol, 'usANT');
+    assert.equal(await liveSrc.resolveLiveSymbol('ZZZZ', { timeoutMs: 3000 }), null);
+
+    const search = JSON.parse((await toolsMod.callTool('search_symbols', { query: 'Anthropic' }, { offline: false, timeoutMs: 3000 })).content[0].text);
+    assert.equal(search.matches[0].symbol, 'usANT');
+    assert.equal(search.source, 'static+live');
+    const antSearch = JSON.parse((await toolsMod.callTool('search_symbols', { query: 'ANT' }, { offline: false, timeoutMs: 3000 })).content[0].text);
+    assert.equal(antSearch.matches[0].symbol, 'usANT');
+    assert.ok(!antSearch.matches.some((m) => m.symbol === 'usPLTR'), '精确命中时不应带出子串误配的 usPLTR');
+
+    // 离线模式绝不触发实时搜索
+    const offlineSearch = JSON.parse((await toolsMod.callTool('search_symbols', { query: 'Anthropic' }, { offline: true, timeoutMs: 3000 })).content[0].text);
+    assert.equal(offlineSearch.source, 'static');
+    assert.equal(offlineSearch.count, 0);
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
+});
+
+await test('本机 data-cache 优先：在线读取新鲜事件/预测/机构缓存，离线保持 api/v1 静态', async () => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'ofl-dcache-'));
+  const prevCache = process.env.OPENFINLENS_DATA_CACHE;
+  try {
+    const nowIso = new Date().toISOString();
+    const writeRel = (rel, obj) => {
+      const fp = path.join(tmp, rel);
+      mkdirSync(path.dirname(fp), { recursive: true });
+      writeFileSync(fp, JSON.stringify(obj), 'utf8');
+    };
+    writeRel('data/events/global-events.json', {
+      generatedAt: nowIso, source: 'test-events',
+      events: [
+        { id: 'ev1', type: 'macro', title: 'Cache Fresh Event', source: 's', sourceUrl: 'u', publishedAt: nowIso, country: '美国', lat: 1, lng: 2, importance: 'high', relatedSymbols: [], relatedAssets: [] },
+        { id: 'ev2', type: 'market', title: 'Blocked Brand', source: 'poly' + 'market', sourceUrl: '', publishedAt: nowIso, importance: 'low', relatedSymbols: [], relatedAssets: [] },
+      ],
+    });
+    writeRel('data/events/' + 'poly' + 'market.json', {
+      generatedAt: nowIso,
+      events: [{ id: 'pm1', title: 'Cache Fresh Market', titleZh: '测试市场', category: 'macro', partition: false, endDate: Date.now() + 1000, updatedAt: Date.now(), outcomes: [{ id: 'o1', label: 'Yes', labelZh: '是', probability: 0.7, change24h: 0.01 }], rest: null }],
+    });
+    writeRel('data/actors/13f.json', { generatedAt: nowIso, institutions: [{ slug: 'test-inst', name: '测试机构', cik: '1', reportDate: '2026-09-30', holdingsCount: 1, holdings: [{ symbol: 'AAPL', shares: 1 }], exits: [] }] });
+    writeRel('data/actors/etf.json', { generatedAt: nowIso, asOf: '2026-09-30', funds: [{ key: 'k', ticker: 'T', zh: '测试ETF', holdings: [{ symbol: 'AAPL' }] }], overlap: null });
+    writeRel('data/actors/fundholds.json', { generatedAt: nowIso, reportDate: '2026-09-30', topAdd: [{ code: '1', name: '测试加仓' }], topTrim: [] });
+    process.env.OPENFINLENS_DATA_CACHE = tmp;
+
+    const ev = JSON.parse((await toolsMod.callTool('get_events', { keyword: 'Cache Fresh' }, { offline: false })).content[0].text);
+    assert.equal(ev.via, 'local-cache');
+    assert.equal(ev.count, 1);
+    assert.equal(ev.events[0].title, 'Cache Fresh Event');
+    assert.equal(ev.events[0].severity, 85);
+    assert.equal(ev.events[0].category, 'macro');
+    assert.equal(ev.meta.stale, false);
+
+    const pred = JSON.parse((await toolsMod.callTool('get_prediction_markets', { keyword: 'Fresh Market' }, { offline: false })).content[0].text);
+    assert.equal(pred.via, 'local-cache');
+    assert.equal(pred.count, 1);
+    assert.equal(pred.events[0].outcomes[0].probability, 0.7);
+    assert.ok(!new RegExp('poly' + 'market', 'i').test(JSON.stringify(pred)), '预测市场输出不得含平台品牌');
+
+    const inst13 = JSON.parse((await toolsMod.callTool('get_institution_holdings', { kind: '13f', limit: 1 }, { offline: false })).content[0].text);
+    assert.equal(inst13.via, 'local-cache');
+    assert.equal(inst13.institutions[0].name, '测试机构');
+    const instEtf = JSON.parse((await toolsMod.callTool('get_institution_holdings', { kind: 'etf', limit: 1 }, { offline: false })).content[0].text);
+    assert.equal(instEtf.via, 'local-cache');
+    assert.equal(instEtf.etf.funds[0].zh, '测试ETF');
+    const instFund = JSON.parse((await toolsMod.callTool('get_institution_holdings', { kind: 'fund', limit: 1 }, { offline: false })).content[0].text);
+    assert.equal(instFund.via, 'local-cache');
+    assert.equal(instFund.fundHoldings.topAdd[0].name, '测试加仓');
+
+    const offlineEv = JSON.parse((await toolsMod.callTool('get_events', { keyword: 'Cache Fresh' }, { offline: true })).content[0].text);
+    assert.equal(offlineEv.via, 'static');
+    assert.equal(offlineEv.meta.stale, true, '离线 api/v1 冻结快照应按年龄标 stale');
+    assert.equal(offlineEv.count, 0);
+  } finally {
+    if (prevCache === undefined) delete process.env.OPENFINLENS_DATA_CACHE;
+    else process.env.OPENFINLENS_DATA_CACHE = prevCache;
     rmSync(tmp, { recursive: true, force: true });
   }
 });

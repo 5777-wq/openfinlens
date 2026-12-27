@@ -129,7 +129,7 @@ Windows 的 `args` 写绝对路径并保留反斜杠转义，例如 `"D:\\57的v
 | `list_datasets` | 列出全部数据集、更新时间与滞后状态（Agent 第一步） |
 | `get_manifest` | 读取字段定义、样例与数据截止时间 |
 | `get_health` | 链路自检：各数据集 lastBuilt / 条数 / 耗时 / stale |
-| `search_symbols` | 中文名、拼音首字母、代码、别名模糊搜索 |
+| `search_symbols` | 中文名、拼音首字母、代码、别名模糊搜索；联网时补充东财实时美股搜索 |
 | `get_quotes` | 行情快照；实时优先，失败回退静态 |
 | `get_klines` | 日/周/月 K 线，只含时间与开高低收 |
 | `get_events` | 全球事件，按分类/国家/时间/关键词过滤 |

@@ -790,12 +790,25 @@ export function parseValuation(json, symbol = '') {
 export async function fetchValuation(rawSymbol, { timeoutMs = 12000 } = {}) {
   const target = cnFlowTarget(rawSymbol);
   if (!target) throw new Error('get_valuation 目前只支持 A 股（sh/sz/bj + 6 位数字，或纯 6 位数字）');
-  const url = 'https://push2.eastmoney.com/api/qt/stock/get?secid=' + target.secid +
+  const apiPath = '/api/qt/stock/get?secid=' + target.secid +
     '&fields=f43,f57,f58,f116,f117,f162,f163,f164,f167,f168,f173,f184,f185,f186,f187,f188&invt=2&fltt=2';
-  const json = await fetchJsonTimed(url, { label: '估值', referer: 'https://quote.eastmoney.com/', timeoutMs });
-  const val = parseValuation(json, target.symbol);
-  if (!val || (val.price === null && val.totalMarketCap === null)) throw new Error('该标的暂无估值数据：' + target.symbol);
-  return { ...val, market: 'cn', via: 'live:eastmoney', fetchedAt: Date.now() };
+  // 与页面同口径：主源 push2 直连常被 WAF 拦，push2delay 镜像可用；两边都试，失败再回退静态快照。
+  const hosts = ['https://push2delay.eastmoney.com', 'https://push2.eastmoney.com'];
+  const perTimeout = Math.max(1500, Math.min(6000, Math.floor((Number(timeoutMs) || 8000) / hosts.length)));
+  let lastErr = null;
+  for (const host of hosts) {
+    try {
+      const json = await fetchJsonTimed(host + apiPath, { label: '估值', referer: 'https://quote.eastmoney.com/', timeoutMs: perTimeout });
+      const val = parseValuation(json, target.symbol);
+      if (val && (val.price !== null || val.totalMarketCap !== null)) {
+        return { ...val, market: 'cn', via: 'live:eastmoney', fetchedAt: Date.now() };
+      }
+      lastErr = new Error('该标的暂无估值数据：' + target.symbol);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error('该标的暂无估值数据：' + target.symbol);
 }
 
 let _valSnapshot = null;
@@ -1189,6 +1202,342 @@ export async function fetchMacroLive(opts = {}) {
   };
 }
 
+/* ---------------- 东方财富实时标的搜索（MCP 静态标的库的美股补充） ----------------
+ * 静态 api/v1/universe.json 只收录 194 个核心标的；实时接口里存在的新上市/长尾美股
+ * （如 NASDAQ: ANT / Anthropic）需要先通过东财 suggest 搜索补进解析链，后续
+ * get_quotes / get_klines / get_stock_brief 才能用标准 symbol（usANT）继续查腾讯行情与 K 线。 */
+const EM_LIVE_SEARCH_URL = 'https://searchapi.eastmoney.com/api/suggest/get';
+const LIVE_SEARCH_TTL_MS = 10 * 60 * 1000;
+const liveSearchCache = new Map();
+
+function normLiveQuery(q) {
+  return String(q || '').trim().toLowerCase().replace(/^em:/, '').replace(/^us(?=[a-z])/, '');
+}
+
+/* 纯映射函数：东财 suggest Data 数组 → 静态 universe 同形条目（仅美股，其余走静态库） */
+export function mapLiveSearchRows(rows, opts = {}) {
+  const query = normLiveQuery(opts.query || '');
+  const limit = Math.max(1, Math.min(50, Number(opts.limit) || 10));
+  const out = [];
+  const seen = new Set();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    if (!row || typeof row !== 'object') continue;
+    const code = String(row.Code || '').trim().toUpperCase();
+    const name = String(row.Name || '').trim();
+    const mktNum = row.MktNum === undefined || row.MktNum === null ? '' : String(row.MktNum);
+    const secid = String(row.QuoteID || (mktNum && code ? mktNum + '.' + code : '')).trim();
+    if (!code || !secid) continue;
+    const mkt = Number(secid.split('.')[0]);
+    const isUs = mkt === 105 || mkt === 106 || mkt === 107
+      || /美股/.test(String(row.SecurityTypeName || ''))
+      || /^UsStock$/i.test(String(row.Classify || ''));
+    if (!isUs) continue;
+    const symbol = 'us' + code;
+    if (seen.has(symbol)) continue;
+    seen.add(symbol);
+    const pinyin = String(row.PinYin || '').toLowerCase();
+    const kindText = String(row.SecurityTypeName || '') + ' ' + String(row.Classify || '');
+    out.push({
+      symbol,
+      name: name || code,
+      market: 'us',
+      group: 'us',
+      kind: /ETF|基金/i.test(kindText) ? 'etf' : 'stock',
+      code,
+      secid,
+      source: 'eastmoney-live-search',
+      pinyin,
+      aliases: [code, name, pinyin, symbol].filter(Boolean),
+    });
+  }
+  const rank = (e) => {
+    if (!query) return 3;
+    if (e.code.toLowerCase() === query || e.symbol.toLowerCase() === 'us' + query) return 0;
+    if (e.name.toLowerCase() === query) return 1;
+    if (e.name.toLowerCase().startsWith(query)) return 2;
+    if ((e.aliases || []).some((a) => String(a).toLowerCase() === query)) return 1;
+    return 3;
+  };
+  return out
+    .map((e, i) => ({ e, i, r: rank(e) }))
+    .sort((a, b) => a.r - b.r || a.i - b.i)
+    .slice(0, limit)
+    .map((x) => x.e);
+}
+
+/* 在线美股标的搜索：带 10 分钟进程内缓存；网络/HTTP 异常向上抛出，由调用方决定是否降级。 */
+export async function searchLiveSymbols(query, { timeoutMs = 8000, limit = 10 } = {}) {
+  const raw = String(query == null ? '' : query).trim();
+  if (!raw) return [];
+  const em = /^EM:(\d+)\.([A-Za-z0-9.]+)$/i.exec(raw);
+  if (em) {
+    const mkt = Number(em[1]);
+    const code = em[2].toUpperCase();
+    if (mkt === 105 || mkt === 106 || mkt === 107) {
+      return [{
+        symbol: 'us' + code, name: code, market: 'us', group: 'us', kind: 'stock',
+        code, secid: mkt + '.' + code, source: 'eastmoney-secid', pinyin: '',
+        aliases: [code, raw, 'us' + code],
+      }];
+    }
+    return [];
+  }
+  const apiQuery = raw.replace(/^us(?=[A-Za-z])/i, '').replace(/^EM:/i, '').trim();
+  if (!apiQuery) return [];
+  const wantLimit = Math.max(1, Math.min(50, Number(limit) || 10));
+  const cacheKey = apiQuery.toLowerCase();
+  const hit = liveSearchCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < LIVE_SEARCH_TTL_MS) return hit.entries.slice(0, wantLimit);
+  const url = EM_LIVE_SEARCH_URL + '?input=' + encodeURIComponent(apiQuery) + '&type=14&count=' + Math.max(10, Math.min(20, wantLimit));
+  const res = await fetch(url, {
+    headers: { 'User-Agent': 'OpenFinLens-MCP/1.0', Accept: 'application/json' },
+    signal: AbortSignal.timeout(Math.max(1000, Math.min(10000, Number(timeoutMs) || 8000))),
+  });
+  if (!res.ok) throw new Error('东方财富实时标的搜索 HTTP ' + res.status);
+  const json = await res.json();
+  const rows = json && json.QuotationCodeTable && Array.isArray(json.QuotationCodeTable.Data) ? json.QuotationCodeTable.Data : [];
+  const entries = mapLiveSearchRows(rows, { query: apiQuery, limit: 20 });
+  liveSearchCache.set(cacheKey, { at: Date.now(), entries });
+  return entries.slice(0, wantLimit);
+}
+
+/* 解析口语/代码（usANT / ANT / Anthropic / EM:105.ANT）到实时美股条目；只接受精确命中，避免误配。 */
+export async function resolveLiveSymbol(input, opts = {}) {
+  const raw = String(input == null ? '' : input).trim();
+  if (!raw) return null;
+  const entries = await searchLiveSymbols(raw, opts);
+  if (!entries.length) return null;
+  if (/^EM:/i.test(raw)) return entries[0];
+  const q = normLiveQuery(raw);
+  return entries.find((e) => {
+    const code = String(e.code || '').toLowerCase();
+    const symbol = String(e.symbol || '').toLowerCase();
+    const name = String(e.name || '').toLowerCase();
+    return code === q || symbol === raw.toLowerCase() || name === q
+      || (Array.isArray(e.aliases) && e.aliases.some((a) => String(a).toLowerCase() === q));
+  }) || null;
+}
+
+/* ---------------- 本机桌面 data-cache 优先（事件 / 预测市场 / 机构持仓） ----------------
+ * 桌面端会周期同步 data 分支到 <userData>/data-cache/data/**（比仓库里冻结的 api/v1 快照新几十天）。
+ * 在线模式优先读本机缓存，离线模式（测试 / --offline）继续读 api/v1 保持确定性。 */
+function dataCacheCandidates(rel) {
+  if (process.env.OPENFINLENS_DATA_CACHE) {
+    return [path.join(path.resolve(process.env.OPENFINLENS_DATA_CACHE), rel)];
+  }
+  const list = [path.join(ROOT, '.data-local', rel)];
+  if (process.platform === 'win32') {
+    list.push(path.join('D:\\OpenFinLens\\user-data\\data-cache', rel));
+    if (process.env.APPDATA) list.push(path.join(process.env.APPDATA, 'OpenFinLens', 'data-cache', rel));
+  } else {
+    const base = process.platform === 'darwin'
+      ? path.join(os.homedir(), 'Library', 'Application Support')
+      : path.join(os.homedir(), '.config');
+    list.push(path.join(base, 'OpenFinLens', 'data-cache', rel));
+  }
+  list.push(path.join(ROOT, rel));
+  return [...new Set(list)];
+}
+
+function readNewestJson(rel) {
+  const hits = [];
+  for (const fp of dataCacheCandidates(rel)) {
+    try {
+      if (existsSync(fp) && statSync(fp).isFile()) hits.push({ fp, mtimeMs: statSync(fp).mtimeMs });
+    } catch { /* ignore unreadable path */ }
+  }
+  hits.sort((a, b) => b.mtimeMs - a.mtimeMs);
+  for (const h of hits) {
+    try {
+      return { raw: JSON.parse(readFileSync(h.fp, 'utf8')), sourcePath: h.fp, mtimeMs: h.mtimeMs };
+    } catch { /* try next candidate */ }
+  }
+  return null;
+}
+
+function isoOrNull(v) {
+  if (v === null || v === undefined || v === '') return null;
+  const t = typeof v === 'number' ? v : Date.parse(String(v));
+  return Number.isFinite(t) ? new Date(t).toISOString() : null;
+}
+
+function staleByAge(iso, minutes) {
+  const t = Date.parse(iso || '');
+  return !Number.isFinite(t) || (Date.now() - t) > minutes * 60000;
+}
+
+const EVENT_SEVERITY = { high: 85, med: 55, low: 30 };
+
+export function loadLocalEventsEnvelope() {
+  const hit = readNewestJson('data/events/global-events.json');
+  const src = hit && hit.raw;
+  if (!src || !Array.isArray(src.events)) return null;
+  const brandRe = new RegExp('poly' + 'market', 'i');
+  const rawEvents = src.events.filter((e) => {
+    if (!e || typeof e !== 'object') return false;
+    const hay = [e.title, e.source, e.sourceUrl,
+      ...(Array.isArray(e.relatedAssets) ? e.relatedAssets : []),
+      ...(Array.isArray(e.relatedSymbols) ? e.relatedSymbols : [])].join(' ');
+    return !brandRe.test(hay);
+  });
+  const events = rawEvents.map((e) => ({
+    id: e.id,
+    category: e.type || 'other',
+    title: e.title,
+    source: e.source || null,
+    sourceUrl: e.sourceUrl || null,
+    publishedAt: isoOrNull(e.publishedAt),
+    country: e.country || null,
+    lat: Number.isFinite(e.lat) ? e.lat : null,
+    lng: Number.isFinite(e.lng) ? e.lng : null,
+    severity: EVENT_SEVERITY[e.importance] !== undefined ? EVENT_SEVERITY[e.importance] : 30,
+    importance: e.importance || 'low',
+    relatedSymbols: Array.isArray(e.relatedSymbols) ? e.relatedSymbols : [],
+    relatedAssets: Array.isArray(e.relatedAssets) ? e.relatedAssets : [],
+  })).sort((a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0));
+  const catCount = new Map();
+  const countryCount = new Map();
+  for (const e of events) {
+    catCount.set(e.category, (catCount.get(e.category) || 0) + 1);
+    if (e.country) countryCount.set(e.country, (countryCount.get(e.country) || 0) + 1);
+  }
+  const asof = isoOrNull(src.generatedAt);
+  const stale = staleByAge(asof, 180);
+  return {
+    ok: true,
+    data: {
+      count: events.length,
+      windowHours: src.windowHours || null,
+      categories: Array.from(catCount, ([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count),
+      countries: Array.from(countryCount, ([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count),
+      events,
+    },
+    meta: {
+      dataset: 'events.global',
+      asof,
+      generatedAt: new Date().toISOString(),
+      source: (src.source || '公开新闻快讯（采集脚本产物）') + ' · 本机 data-cache',
+      stale,
+      license: src.license || '公开新闻快讯聚合，仅用于信息展示；不构成投资建议。',
+      note: '数据来自本机桌面 data-cache 最新采集快照；severity 是把上游 importance 映射成 0-100 的展示口径，坐标为关键词地理定位，精度为国家/地区级。'
+        + (stale ? ' 上游采集任务多轮未更新，数据可能滞后。' : ''),
+    },
+    via: 'local-cache',
+    sourcePath: hit.sourcePath,
+  };
+}
+
+export function loadLocalPredictionEnvelope() {
+  const hit = readNewestJson('data/events/' + 'poly' + 'market' + '.json');
+  const src = hit && hit.raw;
+  if (!src || !Array.isArray(src.events)) return null;
+  const blocked = new RegExp('poly' + 'market', 'i');
+  const events = src.events.map((e) => ({
+    id: e.id,
+    title: e.title || e.stem || '',
+    titleZh: e.titleZh || null,
+    category: e.category || 'other',
+    partition: !!e.partition,
+    endDate: Number.isFinite(e.endDate) ? e.endDate : null,
+    updatedAt: Number.isFinite(e.updatedAt) ? e.updatedAt : null,
+    outcomeCount: Number.isFinite(e.outcomeCount) ? e.outcomeCount : (Array.isArray(e.outcomes) ? e.outcomes.length : 0),
+    outcomes: (Array.isArray(e.outcomes) ? e.outcomes : []).map((o) => ({
+      id: o.id,
+      label: o.label,
+      labelZh: o.labelZh || null,
+      probability: Number.isFinite(o.probability) ? o.probability : null,
+      change24h: Number.isFinite(o.change24h) ? o.change24h : null,
+    })),
+    rest: e.rest && Number.isFinite(e.rest.probability)
+      ? { probability: e.rest.probability, count: Number.isFinite(e.rest.count) ? e.rest.count : null }
+      : null,
+  })).filter((e) => {
+    const hay = [e.title, e.titleZh, ...(e.outcomes || []).map((o) => (o.label || '') + ' ' + (o.labelZh || ''))].join(' ');
+    return !blocked.test(hay);
+  }).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const catCount = new Map();
+  for (const e of events) catCount.set(e.category, (catCount.get(e.category) || 0) + 1);
+  const asof = isoOrNull(src.generatedAt);
+  const stale = staleByAge(asof, 120);
+  return {
+    ok: true,
+    data: {
+      count: events.length,
+      categories: Array.from(catCount, ([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count),
+      events,
+    },
+    meta: {
+      dataset: 'prediction.markets',
+      asof,
+      generatedAt: new Date().toISOString(),
+      source: '公开预测市场概率聚合（只读；不含平台标识与链接） · 本机 data-cache',
+      stale,
+      license: '概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。',
+      note: '数据来自本机桌面 data-cache 最新采集快照；probability 为 0-1 的隐含事件概率，不含平台标识、链接与交易功能。'
+        + (stale ? ' 采集任务多轮未更新，概率可能滞后。' : ''),
+    },
+    via: 'local-cache',
+    sourcePath: hit.sourcePath,
+  };
+}
+
+export function loadLocalInstitutionsEnvelope() {
+  const f13 = readNewestJson('data/actors/13f.json');
+  const etf = readNewestJson('data/actors/etf.json');
+  const fh = readNewestJson('data/actors/fundholds.json');
+  if (!f13 && !etf && !fh) return null;
+  const r13 = f13 && f13.raw && Array.isArray(f13.raw.institutions) ? f13.raw : null;
+  const retf = etf && etf.raw && Array.isArray(etf.raw.funds) ? etf.raw : null;
+  const rfh = fh && fh.raw && typeof fh.raw === 'object' ? fh.raw : null;
+  const missing = [];
+  if (!r13) missing.push('13F 机构持仓');
+  if (!retf) missing.push('因子 ETF 持仓');
+  if (!rfh) missing.push('基金合计持仓');
+  const institutions = r13 ? r13.institutions.map((x) => ({
+    slug: x.slug, name: x.name, cik: x.cik || null, filingCik: x.filingCik || null,
+    reportDate: x.reportDate || null, filedAt: x.filedAt || null,
+    lagDays: Number.isFinite(x.lagDays) ? x.lagDays : null,
+    priorAvailable: !!x.priorAvailable, priorReportDate: x.priorReportDate || null, priorNote: x.priorNote || null,
+    totalValueUsd: Number.isFinite(x.totalValueUsd) ? x.totalValueUsd : null,
+    holdingsCount: Number.isFinite(x.holdingsCount) ? x.holdingsCount : (Array.isArray(x.holdings) ? x.holdings.length : 0),
+    optionRows: Number.isFinite(x.optionRows) ? x.optionRows : null,
+    holdings: stripDisallowedDeep(Array.isArray(x.holdings) ? x.holdings : []),
+    exits: stripDisallowedDeep(Array.isArray(x.exits) ? x.exits : []),
+  })) : [];
+  const etfBlock = retf ? {
+    asOf: retf.asOf || null, published: retf.published || null,
+    lagDays: Number.isFinite(retf.lagDays) ? retf.lagDays : null,
+    funds: stripDisallowedDeep(retf.funds || []), overlap: stripDisallowedDeep(retf.overlap || null),
+  } : null;
+  const fhBlock = rfh ? {
+    reportDate: rfh.reportDate || null, reportDateName: rfh.reportDateName || null,
+    lagDays: Number.isFinite(rfh.lagDays) ? rfh.lagDays : null,
+    partial: !!rfh.partial, disclosureScope: rfh.disclosureScope || null,
+    fundsReporting: Number.isFinite(rfh.fundsReporting) ? rfh.fundsReporting : null,
+    topAdd: stripDisallowedDeep(Array.isArray(rfh.topAdd) ? rfh.topAdd : []),
+    topTrim: stripDisallowedDeep(Array.isArray(rfh.topTrim) ? rfh.topTrim : []),
+  } : null;
+  const asofList = [r13 && isoOrNull(r13.generatedAt), retf && isoOrNull(retf.generatedAt), rfh && isoOrNull(rfh.generatedAt)].filter(Boolean).sort();
+  const asof = asofList.length ? asofList[asofList.length - 1] : null;
+  const stale = missing.length > 0 || staleByAge(asof, 14400);
+  return {
+    ok: true,
+    data: { asOf: asof, institutions, etf: etfBlock, fundHoldings: fhBlock },
+    meta: {
+      dataset: 'institutions.holdings',
+      asof,
+      generatedAt: new Date().toISOString(),
+      source: 'SEC EDGAR 13F · 发行方公开 ETF 持仓 · 东方财富基金持仓统计 · 本机 data-cache',
+      stale,
+      license: '公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。',
+      note: '数据来自本机桌面 data-cache 最新采集快照；13F 报告期末到提交日实测滞后 34~45 天，ETF 为被动持仓，基金合计含被动申赎。'
+        + (missing.length ? ' 本机缓存缺少：' + missing.join('、') + '。' : ''),
+    },
+    via: 'local-cache',
+    sourcePath: (f13 || etf || fh).sourcePath,
+  };
+}
+
 /* ---------------- 美股技术信号（us-signals.json 本地优先 → 远端 data 分支） ---------------- */
 
 function stripDisallowedDeep(val) {
@@ -1274,6 +1623,8 @@ export async function loadUsSignals(opts = {}) {
       marketClock: null,
       summary: null,
       spmo: null,
+      symbol: String(opts.symbol || '').trim() || null,
+      symbolMatched: opts.symbol ? false : null,
       count: 0,
       total: 0,
       items: [],
@@ -1292,11 +1643,20 @@ export async function loadUsSignals(opts = {}) {
   let matched = allItems.slice();
   if (symQ === 'SPMO' && spmo) matched = [spmo];
   else if (symQ) {
-    matched = matched.filter((it) => {
-      const s = String((it && it.symbol) || '').toUpperCase();
-      const n = String((it && it.name) || '').toUpperCase();
-      return s === symQ || s.includes(symQ) || n.includes(symQ);
-    });
+    // 精确代码优先；找不到时只在查询词足够长时才允许名称/代码子串模糊匹配，
+    // 避免 "ANT" 这类 3 字母代码因 Palantir 含 "ANT" 被误返回成 PLTR。
+    const exact = matched.filter((it) => String((it && it.symbol) || '').toUpperCase() === symQ);
+    if (exact.length) {
+      matched = exact;
+    } else if (symQ.length >= 4) {
+      matched = matched.filter((it) => {
+        const s = String((it && it.symbol) || '').toUpperCase();
+        const n = String((it && it.name) || '').toUpperCase();
+        return s.includes(symQ) || n.includes(symQ);
+      });
+    } else {
+      matched = [];
+    }
   }
 
   if (filter !== 'all') {
@@ -1324,6 +1684,8 @@ export async function loadUsSignals(opts = {}) {
     marketClock: stripDisallowedDeep(raw.marketClock || null),
     summary: stripDisallowedDeep(raw.summary || null),
     spmo: (filter === 'all' && (!symQ || symQ === 'SPMO')) ? spmo : null,
+    symbol: symQ || null,
+    symbolMatched: symQ ? matched.length > 0 : null,
     total: allItems.length,
     count: Math.min(matched.length, limit),
     items: matched.slice(0, limit).map((it) => stripDisallowedDeep(it)),

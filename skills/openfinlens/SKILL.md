@@ -13,7 +13,7 @@ Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, ze
 | --- | --- | --- |
 | What datasets exist / are they stale? | `list_datasets` → `get_health` | `keyword?`, `stale_only?` |
 | Field definitions & sample | `get_manifest` | `dataset?` |
-| Fuzzy ticker lookup (Chinese / pinyin / code) | `search_symbols` | `query` (required), `market?`, `limit?` |
+| Fuzzy ticker lookup (Chinese / pinyin / code; live Eastmoney US fallback when online) | `search_symbols` | `query` (required), `market?`, `limit?` |
 | Spot quotes (A/HK/US/crypto/FX/commodities/yields) | `get_quotes` | `symbols?`, `market?`, `limit?`, `live?` |
 | Daily/weekly/monthly OHLC klines | `get_klines` | `symbol` (required), `period?`, `limit?`, `live?` |
 | Global events (macro/geopolitics/central banks) | `get_events` | `category?`, `country?`, `since?`, `keyword?`, `limit?` |

@@ -20,6 +20,8 @@ import {
   selectAnnouncements, fetchValuation, staticValuation, fetchEarningsCalendar,
   staticEarningsSymbol, staticEarningsCalendar, cnFlowTarget,
   fetchNews, applyNewsFilter, fetchMacroLive, loadUsSignals, searchGlossary, readUserRecords, readLiveView,
+  searchLiveSymbols, resolveLiveSymbol,
+  loadLocalEventsEnvelope, loadLocalPredictionEnvelope, loadLocalInstitutionsEnvelope,
 } from './live-sources.mjs';
 
 const CN_NUM = {
@@ -100,8 +102,37 @@ function matchMarket(entry, market) {
   return String(entry.market || '').toLowerCase() === String(market).toLowerCase();
 }
 
+const STATIC_STALE_AGE_MIN = {
+  'events.global': 180,
+  'prediction.markets': 120,
+  'institutions.holdings': 14400,
+};
+
+function envelopeStale(env) {
+  if (!env || !env.meta) return true;
+  if (env.meta.stale === true) return true;
+  const mins = STATIC_STALE_AGE_MIN[env.meta.dataset];
+  if (!mins) return false;
+  const t = Date.parse(env.meta.asof || '');
+  return !Number.isFinite(t) || (Date.now() - t) > mins * 60000;
+}
+
 function metaOf(env, extra = {}) {
-  return { ...slimMeta(env.meta), ...extra };
+  return { ...slimMeta(env.meta), stale: envelopeStale(env), ...extra };
+}
+
+/* 静态标的库优先后，联网模式用东方财富实时搜索补充美股（新上市/长尾代码）；
+   离线或搜索失败时保持原有静态结果，不阻塞其它工具。 */
+async function resolveSymbolForTool(raw, ctx) {
+  const local = resolveSymbol(raw);
+  if (local) return local;
+  if (!raw || !ctx || ctx.offline) return null;
+  try {
+    return await resolveLiveSymbol(raw, { timeoutMs: Math.min(8000, ctx.timeoutMs || 12000) });
+  } catch (e) {
+    process.stderr.write('[openfinlens-mcp] 实时标的解析失败（' + raw + '）：' + (e && e.message ? e.message : String(e)) + '\n');
+    return null;
+  }
 }
 
 /* ---------------- 工具实现 ---------------- */
@@ -165,23 +196,68 @@ async function tGetHealth() {
   return { ok: true, meta: metaOf(env), ...env.data };
 }
 
-async function tSearchSymbols(args) {
+async function tSearchSymbols(args, ctx) {
   const query = asStr(args.query);
   if (!query) throw new Error('query 不能为空，例如 "茅台" / "gzmt" / "600519" / "AAPL"');
   const limit = asInt(args.limit, 10, 1, 50);
   const market = asStr(args.market);
   let matches = searchSymbols(query, 50);
+  let source = 'static';
+  let liveSearchError = null;
+  if (ctx && !ctx.offline) {
+    try {
+      const live = await searchLiveSymbols(query, { timeoutMs: Math.min(8000, ctx.timeoutMs || 12000), limit: 10 });
+      if (live.length) {
+        source = 'static+live';
+        const rawQuery = query.trim().toLowerCase();
+        const q = rawQuery.replace(/^em:/, '').replace(/^us(?=[a-z])/, '');
+        const merged = new Map();
+        for (const m of matches) merged.set(m.symbol, { ...m });
+        live.forEach((e, i) => {
+          const score = 1000 - Math.min(i, 40);
+          const existing = merged.get(e.symbol);
+          if (existing) existing.score = Math.max(existing.score, score);
+          else merged.set(e.symbol, { ...e, score });
+        });
+        let list = [...merged.values()].sort((a, b) => b.score - a.score || a.symbol.localeCompare(b.symbol));
+        const liveExact = live.some((e) => {
+          const code = String(e.code || '').toLowerCase();
+          const name = String(e.name || '').toLowerCase();
+          const sym = String(e.symbol || '').toLowerCase();
+          return code === q || name === q || sym === rawQuery
+            || (Array.isArray(e.aliases) && e.aliases.some((a) => String(a).toLowerCase() === q));
+        });
+        if (liveExact) {
+          // 实时接口已有精确命中时，丢弃静态库里的弱子串候选（如 ANT 误配 PALANTIR）
+          const strong = list.filter((m) => {
+            const sym = String(m.symbol || '').toLowerCase();
+            const code = String(m.code || '').toLowerCase();
+            const name = String(m.name || '').toLowerCase();
+            return sym === 'us' + q || code === q || name === q || sym === rawQuery
+              || (Array.isArray(m.aliases) && m.aliases.some((a) => String(a).toLowerCase() === q));
+          });
+          if (strong.length) list = strong;
+        }
+        matches = list;
+      }
+    } catch (e) {
+      liveSearchError = e && e.message ? e.message : String(e);
+    }
+  }
   if (market) matches = matches.filter((m) => matchMarket(m, market));
   matches = matches.slice(0, limit);
-  return {
+  const out = {
     ok: true,
     query,
     count: matches.length,
     matches,
+    source,
     note: matches.length
       ? 'symbol 字段就是其它工具的标准入参；命中分数越高越可信。'
       : '没有匹配。可以换用代码、中文全名或拼音首字母再试。',
   };
+  if (liveSearchError) out.liveSearchError = liveSearchError;
+  return out;
 }
 
 async function tGetQuotes(args, ctx) {
@@ -203,8 +279,8 @@ async function tGetQuotes(args, ctx) {
 
   const resolved = [];
   const unknown = [];
-  for (const raw of wanted) {
-    const hit = resolveSymbol(raw);
+  const resolvedPairs = await Promise.all(wanted.map(async (raw) => ({ raw, hit: await resolveSymbolForTool(raw, ctx) })));
+  for (const { raw, hit } of resolvedPairs) {
     if (hit) resolved.push(hit);
     else unknown.push(raw);
   }
@@ -251,16 +327,18 @@ async function tGetQuotes(args, ctx) {
   const quotes = [];
   let via = liveMap.size ? 'live' : 'static';
   let usedStatic = 0;
+  const staticSymbols = [];
   for (const entry of target) {
     const liveRow = liveMap.get(entry.symbol);
     if (liveRow) {
-      quotes.push({ ...liveRow, market: entry.market, kind: entry.kind });
+      quotes.push({ ...liveRow, market: entry.market, kind: entry.kind, via: 'live', stale: false });
       continue;
     }
     const staticRow = staticMap.get(entry.symbol);
     if (staticRow) {
       usedStatic++;
-      quotes.push({ ...staticRow, market: entry.market, kind: entry.kind });
+      staticSymbols.push(entry.symbol);
+      quotes.push({ ...staticRow, market: entry.market, kind: entry.kind, via: 'static', stale: true });
     }
   }
   if (!staticEnv) {
@@ -273,12 +351,21 @@ async function tGetQuotes(args, ctx) {
 
   const asofList = quotes.map((q) => q.quoteAt || q.updatedAt).filter((v) => Number.isFinite(v));
   const asof = asofList.length ? new Date(Math.max(...asofList)).toISOString() : (staticEnv ? staticEnv.meta.asof : null);
-  const stale = via === 'live' ? false : (staticEnv ? staticEnv.meta.stale : true);
+  // 只要有任何一行来自 api/v1 静态快照，就必须标 stale=true（冻结快照自身的 meta.stale 是构建时口径，不能代表现在）
+  const stale = via !== 'live';
+  const staticAsOf = staticEnv && staticEnv.meta ? staticEnv.meta.asof : null;
   const notes = [];
-  if (via === 'static') notes.push('实时抓取不可用，已回退 api/v1 静态快照。');
-  if (via === 'mixed') notes.push('部分标的实时抓取失败，已用静态快照补齐。');
+  if (via === 'static') {
+    notes.push('实时抓取不可用，已回退 api/v1 静态快照' + (staticAsOf ? '（快照 asof ' + staticAsOf + '）' : '') + '；行级 via=static、stale=true。');
+  }
+  if (via === 'mixed') {
+    notes.push('部分标的实时抓取失败，已用 api/v1 静态快照补齐：' + staticSymbols.join('、')
+      + (staticAsOf ? '（快照 asof ' + staticAsOf + '）' : '') + '；这些行 via=static、stale=true。');
+  }
   if (offline) notes.push('服务运行在离线模式，只读静态快照。');
   if (unknown.length) notes.push('未识别标的：' + unknown.join('、'));
+  const staticSource = staticEnv && staticEnv.meta ? staticEnv.meta.source : '实时抓取不可用';
+  const liveSource = '公开行情接口（腾讯 / 东方财富 / 币安）';
 
   return {
     ok: true,
@@ -286,7 +373,7 @@ async function tGetQuotes(args, ctx) {
       dataset: 'quotes.latest',
       asof,
       generatedAt: nowIso(),
-      source: via === 'live' ? '公开行情接口（腾讯 / 东方财富 / 币安）' : (staticEnv ? staticEnv.meta.source : '实时抓取不可用'),
+      source: via === 'live' ? liveSource : (via === 'mixed' ? liveSource + ' + api/v1 静态快照补齐' : staticSource),
       stale,
       license: staticEnv ? staticEnv.meta.license : '',
       note: notes.join(' '),
@@ -302,7 +389,7 @@ async function tGetQuotes(args, ctx) {
 async function tGetKlines(args, ctx) {
   const rawSymbol = asStr(args.symbol);
   if (!rawSymbol) throw new Error('symbol 不能为空，例如 sh600519 / 600519 / 贵州茅台 / AAPL');
-  const entry = resolveSymbol(rawSymbol);
+  const entry = await resolveSymbolForTool(rawSymbol, ctx);
   if (!entry) throw new Error('无法识别标的：' + rawSymbol + '，请先用 search_symbols 查询。');
   // EM: 前缀的海外指数/外汇/商品/利率（如 EM:101.GC00Y）也是合法 K 线标的
   if (!/^(?:EM:[A-Za-z0-9.]{2,24}|[A-Za-z0-9.]{2,16})$/.test(entry.symbol)) throw new Error('标的代码格式不合法：' + entry.symbol);
@@ -347,7 +434,8 @@ async function tGetKlines(args, ctx) {
     try { staticEnv = readEnvelope('api/v1/klines/' + entry.symbol + '.json'); } catch { staticEnv = readEnvelope('api/v1/markets/klines.json'); }
   }
   const asof = lastTimeOf(rows);
-  const stale = via === 'static' ? !!(staticEnv.meta && staticEnv.meta.stale) : false;
+  // 静态快照一律视为 stale（即使冻结文件自身 meta.stale 仍是构建时口径）
+  const stale = via === 'static';
   return {
     ok: true,
     meta: {
@@ -358,8 +446,8 @@ async function tGetKlines(args, ctx) {
       stale,
       license: staticEnv.meta.license || '',
       note: via.startsWith('live')
-        ? 'K 线只含时间与开高低收；' + (error ? '部分周期实时抓取异常：' + error : '')
-        : '实时抓取不可用，已回退静态快照。',
+        ? 'K 线只含时间与开高低收' + (error ? '；部分周期实时抓取异常：' + error : '')
+        : '实时抓取不可用，已回退静态快照' + (asof ? '（截至 ' + asof + '）' : '') + '。',
     },
     symbol: entry.symbol,
     name: entry.name,
@@ -371,8 +459,10 @@ async function tGetKlines(args, ctx) {
   };
 }
 
-async function tGetEvents(args) {
-  const env = readEnvelope('api/v1/events/global.json');
+async function tGetEvents(args, ctx) {
+  const env = (!ctx || ctx.offline)
+    ? readEnvelope('api/v1/events/global.json')
+    : (loadLocalEventsEnvelope() || readEnvelope('api/v1/events/global.json'));
   const category = asStr(args.category).toLowerCase();
   const country = asStr(args.country);
   const keyword = asStr(args.keyword).toLowerCase();
@@ -400,6 +490,7 @@ async function tGetEvents(args) {
   return {
     ok: true,
     meta: metaOf(env),
+    via: env.via || 'static',
     count: items.length,
     filters: { category: category || null, country: country || null, since: sinceRaw || null, keyword: keyword || null },
     events: items,
@@ -407,8 +498,10 @@ async function tGetEvents(args) {
   };
 }
 
-async function tGetPredictionMarkets(args) {
-  const env = readEnvelope('api/v1/prediction/markets.json');
+async function tGetPredictionMarkets(args, ctx) {
+  const env = (!ctx || ctx.offline)
+    ? readEnvelope('api/v1/prediction/markets.json')
+    : (loadLocalPredictionEnvelope() || readEnvelope('api/v1/prediction/markets.json'));
   const category = asStr(args.category).toLowerCase();
   const keyword = asStr(args.keyword).toLowerCase();
   const minP = asInt(args.min_percent, 0, 0, 100) / 100;
@@ -435,6 +528,7 @@ async function tGetPredictionMarkets(args) {
   return {
     ok: true,
     meta: metaOf(env),
+    via: env.via || 'static',
     count: items.length,
     filters: { category: category || null, keyword: keyword || null, min_percent: Number.isFinite(minP) ? Math.round(minP * 100) : 0 },
     events: items,
@@ -455,8 +549,10 @@ function quarterMatch(reportDate, quarter) {
   return d.includes(q);
 }
 
-async function tGetInstitutionHoldings(args) {
-  const env = readEnvelope('api/v1/institutions/holdings.json');
+async function tGetInstitutionHoldings(args, ctx) {
+  const env = (!ctx || ctx.offline)
+    ? readEnvelope('api/v1/institutions/holdings.json')
+    : (loadLocalInstitutionsEnvelope() || readEnvelope('api/v1/institutions/holdings.json'));
   const kind = (asStr(args.kind) || '13f').toLowerCase();
   const institution = asStr(args.institution).toLowerCase();
   const quarter = asStr(args.quarter);
@@ -474,6 +570,7 @@ async function tGetInstitutionHoldings(args) {
     return {
       ok: true,
       meta: metaOf(env),
+      via: env.via || 'static',
       kind, count: funds.length,
       etf: { asOf: etf.asOf, published: etf.published, lagDays: etf.lagDays, funds, overlap: etf.overlap },
       note: 'ETF 持仓是发行方公开的全量持仓（规则化因子产品），不是基金经理主观判断。',
@@ -493,6 +590,7 @@ async function tGetInstitutionHoldings(args) {
     return {
       ok: true,
       meta: metaOf(env),
+      via: env.via || 'static',
       kind, count: out.topAdd.length + out.topTrim.length,
       fundHoldings: out,
       note: '这是基金合计持仓（含 ETF/指数基金），被动申赎也会体现为加仓/减仓，不能读成主动基金经理的单边判断。',
@@ -513,6 +611,7 @@ async function tGetInstitutionHoldings(args) {
   return {
     ok: true,
     meta: metaOf(env),
+    via: env.via || 'static',
     kind: '13f',
     count: institutions.length,
     filters: { institution: institution || null, quarter: quarter || null },
@@ -713,7 +812,7 @@ function klineFacts(rows) {
 async function tGetStockBrief(args, ctx) {
   const rawSymbol = asStr(args.symbol);
   if (!rawSymbol) throw new Error('symbol 不能为空，例如 sh600519 / 600519 / 贵州茅台 / AAPL');
-  const entry = resolveSymbol(rawSymbol);
+  const entry = await resolveSymbolForTool(rawSymbol, ctx);
   if (!entry) throw new Error('无法识别标的：' + rawSymbol + '，请先用 search_symbols 查询。');
   const days = asInt(args.days, 60, 20, 250);
   const errors = [];
@@ -823,9 +922,11 @@ async function tGetStockBrief(args, ctx) {
   let eventsAsOf = null;
   let eventsStale = false;
   try {
-    const env = readEnvelope('api/v1/events/global.json');
+    const env = (!ctx || ctx.offline)
+      ? readEnvelope('api/v1/events/global.json')
+      : (loadLocalEventsEnvelope() || readEnvelope('api/v1/events/global.json'));
     eventsAsOf = env.meta ? env.meta.asof : null;
-    eventsStale = !!(env.meta && env.meta.stale);
+    eventsStale = envelopeStale(env);
     if (eventsStale) staleParts.push('events');
     const nm = entry.name || '';
     events = (Array.isArray(env.data.events) ? env.data.events : [])
@@ -1427,7 +1528,8 @@ async function tGetUsSignals(args, ctx) {
       found: false,
       via: 'empty',
       filter,
-      symbol: symbol || null,
+      symbol: res.symbol || symbol || null,
+      symbolMatched: res.symbolMatched,
       searchedPaths: res.searchedPaths || [],
       count: 0,
       total: 0,
@@ -1445,13 +1547,15 @@ async function tGetUsSignals(args, ctx) {
       source: res.via === 'local' ? '本机 us-signals.json 快照' : 'GitHub data 分支 us-signals.json',
       stale: res.via === 'local',
       license: '公开技术指标计算结果，仅用于事实陈述；不构成投资建议。',
-      note: '美股日/周线 RSI6/14 与 Vegas 三通道扫描结果（含 SPMO 标签）；只报技术指标事实，不构成买卖建议。',
+      note: '美股日/周线 RSI6/14 与 Vegas 三通道扫描结果（含 SPMO 标签）；只报技术指标事实，不构成买卖建议。'
+        + (res.symbol && res.symbolMatched === false ? ' 快照中未命中请求的 symbol（未用其它标的替代）。' : ''),
     },
     found: true,
     via: res.via,
     sourcePath: res.sourcePath,
     filter,
-    symbol: symbol || null,
+    symbol: res.symbol || symbol || null,
+    symbolMatched: res.symbolMatched,
     marketClock: res.marketClock,
     summary: res.summary,
     spmo: res.spmo,
@@ -1563,7 +1667,7 @@ export const TOOLS = [
   },
   {
     name: 'search_symbols',
-    description: '标的模糊搜索：支持中文名、拼音首字母、标准代码、纯数字代码与常见别名。返回的 symbol 可直接作为 get_quotes / get_klines 的入参。',
+    description: '标的模糊搜索：支持中文名、拼音首字母、标准代码、纯数字代码与常见别名；联网时自动补充东方财富实时美股搜索（含静态标的库未收录的新上市/长尾美股）。返回的 symbol 可直接作为 get_quotes / get_klines 的入参。',
     inputSchema: {
       type: 'object',
       properties: {

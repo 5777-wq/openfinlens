@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v43';                // ← 发版时修改这个版本号（20261227a：独立发布签名 + 主文档离线保护 + APK 下载/更新链路加固）
+const CACHE = 'ofl-v44';                // ← 发版时修改这个版本号（20261227b：AI 工具链实时美股标的解析 + 信号精确匹配 + 提示词防臆断）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

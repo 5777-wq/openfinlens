@@ -20,25 +20,37 @@
     '   - 【盘面事实 DATA】：来自实时盘面快照或工具返回的价格、涨跌、指标、财报、公告、宏观原值；',
     '   - 【历史与统计 CORRELATION】：基于回撤、历史区间或经验弹性的统计关系；',
     '   - 【推演与解释 AI】：结合事件与机制的逻辑推演，必须标明不确定性。',
-    '2. 每引用关键数值都注明数据截止时间（asof）或报告期；工具缺失或未拿到时直说“暂无数据”，绝不编造。',
+    '2. 每引用关键数值都注明数据截止时间（asof）或报告期；工具缺失或未拿到时直说“暂无数据”，绝不编造；不要仅凭模型记忆断言某标的不存在或未上市，终端工具查不到时只写“本终端暂无法核验”。',
     '3. 合规底线：只陈述客观事实与分析框架，绝不给出买入/卖出指令、具体目标价、仓位建议或收益保证。',
-    '4. 语言简洁、克制、信息密度高，用中文作答；必要时可调用工具补充查询。',
+    '4. 语言简洁、克制、信息密度高，用中文作答；涉及具体标的行情/财报/公告/事件/宏观数据时，主动调用工具核验（同一回合可并行调用多个工具）。',
+    '5. 盘面快照可能滞后于实时工具；引用可核验数据时以带 asof 的工具结果为准，并说明差异。',
+    '6. 工具返回 meta.stale=true 或 via=static / 行级 stale=true 时，必须明确标注“静态快照/数据滞后”，不得当作实时事实引用。',
   ].join('\n');
 
   var TOOL_SCHEMAS = [
-    { name: 'search_symbols', description: '模糊搜索标的（中文名/拼音/代码），返回标准 symbol', parameters: { type: 'object', properties: { query: { type: 'string' }, market: { type: 'string' }, limit: { type: 'integer' } }, required: ['query'] } },
+    { name: 'list_datasets', description: '列出全部数据 API 数据集及其更新时间/滞后状态', parameters: { type: 'object', properties: { keyword: { type: 'string' }, stale_only: { type: 'boolean' } } } },
+    { name: 'get_manifest', description: '读取数据集字段定义、样例与口径说明', parameters: { type: 'object', properties: { dataset: { type: 'string' } } } },
+    { name: 'get_health', description: '链路自检：返回各数据集构建时间、条数与 stale 状态', parameters: { type: 'object', properties: {} } },
+    { name: 'search_symbols', description: '模糊搜索标的（中文名/拼音/代码，联网时补充实时美股搜索），返回标准 symbol', parameters: { type: 'object', properties: { query: { type: 'string' }, market: { type: 'string' }, limit: { type: 'integer' } }, required: ['query'] } },
     { name: 'get_quotes', description: '批量获取实时行情快照', parameters: { type: 'object', properties: { symbols: { type: 'array', items: { type: 'string' } }, market: { type: 'string' } } } },
     { name: 'get_klines', description: '获取日/周/月 K 线 OHLC', parameters: { type: 'object', properties: { symbol: { type: 'string' }, period: { type: 'string', enum: ['day', 'week', 'month'] }, limit: { type: 'integer' } }, required: ['symbol'] } },
+    { name: 'get_events', description: '查询全球重大事件（宏观/地缘/央行）', parameters: { type: 'object', properties: { keyword: { type: 'string' }, country: { type: 'string' }, category: { type: 'string' }, since: { type: 'string' }, limit: { type: 'integer' } } } },
+    { name: 'get_prediction_markets', description: '查询公开预测市场隐含概率事件（只读概率，不含平台标识）', parameters: { type: 'object', properties: { category: { type: 'string' }, keyword: { type: 'string' }, min_percent: { type: 'integer' }, limit: { type: 'integer' } } } },
+    { name: 'get_institution_holdings', description: '查询机构持仓（13F / 因子 ETF / 基金合计）', parameters: { type: 'object', properties: { kind: { type: 'string', enum: ['13f', 'etf', 'fund'] }, institution: { type: 'string' }, quarter: { type: 'string' }, limit: { type: 'integer' } } } },
+    { name: 'get_macro_series', description: '查询世界银行年度宏观序列', parameters: { type: 'object', properties: { series_id: { type: 'string' }, country: { type: 'string' }, indicator: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, limit: { type: 'integer' } } } },
+    { name: 'get_fund_profile', description: '查询中国公募基金画像与重仓股', parameters: { type: 'object', properties: { code: { type: 'string' } }, required: ['code'] } },
+    { name: 'get_financials', description: '查询 A 股财报（indicators/income/balance/cashflow）', parameters: { type: 'object', properties: { symbol: { type: 'string' }, statement: { type: 'string' }, periods: { type: 'integer' } }, required: ['symbol'] } },
     { name: 'get_stock_brief', description: '获取单标的完整事实简报（行情+K线统计+A股财报+估值+公告+披露日历+事件）', parameters: { type: 'object', properties: { symbol: { type: 'string' }, days: { type: 'integer' } }, required: ['symbol'] } },
+    { name: 'get_money_flow', description: '查询 A 股主力/大小单资金流日线', parameters: { type: 'object', properties: { symbol: { type: 'string' }, days: { type: 'integer' } }, required: ['symbol'] } },
+    { name: 'get_announcements', description: '查询 A 股公司公告（披露日期/标题/分类）', parameters: { type: 'object', properties: { symbol: { type: 'string' }, limit: { type: 'integer' }, since: { type: 'string' } }, required: ['symbol'] } },
+    { name: 'get_valuation', description: '查询 A 股估值快照（市值/PE/PB/ROE）', parameters: { type: 'object', properties: { symbol: { type: 'string' } }, required: ['symbol'] } },
+    { name: 'get_earnings_calendar', description: '查询 A 股财报预约披露日历（个股或日期窗口）', parameters: { type: 'object', properties: { symbol: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, limit: { type: 'integer' } } } },
     { name: 'get_news', description: '获取 6 源 7×24 快讯（可按 tags/keyword/use_my_prefs 过滤）', parameters: { type: 'object', properties: { keyword: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } }, use_my_prefs: { type: 'boolean' }, limit: { type: 'integer' } } } },
     { name: 'get_macro_live', description: '获取中美月度高频宏观、美国经济日历与六因子压力推演', parameters: { type: 'object', properties: { country: { type: 'string', enum: ['all', 'cn', 'us'] }, stress_preset: { type: 'string' } } } },
-    { name: 'get_events', description: '查询全球重大事件（宏观/地缘/央行）', parameters: { type: 'object', properties: { keyword: { type: 'string' }, country: { type: 'string' }, limit: { type: 'integer' } } } },
-    { name: 'get_financials', description: '查询 A 股财报（indicators/income/balance/cashflow）', parameters: { type: 'object', properties: { symbol: { type: 'string' }, statement: { type: 'string' }, periods: { type: 'integer' } }, required: ['symbol'] } },
-    { name: 'get_money_flow', description: '查询 A 股主力/大小单资金流日线', parameters: { type: 'object', properties: { symbol: { type: 'string' }, days: { type: 'integer' } }, required: ['symbol'] } },
-    { name: 'get_valuation', description: '查询 A 股估值快照（市值/PE/PB/ROE）', parameters: { type: 'object', properties: { symbol: { type: 'string' } }, required: ['symbol'] } },
     { name: 'get_us_signals', description: '查询美股 RSI6/14 与 Vegas 三通道信号快照', parameters: { type: 'object', properties: { filter: { type: 'string' }, symbol: { type: 'string' }, limit: { type: 'integer' } } } },
     { name: 'search_glossary', description: '检索白话金融 306 条四段式百科术语', parameters: { type: 'object', properties: { id: { type: 'string' }, query: { type: 'string' }, limit: { type: 'integer' } } } },
     { name: 'get_user_records', description: '读取本机用户自选/持仓/提醒/偏好/首页布局', parameters: { type: 'object', properties: { section: { type: 'string' } } } },
+    { name: 'get_live_view', description: '读取终端当前实时盘面视野快照（当前标的/K线摘要/盘面/快讯）', parameters: { type: 'object', properties: {} } },
   ];
 
   function countTextTokens(text) {
@@ -560,9 +572,57 @@
       }).slice(0, 8).map(function (k) { return Object.assign({ id: k }, notes[k]); });
       return Promise.resolve({ ok: true, via: 'browser-explain', count: hits.length, matches: hits });
     }
+    if (name === 'get_live_view' && global.AppNav && typeof global.AppNav.getLiveSnapshot === 'function') {
+      var liveSnap = global.AppNav.getLiveSnapshot({ includeUser: true });
+      return Promise.resolve({ ok: true, via: 'browser-live', found: !!liveSnap, capturedAt: liveSnap && liveSnap.capturedAt || null, view: liveSnap });
+    }
+    if (name === 'search_symbols' && global.AppNav && typeof global.AppNav.searchSymbols === 'function') {
+      var sq = String(a.query || '').trim();
+      if (!sq) return Promise.resolve({ ok: false, isError: true, error: 'query 不能为空' });
+      return Promise.resolve(global.AppNav.searchSymbols(sq)).then(function (rows) {
+        var out = (Array.isArray(rows) ? rows : []).map(function (x) {
+          var secid = String(x && x.secid || '');
+          var code = String(x && x.code || '');
+          var sym = x && x.symbol;
+          if (!sym) {
+            if (/^10[567]\./.test(secid)) sym = 'us' + code.toUpperCase();
+            else if (/^1\./.test(secid)) sym = 'sh' + code;
+            else if (/^0\./.test(secid)) sym = 'sz' + code;
+            else if (/^116\./.test(secid)) sym = 'hk' + code;
+            else if (secid) sym = 'EM:' + secid;
+          }
+          var mkt = sym && sym.indexOf('us') === 0 ? 'us' : (/^(sh|sz|bj)/.test(sym) ? 'cn' : (/^hk/.test(sym) ? 'hk' : (/^EM:/.test(sym) ? 'global' : '')));
+          return { symbol: sym || '', code: code, name: String(x && x.name || ''), market: mkt, secid: secid, aliases: [code, String(x && x.name || ''), sym || ''].filter(Boolean) };
+        }).filter(function (x) { return x.symbol; }).slice(0, Math.max(1, Math.min(20, Number(a.limit) || 10)));
+        return { ok: true, via: 'browser-search', count: out.length, matches: out, source: 'browser-search' };
+      }).catch(function (e) {
+        return { ok: false, isError: true, error: String(e && e.message || e) };
+      });
+    }
     if (name === 'get_quotes' && global.AppNav && typeof global.AppNav.getLiveSnapshot === 'function') {
       var snap = global.AppNav.getLiveSnapshot({ includeUser: false });
-      return Promise.resolve({ ok: true, via: 'live-snapshot', tape: snap ? snap.tape : [] });
+      var tape = (snap && Array.isArray(snap.tape)) ? snap.tape : [];
+      var rowsQ = tape.map(function (t) {
+        return { symbol: t.symbol, name: t.name || '', price: t.price, changePct: t.changePct, source: 'browser-snapshot' };
+      });
+      var wantedQ = Array.isArray(a.symbols) ? a.symbols : (a.symbols ? String(a.symbols).split(/[\s,，、]+/) : []);
+      wantedQ = wantedQ.map(function (s) { return String(s || '').trim(); }).filter(Boolean);
+      if (wantedQ.length) {
+        rowsQ = rowsQ.filter(function (q) {
+          return wantedQ.some(function (w) { return String(q.symbol).toUpperCase() === String(w).toUpperCase(); });
+        });
+      }
+      if (wantedQ.length && !rowsQ.length) {
+        return Promise.resolve({ ok: false, isError: true, error: '浏览器静态模式只能读取当前盘面已加载的行情（' + wantedQ.join('、') + ' 不在快照内）；请在本地服务或桌面端获取任意标的实时行情。' });
+      }
+      return Promise.resolve({
+        ok: true,
+        via: 'browser-live-snapshot',
+        count: rowsQ.length,
+        quotes: rowsQ,
+        tape: tape,
+        meta: { dataset: 'quotes.latest', asof: (snap && snap.capturedAt) || null, stale: false, source: '当前页面盘面快照', note: '静态网页模式仅返回页面已加载行情，非全市场查询。' },
+      });
     }
     return Promise.resolve({
       ok: false,

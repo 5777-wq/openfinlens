@@ -699,6 +699,10 @@
     if (els) els.input.value = '';
     var skipContext = !!(sendOpts && sendOpts.skipSnapshot);
     var snap = (cfg.includeScreen && !skipContext) ? currentSnapshot() : null;
+    // 同步一份最新的盘面视野到 /_desktop/live-view，确保模型随即调用 get_live_view 时不会读到旧缓存
+    if (snap && global.ScreenSnapshot && typeof global.ScreenSnapshot.syncToLocal === 'function') {
+      global.ScreenSnapshot.syncToLocal(snap);
+    }
     var image = null;
     if (cfg.includeImage && !skipContext && global.AppNav && typeof global.AppNav.captureChartImage === 'function') {
       image = global.AppNav.captureChartImage();
