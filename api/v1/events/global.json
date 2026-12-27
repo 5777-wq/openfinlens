@@ -1,24 +1,24 @@
 {
   "ok": true,
   "data": {
-    "count": 63,
+    "count": 45,
     "windowHours": 6,
     "categories": [
       {
         "id": "market",
-        "count": 24
-      },
-      {
-        "id": "macro",
-        "count": 22
+        "count": 25
       },
       {
         "id": "conflict",
-        "count": 15
+        "count": 16
       },
       {
         "id": "geopolitics",
-        "count": 2
+        "count": 3
+      },
+      {
+        "id": "macro",
+        "count": 1
       }
     ],
     "countries": [
@@ -31,11 +31,11 @@
         "count": 7
       },
       {
-        "name": "俄罗斯",
-        "count": 4
+        "name": "伊朗",
+        "count": 3
       },
       {
-        "name": "伊朗",
+        "name": "俄罗斯",
         "count": 3
       },
       {
@@ -43,15 +43,15 @@
         "count": 3
       },
       {
-        "name": "印度",
-        "count": 2
-      },
-      {
-        "name": "中国",
+        "name": "台湾",
         "count": 1
       },
       {
-        "name": "墨西哥",
+        "name": "埃及",
+        "count": 1
+      },
+      {
+        "name": "中国",
         "count": 1
       },
       {
@@ -69,57 +69,27 @@
     ],
     "events": [
       {
-        "id": "goldco survey with money com finds well diversified retirement savers||1798327800000",
-        "category": "macro",
-        "title": "Goldco Survey With Money . com Finds Well - Diversified Retirement Savers Nearly Three Times as Confident About Retirement",
-        "source": "dallassun.com",
-        "sourceUrl": "http://www.dallassun.com/news/279526281/goldco-survey-with-moneycom-finds-well-diversified-retirement-savers-nearly-three-times-as-confident-about-retirement",
-        "publishedAt": "2026-12-26T23:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 55,
-        "importance": "med",
+        "id": "国家海洋预报台发布海浪蓝色警报 国家海洋预报台根据 海洋灾害应急预案 发布海浪蓝色警报 受较强冷空气的影响 预计 12月27日上午到下午 东海 钓鱼岛附近海域 台湾海峡||1798329499000",
+        "category": "geopolitics",
+        "title": "【国家海洋预报台发布海浪蓝色警报】国家海洋预报台根据《海洋灾害应急预案》发布海浪蓝色警报。受较强冷空气的影响，预计：12月27日上午到下午，东海、钓鱼岛附近海域、台湾海峡、南海将出现3到5米的大浪到巨浪区；福建、海南近岸海域将出现2到3米的中浪到大浪，近岸海域海浪预警级别为蓝色。预计27日傍晚视情况解除此次海浪警报。请在上述海域作业的船只注意安全，沿海各有关单位提前采取防浪避浪措施。",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T23:58:19.000Z",
+        "country": "台湾",
+        "lat": 25.03,
+        "lng": 121.57,
+        "severity": 30,
+        "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
       },
       {
-        "id": "tuc accuses successive governments of destroying businesses over partisan politics||1798327800000",
-        "category": "macro",
-        "title": "TUC accuses successive governments of destroying businesses over partisan politics – Ghanamma . com",
-        "source": "ghanamma.com",
-        "sourceUrl": "https://www.ghanamma.com/2026/12/26/tuc-accuses-successive-governments-of-destroying-businesses-over-partisan-politics-62/",
-        "publishedAt": "2026-12-26T23:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "ghana political economy at the midpoint macroeconomic healing meets the||1798327800000",
-        "category": "macro",
-        "title": "Ghana political economy at the midpoint : Macroeconomic healing meets the street - level test – Ghanamma . com",
-        "source": "ghanamma.com",
-        "sourceUrl": "https://www.ghanamma.com/2026/12/26/ghanas-political-economy-at-the-midpoint-macroeconomic-healing-meets-the-street-level-test-667/",
-        "publishedAt": "2026-12-26T23:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 55,
-        "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "msnow journalist tries to rewrite joe biden legacy||1798327800000",
-        "category": "macro",
-        "title": "MSNOW Journalist Tries to Rewrite Joe Biden Legacy",
-        "source": "wcbm.com",
-        "sourceUrl": "https://wcbm.com/national-headline/msnow-journalist-tries-to-rewrite-joe-bidens-legacy/",
-        "publishedAt": "2026-12-26T23:30:00.000Z",
+        "id": "南苏丹一军用直升机坠毁致15人死亡 南苏丹人民国防军26日证实 一架军用直升机25日在该国北部瓦拉普州坠毁 机上15人全部遇难 南苏丹人民国防军发言人卢勒 鲁瓦伊 库昂表示 军方指挥部将成立一个调查委员会 以查明坠机原因 初步调查结果显示||1798329062000",
+        "category": "conflict",
+        "title": "【南苏丹一军用直升机坠毁致15人死亡】南苏丹人民国防军26日证实，一架军用直升机25日在该国北部瓦拉普州坠毁，机上15人全部遇难。南苏丹人民国防军发言人卢勒·鲁瓦伊·库昂表示，军方指挥部将成立一个调查委员会，以查明坠机原因。初步调查结果显示，飞行员曾报告直升机出现技术故障，后在东通季县紧急降落处理故障。随后，直升机再次起飞，不久后在空中发生爆炸。据报道，这架飞机当时正在撤离北通季县阿拉贝克村社区冲突中的伤员。（新华社）",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T23:51:02.000Z",
         "country": null,
         "lat": null,
         "lng": null,
@@ -129,75 +99,15 @@
         "relatedAssets": []
       },
       {
-        "id": "daniel hannan why ive heard enough from ai doomsters||1798327800000",
-        "category": "macro",
-        "title": "DANIEL HANNAN : Why Ive heard enough from AI doomsters",
-        "source": "dailymail.com",
-        "sourceUrl": "https://www.dailymail.com/debate/article-16395211/DANIEL-HANNAN-AI-revolution-2027-best-year.html",
-        "publishedAt": "2026-12-26T23:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "nia again recovers large explosive materials in lanjhi ied blast|2021|1798327800000",
-        "category": "macro",
-        "title": "NIA again recovers large explosive materials in Lanjhi IED blast of 2021 in Jharkhand",
-        "source": "thehindu.com",
-        "sourceUrl": "https://www.thehindu.com/news/national/jharkhand/nia-again-recovers-large-explosive-materials-in-lanjhi-ied-blast-of-2021-in-jharkhand/article71859788.ece",
-        "publishedAt": "2026-12-26T23:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "comparing apples with oranges the governance legacies of mahama akufo||1798327800000",
-        "category": "macro",
-        "title": "Comparing Apples with Oranges : The Governance Legacies of Mahama , Akufo - Addo , and the True Roots of Ghana Digital Revolution – Ghanamma . com",
-        "source": "ghanamma.com",
-        "sourceUrl": "https://www.ghanamma.com/2026/12/26/comparing-apples-with-oranges-the-governance-legacies-of-mahama-akufo-addo-and-the-true-roots-of-ghanas-digital-revolution-9/",
-        "publishedAt": "2026-12-26T23:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "calabar stampede otu briefs tinubu confirms 19 dead n5m compensation|19|1798327800000",
-        "category": "macro",
-        "title": "Calabar stampede : Otu briefs Tinubu , confirms 19 dead , N5m compensation for victims",
-        "source": "thesun.ng",
-        "sourceUrl": "https://thesun.ng/calabar-stampede-otu-briefs-tinubu-confirms-19-dead-n5m-compensation-for-victims/",
-        "publishedAt": "2026-12-26T23:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "the former president set to lead ghana once more ghanamma||1798327800000",
-        "category": "macro",
-        "title": "The former president set to lead Ghana once more – Ghanamma . com",
-        "source": "ghanamma.com",
-        "sourceUrl": "https://www.ghanamma.com/2026/12/26/the-former-president-set-to-lead-ghana-once-more-77/",
-        "publishedAt": "2026-12-26T23:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
+        "id": "埃及北部发生火车追尾事故 致1死1伤 埃及卫生和人口部26日晚发表声明说 位于首都开罗以北的达卡利亚省当天发生一起火车追尾事故 造成一名乘客死亡 一人受伤 央视新闻||1798328987000",
+        "category": "market",
+        "title": "【埃及北部发生火车追尾事故 致1死1伤】埃及卫生和人口部26日晚发表声明说，位于首都开罗以北的达卡利亚省当天发生一起火车追尾事故，造成一名乘客死亡、一人受伤。（央视新闻）",
+        "source": "新浪财经7x24",
+        "sourceUrl": "https://finance.sina.com.cn/7x24/",
+        "publishedAt": "2026-12-26T23:49:47.000Z",
+        "country": "埃及",
+        "lat": 30.04,
+        "lng": 31.24,
         "severity": 30,
         "importance": "low",
         "relatedSymbols": [],
@@ -262,156 +172,6 @@
         "lng": 34.78,
         "severity": 55,
         "importance": "med",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "post cong list ex mla threatens to contest as independent||1798326000000",
-        "category": "macro",
-        "title": "Post Cong list , ex - MLA threatens to contest as Independent from Kartarpur",
-        "source": "tribuneindia.com",
-        "sourceUrl": "https://www.tribuneindia.com/news/jalandhar/post-cong-list-ex-mla-threatens-to-contest-as-independent-from-kartarpur/",
-        "publishedAt": "2026-12-26T23:00:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "support local businesses to create jobs tuc to govt ghanamma||1798326000000",
-        "category": "macro",
-        "title": "Support local businesses to create jobs – TUC to govt – Ghanamma . com",
-        "source": "ghanamma.com",
-        "sourceUrl": "https://www.ghanamma.com/2026/12/26/support-local-businesses-to-create-jobs-tuc-to-govt-13/",
-        "publishedAt": "2026-12-26T23:00:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "beset by cyberattacks outgunned states brace for an ai crisis||1798326000000",
-        "category": "macro",
-        "title": "Beset by cyberattacks ,  outgunned  states brace for an AI crisis",
-        "source": "littleapplepost.com",
-        "sourceUrl": "https://littleapplepost.com/posts/b8b2a126-eb77-4fe1-944b-24b3b34634e8",
-        "publishedAt": "2026-12-26T23:00:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "mexico gas tax rises jan 1 what drivers will pay|1|1798326000000",
-        "category": "macro",
-        "title": "Mexico Gas Tax Rises Jan . 1 : What Drivers Will Pay",
-        "source": "gringogazette.com",
-        "sourceUrl": "https://gringogazette.com/mexico-gas-tax-rises-jan-1-what-drivers-will-pay/",
-        "publishedAt": "2026-12-26T23:00:00.000Z",
-        "country": "墨西哥",
-        "lat": 19.43,
-        "lng": -99.13,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "looking back ahead how india ate what next||1798326000000",
-        "category": "macro",
-        "title": "Looking Back & Ahead : How India ate & what next",
-        "source": "tribuneindia.com",
-        "sourceUrl": "https://www.tribuneindia.com/news/food/looking-back-ahead-how-india-ate-whats-next/",
-        "publishedAt": "2026-12-26T23:00:00.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "notl council set a target of no tax hikes for|2027|1798326000000",
-        "category": "macro",
-        "title": "NOTL council set a target of no tax hikes for 2027",
-        "source": "niagarathisweek.com",
-        "sourceUrl": "https://www.niagarathisweek.com/news/council/niagara-on-the-lake-target-no-tax-increase-2027/article_c4fc66bb-d994-5b42-bb74-7d3db74faa45.html",
-        "publishedAt": "2026-12-26T23:00:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "looking back ahead eat right movement reshaping how india thinks||1798326000000",
-        "category": "macro",
-        "title": "Looking Back & Ahead : Eat Right Movement Reshaping how India thinks about food safety",
-        "source": "tribuneindia.com",
-        "sourceUrl": "https://www.tribuneindia.com/news/spectrum/looking-back-ahead-eat-right-movement-reshaping-how-india-thinks-about-food-safety/",
-        "publishedAt": "2026-12-26T23:00:00.000Z",
-        "country": "印度",
-        "lat": 28.61,
-        "lng": 77.21,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "congress slams govt over lpg cylinder costs asks what kind||1798326000000",
-        "category": "macro",
-        "title": "Congress slams govt over LPG cylinder costs , asks  What kind of Amrit Kaal is this ?",
-        "source": "kashmirreader.com",
-        "sourceUrl": "https://kashmirreader.com/2026/12/27/congress-slams-govt-over-lpg-cylinder-costs-asks-what-kind-of-amrit-kaal-is-this/",
-        "publishedAt": "2026-12-26T23:00:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "a look at utah home energy rebate program||1798326000000",
-        "category": "macro",
-        "title": "A look at Utah home energy rebate program",
-        "source": "ksl.com",
-        "sourceUrl": "https://www.ksl.com:443/article/51654462/a-look-at-utahs-home-energy-rebate-program",
-        "publishedAt": "2026-12-26T23:00:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
-      },
-      {
-        "id": "denver concerts music festivals offering buy now pay later plans||1798326000000",
-        "category": "macro",
-        "title": "Denver concerts , music festivals offering buy now , pay later plans",
-        "source": "dailycamera.com",
-        "sourceUrl": "https://www.dailycamera.com/2026/12/26/buy-now-pay-later-payment-denver-music-festivals-concerts/",
-        "publishedAt": "2026-12-26T23:00:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
       },
@@ -579,30 +339,6 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "tariff increases without improved services amount to nuisance taxation prof||1798324200000",
-        "category": "macro",
-        "title": "Tariff increases without improved services amount to nuisance taxation – Prof Gyampo to PURC – Ghanamma . com",
-        "source": "ghanamma.com",
-        "sourceUrl": "https://www.ghanamma.com/2026/12/26/tariff-increases-without-improved-services-amount-to-nuisance-taxation-prof-gyampo-to-purc-12/",
-        "publishedAt": "2026-12-26T22:30:00.000Z",
-        "country": null,
-        "lat": null,
-        "lng": null,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": [
-          {
-            "sym": "sh000001",
-            "rel": "RELATED"
-          },
-          {
-            "sym": "EM:133.USDCNH",
-            "rel": "RELATED"
-          }
-        ]
       },
       {
         "id": "英国首相伯纳姆 2027年的决议必须是没收俄罗斯的数十亿资金||1798323512000",
@@ -1008,29 +744,14 @@
         "importance": "low",
         "relatedSymbols": [],
         "relatedAssets": []
-      },
-      {
-        "id": "美国财长贝森特 2018年 总统特朗普曾多次警告欧洲领导人不要依赖俄罗斯能源 到2027年1月1日 欧盟将最终全面禁止进口俄罗斯液化天然气 并以美国供应替代 2027年欧盟与俄罗斯的年度贸易额仍将约为400亿美元 几乎是美国与俄罗斯贸易额的10倍||1798307061000",
-        "category": "macro",
-        "title": "美国财长贝森特：2018年，总统特朗普曾多次警告欧洲领导人不要依赖俄罗斯能源。到2027年1月1日，欧盟将最终全面禁止进口俄罗斯液化天然气，并以美国供应替代。2027年欧盟与俄罗斯的年度贸易额仍将约为400亿美元，几乎是美国与俄罗斯贸易额的10倍。",
-        "source": "新浪财经7x24",
-        "sourceUrl": "https://finance.sina.com.cn/7x24/",
-        "publishedAt": "2026-12-26T17:44:21.000Z",
-        "country": "俄罗斯",
-        "lat": 55.76,
-        "lng": 37.62,
-        "severity": 30,
-        "importance": "low",
-        "relatedSymbols": [],
-        "relatedAssets": []
       }
     ]
   },
   "meta": {
     "dataset": "events.global",
-    "asof": "2026-12-26T23:43:39.739Z",
-    "generatedAt": "2026-12-26T23:44:17.359Z",
-    "source": "GDELT DOC 2.0 (artlist) + 新浪财经7x24",
+    "asof": "2026-12-27T00:01:32.169Z",
+    "generatedAt": "2026-12-27T00:01:32.993Z",
+    "source": "新浪财经7x24",
     "stale": false,
     "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
     "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
