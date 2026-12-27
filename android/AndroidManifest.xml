@@ -3,18 +3,23 @@
 <!-- 版本基线：build.sh 会在打包时用 OFL_VERSION/OFL_VERSION_CODE 或自动解析值（站点版本 + git 提交数）覆盖，见 android/build.sh -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.openfinlens.app"
-    android:versionCode="812"
+    android:versionCode="814"
     android:versionName="2.0.0">
 
-    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="29" />
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33" />
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- allowBackup/fullBackupContent=false：localStorage 里可能存有用户 AI 配置（API Key），禁止系统备份/导出
+         usesCleartextTraffic=false：壳只加载 HTTPS；targetSdk 33 默认也禁止明文，这里显式声明兜底 -->
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.Black.NoTitleBar"
-        android:hardwareAccelerated="true">
+        android:hardwareAccelerated="true"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:usesCleartextTraffic="false">
 
         <activity
             android:name=".MainActivity"

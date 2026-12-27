@@ -2607,6 +2607,9 @@ body[data-academy="off"] .explain-box { display: none; }
 .foot-links a:hover, .about-links a:hover { color: var(--accent-signature); border-bottom-color: currentColor; }
 .about-links { gap: var(--sp-16); font-size: var(--fs-12); }
 .setting-row[hidden] { display: none; }
+#androidUpdateRow > div { min-width: 0; flex: 1 1 auto; }
+#androidUpdateBtn { flex: 0 0 auto; white-space: nowrap; }
+.about-links [data-apk-link] { white-space: nowrap; }
 [data-apk-link].apk-update-ready { color: var(--accent-signature); border-color: var(--accent-signature); }
 .foot-links a.apk-update-ready, .about-links a.apk-update-ready {
   color: var(--accent-signature);

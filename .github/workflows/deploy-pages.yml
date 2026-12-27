@@ -41,14 +41,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: 检出 main（代码基底）
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: main-src
 
       - name: 检出 data 分支（采集产物；分支尚未创建时容忍缺失）
         id: data
         continue-on-error: true
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: data
           path: data-src
@@ -157,9 +157,9 @@ jobs:
         run: |
           echo "站点就绪：$(find _site -type f | wc -l) 个文件，$(du -sh _site | cut -f1)"
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -173,4 +173,4 @@ jobs:
     steps:
       - name: 部署到 GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

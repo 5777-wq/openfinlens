@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v42';                // ← 发版时修改这个版本号（20261226j：APK 元数据改为同源 apk-update.json（Network-First）+ 原生/网页更新检查走滚动 Release）
+const CACHE = 'ofl-v43';                // ← 发版时修改这个版本号（20261227a：独立发布签名 + 主文档离线保护 + APK 下载/更新链路加固）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

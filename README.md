@@ -40,7 +40,7 @@
 | 产品主页 | 先看 [landing.html](https://5777-wq.github.io/openfinlens/landing.html)：TradingView 风格的真实 K 线首屏封面；右上「打开终端」一步进入行情页 |
 | 在线 | 打开 [5777-wq.github.io/openfinlens](https://5777-wq.github.io/openfinlens/)（直达行情终端，老用户不会多一次点击），支持装成 PWA；带 Service Worker 离线壳，断网时缓存过的页面还能打开，数据接口返回 `503` JSON，页面按降级状态显示 |
 | 本地 | `git clone` 后跑 `node scripts/serve.mjs`（需要 Node.js ≥ 18.17，默认 `http://127.0.0.1:8765`）；同一个服务也挂着 `/academy/` 科普子站，并兼容 `/openfinlens/` 前缀 |
-| Android | [最新 APK（滚动 Release）](https://github.com/5777-wq/openfinlens/releases/download/apk-latest/OpenFinLens.apk) 或 [Releases 页](https://github.com/5777-wq/openfinlens/releases) 下载签名 APK（每次 main push 自动构建并递增版本，不入库）；只申请 `INTERNET` 一个权限；App 内检测到新版本会弹窗，点击「立即更新」即可下载安装；`cd android && bash build.sh` 可以自己打 |
+| Android | [最新 APK（滚动 Release）](https://github.com/5777-wq/openfinlens/releases/download/apk-latest/OpenFinLens.apk) 或 [Releases 页](https://github.com/5777-wq/openfinlens/releases) 下载独立发布密钥签名的 APK（每次代码 push 自动构建并递增版本，文档/测试提交不触发，不入库）；只申请 `INTERNET` 一个权限；App 内检测到新版本会弹窗，点击「立即更新」即可下载安装；从 build ≤813 旧签名版升级需先卸载一次；`cd android && bash build.sh` 可以自己打 |
 | 自部署 | 推到自己仓库 → Settings → Pages → Source 选 **GitHub Actions**，`deploy-pages.yml` 会把 main 和 data 分支拼起来。直连不了币安 / OKX 时，再考虑 `wrangler deploy worker.js` 起个代理 |
 
 只有改 `js/` 或 `css/` 源码才需要重新打包：`node _scripts/build-js-bundle.mjs`、`node _scripts/build-css.mjs`，并同步页面的 `?v=` 与 `sw.js` 的缓存版本（规则写在 [AGENTS.md](AGENTS.md)）。

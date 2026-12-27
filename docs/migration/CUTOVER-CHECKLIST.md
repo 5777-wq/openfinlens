@@ -11,6 +11,10 @@
 | `NOTIFY_BARK_URL` | 可选 | Meridian 信号 Bark 推送（iOS） |
 | `NOTIFY_TELEGRAM_TOKEN` | 可选 | Meridian 信号 Telegram Bot |
 | `NOTIFY_TELEGRAM_CHAT_ID` | 可选 | 与 TOKEN 配对使用 |
+| `ANDROID_KEYSTORE_BASE64` | 必填（发布 APK） | 独立发布签名 keystore 的 base64（android-apk.yml；缺失时 workflow 直接失败，禁止回退公开 debug 密钥） |
+| `ANDROID_KEYSTORE_PASSWORD` | 必填（发布 APK） | 独立发布 keystore 口令 |
+| `ANDROID_KEY_ALIAS` | 可选 | 签名别名（默认 `openfinlens`） |
+| `ANDROID_KEY_PASSWORD` | 可选 | 私钥口令（默认回退密钥库口令） |
 | `OFL_AAPT2_URL` | 可选 | android-apk.yml 的 Linux aapt2 镜像兜底（google maven 主源失效时覆盖） |
 | `eastProxy` | 可选 | 东财 WAF 代理（Cloudflare Worker 部署后填入 config，本地/CI 可选） |
 

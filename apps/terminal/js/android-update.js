@@ -1,6 +1,6 @@
 /* android-update.js —— 安卓壳版本识别 + 最新 APK 更新提示（零依赖）
- * 数据源：GitHub Releases 滚动发布 apk-latest（android-apk.yml 每次 main push 自动更新）
- * 元数据在 Release 正文（apk-version-code=...）与资产 OpenFinLens.apk 中；结果本地缓存 30 分钟。
+ * 数据源：同源静态 apk-update.json（deploy-pages 从滚动 Release apk-latest 注入）。
+ * 每次加载都后台实时刷新（带 ?ts 绕过 CDN），本地缓存只作离线回退，避免设置页显示旧版本。
  * 桌面端不发起请求，静态下载链接保持可用；安卓浏览器 / 安卓壳内展示版本与更新入口。 */
 (function (global) {
   'use strict';
@@ -10,7 +10,6 @@
   var API_URL = 'apk-update.json';
   var STABLE_APK_URL = 'https://github.com/5777-wq/openfinlens/releases/download/apk-latest/OpenFinLens.apk';
   var CACHE_KEY = 'cache_apkReleaseV1';
-  var CACHE_TTL = 30 * 60 * 1000;
 
   function parseAppVersion(ua) {
     var m = /OpenFinLensApp\/(\d+)(?:\/([^\s;)]+))?/.exec(String(ua || ''));
@@ -104,7 +103,7 @@
       var label = a.getAttribute('data-apk-label') || 'full';
       if (meta && meta.versionName) {
         if (label === 'short') {
-          a.textContent = hasUpdate ? ('更新 APK v' + meta.versionName) : ('APK v' + meta.versionName);
+          a.textContent = hasUpdate ? '更新 APK' : ('APK v' + meta.versionName);
         } else {
           a.textContent = hasUpdate
             ? ('Android 应用 v' + meta.versionName + '（点击更新）')
@@ -182,7 +181,11 @@
     if (!/Android/i.test(ua)) return;
     var cached = readCache();
     applyMeta(cached ? cached.meta : null);
-    if (cached && (Date.now() - cached.at) < CACHE_TTL) return;
+    // 先用缓存渲染避免闪烁，但每次加载仍实时拉取最新元数据（与原生弹窗检查保持同步）
+    if (typeof global.fetch !== 'function') {
+      if (!cached) applyMeta(null);
+      return;
+    }
     loadRelease(function (meta) {
       if (meta) {
         writeCache(meta);

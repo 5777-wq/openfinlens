@@ -11,7 +11,7 @@
 >   （`_scripts/push-data-branch.sh`：read-tree 增量保留 + commit-tree + 冲突重试，`concurrency: data-branch-write` 三链串行）；
 >   `deploy-pages.yml` 拼装 main + data 分支发布（apps/terminal 站点根 + /academy/ 挂载 + data 分支重映射）。
 > - **测试**：`node test/run-all.mjs` —— 主仓 53 组（含 core / Meridian 管线）+ Academy 6088 断言，全离线。
-> - **安卓**：APK 只发 GitHub Releases 滚动标签 `apk-latest`（android-apk.yml 每次 main push 自动构建上传，不入库；版本号按 git 提交数自动递增并附站点 `?v=`）；壳放行同域 `/` 与 `/academy/` 路由，启动时检查远端版本并弹窗引导点击更新。
+> - **安卓**：APK 只发 GitHub Releases 滚动标签 `apk-latest`（android-apk.yml 在代码 push 时自动构建上传、忽略文档/测试路径，不入库；versionCode 按 git 提交数自动递增并附站点 `?v=`；发布后 target 与 tag 同步前移，独立发布密钥 Secrets 必填，缺失即失败；targetSdk 33、仅 INTERNET 权限、禁用备份与明文）；壳仅放行 `https://5777-wq.github.io/openfinlens/` 路由，启动时检查同源 `apk-update.json` 并弹窗引导点击更新。
 
 ---
 

@@ -136,28 +136,40 @@ try {
   errors.length = 0;
   console.log('\n[2] 安卓壳 UA（versionCode 107 < 最新 108）');
   await load(true);
-  const mobile = await evaluate(`(() => {
+  const mobile = await evaluate(`(async () => {
     document.getElementById('settingsBtn').click();
+    // 等弹层 240ms 淡入过渡完成，再把更新行滚进视口，避免截到半透明/视口外
+    await new Promise((r) => setTimeout(r, 360));
     const row = document.getElementById('androidUpdateRow');
+    row.scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 180));
     const btn = document.getElementById('androidUpdateBtn');
     const hint = document.getElementById('androidUpdateHint');
     const foot = document.querySelector('.foot-links [data-apk-link]');
+    const about = document.querySelector('.about-links [data-apk-link]');
+    const rect = row.getBoundingClientRect();
     return {
       rowHidden: row.hidden,
       rowDisplay: getComputedStyle(row).display,
+      rowOpacity: getComputedStyle(row).opacity,
+      rowInViewport: rect.height > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight,
       btnText: btn.textContent,
       btnHref: btn.getAttribute('href'),
       hint: hint.textContent,
       footText: foot.textContent,
       footClass: foot.className,
+      aboutText: about ? about.textContent : '',
+      aboutInViewport: about ? (() => { const r = about.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth; })() : false,
       overflowX: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
       settingsActive: document.getElementById('settingsModal').classList.contains('active'),
     };
   })()`);
   check('设置行在安卓壳内显示', mobile.rowHidden === false && mobile.rowDisplay !== 'none', JSON.stringify({ hidden: mobile.rowHidden, display: mobile.rowDisplay }));
+  check('更新设置行完整滚入视口且淡入完成', mobile.rowInViewport === true && mobile.rowOpacity === '1', JSON.stringify({ inViewport: mobile.rowInViewport, opacity: mobile.rowOpacity }));
   check('按钮文案为「立即更新」且指向滚动 APK', mobile.btnText === '立即更新' && mobile.btnHref.includes('/releases/download/apk-latest/OpenFinLens.apk'), JSON.stringify({ text: mobile.btnText, href: mobile.btnHref }));
   check('提示包含新版本与当前版本', mobile.hint.includes('发现新版本 v2.0.0-20261226i') && mobile.hint.includes('v2.0.0-20261226h') && mobile.hint.includes('build 107'), mobile.hint);
   check('页脚链接更新态高亮文案', mobile.footText.includes('点击更新') && mobile.footClass.includes('apk-update-ready'), JSON.stringify({ text: mobile.footText, cls: mobile.footClass }));
+  check('关于栏短链接更新态简写为「更新 APK」且单行完整可见', mobile.aboutText === '更新 APK' && mobile.aboutInViewport === true, JSON.stringify({ text: mobile.aboutText, inViewport: mobile.aboutInViewport }));
   check('移动端 overflowX = 0', mobile.overflowX === 0, 'overflowX=' + mobile.overflowX);
   check('移动端 0 JS 异常', errors.length === 0, errors.join(' | '));
   const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });

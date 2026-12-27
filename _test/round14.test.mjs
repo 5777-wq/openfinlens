@@ -60,14 +60,14 @@ await test('移动触控目标 ≥36px：顶栏动作钮 / 命令钮 / 品牌入
   assert.ok(iMobile > 0 && iTap > iMobile, '触控目标规则应位于 ≤640 移动断点内');
 });
 
-await test('发版版本：20261226j / ofl-v42（index/desktop/sw 一致，且不再残留 p）', () => {
+await test('发版版本：20261227a / ofl-v43（index/desktop/sw 一致，且不再残留 p）', () => {
   for (const f of ['index.html', 'desktop.html']) {
     const h = read('apps/terminal/' + f);
-    assert.ok(h.includes('20261226j'), f + ' 未 bump 到 20261226j');
+    assert.ok(h.includes('20261227a'), f + ' 未 bump 到 20261227a');
     assert.ok(!h.includes('20261218p'), f + ' 仍有旧版本 p');
   }
   const sw = read('apps/terminal/sw.js');
-  assert.ok(sw.includes("const CACHE = 'ofl-v42';") && sw.includes('20261226j'), 'sw.js 需 bump 到 ofl-v42 并注明 20261226j');
+  assert.ok(sw.includes("const CACHE = 'ofl-v43';") && sw.includes('20261227a'), 'sw.js 需 bump 到 ofl-v43 并注明 20261227a');
 });
 
 console.log(pass + ' passed, ' + fail + ' failed');
