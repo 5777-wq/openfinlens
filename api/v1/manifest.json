@@ -44,7 +44,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-27T05:08:54.127Z",
+          "generatedAt": "2026-12-27T17:34:15.281Z",
           "count": 11,
           "datasets": [
             {
@@ -60,7 +60,7 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-12-27T05:08:54.127Z",
+        "asof": "2026-12-27T17:34:15.281Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-12-27T05:08:54.127Z",
+          "generatedAt": "2026-12-27T17:34:15.281Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,7 +111,7 @@
             }
           ]
         },
-        "asof": "2026-12-27T05:08:54.127Z",
+        "asof": "2026-12-27T17:34:15.281Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-12-27T05:08:54.127Z",
+        "asof": "2026-12-27T17:34:15.281Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -314,14 +314,14 @@
           "change": 0.07,
           "changePct": 1.22,
           "quoteAt": 1798186499000,
-          "updatedAt": 1798348135360,
+          "updatedAt": 1798392856467,
           "source": "tencent"
         },
-        "asof": "2026-12-27T05:08:55.362Z",
-        "stale": true,
+        "asof": "2026-12-27T17:34:17.402Z",
+        "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
-        "note": "本轮构建有 29 个标的未取到实时行情，已沿用上一次提交的快照补齐；其余 165 个标的为本次实时抓取。请结合各条 quoteAt 与 meta.asof 判断时效。"
+        "note": "实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。"
       },
       {
         "id": "klines.catalog",
@@ -574,10 +574,10 @@
           "relatedAssets": []
         },
         "asof": "2026-12-27T05:08:32.211Z",
-        "stale": false,
+        "stale": true,
         "count": 89,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
-        "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
+        "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。 上游采集任务多轮未更新，数据可能滞后。"
       },
       {
         "id": "prediction.markets",
@@ -648,64 +648,64 @@
           }
         ],
         "sample": {
-          "id": "ev:31552",
-          "title": "Presidential Election Winner 2028",
-          "titleZh": "2028年总统选举获胜者",
+          "id": "ev:30829",
+          "title": "Democratic Presidential Nominee 2028",
+          "titleZh": "2028年民主党总统候选人",
           "category": "election",
           "partition": true,
           "endDate": 1857272340000,
-          "updatedAt": 1798347865488,
+          "updatedAt": 1798392620918,
           "outcomeCount": 61,
           "outcomes": [
             {
-              "id": "pm:561261",
+              "id": "pm:559661",
               "label": "Jon Ossoff",
               "labelZh": "乔恩·奥索夫",
-              "probability": 0.153,
-              "change24h": 0.1
-            },
-            {
-              "id": "pm:561234",
-              "label": "Marco Rubio",
-              "labelZh": "马可·鲁比奥",
-              "probability": 0.089,
+              "probability": 0.25,
               "change24h": null
             },
             {
-              "id": "pm:561229",
-              "label": "JD Vance",
-              "labelZh": "JD万斯",
-              "probability": 0.071,
-              "change24h": null
-            },
-            {
-              "id": "pm:561230",
+              "id": "pm:559652",
               "label": "Gavin Newsom",
               "labelZh": "加文·纽森",
-              "probability": 0.065,
+              "probability": 0.112,
+              "change24h": -1.1
+            },
+            {
+              "id": "pm:559654",
+              "label": "Pete Buttigieg",
+              "labelZh": "皮特·布蒂吉格",
+              "probability": 0.08,
+              "change24h": null
+            },
+            {
+              "id": "pm:559658",
+              "label": "Kamala Harris",
+              "labelZh": "卡玛拉·哈里斯",
+              "probability": 0.058,
+              "change24h": -0.4
+            },
+            {
+              "id": "pm:559706",
+              "label": "Abdul El-Sayed",
+              "labelZh": null,
+              "probability": 0.058,
               "change24h": 0.1
             },
             {
-              "id": "pm:561232",
-              "label": "Pete Buttigieg",
-              "labelZh": "皮特·布蒂吉格",
-              "probability": 0.047,
-              "change24h": null
-            },
-            {
-              "id": "pm:561246",
-              "label": "Ron DeSantis",
-              "labelZh": "荣·德桑提斯：",
-              "probability": 0.044,
-              "change24h": null
+              "id": "pm:559655",
+              "label": "Josh Shapiro",
+              "labelZh": null,
+              "probability": 0.049,
+              "change24h": -0.1
             }
           ],
           "rest": {
-            "probability": 0.416,
+            "probability": 0.335,
             "count": 55
           }
         },
-        "asof": "2026-12-27T05:08:53.579Z",
+        "asof": "2026-12-27T17:33:38.647Z",
         "stale": false,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
@@ -744,7 +744,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-12-27T02:57:39.680Z",
+          "asOf": "2026-12-27T17:34:14.546Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -779,7 +779,7 @@
           "fundHoldings": {
             "reportDate": "2026-09-30",
             "reportDateName": "2026年三季报",
-            "lagDays": 87,
+            "lagDays": 89,
             "topAdd": [
               {
                 "code": "688825",
@@ -814,7 +814,7 @@
             ]
           }
         },
-        "asof": "2026-12-27T02:57:39.680Z",
+        "asof": "2026-12-27T17:34:14.546Z",
         "stale": false,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
@@ -937,19 +937,19 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-12-27T05:08:54.127Z",
+          "generatedAt": "2026-12-27T17:34:15.281Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-12-27T05:08:54.127Z",
+              "lastBuilt": "2026-12-27T17:34:15.281Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-12-27T05:08:54.127Z",
+        "asof": "2026-12-27T17:34:15.281Z",
         "stale": false,
         "count": 11,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -959,8 +959,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-12-27T05:08:54.127Z",
-    "generatedAt": "2026-12-27T05:08:54.127Z",
+    "asof": "2026-12-27T17:34:15.281Z",
+    "generatedAt": "2026-12-27T17:34:15.281Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
