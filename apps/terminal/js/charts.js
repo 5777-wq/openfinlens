@@ -92,6 +92,7 @@ const Charts = (() => {
     // 副图分隔条拖拽调高后的落盘回调（照 onDrawings 先例：图表侧只管画，持久化是 app 层的事）。
     // 未传时拖拽仍生效（临时态，不落盘）。
     const onPanesChange = typeof opts.onPanesChange === 'function' ? opts.onPanesChange : null;
+    const onNeedMoreHistory = typeof opts.onNeedMoreHistory === 'function' ? opts.onNeedMoreHistory : null;
     const { lineColors: LINE_COLORS } = themeColors();
     const chart = L.createChart(el, Object.assign(baseOptions(), { height: el.clientHeight || 420 }));
 
@@ -100,6 +101,16 @@ const Charts = (() => {
     const legend = document.createElement('div');
     legend.className = 'k-legend';
     el.appendChild(legend);
+    const histBadge = document.createElement('div');
+    histBadge.className = 'k-hist-badge num';
+    histBadge.hidden = true;
+    el.appendChild(histBadge);
+    function setHistoryBadge(text) {
+      const s = String(text || '').trim();
+      if (!s) { histBadge.textContent = ''; histBadge.hidden = true; return; }
+      histBadge.textContent = s;
+      histBadge.hidden = false;
+    }
 
     // 图表角落常显徽标「代码 · 周期」（TradingView 左上角常驻读数）：详情页经 setInfo 喂入，
     // paintLegend 总把徽标拼在图例最前面——没有数据时图例为空、徽标也照常显示（「常显」）
@@ -456,7 +467,12 @@ const Charts = (() => {
        "逐像素对齐"在第一次拖动后就断了（2026-10-21 复查适配时发现）。
        fitContent/setData 也会触发 range change，与 setData 的一帧延迟
        合并到同一个 rAF，不会重复画。 */
-    const onRangeChange = () => schedulePaneRender();
+    const onRangeChange = (logicalRange) => {
+      schedulePaneRender();
+      if (onNeedMoreHistory && logicalRange && Number.isFinite(logicalRange.from) && logicalRange.from < 20 && lastKlines.length > 0) {
+        onNeedMoreHistory({ earliestTime: lastKlines[0].time, count: lastKlines.length });
+      }
+    };
     try { chart.timeScale().subscribeVisibleLogicalRangeChange(onRangeChange); }
     catch (e) { /* 老版本没有该订阅：退化为不跟随（拖动后仍可切周期/指标触发重画） */ }
 
@@ -1402,11 +1418,16 @@ const Charts = (() => {
       })));
     }
 
+    function cleanBars(klines) {
+      return (klines || []).filter(k => k && k.time !== null && k.time !== undefined &&
+        [k.open, k.high, k.low, k.close].every(v => v !== null && v !== undefined && isFinite(v)));
+    }
+    const barTimeCmp = (a, b) => (typeof a === 'number' && typeof b === 'number') ? a - b : String(a).localeCompare(String(b));
+
     function setData(klines) {
       // 盘后/清算时段腾讯日K会混入 OHLC 为 null 的脏bar（lightweight-charts 内部直接炸），
       // 整根剔除：蜡烛/成交量/均线/事件标记共用同一份干净序列
-      lastKlines = (klines || []).filter(k => k && k.time !== null && k.time !== undefined &&
-        [k.open, k.high, k.low, k.close].every(v => v !== null && v !== undefined && isFinite(v)));
+      lastKlines = cleanBars(klines);
       timeByKey = null;               // 序列换了：tKey → time 反查表失效（画线侧重建）
       applyTypeData();
       // 先 fitContent 再画副图：副图的横坐标直接取主图的 timeToCoordinate，
@@ -1420,6 +1441,74 @@ const Charts = (() => {
       schedulePaneRender();
       renderMA();
       paintLegend(lastKlines.length - 1);
+    }
+
+    /* 背景 SWR 刷新：更新数据但尽量保留用户当前缩放与平移视野（零跳动） */
+    function updateData(klines) {
+      const next = cleanBars(klines);
+      if (!next.length) return 0;
+      const oldLen = lastKlines.length;
+      let prevRange = null;
+      if (oldLen > 0) {
+        try { prevRange = chart.timeScale().getVisibleLogicalRange(); } catch (e) { prevRange = null; }
+      }
+      lastKlines = next;
+      timeByKey = null;
+      applyTypeData();
+      if (prevRange && Number.isFinite(prevRange.from) && Number.isFinite(prevRange.to)) {
+        const delta = next.length - oldLen;
+        try {
+          chart.timeScale().setVisibleLogicalRange({ from: prevRange.from + (delta > 0 && oldLen > 0 && barTimeCmp(next[0].time, next[0].time) === 0 ? 0 : 0), to: prevRange.to + (delta > 0 && oldLen > 0 ? 0 : 0) });
+        } catch (e) { /* ignore */ }
+      } else {
+        try { chart.timeScale().fitContent(); } catch (e) { /* ignore */ }
+      }
+      renderMA();
+      applyMarkers();
+      schedulePaneRender();
+      drawOverlay();
+      paintLegend(lastKlines.length - 1);
+      return next.length;
+    }
+
+    /* 向左无限翻页：把更早 K 线拼接到头部，按新增条数精确平移逻辑视野（零跳动） */
+    function prependData(olderBars) {
+      if (!lastKlines.length) {
+        const cleaned = cleanBars(olderBars);
+        if (!cleaned.length) return 0;
+        setData(cleaned);
+        return cleaned.length;
+      }
+      const firstTime = lastKlines[0].time;
+      const seen = new Set();
+      const older = [];
+      for (const k of cleanBars(olderBars)) {
+        if (barTimeCmp(k.time, firstTime) >= 0) continue;
+        const tk = String(k.time);
+        if (seen.has(tk)) continue;
+        seen.add(tk);
+        older.push(k);
+      }
+      if (!older.length) return 0;
+      older.sort((a, b) => barTimeCmp(a.time, b.time));
+      let prevRange = null;
+      try { prevRange = chart.timeScale().getVisibleLogicalRange(); } catch (e) { prevRange = null; }
+      lastKlines = older.concat(lastKlines);
+      timeByKey = null;
+      applyTypeData();
+      if (prevRange && Number.isFinite(prevRange.from) && Number.isFinite(prevRange.to)) {
+        try {
+          chart.timeScale().setVisibleLogicalRange({
+            from: prevRange.from + older.length,
+            to: prevRange.to + older.length,
+          });
+        } catch (e) { /* ignore */ }
+      }
+      renderMA();
+      applyMarkers();
+      schedulePaneRender();
+      drawOverlay();
+      return older.length;
     }
 
     /* ---- 图表类型切换（五档同实例、零重载闪烁）----
@@ -1560,7 +1649,7 @@ const Charts = (() => {
       // candle 用 getter：外部消费方（alerts.js 的价格线）在调用时读取——
       // setType 重指派闭包 candle 后自动跟随新主系列，无需外部重新 attach
       get candle() { return candle; },
-      setData, applyTheme, setMAVisible, setEvents, setPanes, setInfo,
+      setData, updateData, prependData, setHistoryBadge, applyTheme, setMAVisible, setEvents, setPanes, setInfo,
       // 画线：setDrawings 回灌（按标的）、setDrawTool 切换画线模式、
       // setHidden 「隐藏全部画线」开关（app 层持久化后经 applyDrawTool 回放）
       setDrawings, setDrawTool, setHidden,
@@ -1622,6 +1711,16 @@ const Charts = (() => {
     const legend = document.createElement('div');
     legend.className = 'k-legend';
     el.appendChild(legend);
+    const histBadge = document.createElement('div');
+    histBadge.className = 'k-hist-badge num';
+    histBadge.hidden = true;
+    el.appendChild(histBadge);
+    function setHistoryBadge(text) {
+      const s = String(text || '').trim();
+      if (!s) { histBadge.textContent = ''; histBadge.hidden = true; return; }
+      histBadge.textContent = s;
+      histBadge.hidden = false;
+    }
 
     // 角落常显徽标（同 K 线图）：详情页 setInfo 喂入，显示「代码 · 分时」
     let symInfo = null;

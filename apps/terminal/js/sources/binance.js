@@ -97,9 +97,13 @@ const BinanceSource = (() => {
   // K线：interval 5m / 1d / 1w
   // 时间轴口径与腾讯源统一：分钟线转"本地墙钟伪 UTC"（否则图表按 UTC 渲染会平移一个时区）；
   // 日/周线直接用开盘时间的 UTC 日期字符串（与币安切K口径一致，也不受时区影响）
-  async function getKline(symbol, interval = '1d', limit = 320) {
+  async function getKline(symbol, interval = '1d', limit = 1000, endTimeMs = null) {
     try {
-      const j = await hostGet(`/api/v3/klines?symbol=${symbol.toUpperCase().replace('-', '')}&interval=${interval}&limit=${limit}`);
+      const lmt = Math.min(1000, Math.max(2, Math.round(Number(limit) || 1000)));
+      const endQs = (Number.isFinite(Number(endTimeMs)) && Number(endTimeMs) > 0)
+        ? `&endTime=${Math.floor(Number(endTimeMs))}`
+        : '';
+      const j = await hostGet(`/api/v3/klines?symbol=${symbol.toUpperCase().replace('-', '')}&interval=${interval}&limit=${lmt}${endQs}`);
       if (!Array.isArray(j)) return [];
       const daily = interval === '1d' || interval === '1w' || interval === '1M';
       return j.map(r => {

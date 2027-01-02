@@ -240,7 +240,7 @@ h1, h2, .section-title { text-wrap: balance; }
 .icon-btn:hover { color: var(--text); border-color: var(--border-hover); }
 
 /* ============================================================ 布局 */
-.main { max-width: 1180px; margin: 0 auto; padding: calc(var(--topbar-h) + var(--tape-h) + var(--sp-32)) var(--sp-32) var(--sp-48); }
+.main { max-width: 1320px; margin: 0 auto; padding: calc(var(--topbar-h) + var(--tape-h) + var(--sp-16)) var(--sp-24) var(--sp-48); }
 .view { display: none; }
 .view.active { display: block; animation: viewRise 0.32s var(--ease-out); }
 @keyframes viewRise { from { opacity: 0; transform: translateY(6px); } }
@@ -1340,8 +1340,8 @@ h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01e
 .pm-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8) var(--sp-12);
   font-size: var(--fs-12); color: var(--text-faint); font-family: var(--font-mono); }
 .pm-badge { display: inline-flex; align-items: center; padding: 2px var(--sp-8); border-radius: var(--r-sm);
-  font-size: var(--fs-12); letter-spacing: .02em; color: var(--accent-signature);
-  border: 1px solid rgba(var(--accent-rgb), .3); background: rgba(var(--accent-rgb), .08); }
+  font-size: var(--fs-12); letter-spacing: .02em; color: var(--text-tertiary);
+  border: 1px solid var(--border-soft); background: var(--bg-sunken); }
 .pm-badge-ind { color: var(--text-tertiary); border-color: var(--border-hover); background: transparent; }
 
 .pm-card-bd { display: flex; gap: var(--sp-16); align-items: flex-start; }

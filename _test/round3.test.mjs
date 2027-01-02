@@ -22,8 +22,8 @@ test('Vegas Tunnel 主图叠线已删除：无开关/无 overlay/无 700 根特�
   assert.ok(!/vegasToggle|applyVegasOverlay|vegasChannels|vegasEmaList|detailVegas|syncVegasBtn|ensureVegasToggle/.test(app), 'app.js 残留 Vegas 叠线代码');
   assert.ok(!/setOverlays|renderOverlays|overlaySeries|OVERLAY_COLORS/.test(charts), 'charts.js 残留叠加层代码');
   assert.ok(!/barCount: \(\) => lastKlines\.length/.test(charts), 'charts.js 仍暴露 barCount 叠线出口');
-  assert.ok(!/klineLimit|\? 700 : 320/.test(app), 'K 线抓取应统一 320，不再为 Vegas 抓 700 根');
-  assert.ok(app.includes('TencentSource.getKline(sym, period, 320)'), '腾讯 K 线应固定 320');
+  assert.ok(!/klineLimit|\? 700 : 320/.test(app), '不得再保留 Vegas 700 根特例');
+  assert.ok(app.includes('TencentSource.getKline(sym, period, 640)'), '腾讯 K 线已提速扩容至 640（并配东财 1000 + 向左翻页）');
 });
 
 test('详情即时反馈：先切详情视图 + 占位，再异步补图（不再在切页前 await 懒加载）', () => {

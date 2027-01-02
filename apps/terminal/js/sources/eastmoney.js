@@ -229,10 +229,14 @@ const EastmoneySource = (() => {
   // 结论：外汇/商品/宏观（119/133/101/171 secid）K线无免费直连源，
   // 直连模式下详情页走空态提示；部署 Worker 后由 push2his 接管。
   // 保留 push2delay 在链首：零成本探测，上游若恢复历史数据即自动生效。
-  const KLINE_HOSTS = ['https://push2delay.eastmoney.com', 'https://push2his.eastmoney.com'];
-  async function getKline(secid, klt = 101, limit = 320) {
+  // K线主备序（2027-01 提速）：push2his 直接置于链首，避免先撞恒空的 push2delay 浪费一次往返；
+  // push2delay 仍留作兜底以备上游镜像恢复历史数据。
+  const KLINE_HOSTS = ['https://push2his.eastmoney.com', 'https://push2delay.eastmoney.com'];
+  async function getKline(secid, klt = 101, limit = 1000, end = '20500101') {
+    const lmt = Math.min(5000, Math.max(2, Math.round(Number(limit) || 1000)));
+    const endSafe = /^\d{8}$/.test(String(end || '')) ? String(end) : '20500101';
     const path = '/api/qt/stock/kline/get?secid=' + secid +
-      `&klt=${klt}&fqt=1&lmt=${limit}&end=20500101&fields1=f1,f2,f3,f4,f5,f6` +
+      `&klt=${klt}&fqt=1&lmt=${lmt}&end=${endSafe}&fields1=f1,f2,f3,f4,f5,f6` +
       '&fields2=f51,f52,f53,f54,f55,f56,f57,f58';
     for (const host of KLINE_HOSTS) {
       try {
@@ -265,12 +269,13 @@ const EastmoneySource = (() => {
     const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(s || ''));
     return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 1000 : null;
   }
-  async function getMinuteKline(secid, period = 'm5', limit = 320) {
+  async function getMinuteKline(secid, period = 'm5', limit = 480, end = '20500101') {
     const klt = MIN_KLT[period];
     if (!klt || !/^\d{1,3}\.[A-Za-z0-9._-]{1,14}$/.test(String(secid || ''))) return [];
+    const endSafe = /^\d{8}$/.test(String(end || '')) ? String(end) : '20500101';
     try {
       const url = 'https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=' + secid +
-        `&klt=${klt}&fqt=0&lmt=${Math.max(2, Math.round(limit))}&end=20500101` +
+        `&klt=${klt}&fqt=0&lmt=${Math.max(2, Math.round(limit))}&end=${endSafe}` +
         '&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58';
       const j = await request(url);
       const kl = j && j.data && j.data.klines;

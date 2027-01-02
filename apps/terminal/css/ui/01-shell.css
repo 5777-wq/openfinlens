@@ -176,20 +176,20 @@
 }
 .topbar-link:hover { background: var(--bg-hover); border-color: var(--border-soft); }
 .topbar-link:active { transform: scale(0.97); transition: none; }
-/* 产品主页入口：顶栏唯一琥珀强调文字入口；手机端也保留（其余 .topbar-link ≤860 隐藏） */
+/* 产品主页入口：退为克制幽灵链接，把顶栏唯一琥珀信号让给「AI 解盘」 */
 .topbar-link.topbar-cta {
   display: inline-flex;
-  color: var(--accent-signature);
-  border-color: var(--accent-signature);
-  background: var(--accent-soft);
-  font-weight: 600;
+  color: var(--text-secondary);
+  border-color: transparent;
+  background: transparent;
+  font-weight: 500;
   transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out),
               border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
 .topbar-link.topbar-cta:hover {
-  color: var(--bg);
-  background: var(--accent-signature);
-  border-color: var(--accent-signature);
+  color: var(--text);
+  background: var(--bg-hover);
+  border-color: var(--border-soft);
 }
 .topbar .icon-btn {
   height: 28px;

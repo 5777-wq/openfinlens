@@ -102,7 +102,8 @@ const TencentSource = (() => {
     }
   }
 
-  // 分时：A股/港股走 web.ifzq.gtimg.cn minute/query；美股必须换 usMinute/query
+  // 分时：A股/港股走 ifzq.gtimg.cn minute/query；美股必须换 usMinute/query
+  // （2027-01 实测：web.ifzq.gtimg.cn 返回 501 JS 挑战页，裸域 ifzq.gtimg.cn 200 OK ~93-161ms 且 CORS *）
   // （2026-10-21 实测复现 issue #1：minute/query 对美股返回 200 + 空壳
   //  {"data":{"usAAPL":{"data":{"data":[" 0"],"date":""}}}}，不报错、极易误判成
   //  "腾讯不支持美股分时"。usMinute/query 裸代码即可（usAAPL 不用带 .OQ 后缀），
@@ -114,7 +115,7 @@ const TencentSource = (() => {
     if (!/^[a-z]{2}[0-9a-z.]{1,12}$/i.test(String(symbol))) return [];
     const isUs = /^us/i.test(String(symbol));
     try {
-      const u = new URL('https://web.ifzq.gtimg.cn/appstock/app/' + (isUs ? 'usMinute' : 'minute') + '/query');
+      const u = new URL('https://ifzq.gtimg.cn/appstock/app/' + (isUs ? 'usMinute' : 'minute') + '/query');
       u.searchParams.set('code', String(symbol));   // URL 对象组装：参数值不再进入地址字符串拼接
       const j = await request(u.href);
       const node = j && j.data && j.data[symbol];
@@ -186,34 +187,64 @@ const TencentSource = (() => {
     } catch { return []; }
   }
 
-  // 日K / 周K：web.ifzq.gtimg.cn fqkline（qfq 前复权）
-  // ⚠️ 美股实测：param 用 usAAPL 只回 2 根脏数据，必须用带交易所后缀的完整代码（usAAPL.OQ）
-  async function getKline(symbol, period = 'day', limit = 320) {
+  // 日K / 周K / 月K：ifzq.gtimg.cn fqkline（qfq 前复权，单页上限约 640 根；支持 endDate 向左翻页）
+  // 2027-01 实测：web.ifzq.gtimg.cn 返回 501 挑战页，裸域 ifzq.gtimg.cn 直连 200 OK（~140-300ms 且 CORS *）
+  // 美股先查预置/本地缓存后缀直发带后缀代码，避免先打裸代码白费一次往返。
+  async function getKline(symbol, period = 'day', limit = 640, endDate = '') {
+    const lmt = Math.min(640, Math.max(2, Math.round(Number(limit) || 640)));
+    const endSafe = /^\d{4}-\d{2}-\d{2}$/.test(String(endDate || '')) ? String(endDate) : '';
     const tryOnce = async (code) => {
-      const url = 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param='
-        + encodeURIComponent([code, period, '', '', limit, 'qfq'].join(','));
+      const url = 'https://ifzq.gtimg.cn/appstock/app/fqkline/get?param='
+        + encodeURIComponent([code, period, '', endSafe, lmt, 'qfq'].join(','));
       const j = await request(url);
       const node = j && j.data && (j.data[code] || j.data[symbol]);
       if (!node) return [];
       const rows = node['qfq' + period] || node[period] || [];
-      return rows.map(r => ({
+      const parsed = rows.map(r => ({
         time: r[0],
         open: num(r[1]), close: num(r[2]), high: num(r[3]), low: num(r[4]),
         volume: num(r[5]) || 0,
       })).filter(k => k.open !== null && k.close !== null);
+      return endSafe ? parsed.filter(k => String(k.time) < endSafe) : parsed;
     };
     try {
-      const rows = await tryOnce(symbol);
-      if (rows.length >= 5 || !/^us/i.test(symbol)) return rows;
-      const full = await usFullCode(symbol);      // 美股补后缀重试
-      if (!full) return rows;
-      const retry = await tryOnce('us' + full);
-      return retry.length > rows.length ? retry : rows;
+      if (/^us/i.test(symbol)) {
+        const full = await usFullCode(symbol);
+        if (full) {
+          const rowsFull = await tryOnce('us' + full);
+          if (rowsFull.length >= (endSafe ? 1 : 2)) return rowsFull;
+        }
+        return await tryOnce(symbol);
+      }
+      return await tryOnce(symbol);
     } catch { return []; }
   }
 
-  // 美股完整代码缓存（usAAPL → AAPL.OQ，取实时行情的 [2] 字段）
-  const usCodeCache = new Map();
+  // 美股完整代码缓存（预置高频热门股 + localStorage 持久化，首击 1 次往返直达）
+  const US_CODE_KEY = 'gfd_cache_uscode';
+  const US_CODE_SEED = {
+    usAAPL: 'AAPL.OQ', usNVDA: 'NVDA.OQ', usMSFT: 'MSFT.OQ', usAMZN: 'AMZN.OQ',
+    usGOOGL: 'GOOGL.OQ', usMETA: 'META.OQ', usTSLA: 'TSLA.OQ', usAMD: 'AMD.OQ',
+    usAVGO: 'AVGO.OQ', usNFLX: 'NFLX.OQ', usQQQ: 'QQQ.OQ', usSPY: 'SPY.AM',
+    usPLTR: 'PLTR.OQ', usCOIN: 'COIN.OQ', usMSTR: 'MSTR.OQ', usPDD: 'PDD.OQ',
+    usBABA: 'BABA.N', usTSM: 'TSM.N', 'usBRK.B': 'BRK.B.N', usJPM: 'JPM.N',
+    usV: 'V.N', usIXIC: 'IXIC.OQ', usINX: 'INX.N', usDJI: 'DJI.N',
+  };
+  const usCodeCache = new Map(Object.entries(US_CODE_SEED));
+  try {
+    const saved = JSON.parse(localStorage.getItem(US_CODE_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      Object.entries(saved).forEach(([k, v]) => { if (typeof v === 'string' && /\./.test(v)) usCodeCache.set(k, v); });
+    }
+  } catch { /* ignore */ }
+  function persistUsCode(sym, full) {
+    try {
+      const obj = {};
+      usCodeCache.forEach((v, k) => { if (v && !US_CODE_SEED[k]) obj[k] = v; });
+      obj[sym] = full;
+      localStorage.setItem(US_CODE_KEY, JSON.stringify(obj));
+    } catch { /* ignore */ }
+  }
   async function usFullCode(symbol) {
     if (usCodeCache.has(symbol)) return usCodeCache.get(symbol);
     try {
@@ -221,7 +252,10 @@ const TencentSource = (() => {
       const m = text.match(/v_[A-Za-z0-9._]+="([^"]*)"/);
       const code = m ? (m[1].split('~')[2] || '').trim() : '';
       const full = /\./.test(code) ? code : null;
-      usCodeCache.set(symbol, full);
+      if (full) {
+        usCodeCache.set(symbol, full);
+        persistUsCode(symbol, full);
+      }
       return full;
     } catch { return null; }
   }

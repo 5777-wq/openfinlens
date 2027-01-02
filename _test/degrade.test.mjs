@@ -309,9 +309,9 @@ function fakeResponse(absUrl) {
   const u = new URL(absUrl);
   const h = u.host, p = u.pathname;
   if (h === 'qt.gtimg.cn' && p.startsWith('/q=')) return { text: fakeTencentQuotes(p) };
-  if (h === 'web.ifzq.gtimg.cn' && p === '/appstock/app/fqkline/get') return { json: fakeTencentKline(u) };
-  if (h === 'web.ifzq.gtimg.cn' && p === '/appstock/app/minute/query') return { json: fakeTencentMinute(u) };
-  if (h === 'web.ifzq.gtimg.cn' && p === '/appstock/app/usMinute/query') return { json: fakeTencentMinute(u) };
+  if ((h === 'ifzq.gtimg.cn' || h === 'web.ifzq.gtimg.cn') && p === '/appstock/app/fqkline/get') return { json: fakeTencentKline(u) };
+  if ((h === 'ifzq.gtimg.cn' || h === 'web.ifzq.gtimg.cn') && p === '/appstock/app/minute/query') return { json: fakeTencentMinute(u) };
+  if ((h === 'ifzq.gtimg.cn' || h === 'web.ifzq.gtimg.cn') && p === '/appstock/app/usMinute/query') return { json: fakeTencentMinute(u) };
   if (h === 'ifzq.gtimg.cn' && p === '/appstock/app/kline/mkline') return { json: fakeTencentKline(u) };
   if (h === 'push2delay.eastmoney.com' && p === '/api/qt/ulist.np/get') return { json: fakeEmUlist(u) };
   if (h === 'push2delay.eastmoney.com' && p === '/api/qt/clist/get') return { json: fakeEmClist(u) };

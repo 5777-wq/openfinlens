@@ -204,7 +204,7 @@ export async function tencentQuotes(tickers, { batch = 60 } = {}) {
 }
 
 async function tencentKline(fullCode, lmt) {
-  const url = 'https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=' +
+  const url = 'https://ifzq.gtimg.cn/appstock/app/kline/kline?param=' +
     encodeURIComponent([fullCode, 'day', '', '', lmt].join(','));
   const j = JSON.parse(decodeMaybeGBK(await httpGet(url, { transports: ['fetch', 'curl'] })));
   const node = j && j.data && (j.data[fullCode] || Object.values(j.data || {})[0]);

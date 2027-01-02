@@ -36,7 +36,7 @@ const HistorySource = (() => {
      ③ 深度：不复权接口反而更好（A股周线 1084 根回到 2003-11，fqkline 只有 640 根）。
      两个主机都实测能答不复权接口（`ifzq` 与 `web.ifzq`），所以按 host 做故障切换，
      而不是留一个"第二个接口"——实测不带 qfq 的 fqkline 根本不返回任何 bar，那是死路。 */
-  const TENCENT_HOSTS = ['https://web.ifzq.gtimg.cn', 'https://ifzq.gtimg.cn'];
+  const TENCENT_HOSTS = ['https://ifzq.gtimg.cn', 'https://web.ifzq.gtimg.cn'];
   const TENCENT_PATH = '/appstock/app/kline/kline';
 
   const KLT = { day: 101, week: 102, month: 103 };

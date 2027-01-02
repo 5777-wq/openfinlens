@@ -141,7 +141,7 @@ await test('getSeries 降级链：东财+雅虎双挂 → 腾讯兜底 adj=raw',
     ['https://query1.finance.yahoo.com', () => { throw new Error('403'); }],
     ['https://query2.finance.yahoo.com', () => { throw new Error('403'); }],
     ['https://qt.gtimg.cn/', () => ENC(txQuote('185.50', '184.00', '苹果', 'AAPL.OQ', '1'))],
-    ['https://web.ifzq.gtimg.cn/', () => ENC(TX_KLINE_FIXTURE)],
+    ['https://ifzq.gtimg.cn/', () => ENC(TX_KLINE_FIXTURE)],
   ]));
   const dir = mkdtempSync(path.join(tmpdir(), 'ofl-core-'));
   try {

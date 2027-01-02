@@ -140,6 +140,8 @@
     // 对比叠加：cmpTarget = 对比标的（会话级不落盘）；cmpSeq = 会话代号（同 chartGen 惯例）
     cmpTarget: null,
     cmpSeq: 0,
+    detailHistLoading: false,
+    detailHistExhausted: false,
     // 多图布局（P1 工作台）：layout/sync/cells 三键持久化（charts.js defer 且在前，
     // 顺序有保证）；charts=[主格,...副格] 句柄注册表（会话态不落盘）；gen 同 chartGen 惯例
     multiLayout: window.Charts.sanitizeMultiLayout(Store.get('multiLayoutV1', '1x1')),
@@ -3779,29 +3781,241 @@
     openDetail(target);
   }
 
+  function klineCacheKey(t, period) {
+    if (!t) return '';
+    return 'kline:' + (t.tencent || t.secid || t.binance || t.symbol || '') + '|' + period;
+  }
+
+  function barTimeCmp(a, b) {
+    return (typeof a === 'number' && typeof b === 'number') ? a - b : String(a).localeCompare(String(b));
+  }
+
+  function mergeBarsAsc(a, b, maxKeep = 5000) {
+    const map = new Map();
+    for (const arr of [a, b]) {
+      if (!Array.isArray(arr)) continue;
+      for (const k of arr) {
+        if (!k || k.time === null || k.time === undefined) continue;
+        map.set(String(k.time), k);
+      }
+    }
+    const merged = Array.from(map.values()).sort((x, y) => barTimeCmp(x.time, y.time));
+    return merged.length > maxKeep ? merged.slice(-maxKeep) : merged;
+  }
+
+  function historyRangeLabel(bars, suffix) {
+    if (!Array.isArray(bars) || !bars.length) return suffix || '';
+    const first = bars[0].time;
+    const tStr = typeof first === 'number' ? U.fmtDay(first * 1000) : String(first).slice(0, 10);
+    return `${bars.length.toLocaleString('en-US')} 根 · ${tStr} 起` + (suffix ? ' · ' + suffix : '');
+  }
+
+  function prevDateStr(earliestTime, compact) {
+    if (typeof earliestTime === 'number') {
+      const d = new Date((earliestTime - 86400) * 1000);
+      const y = d.getUTCFullYear();
+      const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(d.getUTCDate()).padStart(2, '0');
+      return compact ? `${y}${m}${day}` : `${y}-${m}-${day}`;
+    }
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(earliestTime || ''));
+    if (!m) return '';
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] - 1));
+    const y = d.getUTCFullYear();
+    const mo = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const da = String(d.getUTCDate()).padStart(2, '0');
+    return compact ? `${y}${mo}${da}` : `${y}-${mo}-${da}`;
+  }
+
+  async function fetchStaticKlineFallback(t, period) {
+    if (!t || !t.symbol || period !== 'day') return [];
+    const safeSym = String(t.symbol).replace(/[^A-Za-z0-9._:-]/g, '');
+    if (!safeSym) return [];
+    try {
+      const res = await fetch(`api/v1/klines/${encodeURIComponent(safeSym)}.json`);
+      if (!res || !res.ok) return [];
+      const env = await res.json();
+      const rows = (env && env.data && (env.data.bars || env.data.klines)) || [];
+      if (!Array.isArray(rows) || !rows.length) return [];
+      return rows.map(r => ({
+        time: r.time || r.t || r.date,
+        open: U.num(r.open !== undefined ? r.open : r.o),
+        high: U.num(r.high !== undefined ? r.high : r.h),
+        low: U.num(r.low !== undefined ? r.low : r.l),
+        close: U.num(r.close !== undefined ? r.close : r.c),
+        volume: 0,
+      })).filter(k => k.time && k.open !== null && k.close !== null);
+    } catch { return []; }
+  }
+
+  function ensureDetailChartInstance(kind) {
+    if (state.chartKind === kind && state.chart) return state.chart;
+    disposeChart();
+    state.chart = kind === 'trend' ? window.Charts.createTrend(el.klineChart) : window.Charts.createKline(el.klineChart, {
+      onDrawings: saveDrawings,
+      onToolEnd: () => { state.drawTool = null; applyDrawTool(); },
+      onHideAll: (h) => { state.drawHidden = !!h; Store.set('drawHideV1', state.drawHidden); applyDrawTool(); },
+      onPanesChange: (list) => {
+        const cur = maCfgPanes();
+        const merged = (list || []).map((p) => {
+          const old = cur.find(q => q.key === p.key);
+          return { key: p.key, params: Object.assign({}, old ? old.params : p.params), h: p.h };
+        });
+        state.detailMACfg = { lines: maCfgLines(), panes: merged };
+        Store.set('maCfg', state.detailMACfg);
+      },
+      onNeedMoreHistory: (info) => { void loadMoreDetailHistory(info); },
+    });
+    state.chartKind = kind;
+    if (kind === 'kline' && state.chart) attachSync(state.chart);
+    return state.chart;
+  }
+
+  async function loadMoreDetailHistory(info) {
+    const t = state.detail;
+    const period = state.detailPeriod;
+    if (!t || !state.chart || state.chartKind !== 'kline') return;
+    if (state.detailHistLoading || state.detailHistExhausted) return;
+    if (!info || info.earliestTime === null || info.earliestTime === undefined) return;
+    if (state.detailBars && state.detailBars.length >= 5000) {
+      state.detailHistExhausted = true;
+      if (state.chart.setHistoryBadge) state.chart.setHistoryBadge(historyRangeLabel(state.detailBars, '已达上限'));
+      return;
+    }
+    const gen = state.chartGen;
+    const stale = () => gen !== state.chartGen || state.detail !== t || state.detailPeriod !== period || !state.chart;
+    state.detailHistLoading = true;
+    if (state.chart.setHistoryBadge) state.chart.setHistoryBadge('加载更早历史…');
+    let older = [];
+    try {
+      if (t.market === 'crypto') {
+        const CRYPTO_IV = { min: '5m', m5: '5m', m15: '15m', m60: '1h', week: '1w', month: '1M' };
+        const iv = CRYPTO_IV[period] || '1d';
+        const et = info.earliestTime;
+        const endMs = typeof et === 'number'
+          ? (et * 1000) - 1
+          : Date.parse(String(et) + 'T00:00:00Z') - 1;
+        if (Number.isFinite(endMs) && endMs > 0) {
+          older = await window.BinanceSource.getKline(t.binance || t.code, iv, 1000, endMs);
+        }
+      } else if (INTRADAY_PERIODS.includes(period)) {
+        if (t.secid) {
+          const endCompact = prevDateStr(info.earliestTime, true);
+          if (endCompact) older = await window.EastmoneySource.getMinuteKline(t.secid, period, 480, endCompact);
+        }
+      } else {
+        const klt = period === 'week' ? 102 : period === 'month' ? 103 : 101;
+        const endCompact = prevDateStr(info.earliestTime, true);
+        const endDash = prevDateStr(info.earliestTime, false);
+        const sym = t.tencent || tencentOfSecid(t.secid);
+        if (sym && endDash) {
+          older = await window.TencentSource.getKline(sym, period, 640, endDash);
+        }
+        if ((!older || older.length < 5) && t.secid && endCompact) {
+          older = await window.EastmoneySource.getKline(t.secid, klt, 1000, endCompact);
+        }
+      }
+    } catch { older = []; }
+    if (stale()) { state.detailHistLoading = false; return; }
+    const added = (older && older.length && state.chart.prependData) ? state.chart.prependData(older) : 0;
+    state.detailHistLoading = false;
+    if (added > 0) {
+      state.detailBars = state.chart.getKlines ? state.chart.getKlines() : mergeBarsAsc(older, state.detailBars, 5000);
+      if (window.IdbCache) {
+        const ttl = INTRADAY_PERIODS.includes(period) ? 60000 : 600000;
+        window.IdbCache.set(klineCacheKey(t, period), state.detailBars.slice(-5000), ttl);
+      }
+      if (state.chart.setHistoryBadge) state.chart.setHistoryBadge(historyRangeLabel(state.detailBars, ''));
+    } else {
+      state.detailHistExhausted = true;
+      if (state.chart.setHistoryBadge) state.chart.setHistoryBadge(historyRangeLabel(state.detailBars, '已到最早'));
+    }
+  }
+
+  function applyChartPresentation(t, kind, data, gen, useUpdate) {
+    const chart = ensureDetailChartInstance(kind);
+    if (!chart) { el.chartBox.classList.add('off'); return null; }
+    if (chart.setInfo) {
+      const pbtn = document.querySelector('[data-period].active');
+      chart.setInfo({ code: t.code || t.symbol || '', period: pbtn ? pbtn.textContent.trim() : '' });
+    }
+    const maCfg = state.detailMACfg || MA_CFG_DEFAULT;
+    if (chart.setPanes) chart.setPanes(maCfg.panes || [maCfg.pane]);
+    if (kind === 'trend') {
+      const cached = findQuote(t.symbol);
+      const prev = (state.detail.quote && state.detail.quote.prevClose !== null) ? state.detail.quote.prevClose
+        : (cached && cached.prevClose !== null && cached.prevClose !== undefined) ? cached.prevClose : null;
+      chart.setData(data, prev);
+    } else {
+      if (useUpdate && chart.updateData) chart.updateData(data);
+      else chart.setData(data);
+      chart.setMAVisible(maCfg.lines);
+      if (chart.setDrawings) chart.setDrawings(drawFor(t.symbol));
+      applyDrawTool();
+      if (chart.setScale) chart.setScale(state.chartScale);
+      if (chart.setType) chart.setType(state.chartType);
+      applyCompareOverlay(gen);
+    }
+    state.detailBars = data;
+    applyDetailEvents();
+    syncLiveView();
+    if (window.AlertCenter) window.AlertCenter.attachChart(kind === 'kline' ? chart : null, t);
+    if (el.maToggle) el.maToggle.disabled = (kind === 'trend' && t.market !== 'crypto');
+    if (el.scaleToggle) el.scaleToggle.disabled = kind === 'trend';
+    if (el.kcmpToggle) el.kcmpToggle.disabled = kind === 'trend';
+    if (el.ktypeToggle) el.ktypeToggle.disabled = kind === 'trend';
+    if (el.layoutToggle) el.layoutToggle.disabled = kind === 'trend';
+    if (el.syncToggle) {
+      const offSync = kind === 'trend' || state.multiLayout === '1x1';
+      const onSync = !offSync && !!state.multiSync;
+      el.syncToggle.disabled = offSync;
+      el.syncToggle.classList.toggle('active', onSync);
+      el.syncToggle.setAttribute('aria-pressed', String(onSync));
+      el.syncToggle.title = offSync ? '联动：切到 1×2 / 2×2 多图布局后可用（趋势图不支持）' : '十字线与缩放范围在多图间同步';
+    }
+    return chart;
+  }
+
   async function loadDetailChart() {
     const t = state.detail;
     if (!t) return;
     const period = state.detailPeriod;
     // 竞态守卫：快速切周期/换标的时，慢的旧请求回来不许覆盖新图
     const gen = ++state.chartGen;
+    state.detailHistLoading = false;
+    state.detailHistExhausted = false;
     const stale = () => gen !== state.chartGen || state.detail !== t;
     el.chartBox.classList.remove('off');
-    let data = [];
     let kind = period === 'min' ? 'trend' : 'kline';
+    const cKey = klineCacheKey(t, period);
+    let renderedFromCache = false;
+    let cachedBars = null;
 
+    // 0ms SWR：先用 IndexedDB/L1 缓存秒开图，再后台静默拉取最新数据合并更新
+    if (kind === 'kline' && window.IdbCache && cKey) {
+      try {
+        const hit = await window.IdbCache.getStale(cKey);
+        if (stale()) return;
+        if (Array.isArray(hit) && hit.length >= 2) {
+          cachedBars = hit;
+          const ch = applyChartPresentation(t, 'kline', hit, gen, false);
+          if (ch && ch.setHistoryBadge) ch.setHistoryBadge(historyRangeLabel(hit, '刷新中…'));
+          renderedFromCache = true;
+        }
+      } catch { /* 忽略缓存读取失败 */ }
+    }
+
+    let data = [];
     if (t.market === 'crypto') {
       const CRYPTO_IV = { min: '5m', m5: '5m', m15: '15m', m60: '1h', week: '1w', month: '1M' };
       const iv = CRYPTO_IV[period] || '1d';
-      data = await window.BinanceSource.getKline(t.binance || t.code, iv, period === 'min' ? 288 : 320);
-      kind = 'kline';   // 加密 24h 交易，分时用 5 分钟 K 更可读
+      data = await window.BinanceSource.getKline(t.binance || t.code, iv, period === 'min' ? 288 : 1000);
+      kind = 'kline';
     } else if (period === 'min') {
       const sym = t.tencent || tencentOfSecid(t.secid);
-      // 入参白名单校验后再发起网络请求（防 URL 注入 / SSRF 污点）
       const symSafe = /^[a-z]{2}[0-9a-z.]{1,12}$/i.test(String(sym)) ? sym : '';
       if (symSafe) data = await window.TencentSource.getMinute(symSafe);
       if (data.length < 2) {
-        // 分时拿不到/只有单点（美股盘后）→ 用日K兜底，不白屏
         kind = 'kline';
         data = await klineFor(t, 'day');
       }
@@ -3809,103 +4023,39 @@
       data = await klineFor(t, period);
     }
 
-    if (stale()) return;            // 期间用户又切了周期/退出了详情
+    if (stale()) return;
+
+    let fromStatic = false;
+    if (!data.length && renderedFromCache && cachedBars) {
+      if (state.chart && state.chart.setHistoryBadge) {
+        state.chart.setHistoryBadge(historyRangeLabel(cachedBars, '缓存'));
+      }
+      return;
+    }
+    if (!data.length && kind === 'kline') {
+      data = await fetchStaticKlineFallback(t, period);
+      if (stale()) return;
+      fromStatic = data.length > 0;
+    }
 
     if (!data.length) {
       state.detailBars = [];
-      // 该周期真的没数据：整块收起，不留占位文案（用户明确要求）
       disposeChart();
       el.chartBox.classList.add('off');
-      syncToggleNoChart();   // 图区收起后联动钮同步禁用（预存 1×2 布局也不残留 enabled/active）
+      syncToggleNoChart();
       return;
     }
 
-    if (state.chartKind !== kind) {
-      disposeChart();
-      state.chart = kind === 'trend' ? window.Charts.createTrend(el.klineChart) : window.Charts.createKline(el.klineChart, {
-        onDrawings: saveDrawings,
-        // Esc 退出画线：回调读当前 state（图表可能已随切标的换新），UI 收敛到 applyDrawTool
-        onToolEnd: () => { state.drawTool = null; applyDrawTool(); },
-        // 右键菜单「隐藏全部画线」回调：记忆进 localStorage 并同步按钮态；
-        // 图表侧的隐藏已由菜单自身 setHidden 生效，这里只管 app 层状态收敛
-        onHideAll: (h) => { state.drawHidden = !!h; Store.set('drawHideV1', state.drawHidden); applyDrawTool(); },
-        // 副图分隔条拖拽调高落盘：按 key 把新高度合并进现有清单（参数不动），
-        // 只写 state + Store，不回调 setPanes——图表侧 panes 已是新值，再灌会白重建一轮
-        onPanesChange: (list) => {
-          const cur = maCfgPanes();
-          const merged = (list || []).map((p) => {
-            const old = cur.find(q => q.key === p.key);
-            return { key: p.key, params: Object.assign({}, old ? old.params : p.params), h: p.h };
-          });
-          state.detailMACfg = { lines: maCfgLines(), panes: merged };
-          Store.set('maCfg', state.detailMACfg);
-        },
-      });
-      state.chartKind = kind;
-      // 主格同步订阅挂一次（随 chart.remove 销毁；分时实例不挂——无逻辑下标锚）
-      if (kind === 'kline' && state.chart) attachSync(state.chart);
+    if (kind === 'kline' && !fromStatic && window.IdbCache && cKey) {
+      const merged = cachedBars ? mergeBarsAsc(cachedBars, data, 5000) : data;
+      data = merged;
+      const ttl = INTRADAY_PERIODS.includes(period) ? 60000 : 600000;
+      window.IdbCache.set(cKey, merged, ttl);
     }
-    if (!state.chart) { el.chartBox.classList.add('off'); return; }
-    // 图表角落常显「代码 · 周期」徽标：周期文案取当前 active 周期按钮的字
-    // （index.html 的按钮文字是文案唯一来源，不另立映射表）；
-    // active 类在点击（data-period 分支）与 openDetail 两条路径上都先于本函数同步。
-    // t.code 是详情页头部已在用的展示代码。
-    if (state.chart.setInfo) {
-      const pbtn = document.querySelector('[data-period].active');
-      state.chart.setInfo({ code: t.code || t.symbol || '', period: pbtn ? pbtn.textContent.trim() : '' });
-    }
-    // 副图清单（成交量 / RSI / MACD / …，≤3 个）：**先设副图再 setData**——
-    // setData 内部会按当前清单重画，顺序反了会用上一次的副图清单。
-    // 兜底：detailMACfg 任何时候都不能是 null——它是 null 时下面这行会抛
-    // TypeError，抛点在 setData 之前，于是图表建好却没数据：用户看到一块空白画布，
-    // 而且异常被 Promise.allSettled 吞掉，页面上一点提示都没有。
-    const maCfg = state.detailMACfg || MA_CFG_DEFAULT;
-    // panes||[pane]：旧 localStorage 里残留的单选形态也能被防御性接住
-    if (state.chart && state.chart.setPanes) state.chart.setPanes(maCfg.panes || [maCfg.pane]);
-    if (kind === 'trend') {
-      // prevClose 优先用卡片/缓存里同步可得的报价，避免与 refreshDetailQuote 的竞态
-      // （四路并行时 quote 常常未到，null 会让 charts 把收跌日整条染成涨色）
-      const cached = findQuote(t.symbol);
-      const prev = (state.detail.quote && state.detail.quote.prevClose !== null) ? state.detail.quote.prevClose
-        : (cached && cached.prevClose !== null && cached.prevClose !== undefined) ? cached.prevClose : null;
-      state.chart.setData(data, prev);
-    } else {
-      state.chart.setData(data);
-      state.chart.setMAVisible(maCfg.lines);
-      // 画线回灌（K 线分支）：切标的/切周期都按当前 symbol 重灌——图表实例跨标的
-      // 复用时每次都重灌，无串档窗口；跨周期锚不上的画线该条自动不画、仍保留在存储
-      if (state.chart.setDrawings) state.chart.setDrawings(drawFor(t.symbol));
-      applyDrawTool();
-      // 标尺每次重放当前档位（实例可能刚换 kind 或跨标的复用）；对比线重算（同标的切周期保持对比）
-      if (state.chart.setScale) state.chart.setScale(state.chartScale);
-      // 图表类型每次重放当前档位（同上：实例可能刚换 kind 或跨标的复用；分时分支不重放）
-      if (state.chart.setType) state.chart.setType(state.chartType);
-      applyCompareOverlay(gen);
-    }
-    // 事件标记层：全球事件 + 龙虎榜按 symbol 落位（分时为 no-op）
-    state.detailBars = data;
-    applyDetailEvents();
-    syncLiveView();
-    // 提醒价格线：只有 K 线（有 candle 系列）能画；分时图不画
-    if (window.AlertCenter) window.AlertCenter.attachChart(kind === 'kline' ? state.chart : null, t);
-    // 分时下 MA 无意义（加密的 5 分钟 K 除外），禁用开关以免"看起来坏了"
-    if (el.maToggle) el.maToggle.disabled = (kind === 'trend' && t.market !== 'crypto');
-    // 标尺/对比/图表类型依赖主图蜡烛序列与右轴标尺：分时图诚实禁用（同 maToggle 口径），
-    // 顺手关掉还开着的弹层，不留"按钮灰了菜单还开着"的悬空态
-    if (el.scaleToggle) el.scaleToggle.disabled = kind === 'trend';
-    if (el.kcmpToggle) el.kcmpToggle.disabled = kind === 'trend';
-    if (el.ktypeToggle) el.ktypeToggle.disabled = kind === 'trend';
-    // 布局/联动同样分时下无意义（副格同步按逻辑下标对齐 K 线，分时主图无线可对）：
-    // 照上面三行同款诚实禁用 + 收弹层；分时分支副格一并清场
-    if (el.layoutToggle) el.layoutToggle.disabled = kind === 'trend';
-    if (el.syncToggle) {
-      // 禁用态不能残留「选中」外观：两处（本处按图表类型、applyMultiLayoutUi 按布局）保持同一套三态
-      const offSync = kind === 'trend' || state.multiLayout === '1x1';
-      const onSync = !offSync && !!state.multiSync;
-      el.syncToggle.disabled = offSync;
-      el.syncToggle.classList.toggle('active', onSync);
-      el.syncToggle.setAttribute('aria-pressed', String(onSync));
-      el.syncToggle.title = offSync ? '联动：切到 1×2 / 2×2 多图布局后可用（趋势图不支持）' : '十字线与缩放范围在多图间同步';
+
+    const ch = applyChartPresentation(t, kind, data, gen, renderedFromCache && state.chartKind === 'kline');
+    if (ch && ch.setHistoryBadge && kind === 'kline') {
+      ch.setHistoryBadge(fromStatic ? historyRangeLabel(data, '静态快照') : historyRangeLabel(data, ''));
     }
     if (kind === 'trend') {
       if (el.scaleMenu) el.scaleMenu.hidden = true;
@@ -3914,7 +4064,7 @@
       if (el.layoutMenu) el.layoutMenu.hidden = true;
       destroyMultiCells();
     } else {
-      await loadMultiCells();   // 尾部重建副格（同符号同周期复用实例，不重拉）
+      await loadMultiCells();
     }
   }
 
@@ -3932,27 +4082,68 @@
   async function klineForRaw(t, period) {
     const sym = t.tencent || tencentOfSecid(t.secid);
     if (INTRADAY_PERIODS.includes(period)) {
-      // 分钟级K按市场分源（2026-10-21，修 issue #1 的"无法显示分时数据"）：
-      // A股/A股指数：腾讯 mkline（ACAO:*，320 根）→ 东财 push2his 兜底；
-      // 港/美股：东财 push2his 是唯一免费直连源（腾讯 mkline 对港美一律 param error，实测），
-      // 深度约 1 个月。加密在 loadDetailChart 已走币安分支，不会进到这里。
       if (t.market === 'crypto') return [];
       const isCN = t.market === 'cn' || (t.market === 'index' && /^(sh|sz|bj)/.test(t.symbol || ''));
       if (isCN && sym) {
-        const rows = await window.TencentSource.getMinuteKline(sym, period, 320);
+        const rows = await window.TencentSource.getMinuteKline(sym, period, 480);
         if (rows.length >= 2) return rows;
       }
-      if (t.secid) return window.EastmoneySource.getMinuteKline(t.secid, period, 320);
+      if (t.secid) return window.EastmoneySource.getMinuteKline(t.secid, period, 480);
       return [];
     }
-    // 详情主图统一抓 320 根（约 15 个月日K）：足够 MA/BOLL 等常用指标，又不过量拉取
+    const klt = period === 'week' ? 102 : period === 'month' ? 103 : 101;
+    // Hedged Request Racing：主备双源都有时，先发腾讯；超过 1200ms 未返回或为空则并行拉东财 push2his(1000 根)，先到且有效者胜
+    if (sym && t.secid) {
+      return await new Promise((resolve) => {
+        let settled = false;
+        let doneCount = 0;
+        let best = [];
+        let hedgeTimer = null;
+        const finish = (rows) => {
+          if (settled) return;
+          settled = true;
+          if (hedgeTimer) clearTimeout(hedgeTimer);
+          resolve(rows || []);
+        };
+        const startBackup = () => {
+          if (settled) return;
+          window.EastmoneySource.getKline(t.secid, klt, 1000)
+            .catch(() => [])
+            .then((rows) => {
+              doneCount++;
+              if (rows && rows.length) {
+                if (!best.length || rows.length > best.length) best = rows;
+                finish(rows);
+              } else if (doneCount >= 2) {
+                finish(best);
+              }
+            });
+        };
+        window.TencentSource.getKline(sym, period, 640)
+          .catch(() => [])
+          .then((rows) => {
+            doneCount++;
+            if (rows && rows.length) {
+              if (!best.length || rows.length > best.length) best = rows;
+              finish(rows);
+            } else if (!hedgeTimer) {
+              startBackup();
+            } else if (doneCount >= 2) {
+              finish(best);
+            }
+          });
+        hedgeTimer = setTimeout(() => {
+          hedgeTimer = null;
+          if (!settled) startBackup();
+        }, 1200);
+      });
+    }
     if (sym) {
-      const d = await window.TencentSource.getKline(sym, period, 320);
+      const d = await window.TencentSource.getKline(sym, period, 640);
       if (d.length) return d;
     }
     if (t.secid) {
-      const klt = period === 'week' ? 102 : period === 'month' ? 103 : 101;
-      const d = await window.EastmoneySource.getKline(t.secid, klt, 320);
+      const d = await window.EastmoneySource.getKline(t.secid, klt, 1000);
       if (d.length) return d;
     }
     return [];
@@ -7728,6 +7919,31 @@
       set.forEach(k => { map[k] = true; });
       window.Store.set('foldsV1', map);
     }
+    // 悬停预取：鼠标在股票行/自选卡/指数卡停留 ≥120ms 时静默预热日 K（单并发上限，命中新鲜缓存跳过）
+    let _prefetchTimer = null;
+    let _prefetchBusy = false;
+    document.addEventListener('pointerenter', (e) => {
+      const card = e.target && e.target.closest ? e.target.closest('.qrow[data-symbol], .hero-cell[data-symbol], .wcard[data-symbol], .quote-card[data-symbol]') : null;
+      if (!card || _prefetchBusy || !window.IdbCache) return;
+      const sym = card.getAttribute('data-symbol');
+      if (!sym) return;
+      if (_prefetchTimer) clearTimeout(_prefetchTimer);
+      _prefetchTimer = setTimeout(async () => {
+        _prefetchTimer = null;
+        if (_prefetchBusy || state.view === 'detail') return;
+        const t = targetFromSymbol(sym);
+        if (!t || t.market === 'crypto') return;
+        const cKey = klineCacheKey(t, 'day');
+        try {
+          const fresh = await window.IdbCache.getFresh(cKey, 300000);
+          if (fresh && fresh.length) return;
+          _prefetchBusy = true;
+          const rows = await klineFor(t, 'day');
+          if (rows && rows.length) window.IdbCache.set(cKey, rows, 600000);
+        } catch { /* 静默预取失败不扰动界面 */ }
+        finally { _prefetchBusy = false; }
+      }, 120);
+    }, true);
     // 板块折叠：点标题收起/展开正文（聪明钱/情绪/热力图等长板块，按需收纳）
     document.addEventListener('click', (e) => {
       const head = e.target.closest('[data-fold] > .section-head');

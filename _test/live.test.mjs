@@ -32,7 +32,7 @@ await test('腾讯行情：上证/茅台/腾讯/苹果 全部返回有效价格'
 
 await test('腾讯K线：日K/周K 结构正确（开收高低成交量）', async () => {
   for (const period of ['day', 'week']) {
-    const r = await get(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600519,${period},,,10,qfq`);
+    const r = await get(`https://ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600519,${period},,,10,qfq`);
     const j = await r.json();
     const rows = j.data.sh600519['qfq' + period] || j.data.sh600519[period];
     assert.ok(rows && rows.length >= 3, period + ' 数据不足');
@@ -47,7 +47,7 @@ await test('腾讯K线：日K/周K 结构正确（开收高低成交量）', asy
 
 await test('腾讯分时：A股/港股/美股 均返回分钟点', async () => {
   for (const sym of ['sh600519', 'hk00700', 'usAAPL']) {
-    const r = await get('https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=' + sym);
+    const r = await get('https://ifzq.gtimg.cn/appstock/app/minute/query?code=' + sym);
     const j = await r.json();
     const rows = j?.data?.[sym]?.data?.data;
     assert.ok(Array.isArray(rows) && rows.length >= 1, sym + ' 无分时数据');
@@ -309,7 +309,7 @@ await test('降级链：新浪直连需 Referer（无代理必然 403 → 走备
 await test('CORS：浏览器端直连所需的响应头齐全（含 file:// 的 Origin: null）', async () => {
   const checks = [
     ['qt.gtimg.cn', 'https://qt.gtimg.cn/q=sh000001'],
-    ['web.ifzq.gtimg.cn', 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600519,day,,,2,qfq'],
+    ['ifzq.gtimg.cn', 'https://ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600519,day,,,2,qfq'],
     ['push2delay', 'https://push2delay.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&secids=1.600519&fields=f2,f12'],
     ['reportapi', 'https://reportapi.eastmoney.com/report/list?industryCode=*&industry=*&rating=*&ratingChange=*&beginTime=2025-01-01&endTime=2027-12-31&pageNo=1&qType=0&code=*&p=1&pageNum=1&pageSize=1'],
     ['np-listapi', 'https://np-listapi.eastmoney.com/comm/web/getNewsByColumns?client=web&biz=web_news_col&column=348&order=1&page_index=1&page_size=1&req_trace=t1'],

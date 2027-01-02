@@ -28,14 +28,14 @@ await test('对比条移动规则显式 height:36px，压过 pointer:coarse 的 
   assert.ok(rule.includes('.cmp-bar .icon-btn') && rule.includes('height: 36px'), '需用更高特异性 .cmp-bar .icon-btn 显式压回 36px');
 });
 
-await test('发版版本：20270102b / ofl-v46（index/desktop/sw 一致，残留 r 清零）', () => {
+await test('发版版本：20270102c / ofl-v47（index/desktop/sw 一致，残留 r 清零）', () => {
   for (const f of ['index.html', 'desktop.html']) {
     const h = read('apps/terminal/' + f);
-    assert.ok(h.includes('20270102b'), f + ' 未 bump 到 20270102b');
+    assert.ok(h.includes('20270102c'), f + ' 未 bump 到 20270102c');
     assert.ok(!h.includes('20261218r'), f + ' 仍有旧版本 r');
   }
   const sw = read('apps/terminal/sw.js');
-  assert.ok(sw.includes("const CACHE = 'ofl-v46';") && sw.includes('20270102b'), 'sw.js 需 bump 到 ofl-v46 并注明 20270102b');
+  assert.ok(sw.includes("const CACHE = 'ofl-v47';") && sw.includes('20270102c'), 'sw.js 需 bump 到 ofl-v47 并注明 20270102c');
   assert.ok(!sw.includes('ofl-v25'), 'sw.js 不应残留 ofl-v25');
 });
 
@@ -63,7 +63,9 @@ await test('Round 24：产品主页入口显性化（README 首链 + 顶栏琥�
   const baseRule = shell.indexOf('.topbar-link.topbar-cta {');
   assert.ok(baseRule >= 0, '缺 .topbar-link.topbar-cta 强调规则');
   const baseSeg = shell.slice(baseRule, baseRule + 360);
-  assert.ok(baseSeg.includes('display: inline-flex') && baseSeg.includes('var(--accent-signature)') && baseSeg.includes('var(--accent-soft)'), 'CTA 应用 inline-flex 显示并消费琥珀强调令牌（641–860 平板段也可见）');
+  const panelsCss = read('apps/terminal/css/ui/03-panels.css').replace(/\r\n/g, '\n');
+  assert.ok(baseSeg.includes('display: inline-flex'), 'CTA 应用 inline-flex 显示（641–860 平板段也可见）');
+  assert.ok(panelsCss.includes('.ai-btn {') && panelsCss.includes('var(--accent-signature)') && panelsCss.includes('var(--accent-soft)'), '顶栏唯一琥珀强调入口已收敛到 .ai-btn');
   const mobileRule = '.topbar-link.topbar-cta { display: inline-flex; min-height: 36px; padding: 0 var(--sp-8); justify-content: center; }';
   const iRule = shell.indexOf(mobileRule);
   assert.ok(iRule >= 0, '缺手机端 CTA 36px 可见规则');

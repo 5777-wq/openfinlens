@@ -2,6 +2,7 @@
   "note": "js/ 的脚本加载顺序（files）与其中首屏后懒加载的子集（lazy）。由 build-js-bundle.mjs 读取。",
   "files": [
     "js/utils.js",
+    "js/idb-cache.js",
     "js/focus-trap.js",
     "js/store.js",
     "js/proxy.js",

@@ -161,8 +161,8 @@ await test('证据：腾讯 A股 qfq 是"减去累计分红"的加性口径（ra
   // 直连 fqkline（含 qfq）与不复权接口做对照。fqkline 实测会 501 + JS 挑战页，
   // 那种情况下这条证据无法复核 → 明确跳过，而不是假装通过。
   const fetchSeries = async (fq) => {
-    const base = fq ? 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param='
-      : 'https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=';
+    const base = fq ? 'https://ifzq.gtimg.cn/appstock/app/fqkline/get?param='
+      : 'https://ifzq.gtimg.cn/appstock/app/kline/kline?param=';
     const param = fq ? ['sh600900', 'week', '', '', 300, 'qfq'].join(',') : ['sh600900', 'week', '', '', 300].join(',');
     const r = await fetch(base + encodeURIComponent(param), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(25000) });
     const t = await r.text();

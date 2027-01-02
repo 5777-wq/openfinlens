@@ -74,6 +74,7 @@ const groups = [
   { file: 'android-update.test.mjs', net: false }, // 安卓 APK 自动版本同步 + 滚动 Release + 应用内更新提示（纯离线）
   { file: 'audit-29-fixes.test.mjs', net: false }, // 缺陷排查 29 项已复核问题防复发回归（纯离线）
   { file: 'beginner-agent.test.mjs', net: false }, // Agent 结合 + 独立 MCP 打包 + 4 研究剧本 + 小白友好 AI/Wiki 联动（纯离线）
+  { file: 'overhaul-speed-ui.test.mjs', net: false }, // IdbCache + K线翻页/提速 + 代理 SWR + OpenBB/OpenCode 停靠 AI 侧栏（纯离线）
   { file: 'financials.test.mjs', net: false }, // MCP get_financials：A 股代码归一 + F10 主要指标字段映射/排序/空值
   { file: 'chart-round.test.mjs', net: false }, // Round 1 详情页：关键读数/事件聚合与浮层/get_financials 文档同步
   { file: 'round2.test.mjs', net: false },       // Round 2：三表扩展/财报离线快照（Vegas 门槛已在 Round 3 删除）

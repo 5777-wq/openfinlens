@@ -29,7 +29,14 @@ function fetchJSONP(url, cbParam = 'cb', timeout = 8000) {
 const PROXY_FIRST_RE = /^https?:\/\/(hq\.sinajs\.cn|vip\.stock\.finance\.sina\.com\.cn|www\.okx\.com|aws\.okx\.com|www\.deribit\.com|api\.coinpaprika\.com|api\.coingecko\.com|api\.nasdaq\.com|fundmobapi\.eastmoney\.com|push2delay\.eastmoney\.com|push2\.eastmoney\.com|push2his\.eastmoney\.com|flash-api\.jin10\.com|m\.cls\.cn)\//i;
 
 // 通用请求：直连 → window.PROXY 代理（本地/桌面 /proxy 环境下对特定主机优先走代理，避免 403/CORS/WAF 报错）
-async function request(url, { gbk = false, timeout = 10000 } = {}) {
+// 对瞬态网络错误、超时或 429/502/503/504 最多重试 retries 次（默认 1 次，带 120ms 抖动）；400/401/403/404 不重试。
+async function request(url, { gbk = false, timeout = 7500, retries = 1 } = {}) {
+  const isTransient = (err) => {
+    const msg = String((err && err.message) || err || '');
+    if (/HTTP (400|401|403|404)\b/.test(msg)) return false;
+    if (/HTTP (429|502|503|504)\b/.test(msg)) return true;
+    return /abort|timeout|network|fetch|reset|closed|ECONN/i.test(msg) || (err && err.name === 'AbortError');
+  };
   const tryFetch = async (u) => {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), timeout);
@@ -44,20 +51,34 @@ async function request(url, { gbk = false, timeout = 10000 } = {}) {
       return await res.json();
     } finally { clearTimeout(timer); }
   };
-  const preferLocalProxy = window.PROXY === '/proxy' && PROXY_FIRST_RE.test(String(url || ''));
-  if (preferLocalProxy) {
-    try { return await tryFetch(window.PROXY + '?url=' + encodeURIComponent(url)); }
+  const once = async () => {
+    const preferLocalProxy = window.PROXY === '/proxy' && PROXY_FIRST_RE.test(String(url || ''));
+    if (preferLocalProxy) {
+      try { return await tryFetch(window.PROXY + '?url=' + encodeURIComponent(url)); }
+      catch (e) {
+        // 服务端明确返回熔断(503)或拒绝(403)时不再直连撞 WAF
+        if (/HTTP (403|503)/.test(String(e && e.message || ''))) throw e;
+        return tryFetch(url);
+      }
+    }
+    try { return await tryFetch(url); }
     catch (e) {
-      // 服务端明确返回熔断(503)或拒绝(403)时不再直连撞 WAF
-      if (/HTTP (403|503)/.test(String(e && e.message || ''))) throw e;
-      return tryFetch(url);
+      if (!window.PROXY) throw e;
+      return tryFetch(window.PROXY + '?url=' + encodeURIComponent(url));
+    }
+  };
+  const maxRetries = timeout > 3000 ? Math.max(0, Math.min(2, Number(retries) || 0)) : 0;
+  let lastErr;
+  for (let i = 0; i <= maxRetries; i++) {
+    try {
+      return await once();
+    } catch (e) {
+      lastErr = e;
+      if (i >= maxRetries || !isTransient(e)) throw e;
+      await new Promise(r => setTimeout(r, 100 + Math.floor(Math.random() * 80)));
     }
   }
-  try { return await tryFetch(url); }
-  catch (e) {
-    if (!window.PROXY) throw e;
-    return tryFetch(window.PROXY + '?url=' + encodeURIComponent(url));
-  }
+  throw lastErr;
 }
 
 const throttle = (fn, ms) => {

@@ -233,7 +233,13 @@ function proxyTtlFor(u) {
   if (h === 'financialmodelingprep.com' || h === 's3-symbol-logo.tradingview.com') return 86400000;
   if (h === 'datacenter.eastmoney.com' || h === 'api.nasdaq.com' ||
       u.pathname.includes('FundMNDetailInformation') || u.pathname.includes('FundMNInverstPosition')) return 1800000;
-  if (h.includes('kline') || u.pathname.includes('/kline/') || h.includes('datacenter') ||
+  if (h.includes('kline') || u.pathname.includes('/kline/') || u.pathname.includes('/mkline')) {
+    const end = u.searchParams.get('end');
+    const endTime = u.searchParams.get('endTime');
+    if ((end && end !== '20500101') || endTime) return 1800000;
+    return 300000;
+  }
+  if (h.includes('datacenter') ||
       h.includes('worldbank') || h.includes('coinpaprika') || h.includes('coingecko') ||
       h.includes('fund.eastmoney') || h.includes('fundmobapi')) return 120000;
   if (h.includes('list') || h.includes('report') || h.includes('vip.stock.finance.sina') ||
@@ -620,13 +626,16 @@ export function createServer(options = {}) {
     const isLogoReq = isFmpLogo || isTvLogo;
     const logoMime = isTvLogo ? 'image/svg+xml' : 'image/png';
 
-    const isEmPush = isPush2Host(t.hostname);
-    if (isEmPush && emCircuitOpen()) {
-      return sendJson(req, res, 503, { error: 'eastmoney circuit open', until: emCircuit.until }, { ...cors, 'x-proxy-cache': 'CIRCUIT' });
-    }
-
     const ttl = proxyTtlFor(t);
     const cacheKey = t.href;
+    const staleHit = proxyCache.get(cacheKey);
+    const isEmPush = isPush2Host(t.hostname);
+    if (isEmPush && emCircuitOpen()) {
+      if (staleHit && staleHit.status === 200) {
+        return send(req, res, staleHit.status, staleHit.body, staleHit.contentType, { ...cors, 'x-proxy-cache': 'STALE', 'x-proxy-host': t.hostname });
+      }
+      return sendJson(req, res, 503, { error: 'eastmoney circuit open', until: emCircuit.until }, { ...cors, 'x-proxy-cache': 'CIRCUIT' });
+    }
     const LOGO_DISK_TTL_MS = 30 * 86400 * 1000;
     let logoFile = null;
     let hasStaleLogo = false;
@@ -728,6 +737,13 @@ export function createServer(options = {}) {
             'x-proxy-host': t.hostname,
           });
         } catch { /* 回落 502 */ }
+      }
+      if (staleHit && staleHit.status === 200) {
+        return send(req, res, staleHit.status, staleHit.body, staleHit.contentType, {
+          ...cors,
+          'x-proxy-cache': 'STALE',
+          'x-proxy-host': t.hostname,
+        });
       }
       return send(req, res, 502, Buffer.from('upstream error: ' + (e && e.message || e)), 'text/plain; charset=utf-8', cors);
     }

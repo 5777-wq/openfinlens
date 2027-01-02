@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v46';                // ← 发版时修改这个版本号（20270102b：Agent 结合 + 独立 MCP 打包 + 小白友好 AI/Wiki 联动）
+const CACHE = 'ofl-v47';                // ← 发版时修改这个版本号（20270102c：IdbCache 秒开/K线深历史翻页 + 去 AI 味视觉精修 + OpenBB/OpenCode 停靠 AI 侧栏）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [
