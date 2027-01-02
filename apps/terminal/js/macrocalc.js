@@ -142,6 +142,23 @@ window.MacroCalc = (() => {
       caption: '一盎司黄金能换多少桶原油，纯比价读数',
     });
 
+    const copper = (() => { const q = get('EM:101.HG00Y'); return q ? num(q.price) : null; })();
+    const silver = (() => { const q = get('EM:101.SI00Y'); return q ? num(q.price) : null; })();
+
+    out.push({
+      id: 'copper-gold', label: '铜金比',
+      value: (copper !== null && gold !== null && gold > 0) ? (copper / gold) * 1000 : null,
+      unit: '‰',
+      caption: 'COMEX 铜价 ÷ 金价 × 1000，观察工业周期与避险剪刀差',
+    });
+
+    out.push({
+      id: 'gold-silver', label: '金银比',
+      value: (gold !== null && silver !== null && silver > 0) ? gold / silver : null,
+      unit: '倍',
+      caption: '一盎司黄金能换多少盎司白银，纯比价读数',
+    });
+
     out.push({
       id: 'udi', label: '美元指数',
       value: udi ? num(udi.price) : null,

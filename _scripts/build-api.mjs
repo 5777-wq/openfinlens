@@ -46,6 +46,7 @@ const FRESHNESS_MINUTES = {
   'prediction.markets': 120,
   'institutions.holdings': 14400,   // 13F 是季度披露，10 天窗口足够
   'macro.series': 64800,            // 世界银行年度数据，45 天窗口
+  'alt.indices': 360,               // 另类与领先风向标（6 小时窗口）
 };
 
 /* K 线覆盖：主要指数 + 热门标的 + 加密龙头（全部有稳定免费直连源） */
@@ -413,6 +414,10 @@ const DATASETS = [
     description: '世界银行年度指标（GDP/增长/通胀/失业/债务/经常账户），附 FRED 口径目录。',
   },
   {
+    id: 'alt.indices', path: 'api/v1/alt/indices.json', title: '另类与领先风向标', kind: 'data',
+    description: '五角大楼披萨指数探针、政策不确定性 EPU、维基百科关注度脉冲、CNN/加密恐慌贪婪、VIX/OVX/GVZ/BTC DVOL、萨姆规则、高收益债信用利差、金融压力、巴菲特指标 Z.1 与巨无霸购买力平价。',
+  },
+  {
     id: 'health', path: 'api/v1/health.json', title: '链路自检', kind: 'meta',
     description: '各数据集最近构建时间、条数、耗时与 stale 状态。',
   },
@@ -509,6 +514,15 @@ const FIELD_DEFS = {
     { name: 'catalog', type: 'array', unit: null, desc: '指标目录（key/code/label/unit）' },
     { name: 'series', type: 'array', unit: null, desc: '序列列表（id/country/indicator/points[{date,value}]）' },
     { name: 'fred', type: 'object', unit: null, desc: 'FRED 口径目录与可用性说明' },
+  ],
+  'alt.indices': [
+    { name: 'version', type: 'integer', unit: null, desc: '快照格式版本' },
+    { name: 'generatedAt', type: 'string', unit: null, desc: '采集时间（ISO 8601）' },
+    { name: 'geopolitics', type: 'object', unit: null, desc: '地缘与另类 OSINT（pizzint / epu / wikiPulse）' },
+    { name: 'sentiment', type: 'object', unit: null, desc: '情绪与波动率（cnnFng / cryptoFng / volatility）' },
+    { name: 'recessionCredit', type: 'object', unit: null, desc: '衰退与信用（sahm / recessionProb / hyOas / igOas / cccOas / stlfsi / nfci / breakeven10y / umcsent）' },
+    { name: 'realEconomy', type: 'object', unit: null, desc: '估值流动性与实物周期（buffett / rrp / cassFreight / bigMac）' },
+    { name: 'summary', type: 'object', unit: null, desc: '采集汇总（liveCount / reusedKeys / stale / pizzintStatus）' },
   ],
   health: [
     { name: 'status', type: 'string', unit: null, desc: 'ok / degraded' },
@@ -1076,6 +1090,76 @@ async function buildMacro() {
   return { env, count: series.length, ms: Date.now() - started, stale, asof };
 }
 
+/* ==================== 另类与领先风向标 ==================== */
+
+async function buildAltIndices() {
+  const started = Date.now();
+  const src = readJsonIf('data/alt-indices.json');
+  const prev = readJsonIf('api/v1/alt/indices.json');
+
+  if (!src || typeof src !== 'object' || !src.summary) {
+    const reusedEnv = reusePrevEnvelope(prev, 'alt.indices',
+      '本轮构建未读到有效的 data/alt-indices.json，沿用上一次提交的快照。');
+    if (reusedEnv) {
+      writeJson('api/v1/alt/indices.json', reusedEnv);
+      return {
+        env: reusedEnv,
+        count: (reusedEnv.data && reusedEnv.data.summary && reusedEnv.data.summary.liveCount) || 0,
+        ms: Date.now() - started,
+        stale: true,
+        asof: reusedEnv.meta.asof,
+        reused: true,
+      };
+    }
+    const emptyEnv = envelope('alt.indices', {
+      version: 1,
+      generatedAt: null,
+      geopolitics: { pizzint: null, epu: null, wikiPulse: {} },
+      sentiment: { cnnFng: null, cryptoFng: null, volatility: {} },
+      recessionCredit: {},
+      realEconomy: {},
+      summary: { liveCount: 0, reusedKeys: [], stale: true, pizzintStatus: 'unavailable' },
+    }, {
+      asof: null,
+      source: 'FRED · CNN · Alternative.me · Deribit · Wikimedia · The Economist · PizzINT 探针',
+      stale: true,
+      license: GENERAL_LICENSE,
+      note: '本轮未读到 data/alt-indices.json 且无历史快照；返回空态，不编造指标数值。',
+    });
+    writeJson('api/v1/alt/indices.json', emptyEnv);
+    return { env: emptyEnv, count: 0, ms: Date.now() - started, stale: true, asof: null };
+  }
+
+  const asof = src.generatedAt || null;
+  const ageStale = isStaleIso(asof, FRESHNESS_MINUTES['alt.indices']);
+  const partialStale = !!(src.summary && src.summary.stale);
+  const stale = ageStale || partialStale;
+  const count = Number.isFinite(src.summary && src.summary.liveCount) ? src.summary.liveCount : 0;
+  const pizzNote = src.summary && src.summary.pizzintStatus === 'unavailable'
+    ? ' 五角大楼披萨指数上游暂不可用，已如实标 unavailable。'
+    : '';
+  const data = {
+    version: src.version || 1,
+    generatedAt: src.generatedAt || null,
+    geopolitics: src.geopolitics || { pizzint: null, epu: null, wikiPulse: {} },
+    sentiment: src.sentiment || { cnnFng: null, cryptoFng: null, volatility: {} },
+    recessionCredit: src.recessionCredit || {},
+    realEconomy: src.realEconomy || {},
+    summary: src.summary || { liveCount: count, reusedKeys: [], stale, pizzintStatus: 'unavailable' },
+  };
+  const env = envelope('alt.indices', data, {
+    asof,
+    source: 'FRED 免密钥公开序列 · CNN 恐慌与贪婪 · Alternative.me · Deribit DVOL · Wikimedia · The Economist · PizzINT 探针',
+    stale,
+    license: '公开免密钥另类/情绪/宏观代理数据，仅供信息展示与统计研究；存在噪声与滞后，不构成投资建议。',
+    note: '聚合地缘/另类/情绪/衰退信用/实物周期代理指标；缺失或上游停机时诚实置 null 或 unavailable，不编造分数。'
+      + pizzNote
+      + (ageStale ? ' 快照已超过 6 小时未更新。' : ''),
+  });
+  writeJson('api/v1/alt/indices.json', env);
+  return { env, count, ms: Date.now() - started, stale, asof };
+}
+
 /* ==================== manifest / index / health / openapi ==================== */
 
 function sampleOf(id, built) {
@@ -1118,6 +1202,17 @@ function sampleOf(id, built) {
         catalog: d.catalog.slice(0, 1),
         series: d.series.slice(0, 1).map((s) => ({ ...s, points: s.points.slice(-2) })),
         fred: { available: d.fred.available, reason: d.fred.reason, series: d.fred.series.slice(0, 1) },
+      };
+    case 'alt.indices':
+      if (!d) return null;
+      return {
+        version: d.version,
+        generatedAt: d.generatedAt,
+        geopolitics: { pizzint: d.geopolitics && d.geopolitics.pizzint ? { status: d.geopolitics.pizzint.status, httpStatus: d.geopolitics.pizzint.httpStatus } : null, epu: d.geopolitics && d.geopolitics.epu ? { id: d.geopolitics.epu.id, value: d.geopolitics.epu.value } : null },
+        sentiment: { cnnFng: d.sentiment && d.sentiment.cnnFng ? { score: d.sentiment.cnnFng.score, ratingZh: d.sentiment.cnnFng.ratingZh } : null },
+        recessionCredit: { sahm: d.recessionCredit && d.recessionCredit.sahm ? { value: d.recessionCredit.sahm.value, asof: d.recessionCredit.sahm.asof } : null },
+        realEconomy: { buffett: d.realEconomy && d.realEconomy.buffett ? { value: d.realEconomy.buffett.value, asof: d.realEconomy.buffett.asof } : null },
+        summary: d.summary,
       };
     case 'health':
       return { status: 'ok', generatedAt: GENERATED_AT, durationMs: 0, datasets: [{ id: 'quotes.latest', lastBuilt: GENERATED_AT, count: 1, ms: 0, stale: false }] };
@@ -1366,6 +1461,10 @@ async function main() {
   const macro = await buildMacro();
   stats['macro.series'] = macro;
   console.log('[build-api] macro: ' + macro.count + ' 条序列，stale=' + macro.stale);
+
+  const alt = await buildAltIndices();
+  stats['alt.indices'] = alt;
+  console.log('[build-api] alt: ' + alt.count + ' 项在线，stale=' + alt.stale);
 
   // manifest 依赖数据集的统计；先占位 meta 条目，再回填自身
   stats.index = { env: null, count: DATASETS.length, ms: 0, stale: false, asof: GENERATED_AT };

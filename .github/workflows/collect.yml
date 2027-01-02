@@ -79,7 +79,7 @@ jobs:
         # 这里把 data 分支的产物路径检出到工作区（不碰代码），闸门按最新产物判龄。
         run: |
           if git fetch --quiet --depth=1 origin refs/heads/data 2>/dev/null; then
-            if git checkout FETCH_HEAD -- data/events data/actors data/academy-terms.json js/data/academy-assets.js api 2>/dev/null; then
+            if git checkout FETCH_HEAD -- data/events data/actors data/alt-indices.json data/academy-terms.json js/data/academy-assets.js api 2>/dev/null; then
               echo "已同步 data 分支产物；global-events generatedAt=$(node -e 'try{console.log(require("./data/events/global-events.json").generatedAt||"?")}catch(e){console.log("?")}')"
             else
               echo "::warning::data 分支产物检出失败，本轮按 main 冻结夹具判龄（将全量采集）"
@@ -227,6 +227,14 @@ jobs:
           bash "$RUNNER_TEMP/ofl-collect.sh" academy-terms \
             data/academy-terms.json 360 _scripts/collect-academy-terms.mjs
 
+      - name: 采集另类与领先风向标（PizzINT 探针 / CNN 恐慌贪婪 / FRED 衰退与信用 / 维基脉冲 / 巨无霸）
+        continue-on-error: true
+        env:
+          OFL_TIMEOUT: "300"
+        run: |
+          bash "$RUNNER_TEMP/ofl-collect.sh" alt-indices \
+            data/alt-indices.json 30 _scripts/collect-alt-indices.mjs
+
       - name: 构建 Agent API 产物（api/v1/**）
         # Agent 数据链路（REST + MCP）：把 data/ 与实时源编译成静态 JSON 端点。
         # 采集失败不影响本步（continue-on-error）：能抓到就更新实时行情，抓不到就沿用
@@ -331,9 +339,10 @@ jobs:
           add_paths fundholds    data/actors/fundholds.json
           add_paths etf          data/actors/etf.json
           add_paths academy-terms data/academy-terms.json js/data/academy-assets.js
+          add_paths alt-indices  data/alt-indices.json
           add_paths api-build    api/v1 api/openapi.json
           # 状态文件缺失（闸门准备步崩溃）时按全量推送兜底
-          [ -f "$STATUS_FILE" ] || PATHS="data/events/global-events.json data/events/polymarket.json data/events/polymarket-history.json data/events/polymarket-i18n.json data/actors data/academy-terms.json js/data/academy-assets.js api/v1 api/openapi.json"
+          [ -f "$STATUS_FILE" ] || PATHS="data/events/global-events.json data/events/polymarket.json data/events/polymarket-history.json data/events/polymarket-i18n.json data/actors data/alt-indices.json data/academy-terms.json js/data/academy-assets.js api/v1 api/openapi.json"
           # 退出码透传：脚本内重试 3 次仍失败 → exit 1 → 本步骤红（不会静默断更）
           # shellcheck disable=SC2086 # PATHS 有意按空白拆分
           bash _scripts/push-data-branch.sh -m "$MSG" -b "$BODY" $PATHS
@@ -416,6 +425,14 @@ jobs:
           fi
           if [ -n "$SOFT" ]; then
             echo "::warning::上游瞬断，旧产物仍在新鲜度红线内，本轮不判红（data 分支保留上一版）：${SOFT# }"
+          fi
+          ALT_ST=$(status_of "alt-indices")
+          if [ "$ALT_ST" = "fail" ]; then
+            ALT_AGE=$(age_minutes data/alt-indices.json || true)
+            case "${ALT_AGE:-}" in ''|*[!0-9]*) ALT_AGE=999999999 ;; esac
+            if [ "$ALT_AGE" -gt 2880 ]; then
+              echo "::warning::alt-indices 可选增补源失败且旧产物超过 48h（${ALT_AGE}m）"
+            fi
           fi
           if [ -n "${STEP_FAIL}${MISSING}${HARD}" ]; then
             exit 1

@@ -28,14 +28,14 @@ await test('对比条移动规则显式 height:36px，压过 pointer:coarse 的 
   assert.ok(rule.includes('.cmp-bar .icon-btn') && rule.includes('height: 36px'), '需用更高特异性 .cmp-bar .icon-btn 显式压回 36px');
 });
 
-await test('发版版本：20270102g / ofl-v51（index/desktop/sw 一致，残留 r 清零）', () => {
+await test('发版版本：20270102h / ofl-v52（index/desktop/sw 一致，残留 r 清零）', () => {
   for (const f of ['index.html', 'desktop.html']) {
     const h = read('apps/terminal/' + f);
-    assert.ok(h.includes('20270102g'), f + ' 未 bump 到 20270102g');
+    assert.ok(h.includes('20270102h'), f + ' 未 bump 到 20270102h');
     assert.ok(!h.includes('20261218r'), f + ' 仍有旧版本 r');
   }
   const sw = read('apps/terminal/sw.js');
-  assert.ok(sw.includes("const CACHE = 'ofl-v51';") && sw.includes('20270102g'), 'sw.js 需 bump 到 ofl-v51 并注明 20270102g');
+  assert.ok(sw.includes("const CACHE = 'ofl-v52';") && sw.includes('20270102h'), 'sw.js 需 bump 到 ofl-v52 并注明 20270102h');
   assert.ok(!sw.includes('ofl-v25'), 'sw.js 不应残留 ofl-v25');
 });
 
@@ -50,7 +50,7 @@ await test('Round 23 补修：移动 .cmp-chip-x 36×36 不收缩（flex: 0 0 36
   assert.ok(depth >= 1, '规则应在 ≤640 断点块内');
 });
 
-await test('Round 24：产品主页入口显性化（README 首链 + 顶栏琥珀 CTA 手机可见 + landing 23 个 MCP 工具）', () => {
+await test('Round 24：产品主页入口显性化（README 首链 + 顶栏琥珀 CTA 手机可见 + landing 24 个 MCP 工具）', () => {
   const readme = read('README.md').replace(/\r\n/g, '\n');
   const iLanding = readme.indexOf('https://5777-wq.github.io/openfinlens/landing.html');
   const iRoot = readme.indexOf('https://5777-wq.github.io/openfinlens/)**');
@@ -73,7 +73,7 @@ await test('Round 24：产品主页入口显性化（README 首链 + 顶栏琥�
   const depth = (shell.slice(iOpen, iRule).match(/\{/g) || []).length - (shell.slice(iOpen, iRule).match(/\}/g) || []).length;
   assert.ok(iOpen >= 0 && depth >= 1, '手机端 CTA 规则必须在 ≤640 断点块内');
   const landing = read('apps/terminal/landing.html');
-  assert.ok(landing.includes('<strong>23</strong> 只读 MCP 工具') && landing.includes('MCP Server · 23 只读数据工具') && landing.includes('stdio MCP 服务 · 23 只读数据工具'), 'landing 三处 MCP 工具数应为 23');
+  assert.ok(landing.includes('<strong>24</strong> 只读 MCP 工具') && landing.includes('MCP Server · 24 只读数据工具') && landing.includes('stdio MCP 服务 · 24 只读数据工具'), 'landing 三处 MCP 工具数应为 24');
   assert.ok(!landing.includes('11</strong> 只读 MCP 工具') && !landing.includes('· 11 只读数据工具'), 'landing 不应残留 11 工具旧数字');
 });
 

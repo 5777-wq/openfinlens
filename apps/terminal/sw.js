@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v51';                // ← 发版时修改这个版本号（20270102g：官方默认切换为白底 daylight + 唯一强调色升级为机构钴蓝 #1563C0 / #4F9EFF + 全套四柱图标重生成）
+const CACHE = 'ofl-v52';                // ← 发版时修改这个版本号（20270102h：五角大楼披萨指数探针与另类/情绪/衰退信用/实物周期领先风向标接入 + MCP #24 get_alt_indices）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

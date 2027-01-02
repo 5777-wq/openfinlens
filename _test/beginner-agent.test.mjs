@@ -128,7 +128,7 @@ await test('1) 独立打包 openfinlens-mcp 并从临时目录跑通 stdio 离�
     timeout: 45000,
   });
   assert.ok(out.includes('[pack-mcp] verify OK:'), 'pack-mcp --verify 未输出 OK:\n' + out);
-  assert.ok(out.includes('"tools":23'), '独立包工具数量应为 23:\n' + out);
+  assert.ok(out.includes('"tools":24'), '独立包工具数量应为 24:\n' + out);
   const m = out.match(/"totalTerms":(\d+)/);
   assert.ok(m && Number(m[1]) >= 306, '独立包词库数量应 >= 306:\n' + out);
   assert.ok(existsSync(path.join(ROOT, 'dist', 'openfinlens-mcp', 'skills', 'PLAYBOOKS.md')), '独立包应携带 skills/PLAYBOOKS.md');
@@ -144,7 +144,7 @@ await test('2) PLAYBOOKS.md 含 4 套入门手册、被 SKILL.md 引用且合规
   assert.ok(pb.includes('search_glossary'), 'PLAYBOOKS.md 需调用 search_glossary');
   assert.ok(pb.includes('asof') && pb.includes('stale'), 'PLAYBOOKS.md 需标注 asof/stale');
   assert.ok(skill.includes('PLAYBOOKS.md'), 'SKILL.md 需链接 PLAYBOOKS.md');
-  assert.ok(skill.includes('## MCP tools (23)'), 'SKILL.md 需保留 23 工具章节标题');
+  assert.ok(skill.includes('## MCP tools (24)'), 'SKILL.md 需保留 24 工具章节标题');
   for (const bad of ['建议买入', '推荐买入', '强烈推荐', '目标价设为', '稳赚', '必涨']) {
     assert.ok(!pb.includes(bad), `PLAYBOOKS.md 含违规措辞: ${bad}`);
   }

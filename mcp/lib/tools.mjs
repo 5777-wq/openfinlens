@@ -19,7 +19,7 @@ import {
   fetchMoneyFlow, staticMoneyFlow, fetchAnnouncements, staticAnnouncements,
   selectAnnouncements, fetchValuation, staticValuation, fetchEarningsCalendar,
   staticEarningsSymbol, staticEarningsCalendar, cnFlowTarget,
-  fetchNews, applyNewsFilter, fetchMacroLive, loadUsSignals, searchGlossary, readUserRecords, readLiveView,
+  fetchNews, applyNewsFilter, fetchMacroLive, loadUsSignals, searchGlossary, readUserRecords, readLiveView, loadAltIndices,
   searchLiveSymbols, resolveLiveSymbol,
   loadLocalEventsEnvelope, loadLocalPredictionEnvelope, loadLocalInstitutionsEnvelope,
 } from './live-sources.mjs';
@@ -1633,6 +1633,38 @@ async function tGetLiveView(args) {
   };
 }
 
+async function tGetAltIndices(args, ctx) {
+  const category = asStr(args.category) || 'all';
+  const validCats = new Set(['all', 'geopolitics', 'sentiment', 'recession', 'real_economy']);
+  if (!validCats.has(category)) {
+    throw new Error('category 只支持 all / geopolitics / sentiment / recession / real_economy');
+  }
+  const includeCrypto = asBool(args.include_crypto, true);
+  const live = asBool(args.live, true);
+  const res = await loadAltIndices({
+    category,
+    includeCrypto,
+    live,
+    offline: !!(ctx && ctx.offline),
+    timeoutMs: (ctx && ctx.timeoutMs) || 10000,
+  });
+  return {
+    ok: true,
+    meta: {
+      dataset: 'alt.indices',
+      asof: res.asof || null,
+      generatedAt: nowIso(),
+      source: res.via === 'live'
+        ? 'GitHub data 分支 alt-indices.json（FRED / CNN / Alternative.me / Deribit / Wikimedia / The Economist / PizzINT 探针）'
+        : (res.sourcePath ? ('本地快照 ' + res.sourcePath) : '另类与领先风向标（暂无快照）'),
+      stale: !res.found || res.stale === true,
+      license: '公开免密钥另类/情绪/宏观代理指标，仅用于信息展示与统计研究；存在噪声与滞后，不构成投资建议。',
+      note: res.note,
+    },
+    ...res,
+  };
+}
+
 /* ---------------- 工具清单（顺序即 tools/list 返回顺序） ---------------- */
 
 export const TOOLS = [
@@ -1983,6 +2015,20 @@ export const TOOLS = [
       additionalProperties: false,
     },
     handler: tGetLiveView,
+  },
+  {
+    name: 'get_alt_indices',
+    description: '查询另类、地缘、情绪、衰退信用与实物周期领先风向标：含五角大楼披萨指数（PizzINT，上游不可用时如实标 unavailable 不伪造分数）、美国政策不确定性 EPU、维基百科热点关注度 30 日脉冲、CNN 美股恐慌贪婪（含 7 项子指标）、加密恐慌贪婪、VIX/OVX/GVZ/BTC DVOL、萨姆规则、美联储平滑衰退概率、高收益债/投资级/CCC 信用利差 OAS、圣路易斯金融压力 STLFSI4/芝加哥金融条件 NFCI、10 年盈亏平衡通胀预期、密歇根消费者信心、巴菲特指标 Z.1、美联储隔夜逆回购、Cass 货运指数与巨无霸购买力平价指数。只读事实与代理指标局限，不构成投资建议。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        category: { type: 'string', enum: ['all', 'geopolitics', 'sentiment', 'recession', 'real_economy'], default: 'all', description: '筛选维度：all / geopolitics / sentiment / recession / real_economy' },
+        include_crypto: { type: 'boolean', default: true, description: '是否包含加密指标（加密恐慌贪婪、BTC DVOL）' },
+        live: LIVE,
+      },
+      additionalProperties: false,
+    },
+    handler: tGetAltIndices,
   },
 ];
 

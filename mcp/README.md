@@ -16,7 +16,7 @@ mcp/
   package.json            type=module，bin 指向 server.mjs
   lib/
     rpc.mjs               JSON-RPC 2.0 协议层
-    tools.mjs             23 个工具的定义与实现
+    tools.mjs             24 个工具的定义与实现
     api-store.mjs         读静态 API、统一信封校验、标的模糊匹配
     live-sources.mjs      实时行情/K线/基金画像/6源快讯/宏观/美股信号/百科/本机记录
     window-env.mjs        用 vm + 假 window 加载前端模块
@@ -120,7 +120,7 @@ Windows 的 `args` 写绝对路径并保留反斜杠转义，例如 `"D:\\57的v
 # 仅组装 dist/openfinlens-mcp/
 node _scripts/pack-mcp.mjs
 
-# 组装并从 os.tmpdir() 启动独立进程跑 stdio MCP 离线自检（23 个工具 + 核心快照清单）
+# 组装并从 os.tmpdir() 启动独立进程跑 stdio MCP 离线自检（24 个工具 + 核心快照清单）
 node _scripts/pack-mcp.mjs --verify
 
 # 生成可本地分发的 openfinlens-mcp-<version>.tgz
@@ -172,6 +172,7 @@ npx -y ./dist/openfinlens-mcp-1.0.0.tgz --offline
 | `search_glossary` | 离线检索「白话金融」306 条四段式百科术语 |
 | `get_user_records` | 只读读取本机全部用户与工作台记录（自选/持仓/资产曲线/提醒/设置/新闻流偏好/首页 DIY 布局/画线/窗口状态/快照清单） |
 | `get_live_view` | 只读读取终端此刻正在查看的实时盘面视野快照（板块/标的/周期/指标/压缩 K 线/广度归因/快讯） |
+| `get_alt_indices` | 只读查询另类、地缘、情绪、衰退信用与实物周期领先风向标（PizzINT 探针/EPU/维基脉冲/CNN与加密恐慌贪婪/萨姆规则/信用利差/巴菲特指标/巨无霸指数） |
 
 每个工具都有中文 `description` 与 JSON Schema `inputSchema`；`tools/call` 返回 `content: [{type:"text", text:"<JSON>"}]`。参数错误、未识别标的、离线不可用等情况返回 `isError: true`，文本里是可读的中文错误信息，不会抛异常栈。
 
@@ -184,7 +185,7 @@ npx -y ./dist/openfinlens-mcp-1.0.0.tgz --offline
 1. `list_datasets`：确认有哪些数据、哪些已经 stale；
 2. `get_manifest({dataset:"..."})`：看字段名、单位与样例；
 3. `search_symbols({query:"茅台"})`：把用户口语解析成标准 `symbol`；
-4. 按问题选数据工具：行情 `get_quotes`、走势 `get_klines`、事件 `get_events`、概率 `get_prediction_markets`、持仓 `get_institution_holdings`、宏观 `get_macro_series`、基金 `get_fund_profile`、A 股财报 `get_financials`（`statement=indicators|income|balance|cashflow`）；一页纸个股简报用 `get_stock_brief`；A 股资金流用 `get_money_flow`；A 股公告用 `get_announcements`；A 股估值用 `get_valuation`；财报预约披露日用 `get_earnings_calendar`；6 源快讯与个人订阅流用 `get_news`（`use_my_prefs:true` 自动读取用户偏好与自选）；中美高频宏观+压力推演用 `get_macro_live`；美股技术信号用 `get_us_signals`；白话金融百科用 `search_glossary`；一次性读取本机全部用户与工作台记录用 `get_user_records`；直接查看用户软件当前正在盯的盘面用 `get_live_view`。
+4. 按问题选数据工具：行情 `get_quotes`、走势 `get_klines`、事件 `get_events`、概率 `get_prediction_markets`、持仓 `get_institution_holdings`、宏观 `get_macro_series`、基金 `get_fund_profile`、A 股财报 `get_financials`（`statement=indicators|income|balance|cashflow`）；一页纸个股简报用 `get_stock_brief`；A 股资金流用 `get_money_flow`；A 股公告用 `get_announcements`；A 股估值用 `get_valuation`；财报预约披露日用 `get_earnings_calendar`；6 源快讯与个人订阅流用 `get_news`（`use_my_prefs:true` 自动读取用户偏好与自选）；中美高频宏观+压力推演用 `get_macro_live`；美股技术信号用 `get_us_signals`；白话金融百科用 `search_glossary`；另类、地缘、情绪与衰退风向标用 `get_alt_indices`（可设 `OPENFINLENS_ALT_INDICES` 覆盖快照路径）；一次性读取本机全部用户与工作台记录用 `get_user_records`；直接查看用户软件当前正在盯的盘面用 `get_live_view`。
 
 回答用户时请把 `meta.asof` 与 `meta.stale` 一并考虑：`stale=true` 表示数据滞后或已降级，应主动说明，不要当成实时数据。
 

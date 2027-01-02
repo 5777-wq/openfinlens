@@ -91,6 +91,7 @@ python -m http.server 8000
 | `GET /api/v1/prediction/markets.json` | `prediction.markets` | 预测市场概率：事件 + 档位两层 |
 | `GET /api/v1/institutions/holdings.json` | `institutions.holdings` | 13F / 因子 ETF / 基金合计持仓 |
 | `GET /api/v1/macro/series.json` | `macro.series` | 世界银行年度宏观序列 + FRED 目录 |
+| `GET /api/v1/alt/indices.json` | `alt.indices` | 另类与领先风向标（PizzINT 探针 / EPU / 维基脉冲 / CNN与加密恐慌贪婪 / VIX·OVX·GVZ·DVOL / 萨姆规则 / 信用利差 / 巴菲特指标 / 巨无霸指数） |
 | `GET /api/v1/health.json` | `health` | 链路自检：各数据集 lastBuilt、条数、耗时 |
 
 ### 3.1 根索引 `index.json`
@@ -439,6 +440,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 | `search_glossary` | 离线检索「白话金融」百科全书（306 条四段式术语：一句话/比喻/数字/坑），支持精确 id、模糊词或分类浏览 | `id?`、`query?`、`category?`、`limit?` |
 | `get_user_records` | 读取本机全部用户与工作台记录（自选/持仓/资产曲线/提醒/设置/新闻流偏好/首页 DIY 布局/情绪历史/顶栏配置/画线/窗口状态/本机快照清单），只读 | `section?`、`records_path?` |
 | `get_live_view` | 读取终端此刻正在查看的实时盘面视野快照（板块/标的/周期/指标/压缩K线摘要/广度归因/快讯/自选概况），只读 | `live_view_path?` |
+| `get_alt_indices` | 另类、地缘、情绪、衰退信用与实物周期领先风向标（PizzINT 披萨指数探针 / EPU / 维基关注度脉冲 / CNN 与加密恐慌贪婪 / VIX·OVX·GVZ·BTC DVOL / 萨姆规则 / HY·IG·CCC 利差 / STLFSI4·NFCI / 10Y 通胀预期 / 密歇根信心 / 巴菲特指标 Z.1 / 逆回购 / Cass 货运 / 巨无霸指数），只读 | `category?`、`include_crypto?`、`live?` |
 
 ### 5.1 参数细节
 
@@ -463,6 +465,7 @@ curl -s https://5777-wq.github.io/openfinlens/api/openapi.json
 - **glossary（search_glossary）**：纯离线检索 `apps/academy/data/content/glossary.json`（306 条四段式白话金融术语）；支持精确 `id`（或术语名）、打分模糊 `query` 与 `category` 过滤。
 - **user records（get_user_records）**：只读读取本机由 `scripts/serve.mjs` / Electron 桌面端通过 `POST /_desktop/records` 同步的 `user-records.json`（不上传云端，`.data-local/` 已 gitignore），以及 `window-state.json` 和本机快照清单 `snapshotInventory`。`section` 支持 `all`/`watchlist`/`portfolio`/`portSnaps`/`alerts`/`settings`/`newsPrefs`/`homeLayout`/`breadthHist`/`tabScope`/`drawings`/`windowState`/`inventory`；可通过 `OPENFINLENS_USER_RECORDS` 或 `records_path` 显式指定路径。未同步过时诚实返回 `found:false`、空默认结构与 `searchedPaths`。
 - **live view（get_live_view）**：只读读取本机终端由 `ScreenSnapshot.syncToLocal()` 自动写入的 `live-view.json`（路径优先级：`live_view_path` → `OPENFINLENS_LIVE_VIEW` → `.data-local/live-view.json` → 桌面端 `data-cache/live-view.json`），返回 `ageSec`、`isFresh`（≤600s）与精简盘面快照 `view`（不含任何 API Key）；未同步时诚实返回 `found:false`。
+- **alt indices（get_alt_indices）**：读取 `alt-indices.json`（路径优先级：`OPENFINLENS_ALT_INDICES` → `.data-local/data/alt-indices.json` → 桌面端 `data-cache/data/alt-indices.json` → 仓库 `data/alt-indices.json` → `api/v1/alt/indices.json`；联网模式下若本地缺失或超 30 分钟则尝试拉取 GitHub `data` 分支）。`category` 支持 `all`/`geopolitics`/`sentiment`/`recession`/`real_economy`；`include_crypto` 默认 `true`；五角大楼披萨指数上游不可达时诚实返回 `status:'unavailable'` 与 `httpStatus`，绝不编造分数。
 
 ### 5.2 JSON-RPC 示例
 

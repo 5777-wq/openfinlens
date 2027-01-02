@@ -2,7 +2,8 @@
   "ok": true,
   "data": {
     "count": 191,
-    "via": "live",
+    "via": "snapshot",
+    "reusedFromSnapshot": 191,
     "quotes": [
       {
         "symbol": "sh600028",
@@ -3061,15 +3062,20 @@
         "source": "tencent"
       }
     ],
-    "errors": []
+    "errors": [
+      {
+        "source": "network",
+        "message": "构建脚本处于离线模式"
+      }
+    ]
   },
   "meta": {
     "dataset": "quotes.latest",
     "asof": "2026-11-10T23:26:47.928Z",
-    "generatedAt": "2026-11-10T23:26:45.692Z",
+    "generatedAt": "2027-01-02T13:21:57.375Z",
     "source": "公开行情接口（腾讯 qt.gtimg.cn / 东方财富 push2delay / 币安 data-api）",
-    "stale": false,
+    "stale": true,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
-    "note": "实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。"
+    "note": "本轮构建有 191 个标的未取到实时行情，已沿用上一次提交的快照补齐。请结合各条 quoteAt 与 meta.asof 判断时效。"
   }
 }

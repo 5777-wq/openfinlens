@@ -2,8 +2,8 @@
   "ok": true,
   "data": {
     "version": "v1",
-    "generatedAt": "2026-11-10T23:26:45.692Z",
-    "count": 11,
+    "generatedAt": "2027-01-02T13:21:57.375Z",
+    "count": 12,
     "datasets": [
       {
         "id": "index",
@@ -11,10 +11,10 @@
         "description": "列出全部数据集、各自路径、更新时间与滞后状态，是 Agent 的第一入口。",
         "path": "api/v1/index.json",
         "kind": "meta",
-        "asof": "2026-11-10T23:26:45.692Z",
+        "asof": "2027-01-02T13:21:57.375Z",
         "stale": false,
-        "count": 11,
-        "updatedAt": "2026-11-10T23:26:45.692Z"
+        "count": 12,
+        "updatedAt": "2027-01-02T13:21:57.375Z"
       },
       {
         "id": "manifest",
@@ -22,10 +22,10 @@
         "description": "每个数据集的 id/标题/路径/字段定义/样例/数据截止时间，供 Agent 生成调用参数。",
         "path": "api/v1/manifest.json",
         "kind": "meta",
-        "asof": "2026-11-10T23:26:45.692Z",
+        "asof": "2027-01-02T13:21:57.375Z",
         "stale": false,
-        "count": 11,
-        "updatedAt": "2026-11-10T23:26:45.692Z"
+        "count": 12,
+        "updatedAt": "2027-01-02T13:21:57.375Z"
       },
       {
         "id": "universe",
@@ -33,10 +33,10 @@
         "description": "代码、名称、市场、分组、拼音首字母与别名，用于把用户口语解析成标准 symbol。",
         "path": "api/v1/universe.json",
         "kind": "data",
-        "asof": "2026-11-10T23:26:45.692Z",
+        "asof": "2027-01-02T13:21:57.375Z",
         "stale": false,
         "count": 194,
-        "updatedAt": "2026-11-10T23:26:45.692Z"
+        "updatedAt": "2027-01-02T13:21:57.375Z"
       },
       {
         "id": "quotes.latest",
@@ -45,9 +45,9 @@
         "path": "api/v1/quotes/latest.json",
         "kind": "data",
         "asof": "2026-11-10T23:26:47.928Z",
-        "stale": false,
+        "stale": true,
         "count": 191,
-        "updatedAt": "2026-11-10T23:26:45.692Z"
+        "updatedAt": "2027-01-02T13:21:57.375Z"
       },
       {
         "id": "klines.catalog",
@@ -56,9 +56,9 @@
         "path": "api/v1/markets/klines.json",
         "kind": "data",
         "asof": "2026-11-10T00:00:00.000Z",
-        "stale": false,
+        "stale": true,
         "count": 19,
-        "updatedAt": "2026-11-10T23:26:45.692Z"
+        "updatedAt": "2027-01-02T13:21:57.375Z"
       },
       {
         "id": "klines.symbol",
@@ -67,9 +67,9 @@
         "path": "api/v1/klines/{symbol}.json",
         "kind": "data",
         "asof": "2026-11-10T00:00:00.000Z",
-        "stale": false,
+        "stale": true,
         "count": 19,
-        "updatedAt": "2026-11-10T23:26:45.692Z"
+        "updatedAt": "2027-01-02T13:21:57.375Z"
       },
       {
         "id": "events.global",
@@ -78,9 +78,9 @@
         "path": "api/v1/events/global.json",
         "kind": "data",
         "asof": "2026-11-10T23:19:19.682Z",
-        "stale": false,
+        "stale": true,
         "count": 117,
-        "updatedAt": "2026-11-10T23:26:45.692Z"
+        "updatedAt": "2027-01-02T13:21:57.375Z"
       },
       {
         "id": "prediction.markets",
@@ -89,9 +89,9 @@
         "path": "api/v1/prediction/markets.json",
         "kind": "data",
         "asof": "2026-11-10T23:19:56.261Z",
-        "stale": false,
+        "stale": true,
         "count": 30,
-        "updatedAt": "2026-11-10T23:26:45.692Z"
+        "updatedAt": "2027-01-02T13:21:57.375Z"
       },
       {
         "id": "institutions.holdings",
@@ -99,10 +99,10 @@
         "description": "SEC 13F 机构季度持仓、规则化因子 ETF 全量持仓、基金合计持仓的加减仓榜。",
         "path": "api/v1/institutions/holdings.json",
         "kind": "data",
-        "asof": "2026-11-10T18:16:08.077Z",
-        "stale": false,
+        "asof": "2026-12-01T02:49:42.780Z",
+        "stale": true,
         "count": 4,
-        "updatedAt": "2026-11-10T23:26:45.692Z"
+        "updatedAt": "2027-01-02T13:21:57.375Z"
       },
       {
         "id": "macro.series",
@@ -111,9 +111,20 @@
         "path": "api/v1/macro/series.json",
         "kind": "data",
         "asof": "2025-01-01T00:00:00.000Z",
-        "stale": false,
+        "stale": true,
         "count": 44,
-        "updatedAt": "2026-11-10T23:26:45.692Z"
+        "updatedAt": "2027-01-02T13:21:57.375Z"
+      },
+      {
+        "id": "alt.indices",
+        "title": "另类与领先风向标",
+        "description": "五角大楼披萨指数探针、政策不确定性 EPU、维基百科关注度脉冲、CNN/加密恐慌贪婪、VIX/OVX/GVZ/BTC DVOL、萨姆规则、高收益债信用利差、金融压力、巴菲特指标 Z.1 与巨无霸购买力平价。",
+        "path": "api/v1/alt/indices.json",
+        "kind": "data",
+        "asof": "2027-01-02T13:21:43.123Z",
+        "stale": false,
+        "count": 23,
+        "updatedAt": "2027-01-02T13:21:57.375Z"
       },
       {
         "id": "health",
@@ -121,10 +132,10 @@
         "description": "各数据集最近构建时间、条数、耗时与 stale 状态。",
         "path": "api/v1/health.json",
         "kind": "meta",
-        "asof": "2026-11-10T23:26:45.692Z",
+        "asof": "2027-01-02T13:21:57.375Z",
         "stale": false,
-        "count": 11,
-        "updatedAt": "2026-11-10T23:26:45.692Z"
+        "count": 12,
+        "updatedAt": "2027-01-02T13:21:57.375Z"
       }
     ],
     "entrypoints": {
@@ -133,12 +144,12 @@
       "openapi": "api/openapi.json",
       "universe": "api/v1/universe.json"
     },
-    "health": "ok"
+    "health": "degraded"
   },
   "meta": {
     "dataset": "index",
-    "asof": "2026-11-10T23:26:45.692Z",
-    "generatedAt": "2026-11-10T23:26:45.692Z",
+    "asof": "2027-01-02T13:21:57.375Z",
+    "generatedAt": "2027-01-02T13:21:57.375Z",
     "source": "本项目构建产物",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",

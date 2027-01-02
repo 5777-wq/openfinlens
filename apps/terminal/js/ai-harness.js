@@ -51,6 +51,7 @@
     { name: 'search_glossary', description: '检索白话金融 306 条四段式百科术语', parameters: { type: 'object', properties: { id: { type: 'string' }, query: { type: 'string' }, limit: { type: 'integer' } } } },
     { name: 'get_user_records', description: '读取本机用户自选/持仓/提醒/偏好/首页布局', parameters: { type: 'object', properties: { section: { type: 'string' } } } },
     { name: 'get_live_view', description: '读取终端当前实时盘面视野快照（当前标的/K线摘要/盘面/快讯）', parameters: { type: 'object', properties: {} } },
+    { name: 'get_alt_indices', description: '查询另类、地缘、情绪、衰退信用与实物周期领先风向标（PizzINT 披萨指数探针 / EPU / 维基脉冲 / CNN与加密恐慌贪婪 / 萨姆规则 / 信用利差 / 巴菲特指标 / 巨无霸指数）', parameters: { type: 'object', properties: { category: { type: 'string', enum: ['all', 'geopolitics', 'sentiment', 'recession', 'real_economy'] }, include_crypto: { type: 'boolean' }, live: { type: 'boolean' } } } },
   ];
 
   function countTextTokens(text) {
@@ -613,6 +614,25 @@
     if (name === 'get_live_view' && global.AppNav && typeof global.AppNav.getLiveSnapshot === 'function') {
       var liveSnap = global.AppNav.getLiveSnapshot({ includeUser: true });
       return Promise.resolve({ ok: true, via: 'browser-live', found: !!liveSnap, capturedAt: liveSnap && liveSnap.capturedAt || null, view: liveSnap });
+    }
+    if (name === 'get_alt_indices' && global.AltIndicesSource && typeof global.AltIndicesSource.getAll === 'function') {
+      return global.AltIndicesSource.getAll().then(function (data) {
+        if (!data) {
+          return { ok: true, via: 'browser-alt', found: false, stale: true, asof: null, note: '浏览器静态模式暂未读取到另类指标快照。' };
+        }
+        var cat = String(a.category || 'all').toLowerCase();
+        var incCrypto = a.include_crypto !== false;
+        var out = { ok: true, via: 'browser-alt', found: true, stale: !!(data.summary && data.summary.stale), asof: data.generatedAt || null, summary: data.summary || null };
+        if (cat === 'all' || cat === 'geopolitics') out.geopolitics = data.geopolitics || null;
+        if (cat === 'all' || cat === 'sentiment') {
+          var s = data.sentiment || {};
+          var v = s.volatility || {};
+          out.sentiment = incCrypto ? s : { cnnFng: s.cnnFng || null, volatility: { vix: v.vix || null, ovx: v.ovx || null, gvz: v.gvz || null } };
+        }
+        if (cat === 'all' || cat === 'recession' || cat === 'recession_credit') out.recessionCredit = data.recessionCredit || null;
+        if (cat === 'all' || cat === 'real_economy' || cat === 'economy') out.realEconomy = data.realEconomy || null;
+        return out;
+      });
     }
     if (name === 'search_symbols' && global.AppNav && typeof global.AppNav.searchSymbols === 'function') {
       var sq = String(a.query || '').trim();

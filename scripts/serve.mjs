@@ -95,6 +95,7 @@ const PROXY_FIRST_HOSTS = [
 
 const CORE_SNAPSHOTS = [
   'data/us-signals.json',
+  'data/alt-indices.json',
   'data/events/global-events.json',
   'data/events/polymarket.json',
   'data/events/polymarket-history.json',

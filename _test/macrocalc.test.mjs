@@ -134,6 +134,21 @@ test('signals: 金油比 = 黄金价 ÷ 原油价（桶/盎司），油价为 0 
   assert.equal(MC.signals(zeroOil).find(x => x.id === 'gold-oil').value, null);
 });
 
+test('signals: 铜金比与金银比计算准确且分母为 0 返回 null', () => {
+  const q2 = Object.assign({}, quotes, {
+    'EM:101.HG00Y': Q(4.5, 0.05, 1.12),
+    'EM:101.SI00Y': Q(31.2, 0.4, 1.3),
+  });
+  const sigs = MC.signals(q2);
+  near(sigs.find(x => x.id === 'copper-gold').value, (4.5 / 2650.5) * 1000, 1e-6);
+  near(sigs.find(x => x.id === 'gold-silver').value, 2650.5 / 31.2, 1e-6);
+
+  const zeroSilver = Object.assign({}, q2, { 'EM:101.SI00Y': Q(0, null, null) });
+  assert.equal(MC.signals(zeroSilver).find(x => x.id === 'gold-silver').value, null);
+  const zeroGold = Object.assign({}, q2, { 'EM:101.GC00Y': Q(0, null, null) });
+  assert.equal(MC.signals(zeroGold).find(x => x.id === 'copper-gold').value, null);
+});
+
 test('signals: 美元指数带当日涨跌；整体缺行情时各项为 null 不抛错', () => {
   const udi = MC.signals(quotes).find(x => x.id === 'udi');
   assert.equal(udi.value, 103.5);

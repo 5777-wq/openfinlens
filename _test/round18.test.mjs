@@ -21,24 +21,24 @@ await test('主站 index.html 与 desktop.html 均注册 sw.js（离线壳对主
   assert.ok(desktopHtml.includes(reg), 'desktop.html 的注册脚本应保持原样');
   // 注册脚本必须在 bundle.js 之后、</body> 之前
   const iReg = indexHtml.indexOf(reg);
-  const iBundle = indexHtml.lastIndexOf('js/bundle.js?v=20270102g');
+  const iBundle = indexHtml.lastIndexOf('js/bundle.js?v=20270102h');
   const iBody = indexHtml.lastIndexOf('</body>');
   assert.ok(iReg > iBundle && iReg < iBody, '注册脚本应位于 bundle.js 之后、</body> 之前');
 });
 
-await test('sw.js 缓存版本 ofl-v51，precache 含 index.html（主站离线壳）', () => {
-  assert.ok(swJs.includes("const CACHE = 'ofl-v51';"), 'sw.js CACHE 应为 ofl-v51');
+await test('sw.js 缓存版本 ofl-v52，precache 含 index.html（主站离线壳）', () => {
+  assert.ok(swJs.includes("const CACHE = 'ofl-v52';"), 'sw.js CACHE 应为 ofl-v52');
   assert.ok(swJs.includes("'index.html'"), 'PRECACHE 应包含 index.html');
   assert.ok(swJs.includes("const CACHE_PREFIX = 'ofl-'"), 'activate 清理前缀应保留');
 });
 
-await test('发版版本：20270102g / ofl-v51（index/desktop/sw 一致，不再残留 p）', () => {
+await test('发版版本：20270102h / ofl-v52（index/desktop/sw 一致，不再残留 p）', () => {
   for (const f of ['index.html', 'desktop.html']) {
     const h = read('apps/terminal/' + f);
-    assert.ok(h.includes('20270102g'), f + ' 未 bump 到 20270102g');
+    assert.ok(h.includes('20270102h'), f + ' 未 bump 到 20270102h');
     assert.ok(!h.includes('20261218p'), f + ' 仍有旧版本 p');
   }
-  assert.ok(swJs.includes('20270102g'), 'sw.js 注释需注明 20270102g');
+  assert.ok(swJs.includes('20270102h'), 'sw.js 注释需注明 20270102h');
 });
 
 console.log(pass + ' passed, ' + fail + ' failed');

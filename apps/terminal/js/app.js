@@ -190,7 +190,7 @@
     'layoutToggle', 'layoutMenu', 'syncToggle',
     'globeBar', 'macroBox', 'voicesList', 'voicesSub', 'newsTagBar', 'newsSrcBar', 'newsCatBar', 'newsCfgPanel', 'newsCfgBtn', 'newsMyBtn', 'newsAllBtn',
     'liveStat', 'globeStatus', 'mapLegend', 'mapStatusPts',
-    'evGlobePane', 'evNewsPane', 'evPmPane', 'evTypeBar', 'eventList', 'eventDetail', 'mapStage',
+    'evGlobePane', 'evNewsPane', 'evPmPane', 'evAltStrip', 'evAltDetail', 'evTypeBar', 'eventList', 'eventDetail', 'mapStage',
     'pmSub', 'pmList', 'pmOverview',
     'mapLayers', 'countryDetail',
     'lhbBox', 'lhbVia', 'evtToggle', 'chartEventCard', 'chartEventTip',
@@ -2057,6 +2057,44 @@
             <div class="bd-sub num">成交额 ${amount ? fmtVol(amount) : '--'}</div></div>
         </div>
       </div>`;
+    mountCryptoAltMood();
+  }
+
+  function mountCryptoAltMood() {
+    if (!CRYPTO_ON) return;
+    const host = document.getElementById('cryptoAltMood');
+    if (!host || !window.AltIndicesSource || typeof window.AltIndicesSource.getAll !== 'function') return;
+    window.AltIndicesSource.getAll().then((d) => {
+      if (!host.isConnected || !d || !d.sentiment) return;
+      const cf = d.sentiment.cryptoFng;
+      const dv = d.sentiment.volatility && d.sentiment.volatility.btcDvol;
+      if (!cf && !dv) return;
+      const AS = window.AltIndicesSource;
+      const blocks = [];
+      if (cf) {
+        const b = AS.scoreBand(cf.score);
+        const hist = Array.isArray(cf.history) ? cf.history.slice(-7).map((h) => Number(h.value)).join(' → ') : '';
+        blocks.push(`<div class="alt-card">
+          <div class="alt-card-head"><span class="alt-card-k"><span title="综合动量、宽度、波动率、期权与信用利差衡量市场情绪温度（0–100）" tabindex="0">加密恐慌与贪婪</span></span><span class="alt-badge is-${b.tone}">${escapeHTML(b.label)}</span></div>
+          <div class="alt-card-v num">${escapeHTML(String(cf.score))}<small>/100</small></div>
+          ${AS.renderGaugeBar(cf.score, b.tone)}
+          <div class="alt-card-note">${hist ? '近7日：' + escapeHTML(hist) : 'Alternative.me 综合加密情绪温度'}</div>
+          <div class="alt-card-meta num">${escapeHTML((cf.asof || '').slice(0, 10))} · Alternative.me</div>
+        </div>`);
+      }
+      if (dv) {
+        const tone = dv.value >= 70 ? 'warn' : 'accent';
+        blocks.push(`<div class="alt-card">
+          <div class="alt-card-head"><span class="alt-card-k"><span data-gloss="implied-vol" tabindex="0">BTC 波动率 DVOL</span></span><span class="alt-badge is-${tone}">${dv.value >= 70 ? '高波' : '常态'}</span></div>
+          <div class="alt-card-v num">${Number(dv.value).toFixed(1)}<small>年化</small></div>
+          ${AS.renderGaugeBar(AS.meterPct(dv.value, 30, 100), tone)}
+          <div class="alt-card-note">Deribit 30 日隐含波动率（加密版 VIX）</div>
+          <div class="alt-card-meta num">${escapeHTML((dv.asof || '').slice(0, 10))}${dv.delta24h != null ? ' · 24h ' + (dv.delta24h > 0 ? '+' : '') + dv.delta24h : ''}</div>
+        </div>`);
+      }
+      host.innerHTML = `<div class="alt-grid alt-grid-2">${blocks.join('')}</div>`;
+      host.hidden = false;
+    }).catch(() => {});
   }
 
   /* ==================== 市场宽度 / 情绪 ==================== */
@@ -2384,6 +2422,38 @@
             <div class="bd-sub num">全市场口径</div></div>
         </div>
       </div>`;
+    mountUsAltMood();
+  }
+
+  function mountUsAltMood() {
+    const host = document.getElementById('usAltMood');
+    if (!host || !window.AltIndicesSource || typeof window.AltIndicesSource.getAll !== 'function') return;
+    window.AltIndicesSource.getAll().then((d) => {
+      if (!host.isConnected || !d || !d.sentiment || !d.sentiment.cnnFng) return;
+      const AS = window.AltIndicesSource;
+      const f = d.sentiment.cnnFng;
+      const b = AS.scoreBand(f.score);
+      const subs = Array.isArray(f.subIndicators) ? f.subIndicators : [];
+      const cmp = [
+        f.previousClose != null ? '昨收 ' + f.previousClose : '',
+        f.previous1Week != null ? '1周 ' + f.previous1Week : '',
+        f.previous1Month != null ? '1月 ' + f.previous1Month : '',
+        f.previous1Year != null ? '1年 ' + f.previous1Year : '',
+      ].filter(Boolean).join(' · ');
+      host.innerHTML = `<div class="alt-card alt-card-wide">
+        <div class="alt-card-head">
+          <span class="alt-card-k"><span title="CNN 综合动量、宽度、期权、VIX、信用利差与避险需求的 0–100 情绪读数" tabindex="0">CNN 美股恐慌与贪婪指数</span></span>
+          <span class="alt-badge is-${b.tone}">${escapeHTML(b.label)} · ${escapeHTML(String(f.score))}</span>
+        </div>
+        ${AS.renderGaugeBar(f.score, b.tone)}
+        <div class="alt-card-meta num">${escapeHTML(cmp)}${f.asof ? ' · ' + escapeHTML(f.asof.slice(0, 10)) : ''}</div>
+        ${subs.length ? `<div class="alt-sub-grid">${subs.map((s) => {
+          const sb = AS.scoreBand(s.score);
+          return `<div class="alt-sub-item"><span class="alt-sub-k">${escapeHTML(s.label)}</span><span class="num alt-sub-v is-${sb.tone}">${escapeHTML(String(s.score))} · ${escapeHTML(s.ratingZh || sb.label)}</span></div>`;
+        }).join('')}</div>` : ''}
+      </div>`;
+      host.hidden = false;
+    }).catch(() => {});
   }
 
   /* 宽度/情绪面板的 DOM 骨架（只建一次）。
@@ -4680,9 +4750,106 @@
     renderEvTypeBar();
     renderEventList();
     renderGlobeLegend();
+    renderEvAltStrip();
     applyDetailEvents();   // 新事件可能补上 K 线标记
     syncGeoViews();
     if (window.HomeWidgets) window.HomeWidgets.patch();
+  }
+
+  let _evAltData = null;
+  let _evAltOpen = '';
+  function loadEvAltStrip() {
+    if (!window.AltIndicesSource || typeof window.AltIndicesSource.getAll !== 'function') return;
+    window.AltIndicesSource.getAll().then((d) => {
+      _evAltData = d;
+      renderEvAltStrip();
+    }).catch(() => {});
+  }
+
+  function renderEvAltStrip() {
+    const strip = el.evAltStrip;
+    const detail = el.evAltDetail;
+    if (!strip) return;
+    const AS = window.AltIndicesSource;
+    const evs = state.events || [];
+    const geoCnt = evs.filter((e) => e.type === 'conflict' || e.type === 'geopolitics').length;
+    const geoPct = evs.length ? Math.round((geoCnt / evs.length) * 100) : 0;
+
+    if (!_evAltData && !evs.length) {
+      strip.hidden = true;
+      if (detail) detail.hidden = true;
+      return;
+    }
+    const geo = (_evAltData && _evAltData.geopolitics) || {};
+    const pz = AS ? AS.pizzintSummary(geo.pizzint) : { live: false, badge: '待加载', sub: '—', tone: 'neutral', detailText: '' };
+    const ep = geo.epu;
+    const wh = AS ? AS.wikiHeadline(geo.wikiPulse) : null;
+
+    const epRatio = ep && ep.mean30 > 0 ? ep.value / ep.mean30 : 1;
+    const epTone = epRatio >= 1.5 ? 'warn' : (epRatio >= 1.15 ? 'accent' : 'neutral');
+
+    strip.innerHTML = `
+      <button type="button" class="alt-chip${_evAltOpen === 'pizza' ? ' active' : ''}" data-evalt="pizza">
+        <span class="alt-chip-k">五角大楼披萨指数</span>
+        <span class="alt-chip-v num is-${pz.tone}">${escapeHTML(pz.badge)}</span>
+        <span class="alt-chip-s">${escapeHTML(pz.sub)}</span>
+      </button>
+      <button type="button" class="alt-chip${_evAltOpen === 'epu' ? ' active' : ''}" data-evalt="epu">
+        <span class="alt-chip-k">政策不确定性 EPU</span>
+        <span class="alt-chip-v num is-${epTone}">${ep ? Number(ep.value).toFixed(0) : '--'}</span>
+        <span class="alt-chip-s num">${ep && ep.mean30 != null ? ('30日均值 ' + Number(ep.mean30).toFixed(0) + ' · ' + ep.asof.slice(5)) : '等待快照'}</span>
+      </button>
+      <button type="button" class="alt-chip${_evAltOpen === 'wiki' ? ' active' : ''}" data-evalt="wiki">
+        <span class="alt-chip-k">维基关注度脉冲</span>
+        <span class="alt-chip-v num is-${wh ? wh.tone : 'neutral'}">${wh ? (wh.ratio.toFixed(2) + '×') : '--'}</span>
+        <span class="alt-chip-s">${wh ? (escapeHTML(wh.shortName) + ' · ' + escapeHTML(wh.statusZh)) : '等待快照'}</span>
+      </button>
+      <button type="button" class="alt-chip" data-evalt="conflict">
+        <span class="alt-chip-k">本轮冲突/地缘占比</span>
+        <span class="alt-chip-v num is-${geoPct >= 30 ? 'warn' : 'accent'}">${evs.length ? (geoPct + '%') : '--'}</span>
+        <span class="alt-chip-s num">${evs.length ? (geoCnt + ' / ' + evs.length + ' 条 · 点此筛选') : '事件加载中'}</span>
+      </button>`;
+    strip.hidden = false;
+
+    if (!strip.dataset.bound) {
+      strip.dataset.bound = '1';
+      strip.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-evalt]');
+        if (!btn) return;
+        const kind = btn.getAttribute('data-evalt');
+        if (kind === 'conflict') {
+          state.eventsType = state.eventsType === 'conflict' ? 'all' : 'conflict';
+          renderEvTypeBar();
+          renderEventList();
+          renderGlobeLegend();
+          syncGeoViews();
+          return;
+        }
+        _evAltOpen = _evAltOpen === kind ? '' : kind;
+        renderEvAltStrip();
+      });
+    }
+
+    if (!detail) return;
+    if (!_evAltOpen) { detail.hidden = true; detail.innerHTML = ''; return; }
+    if (_evAltOpen === 'pizza') {
+      const pObj = geo.pizzint || {};
+      const venues = Array.isArray(pObj.venues) ? pObj.venues : [];
+      detail.innerHTML = `<div class="alt-detail-head"><strong>五角大楼披萨指数（PizzINT）</strong><span class="alt-card-meta num">${escapeHTML(pObj.checkedAt ? '探测 ' + pObj.checkedAt.slice(0, 16).replace('T', ' ') + 'Z' : '')}</span></div>
+        <p class="alt-card-note">${escapeHTML(pz.detailText)}</p>
+        ${venues.length ? `<div class="alt-sub-grid">${venues.slice(0, 8).map((v) => `<div class="alt-sub-item"><span class="alt-sub-k">${escapeHTML(v.name)}</span><span class="num alt-sub-v${v.isSpike ? ' is-warn' : ''}">${v.busyness != null ? v.busyness + '%' : '--'}${v.ratio != null ? ' (' + v.ratio + '×)' : ''}</span></div>`).join('')}</div>` : '<p class="alt-card-meta">说明：本站严格遵守不伪造数据原则。PizzINT 上游当前返回 ' + escapeHTML(pObj.httpStatus ? ('HTTP ' + pObj.httpStatus) : (/timeout|abort/i.test(String(pObj.reason || '')) ? '连接超时' : (pObj.reason || '不可达'))) + '，待上游恢复 200 后采集脚本将自动回填各门店繁忙度与 DOUGHCON 等级。</p>'}`;
+      detail.hidden = false;
+    } else if (_evAltOpen === 'epu') {
+      detail.innerHTML = `<div class="alt-detail-head"><strong>美国经济政策不确定性指数（FRED · USEPUINDXD）</strong><span class="alt-card-meta num">${ep ? escapeHTML(ep.asof) : ''}</span></div>
+        <p class="alt-card-note">统计主流报纸中经济、政策与不确定性相关词汇共现频率，高于 30 日均值显著飙升时常对应关税、财政或地缘博弈升温期。${ep && ep.prev != null ? ' 前值 ' + ep.prev + '，30 日均值 ' + ep.mean30 + '。' : ''}</p>`;
+      detail.hidden = false;
+    } else if (_evAltOpen === 'wiki') {
+      const list = wh && Array.isArray(wh.list) ? wh.list : [];
+      detail.innerHTML = `<div class="alt-detail-head"><strong>维基百科地缘/衰退词条关注度脉冲</strong><span class="alt-card-meta num">${wh ? escapeHTML(wh.latestDate) : ''} · 对比前 30 日均值</span></div>
+        <div class="alt-sub-grid">${list.map((it) => `<div class="alt-sub-item"><span class="alt-sub-k">${escapeHTML(it.label)}</span><span class="num alt-sub-v is-${it.status === 'spike' ? 'warn' : (it.status === 'elevated' ? 'accent' : 'neutral')}">${Number(it.views).toLocaleString()} 次 · ${Number(it.ratio).toFixed(2)}×</span></div>`).join('')}</div>
+        <p class="alt-card-meta">注：仅反映公众信息搜索热度，易受新闻标题党与周期话题干扰，不构成事件预测。</p>`;
+      detail.hidden = false;
+    }
   }
 
   // 状态行：新鲜度看"最新事件的年龄"而不是文件生成时间——
@@ -5078,6 +5245,7 @@
     }
     if (!newsMode) {
       ensureWorldMap();
+      loadEvAltStrip();
       refreshEventsData();
       renderMapLayers();
     } else if (!state.news.length) {
@@ -7054,10 +7222,12 @@
       if (!state.etf || Date.now() - (state.etfAt || 0) > 12 * 3600000) loadEtf();
       else renderEtf();
       // 美股宽度（原挂在 A股 页，现归位）
+      mountUsAltMood();
       ensureUSRows().then(renderMoodUS);
     }
     if (tab === 'crypto' && CRYPTO_ON) {
       // 加密宽度（原挂在 A股 页，现归位）
+      mountCryptoAltMood();
       ensureCryptoRows().then(renderMoodCrypto);
     }
     if (tab === 'hk') {

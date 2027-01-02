@@ -142,7 +142,7 @@ await test('#4 desktop/package.json extraResources 包含 mcp/ 且隔离布局�
     assert.equal(rList.status, 200);
     const jList = await rList.json();
     assert.equal(jList.ok, true);
-    assert.equal(jList.count, 23);
+    assert.equal(jList.count, 24);
 
     const rCall = await fetch(`${srv.url}/_desktop/mcp-tool`, {
       method: 'POST',

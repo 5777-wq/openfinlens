@@ -1364,10 +1364,10 @@
   "meta": {
     "dataset": "prediction.markets",
     "asof": "2026-11-10T23:19:56.261Z",
-    "generatedAt": "2026-11-10T23:19:56.528Z",
+    "generatedAt": "2027-01-02T13:21:57.375Z",
     "source": "公开预测市场概率聚合（只读；不含平台标识与链接）",
-    "stale": false,
+    "stale": true,
     "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
-    "note": "probability 为 0-1 的隐含事件概率；outcomes 只保留档位标签与概率，不含平台标识、链接与交易功能。"
+    "note": "probability 为 0-1 的隐含事件概率；outcomes 只保留档位标签与概率，不含平台标识、链接与交易功能。 采集任务多轮未更新，概率可能滞后。"
   }
 }

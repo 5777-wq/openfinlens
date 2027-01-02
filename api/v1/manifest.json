@@ -44,8 +44,8 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-11-10T23:26:45.692Z",
-          "count": 11,
+          "generatedAt": "2027-01-02T13:21:57.375Z",
+          "count": 12,
           "datasets": [
             {
               "id": "quotes.latest",
@@ -60,9 +60,9 @@
             "openapi": "api/openapi.json"
           }
         },
-        "asof": "2026-11-10T23:26:45.692Z",
+        "asof": "2027-01-02T13:21:57.375Z",
         "stale": false,
-        "count": 11,
+        "count": 12,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
         "note": ""
       },
@@ -100,7 +100,7 @@
         ],
         "sample": {
           "version": "v1",
-          "generatedAt": "2026-11-10T23:26:45.692Z",
+          "generatedAt": "2027-01-02T13:21:57.375Z",
           "base": "api/v1",
           "datasets": [
             {
@@ -111,9 +111,9 @@
             }
           ]
         },
-        "asof": "2026-11-10T23:26:45.692Z",
+        "asof": "2027-01-02T13:21:57.375Z",
         "stale": false,
-        "count": 11,
+        "count": 12,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
         "note": ""
       },
@@ -203,7 +203,7 @@
             "中石化"
           ]
         },
-        "asof": "2026-11-10T23:26:45.692Z",
+        "asof": "2027-01-02T13:21:57.375Z",
         "stale": false,
         "count": 194,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
@@ -318,10 +318,10 @@
           "source": "tencent"
         },
         "asof": "2026-11-10T23:26:47.928Z",
-        "stale": false,
+        "stale": true,
         "count": 191,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
-        "note": "实时抓取的行情快照；quoteAt 是上游行情时刻，updatedAt 是抓取时刻。只含价格与涨跌字段。"
+        "note": "本轮构建有 191 个标的未取到实时行情，已沿用上一次提交的快照补齐。请结合各条 quoteAt 与 meta.asof 判断时效。"
       },
       {
         "id": "klines.catalog",
@@ -363,29 +363,29 @@
               "market": "cn",
               "path": "api/v1/klines/sh000001.json",
               "asof": "2026-11-10",
-              "stale": false,
+              "stale": true,
               "periods": {
                 "day": {
                   "count": 160,
                   "asof": "2026-11-10",
-                  "stale": false
+                  "stale": true
                 },
                 "week": {
                   "count": 104,
                   "asof": "2026-11-10",
-                  "stale": false
+                  "stale": true
                 },
                 "month": {
                   "count": 60,
                   "asof": "2026-11-10",
-                  "stale": false
+                  "stale": true
                 }
               }
             }
           ]
         },
         "asof": "2026-11-10T00:00:00.000Z",
-        "stale": false,
+        "stale": true,
         "count": 19,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
         "note": "每个标的的完整日/周/月序列在 api/v1/klines/{symbol}.json；MCP 的 get_klines 会优先实时抓取，失败再回退这些文件。"
@@ -431,7 +431,7 @@
               "interval": "day",
               "count": 160,
               "asof": "2026-11-10",
-              "stale": false,
+              "stale": true,
               "source": "tencent/eastmoney/binance（经 js/sources 适配器）",
               "rows": [
                 {
@@ -446,7 +446,7 @@
           }
         },
         "asof": "2026-11-10T00:00:00.000Z",
-        "stale": false,
+        "stale": true,
         "count": 19,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
         "note": "",
@@ -574,10 +574,10 @@
           "relatedAssets": []
         },
         "asof": "2026-11-10T23:19:19.682Z",
-        "stale": false,
+        "stale": true,
         "count": 117,
         "license": "GDELT 免费开放数据（gdeltproject.org）· 新浪财经7x24 公开快讯；坐标为本项目关键词地理定位，精度为国家/地区级",
-        "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。"
+        "note": "severity 是把上游 importance 映射成 0-100 的展示口径；坐标为关键词地理定位，精度为国家/地区级，定位不到时为 null。 上游采集任务多轮未更新，数据可能滞后。"
       },
       {
         "id": "prediction.markets",
@@ -699,10 +699,10 @@
           }
         },
         "asof": "2026-11-10T23:19:56.261Z",
-        "stale": false,
+        "stale": true,
         "count": 30,
         "license": "概率数值来自公开市场报价聚合，仅用于信息展示；不构成预测或投资建议。",
-        "note": "probability 为 0-1 的隐含事件概率；outcomes 只保留档位标签与概率，不含平台标识、链接与交易功能。"
+        "note": "probability 为 0-1 的隐含事件概率；outcomes 只保留档位标签与概率，不含平台标识、链接与交易功能。 采集任务多轮未更新，概率可能滞后。"
       },
       {
         "id": "institutions.holdings",
@@ -737,7 +737,7 @@
           }
         ],
         "sample": {
-          "asOf": "2026-11-10T18:16:08.077Z",
+          "asOf": "2026-12-01T02:49:42.780Z",
           "institutions": [
             {
               "slug": "berkshire",
@@ -748,9 +748,9 @@
             }
           ],
           "etf": {
-            "asOf": "2026-11-09",
-            "published": "2026-11-09",
-            "lagDays": 1,
+            "asOf": "2026-11-27",
+            "published": "2026-11-29",
+            "lagDays": 4,
             "funds": [
               {
                 "key": "spmo",
@@ -807,11 +807,11 @@
             ]
           }
         },
-        "asof": "2026-11-10T18:16:08.077Z",
-        "stale": false,
+        "asof": "2026-12-01T02:49:42.780Z",
+        "stale": true,
         "count": 4,
         "license": "公开披露数据；13F 为季度持仓，ETF 为发行方日更全量持仓，基金口径为季度前十大汇总。",
-        "note": "13F 报告期末到提交日实测滞后 34~45 天，每家机构的 lagDays 已单列；ETF 是规则化因子产品的被动持仓，不是基金经理主观判断；基金合计持仓含被动申赎，加减仓不能读成主动判断。"
+        "note": "13F 报告期末到提交日实测滞后 34~45 天，每家机构的 lagDays 已单列；ETF 是规则化因子产品的被动持仓，不是基金经理主观判断；基金合计持仓含被动申赎，加减仓不能读成主动判断。 本数据集已超过 10 天未更新。"
       },
       {
         "id": "macro.series",
@@ -891,10 +891,104 @@
           }
         },
         "asof": "2025-01-01T00:00:00.000Z",
-        "stale": false,
+        "stale": true,
         "count": 44,
         "license": "世界银行公开数据（CC BY 4.0）；仅用于信息展示。",
-        "note": "世界银行年度指标，最新非空年份为准；不同国家的发布滞后 1 年属正常。FRED 序列因前端不内置访问密钥默认未启用，只给出口径目录。"
+        "note": "本轮构建未能获取世界银行序列，沿用上一次提交的快照（44 条序列）；请结合 meta.asof 判断时效。"
+      },
+      {
+        "id": "alt.indices",
+        "title": "另类与领先风向标",
+        "description": "五角大楼披萨指数探针、政策不确定性 EPU、维基百科关注度脉冲、CNN/加密恐慌贪婪、VIX/OVX/GVZ/BTC DVOL、萨姆规则、高收益债信用利差、金融压力、巴菲特指标 Z.1 与巨无霸购买力平价。",
+        "path": "api/v1/alt/indices.json",
+        "kind": "data",
+        "fields": [
+          {
+            "name": "version",
+            "type": "integer",
+            "unit": null,
+            "desc": "快照格式版本"
+          },
+          {
+            "name": "generatedAt",
+            "type": "string",
+            "unit": null,
+            "desc": "采集时间（ISO 8601）"
+          },
+          {
+            "name": "geopolitics",
+            "type": "object",
+            "unit": null,
+            "desc": "地缘与另类 OSINT（pizzint / epu / wikiPulse）"
+          },
+          {
+            "name": "sentiment",
+            "type": "object",
+            "unit": null,
+            "desc": "情绪与波动率（cnnFng / cryptoFng / volatility）"
+          },
+          {
+            "name": "recessionCredit",
+            "type": "object",
+            "unit": null,
+            "desc": "衰退与信用（sahm / recessionProb / hyOas / igOas / cccOas / stlfsi / nfci / breakeven10y / umcsent）"
+          },
+          {
+            "name": "realEconomy",
+            "type": "object",
+            "unit": null,
+            "desc": "估值流动性与实物周期（buffett / rrp / cassFreight / bigMac）"
+          },
+          {
+            "name": "summary",
+            "type": "object",
+            "unit": null,
+            "desc": "采集汇总（liveCount / reusedKeys / stale / pizzintStatus）"
+          }
+        ],
+        "sample": {
+          "version": 1,
+          "generatedAt": "2027-01-02T13:21:43.123Z",
+          "geopolitics": {
+            "pizzint": {
+              "status": "unavailable",
+              "httpStatus": null
+            },
+            "epu": {
+              "id": "USEPUINDXD",
+              "value": 982.46
+            }
+          },
+          "sentiment": {
+            "cnnFng": {
+              "score": 40.7,
+              "ratingZh": "恐慌"
+            }
+          },
+          "recessionCredit": {
+            "sahm": {
+              "value": -0.03,
+              "asof": "2026-11-01"
+            }
+          },
+          "realEconomy": {
+            "buffett": {
+              "value": 254.6,
+              "asof": "2026-07-01"
+            }
+          },
+          "summary": {
+            "liveCount": 23,
+            "reusedKeys": [],
+            "stale": false,
+            "pizzintStatus": "unavailable"
+          }
+        },
+        "asof": "2027-01-02T13:21:43.123Z",
+        "stale": false,
+        "count": 23,
+        "license": "公开免密钥另类/情绪/宏观代理数据，仅供信息展示与统计研究；存在噪声与滞后，不构成投资建议。",
+        "note": "聚合地缘/另类/情绪/衰退信用/实物周期代理指标；缺失或上游停机时诚实置 null 或 unavailable，不编造分数。 五角大楼披萨指数上游暂不可用，已如实标 unavailable。"
       },
       {
         "id": "health",
@@ -930,21 +1024,21 @@
         ],
         "sample": {
           "status": "ok",
-          "generatedAt": "2026-11-10T23:26:45.692Z",
+          "generatedAt": "2027-01-02T13:21:57.375Z",
           "durationMs": 0,
           "datasets": [
             {
               "id": "quotes.latest",
-              "lastBuilt": "2026-11-10T23:26:45.692Z",
+              "lastBuilt": "2027-01-02T13:21:57.375Z",
               "count": 1,
               "ms": 0,
               "stale": false
             }
           ]
         },
-        "asof": "2026-11-10T23:26:45.692Z",
+        "asof": "2027-01-02T13:21:57.375Z",
         "stale": false,
-        "count": 11,
+        "count": 12,
         "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
         "note": ""
       }
@@ -952,8 +1046,8 @@
   },
   "meta": {
     "dataset": "manifest",
-    "asof": "2026-11-10T23:26:45.692Z",
-    "generatedAt": "2026-11-10T23:26:45.692Z",
+    "asof": "2027-01-02T13:21:57.375Z",
+    "generatedAt": "2027-01-02T13:21:57.375Z",
     "source": "本项目构建产物（data/** 与 js/data/universe.js）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",

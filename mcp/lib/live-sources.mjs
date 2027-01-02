@@ -2057,3 +2057,156 @@ export function readLiveView(opts = {}) {
     };
   }
 }
+
+/* ---------------- 另类与领先风向标（alt-indices.json，只读 + 远端 data 分支补新） ---------------- */
+
+const ALT_INDICES_REMOTE_URL = 'https://raw.githubusercontent.com/5777-wq/openfinlens/data/data/alt-indices.json';
+const ALT_INDICES_MAX_AGE_MS = 30 * 60 * 1000;
+
+function altIndicesCandidates(explicitPath) {
+  const list = [];
+  if (explicitPath) list.push(path.resolve(String(explicitPath)));
+  if (process.env.OPENFINLENS_ALT_INDICES) list.push(path.resolve(process.env.OPENFINLENS_ALT_INDICES));
+  list.push(path.join(ROOT, '.data-local', 'data', 'alt-indices.json'));
+  if (process.platform === 'win32') {
+    list.push('D:\\OpenFinLens\\user-data\\data-cache\\data\\alt-indices.json');
+    if (process.env.APPDATA) list.push(path.join(process.env.APPDATA, 'OpenFinLens', 'data-cache', 'data', 'alt-indices.json'));
+  } else {
+    const base = process.platform === 'darwin'
+      ? path.join(os.homedir(), 'Library', 'Application Support')
+      : path.join(os.homedir(), '.config');
+    list.push(path.join(base, 'OpenFinLens', 'data-cache', 'data', 'alt-indices.json'));
+  }
+  list.push(path.join(ROOT, 'data', 'alt-indices.json'));
+  list.push(path.join(ROOT, 'api', 'v1', 'alt', 'indices.json'));
+  return [...new Set(list)];
+}
+
+function unwrapAltPayload(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  if (raw.ok === true && raw.data && typeof raw.data === 'object' && raw.data.geopolitics) return raw.data;
+  if (raw.geopolitics && typeof raw.geopolitics === 'object') return raw;
+  return null;
+}
+
+function filterAltPayload(clean, category, includeCrypto) {
+  const cat = String(category || 'all').trim().toLowerCase();
+  const geo = clean.geopolitics || { pizzint: null, epu: null, wikiPulse: {} };
+  const rawSent = clean.sentiment || { cnnFng: null, cryptoFng: null, volatility: {} };
+  const rawVol = rawSent.volatility || {};
+  const sent = includeCrypto
+    ? rawSent
+    : {
+      cnnFng: rawSent.cnnFng || null,
+      volatility: {
+        vix: rawVol.vix || null,
+        ovx: rawVol.ovx || null,
+        gvz: rawVol.gvz || null,
+      },
+    };
+  const rec = clean.recessionCredit || {};
+  const real = clean.realEconomy || {};
+
+  const out = {
+    version: clean.version || 1,
+    generatedAt: clean.generatedAt || null,
+    summary: clean.summary || { liveCount: 0, reusedKeys: [], stale: true, pizzintStatus: 'unavailable' },
+    disclaimer: clean.disclaimer || '公开免密钥另类/情绪/宏观代理指标，存在噪声与滞后；仅作客观参考，不构成投资建议。',
+  };
+  if (cat === 'all' || cat === 'geopolitics') out.geopolitics = geo;
+  if (cat === 'all' || cat === 'sentiment') out.sentiment = sent;
+  if (cat === 'all' || cat === 'recession' || cat === 'recession_credit') out.recessionCredit = rec;
+  if (cat === 'all' || cat === 'real_economy' || cat === 'economy') out.realEconomy = real;
+  return out;
+}
+
+export async function loadAltIndices({
+  category = 'all',
+  includeCrypto = true,
+  live = true,
+  offline = false,
+  timeoutMs = 10000,
+  localPath = '',
+} = {}) {
+  const candidates = localPath
+    ? [path.resolve(String(localPath))]
+    : altIndicesCandidates('');
+  let bestLocal = null;
+  for (const fp of candidates) {
+    try {
+      if (!existsSync(fp) || !statSync(fp).isFile()) continue;
+      const parsed = unwrapAltPayload(JSON.parse(readFileSync(fp, 'utf8')));
+      if (!parsed) continue;
+      const ts = Date.parse(parsed.generatedAt || '') || statSync(fp).mtimeMs;
+      if (!bestLocal || ts > bestLocal.ts) {
+        bestLocal = { fp, ts, data: parsed };
+      }
+    } catch { /* ignore unreadable candidate */ }
+  }
+
+  const localAgeMs = bestLocal ? Math.max(0, Date.now() - bestLocal.ts) : Infinity;
+  let chosen = bestLocal;
+  let via = bestLocal ? 'static' : 'empty';
+  let stale = true;
+  let note = '';
+
+  if (live && !offline && (!bestLocal || localAgeMs > ALT_INDICES_MAX_AGE_MS)) {
+    try {
+      const res = await fetch(ALT_INDICES_REMOTE_URL, {
+        headers: { 'User-Agent': 'OpenFinLens-MCP/1.0 (read-only)' },
+        signal: AbortSignal.timeout(Math.min(8000, timeoutMs || 10000)),
+      });
+      if (res.ok) {
+        const remote = unwrapAltPayload(await res.json());
+        if (remote) {
+          const rts = Date.parse(remote.generatedAt || '') || Date.now();
+          if (!bestLocal || rts >= bestLocal.ts) {
+            chosen = { fp: ALT_INDICES_REMOTE_URL, ts: rts, data: remote };
+            via = 'live';
+          }
+        }
+      }
+    } catch { /* 远端 data 分支不可达时诚实回退本地快照 */ }
+  }
+
+  if (!chosen) {
+    return {
+      found: false,
+      via: 'empty',
+      stale: true,
+      asof: null,
+      sourcePath: null,
+      category: String(category || 'all'),
+      note: '尚未检测到 alt-indices.json 快照且远端暂不可达，不编造指标数据。',
+      data: null,
+    };
+  }
+
+  const clean = stripDisallowedDeep(chosen.data);
+  const ageMs = Math.max(0, Date.now() - (Date.parse(clean.generatedAt || '') || chosen.ts));
+  const ageStale = ageMs > 6 * 3600 * 1000;
+  const partialStale = !!(clean.summary && clean.summary.stale);
+  stale = via === 'static' ? true : (ageStale || partialStale);
+  const pizzStatus = (clean.geopolitics && clean.geopolitics.pizzint && clean.geopolitics.pizzint.status) || 'unavailable';
+  const pizzHint = pizzStatus === 'unavailable' ? '五角大楼披萨指数上游暂不可用（已如实标 unavailable，未伪造分数）。' : '';
+
+  if (via === 'live') {
+    note = '已读取远端 data 分支最新另类与领先风向标快照。' + pizzHint;
+  } else {
+    note = '已回退本地快照（' + path.basename(chosen.fp) + '），标注 stale=true。' + pizzHint;
+  }
+
+  const filtered = filterAltPayload(clean, category, includeCrypto !== false);
+  return {
+    found: true,
+    via,
+    stale,
+    asof: clean.generatedAt || null,
+    sourcePath: chosen.fp,
+    category: String(category || 'all'),
+    liveCount: (clean.summary && Number.isFinite(clean.summary.liveCount)) ? clean.summary.liveCount : 0,
+    pizzintStatus: pizzStatus,
+    note,
+    ...filtered,
+  };
+}

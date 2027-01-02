@@ -14,6 +14,9 @@ window.MacroView = (() => {
   let built = false;
   let els = null;                 // { curveCn, curveUs, spreadBar, matrix, sigGrid, sub, liveGrid, calendar, liveSub, stressHost }
   let liveLoaded = false;
+  let altLoaded = false;
+  let altData = null;
+  let altCat = 'all';
   let stressMounted = false;
 
   const pctCls = (p) => (p === null || p === undefined || isNaN(p)) ? 'flat' : (p > 0 ? 'up' : p < 0 ? 'down' : 'flat');
@@ -72,6 +75,22 @@ window.MacroView = (() => {
         </div>
         <div class="mac-sig-grid" id="macSigGrid"></div>
       </div>
+      <div class="section" data-fold id="macAltSec">
+        <div class="section-head">
+          <h2 class="section-title"><span title="汇聚五角大楼披萨指数探针、CNN/加密恐慌贪婪、萨姆规则、信用利差、巴菲特指标与巨无霸指数等免密钥公开代理指标">另类与领先风向标</span></h2>
+          <span class="sec-line"></span>
+          <span class="section-sub" id="macAltSub">免密钥公开快照 · FRED / CNN / Wikimedia / The Economist</span>
+        </div>
+        <div class="alt-tabs" id="macAltTabs" role="tablist" aria-label="另类指标分类">
+          <button type="button" class="chip active" data-altcat="all" role="tab" aria-selected="true">全部</button>
+          <button type="button" class="chip" data-altcat="sentiment" role="tab" aria-selected="false">情绪与波动</button>
+          <button type="button" class="chip" data-altcat="recession" role="tab" aria-selected="false">衰退与信用</button>
+          <button type="button" class="chip" data-altcat="real" role="tab" aria-selected="false">地缘与实物</button>
+        </div>
+        <div id="macAltGrid"><div class="sk sk-row"></div></div>
+        <div id="macAltBigMac"></div>
+        <p class="insight-disclaimer">另类/OSINT/情绪指标存在噪声、样本偏差与发布滞后，仅用于客观观察周期温度与风险溢价，不构成任何预测或投资建议；上游停机时诚实标注，绝不伪造数值。</p>
+      </div>
       <div class="section" data-fold id="macLiveSec">
         <div class="section-head">
           <h2 class="section-title"><span data-gloss="cpi" tabindex="0">中美高频宏观与经济日历</span></h2>
@@ -97,6 +116,10 @@ window.MacroView = (() => {
       matrix: root.querySelector('#macMatrix'),
       sigGrid: root.querySelector('#macSigGrid'),
       sigSub: root.querySelector('#macSigSub'),
+      altTabs: root.querySelector('#macAltTabs'),
+      altGrid: root.querySelector('#macAltGrid'),
+      altBigMac: root.querySelector('#macAltBigMac'),
+      altSub: root.querySelector('#macAltSub'),
       liveGrid: root.querySelector('#macLiveGrid'),
       calendar: root.querySelector('#macCalendar'),
       liveSub: root.querySelector('#macLiveSub'),
@@ -110,6 +133,19 @@ window.MacroView = (() => {
         els.stressToggle.setAttribute('aria-expanded', String(opening));
         els.stressToggle.textContent = opening ? '收起推演工具' : '展开推演工具';
         if (opening) mountStressPanel();
+      });
+    }
+    if (els.altTabs) {
+      els.altTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-altcat]');
+        if (!btn) return;
+        altCat = btn.getAttribute('data-altcat') || 'all';
+        els.altTabs.querySelectorAll('[data-altcat]').forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', String(on));
+        });
+        renderAltIndices();
       });
     }
   }
@@ -165,7 +201,13 @@ window.MacroView = (() => {
       </div>`).join('');
   }
 
-  const SIG_GLOSS = { 'us-10-2': 'inversion', 'us-10-3m': 'inversion', 'cn-us-10': 'risk-free-rate', 'udi': 'dollar-index' };
+  const SIG_GLOSS = {
+    'us-10-2': 'inversion',
+    'us-10-3m': 'inversion',
+    'cn-us-10': 'risk-free-rate',
+    'udi': 'dollar-index',
+    'gold-oil': 'crude-oil',
+  };
   function renderSignals(quotes) {
     if (!els.sigGrid) return;
     const sigs = MC.signals(quotes);
@@ -238,10 +280,300 @@ window.MacroView = (() => {
     });
   }
 
+  function renderAltIndices() {
+    if (!els || !els.altGrid) return;
+    const AS = window.AltIndicesSource;
+    if (!altData || !AS) {
+      els.altGrid.innerHTML = '<div class="empty">另类与领先风向标快照暂不可用，稍后自动重试</div>';
+      if (els.altBigMac) els.altBigMac.innerHTML = '';
+      if (els.altSub) els.altSub.textContent = '暂无可用快照';
+      return;
+    }
+    const cryptoAllowed = !(typeof document !== 'undefined' && document.body && document.body.classList.contains('no-crypto'));
+    const geo = altData.geopolitics || {};
+    const sent = altData.sentiment || {};
+    const vol = sent.volatility || {};
+    const rec = altData.recessionCredit || {};
+    const real = altData.realEconomy || {};
+
+    const glossTitle = (g) => (g && window.Explain && window.Explain.CONCEPT_NOTES && window.Explain.CONCEPT_NOTES[g]) || '';
+    const REAL_GLOSS = new Set(['vix', 'crude-oil', 'gold', 'cpi', 'gdp', 'liquidity', 'implied-vol', 'inversion', 'risk-free-rate', 'dollar-index']);
+    const labelWithHint = (text, g) => {
+      if (!g) return escapeHTML(text);
+      if (REAL_GLOSS.has(g)) return `<span data-gloss="${escapeHTML(g)}" tabindex="0">${escapeHTML(text)}</span>`;
+      const tip = glossTitle(g);
+      return tip ? `<span title="${escapeHTML(tip)}" tabindex="0">${escapeHTML(text)}</span>` : escapeHTML(text);
+    };
+
+    const card = (cat, title, gloss, mainVal, unit, badge, tone, barPct, note, asof, deltaText) => ({
+      cat,
+      html: `<div class="alt-card${tone === 'warn' ? ' is-warn' : ''}">
+        <div class="alt-card-head">
+          <span class="alt-card-k">${labelWithHint(title, gloss)}</span>
+          ${badge ? `<span class="alt-badge is-${tone}">${escapeHTML(badge)}</span>` : ''}
+        </div>
+        <div class="alt-card-v num">${escapeHTML(mainVal)}${unit ? `<small>${escapeHTML(unit)}</small>` : ''}</div>
+        ${barPct !== null ? AS.renderGaugeBar(barPct, tone) : ''}
+        <div class="alt-card-note">${escapeHTML(note)}</div>
+        <div class="alt-card-meta num">${escapeHTML(asof || '—')}${deltaText ? ' · ' + escapeHTML(deltaText) : ''}</div>
+      </div>`,
+    });
+
+    const cards = [];
+
+    // 情绪与波动
+    if (sent.cnnFng) {
+      const f = sent.cnnFng;
+      const b = AS.scoreBand(f.score);
+      cards.push(card(
+        'sentiment', 'CNN 美股恐慌贪婪', 'fear-greed',
+        String(f.score), '/100', b.label, b.tone,
+        f.score, '7 项动量/宽度/期权/信用综合读数',
+        (f.asof || '').slice(0, 10),
+        f.previous1Week != null ? ('上周 ' + f.previous1Week) : '',
+      ));
+    }
+    if (cryptoAllowed && sent.cryptoFng) {
+      const cf = sent.cryptoFng;
+      const b = AS.scoreBand(cf.score);
+      cards.push(card(
+        'sentiment', '加密恐慌与贪婪', 'fear-greed',
+        String(cf.score), '/100', b.label, b.tone,
+        cf.score, 'Alternative.me 综合加密情绪温度',
+        (cf.asof || '').slice(0, 10),
+        cf.previousClose != null ? ('前值 ' + cf.previousClose) : '',
+      ));
+    }
+    if (vol.vix) {
+      const v = vol.vix;
+      const tone = v.value >= 25 ? 'warn' : (v.value >= 18 ? 'accent' : 'neutral');
+      cards.push(card(
+        'sentiment', 'CBOE VIX 恐慌指数', 'vix',
+        Number(v.value).toFixed(2), '', v.value >= 25 ? '偏高波动' : (v.value < 15 ? '低波区间' : '常态'), tone,
+        AS.meterPct(v.value, 10, 45), '标普500未来30日隐含波动率',
+        v.asof, v.mean30 != null ? ('均值 ' + Number(v.mean30).toFixed(1)) : '',
+      ));
+    }
+    if (vol.ovx) {
+      cards.push(card(
+        'sentiment', '原油波动率 OVX', 'crude-oil',
+        Number(vol.ovx.value).toFixed(2), '', vol.ovx.value >= 45 ? '剧烈' : '常态', vol.ovx.value >= 45 ? 'warn' : 'neutral',
+        AS.meterPct(vol.ovx.value, 15, 70), 'WTI 原油 ETF 隐含波动率',
+        vol.ovx.asof, vol.ovx.mean30 != null ? ('均值 ' + Number(vol.ovx.mean30).toFixed(1)) : '',
+      ));
+    }
+    if (vol.gvz) {
+      cards.push(card(
+        'sentiment', '黄金波动率 GVZ', 'gold',
+        Number(vol.gvz.value).toFixed(2), '', vol.gvz.value >= 25 ? '升温' : '常态', vol.gvz.value >= 25 ? 'warn' : 'neutral',
+        AS.meterPct(vol.gvz.value, 10, 40), '黄金 ETF 隐含波动率',
+        vol.gvz.asof, vol.gvz.mean30 != null ? ('均值 ' + Number(vol.gvz.mean30).toFixed(1)) : '',
+      ));
+    }
+    if (cryptoAllowed && vol.btcDvol) {
+      const dv = vol.btcDvol;
+      cards.push(card(
+        'sentiment', 'BTC 波动率 DVOL', 'implied-vol',
+        Number(dv.value).toFixed(1), '', dv.value >= 70 ? '高波' : '常态', dv.value >= 70 ? 'warn' : 'accent',
+        AS.meterPct(dv.value, 30, 100), 'Deribit 30 日隐含波动率年化',
+        (dv.asof || '').slice(0, 10), dv.delta24h != null ? ('24h ' + (dv.delta24h > 0 ? '+' : '') + dv.delta24h) : '',
+      ));
+    }
+
+    // 衰退与信用
+    if (rec.sahm) {
+      const s = rec.sahm;
+      const st = AS.sahmState(s.value);
+      cards.push(card(
+        'recession', '萨姆规则衰退指标', 'sahm-rule',
+        (s.value > 0 ? '+' : '') + Number(s.value).toFixed(2), 'pp', st.label, st.tone,
+        st.pct, '失业率 3 月均值较 12 月低点抬升幅度',
+        s.asof, s.prev != null ? ('前值 ' + Number(s.prev).toFixed(2)) : '',
+      ));
+    }
+    if (rec.recessionProb) {
+      const rp = rec.recessionProb;
+      const tone = rp.value >= 30 ? 'warn' : (rp.value >= 10 ? 'accent' : 'neutral');
+      cards.push(card(
+        'recession', '美联储衰退概率', 'sahm-rule',
+        Number(rp.value).toFixed(2), '%', rp.value >= 30 ? '警觉' : '低位', tone,
+        AS.meterPct(rp.value, 0, 100), 'Chauvet-Piger 平滑模型月度读数',
+        rp.asof, rp.prev != null ? ('前值 ' + Number(rp.prev).toFixed(2) + '%') : '',
+      ));
+    }
+    if (rec.hyOas) {
+      const h = rec.hyOas;
+      const tone = h.value >= 5 ? 'warn' : (h.value >= 4 ? 'accent' : 'neutral');
+      cards.push(card(
+        'recession', '高收益债信用利差', 'hy-spread',
+        Number(h.value).toFixed(2), '%', h.value >= 5 ? '信用承压' : (h.value < 3.5 ? '偏紧' : '常态'), tone,
+        AS.meterPct(h.value, 2.5, 9), 'ICE BofA US High Yield OAS',
+        h.asof, h.prev != null ? ('前值 ' + Number(h.prev).toFixed(2) + '%') : '',
+      ));
+    }
+    if (rec.cccOas) {
+      const c = rec.cccOas;
+      cards.push(card(
+        'recession', 'CCC 高危债利差', 'hy-spread',
+        Number(c.value).toFixed(2), '%', c.value >= 12 ? '压力升高' : '常态', c.value >= 12 ? 'warn' : 'neutral',
+        AS.meterPct(c.value, 5, 22), '低评级企业融资溢价（违约晴雨表）',
+        c.asof, c.prev != null ? ('前值 ' + Number(c.prev).toFixed(2) + '%') : '',
+      ));
+    }
+    if (rec.stlfsi) {
+      const st = rec.stlfsi;
+      cards.push(card(
+        'recession', '圣路易斯金融压力', 'financial-stress',
+        (st.value > 0 ? '+' : '') + Number(st.value).toFixed(2), 'σ', st.value > 0 ? '高于均值' : '宽松', st.value > 0.5 ? 'warn' : (st.value > 0 ? 'accent' : 'neutral'),
+        AS.meterPct(st.value, -1.5, 2.5), '0 为历史均值，正值代表压力偏高',
+        st.asof, st.prev != null ? ('前值 ' + Number(st.prev).toFixed(2)) : '',
+      ));
+    }
+    if (rec.nfci) {
+      const nf = rec.nfci;
+      cards.push(card(
+        'recession', '芝加哥金融条件', 'financial-stress',
+        (nf.value > 0 ? '+' : '') + Number(nf.value).toFixed(2), 'σ', nf.value > 0 ? '偏紧' : '宽松', nf.value > 0 ? 'warn' : 'neutral',
+        AS.meterPct(nf.value, -1.0, 1.5), '负值代表金融环境较均值宽松',
+        nf.asof, nf.prev != null ? ('前值 ' + Number(nf.prev).toFixed(2)) : '',
+      ));
+    }
+    if (rec.breakeven10y) {
+      const be = rec.breakeven10y;
+      cards.push(card(
+        'recession', '10Y 通胀预期', 'cpi',
+        Number(be.value).toFixed(2), '%', be.value >= 2.5 ? '偏热' : '锚定', be.value >= 2.6 ? 'warn' : 'accent',
+        AS.meterPct(be.value, 1.0, 3.5), '名义美债 − TIPS 盈亏平衡通胀率',
+        be.asof, be.prev != null ? ('前值 ' + Number(be.prev).toFixed(2) + '%') : '',
+      ));
+    }
+    if (rec.umcsent) {
+      const um = rec.umcsent;
+      cards.push(card(
+        'recession', '密歇根消费者信心', 'cpi',
+        Number(um.value).toFixed(1), '', um.value < 60 ? '低迷' : '中性', um.value < 55 ? 'warn' : 'neutral',
+        AS.meterPct(um.value, 40, 110), '美国家庭消费预期与体感温度',
+        um.asof, um.prev != null ? ('前值 ' + Number(um.prev).toFixed(1)) : '',
+      ));
+    }
+
+    // 地缘与实物
+    const pz = AS.pizzintSummary(geo.pizzint);
+    cards.push(card(
+      'real', '五角大楼披萨指数', 'pentagon-pizza',
+      pz.badge, '', pz.live ? '实时' : '诚实降级', pz.tone,
+      pz.live && geo.pizzint && geo.pizzint.doughcon ? ((6 - geo.pizzint.doughcon) / 5 * 100) : null,
+      pz.sub,
+      geo.pizzint && geo.pizzint.asof ? geo.pizzint.asof.slice(0, 16).replace('T', ' ') : (geo.pizzint && geo.pizzint.checkedAt ? '探测 ' + geo.pizzint.checkedAt.slice(5, 10) : ''),
+      '',
+    ));
+    if (geo.epu) {
+      const ep = geo.epu;
+      const ratio = ep.mean30 > 0 ? ep.value / ep.mean30 : 1;
+      cards.push(card(
+        'real', '政策不确定性 EPU', 'epu-index',
+        Number(ep.value).toFixed(0), '', ratio >= 1.5 ? '飙升' : (ratio >= 1.15 ? '升温' : '常态'), ratio >= 1.5 ? 'warn' : (ratio >= 1.15 ? 'accent' : 'neutral'),
+        AS.meterPct(ep.value, 50, 1000), '主流报纸政策/不确定性词频指数',
+        ep.asof, ep.mean30 != null ? ('30日均值 ' + Number(ep.mean30).toFixed(0)) : '',
+      ));
+    }
+    const wh = AS.wikiHeadline(geo.wikiPulse);
+    if (wh) {
+      cards.push(card(
+        'real', '维基关注度脉冲', 'wiki-pulse',
+        wh.ratio.toFixed(2), '×', wh.statusZh, wh.tone,
+        AS.meterPct(wh.ratio, 0.5, 2.5), '最高异动词条：' + wh.shortName + '（对比30日均值）',
+        wh.latestDate, wh.views != null ? (Number(wh.views).toLocaleString() + ' 次') : '',
+      ));
+    }
+    if (real.buffett) {
+      const bf = real.buffett;
+      cards.push(card(
+        'real', '巴菲特指标 (Z.1)', 'buffett-indicator',
+        Number(bf.value).toFixed(1), '%', bf.value >= 180 ? '历史高位' : '常态', bf.value >= 200 ? 'warn' : 'accent',
+        AS.meterPct(bf.value, 60, 280), '非金融企业股权市值 ÷ 名义 GDP',
+        bf.asof, bf.delta != null ? ('环比 ' + (bf.delta > 0 ? '+' : '') + bf.delta + 'pp') : '',
+      ));
+    }
+    if (real.rrp) {
+      const r = real.rrp;
+      cards.push(card(
+        'real', '美联储隔夜逆回购', 'liquidity',
+        Number(r.value).toFixed(1), 'B$', r.value < 50 ? '蓄水池偏薄' : '充裕', r.value < 30 ? 'warn' : 'neutral',
+        AS.meterPct(r.value, 0, 500), 'RRPONTSYD 货币市场超额流动性缓冲',
+        r.asof, r.mean30 != null ? ('均值 ' + Number(r.mean30).toFixed(1) + 'B') : '',
+      ));
+    }
+    if (real.cassFreight) {
+      const cf = real.cassFreight;
+      cards.push(card(
+        'real', 'Cass 北美货运指数', 'gdp',
+        Number(cf.value).toFixed(3), '', '实物景气', 'neutral',
+        AS.meterPct(cf.value, 0.85, 1.35), '美国货运出货量代理（实体经济温度）',
+        cf.asof, cf.prev != null ? ('前值 ' + Number(cf.prev).toFixed(3)) : '',
+      ));
+    }
+
+    const shown = cards.filter((c) => altCat === 'all' || c.cat === altCat);
+    els.altGrid.innerHTML = shown.length
+      ? `<div class="alt-grid">${shown.map((c) => c.html).join('')}</div>`
+      : '<div class="empty">当前筛选下暂无数据</div>';
+
+    // 巨无霸 PPP 条形对比（在「全部」与「地缘与实物」页签显示）
+    if (els.altBigMac) {
+      const bm = real.bigMac;
+      if ((altCat === 'all' || altCat === 'real') && bm && Array.isArray(bm.items) && bm.items.length) {
+        const rows = bm.items.map((it) => {
+          const pct = Number(it.usdRawPct);
+          const has = Number.isFinite(pct);
+          const w = has ? Math.min(50, Math.abs(pct) * 0.85) : 0;
+          const left = has && pct < 0 ? (50 - w) : 50;
+          const tone = !has ? 'neutral' : (pct > 0 ? 'accent' : 'warn');
+          return `<div class="alt-bm-row">
+            <span class="alt-bm-name">${escapeHTML(it.name)} <small>${escapeHTML(it.currencyCode)}</small></span>
+            <span class="alt-bm-track" aria-hidden="true"><i class="alt-bm-zero"></i><b class="is-${tone}" style="left:${left.toFixed(1)}%;width:${w.toFixed(1)}%"></b></span>
+            <span class="alt-bm-val num">${has ? ((pct > 0 ? '+' : '') + pct.toFixed(1) + '%') : '--'}</span>
+            <span class="alt-bm-px num">$${Number(it.dollarPrice).toFixed(2)}</span>
+          </div>`;
+        }).join('');
+        els.altBigMac.innerHTML = `<div class="alt-bm-box">
+          <div class="alt-card-head">
+            <span class="alt-card-k"><span title="${escapeHTML(glossTitle('big-mac-index'))}" tabindex="0">巨无霸购买力平价指数</span>（相对美元偏离 %）</span>
+            <span class="alt-card-meta num">${escapeHTML(bm.asof || '')} · The Economist</span>
+          </div>
+          <div class="alt-bm-list">${rows}</div>
+        </div>`;
+      } else {
+        els.altBigMac.innerHTML = '';
+      }
+    }
+
+    if (els.altSub) {
+      const liveCnt = altData.summary && altData.summary.liveCount;
+      const stale = !!(altData._stale || altData._metaStale || (altData.summary && altData.summary.stale));
+      els.altSub.textContent = (liveCnt ? (liveCnt + ' 项公开指标') : '另类指标快照') +
+        (stale ? ' · 含旧快照缓存' : ' · 快照已同步') +
+        (altData.generatedAt ? ' · ' + altData.generatedAt.slice(5, 16).replace('T', ' ') : '');
+    }
+  }
+
+  function loadAltIndices() {
+    if (altLoaded || !els || !els.altGrid) return;
+    if (!window.AltIndicesSource || typeof window.AltIndicesSource.getAll !== 'function') return;
+    altLoaded = true;
+    window.AltIndicesSource.getAll().then((d) => {
+      altData = d;
+      renderAltIndices();
+    }).catch(() => {
+      altLoaded = false;
+      altData = null;
+      renderAltIndices();
+    });
+  }
+
   function mountStressPanel() {
     if (stressMounted || !els || !els.stressHost || !window.MacroLab || !window.MacroLabView) return;
     stressMounted = true;
-    els.stressHost.innerHTML = '<div class="ml-wrap"><div id="mlAttrib" hidden></div><div id="mlStress" class="ml-stress"></div></div>';
     // Reuse MacroLab directly (avoid colliding with A股 #mlAttrib/#mlStress IDs)
     const box = els.stressHost;
     box.innerHTML = '';
@@ -333,6 +665,7 @@ window.MacroView = (() => {
     renderMatrix(qmap);
     renderSignals(qmap);
     loadLiveMacro();
+    loadAltIndices();
   }
 
   const onEnter = render;

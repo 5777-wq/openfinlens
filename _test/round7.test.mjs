@@ -92,7 +92,7 @@ await test('staticMoneyFlow：按 days 截尾、未知/非 A 股返回 null', ()
 });
 
 await test('MCP get_money_flow：离线回退静态快照 + 区间汇总自洽 + 合规口径', async () => {
-  assert.equal(toolsMod.TOOLS.length, 23);
+  assert.equal(toolsMod.TOOLS.length, 24);
   const def = toolsMod.TOOLS.find((t) => t.name === 'get_money_flow');
   assert.ok(def && def.inputSchema.required.includes('symbol'));
   assert.equal(def.inputSchema.properties.days.minimum, 5);
@@ -137,10 +137,10 @@ await test('契约同步：23 工具文档 / 采集脚本 / MCP 包清单', () =
   const skill = read('skills/openfinlens/SKILL.md');
   const agents = read('AGENTS.md');
   assert.ok(docs.includes('| `get_money_flow` |') && docs.includes('money flow（get_money_flow）'));
-  assert.ok(readme.includes('23 个工具') && readme.includes('`get_money_flow`'));
-  assert.ok(skill.includes('## MCP tools (23)') && skill.includes('### Money flow (`get_money_flow`)'));
-  assert.ok(agents.includes('当前 MCP 工具 23 个') && agents.includes('get_money_flow'));
-  assert.ok(read('README.md').includes('23 个 MCP 工具'));
+  assert.ok(readme.includes('24 个工具') && readme.includes('`get_money_flow`'));
+  assert.ok(skill.includes('## MCP tools (24)') && skill.includes('### Money flow (`get_money_flow`)'));
+  assert.ok(agents.includes('当前 MCP 工具 24 个') && agents.includes('get_money_flow'));
+  assert.ok(read('README.md').includes('24 个 MCP 工具'));
   const pkg = JSON.parse(read('mcp/package.json'));
   assert.ok(pkg.files.includes('moneyflow-snapshot.json'), 'mcp/package.json 未收录资金流快照');
   assert.ok(read('_scripts/collect-moneyflow.mjs').includes('fetchMoneyFlow'));

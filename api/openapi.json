@@ -266,6 +266,28 @@
         }
       }
     },
+    "/api/v1/alt/indices.json": {
+      "get": {
+        "operationId": "alt_indices",
+        "summary": "另类与领先风向标",
+        "description": "五角大楼披萨指数探针、政策不确定性 EPU、维基百科关注度脉冲、CNN/加密恐慌贪婪、VIX/OVX/GVZ/BTC DVOL、萨姆规则、高收益债信用利差、金融压力、巴菲特指标 Z.1 与巨无霸购买力平价。",
+        "tags": [
+          "data"
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health.json": {
       "get": {
         "operationId": "health",

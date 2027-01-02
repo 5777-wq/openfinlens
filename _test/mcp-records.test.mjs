@@ -31,7 +31,7 @@ const { startServer } = await import(pathToFileURL(path.join(ROOT, 'scripts/serv
 console.log('◆ mcp-records.test.mjs');
 
 await test('MCP 工具清单升级为 23 个且 5 个新工具均含中文说明与合法 Schema', () => {
-  assert.equal(toolsMod.TOOLS.length, 23);
+  assert.equal(toolsMod.TOOLS.length, 24);
   for (const name of ['get_news', 'get_macro_live', 'get_us_signals', 'search_glossary', 'get_user_records']) {
     const def = toolsMod.TOOLS.find((t) => t.name === name);
     assert.ok(def, '缺少工具：' + name);
@@ -397,7 +397,7 @@ await test('MCP stdio 冒烟：tools/list=23 + search_glossary + get_user_record
     for (const r of reqs) child.stdin.write(JSON.stringify(r) + '\n');
     child.stdin.end();
   });
-  assert.equal(resMap.get(2).result.tools.length, 23);
+  assert.equal(resMap.get(2).result.tools.length, 24);
   const g = JSON.parse(resMap.get(3).result.content[0].text);
   assert.equal(g.ok, true);
   assert.equal(g.matches[0].id, 'lpr');
@@ -417,13 +417,13 @@ await test('契约同步：23 工具在 SKILL / API / mcp README / AGENTS / READ
   const road = read('docs/TV-ROADMAP.md');
   const landing = read('apps/terminal/landing.html');
 
-  assert.ok(skill.includes('## MCP tools (23)'));
-  assert.ok(mcpReadme.includes('23 个工具') && mcpReadme.includes('OPENFINLENS_USER_RECORDS'));
-  assert.ok(agents.includes('当前 MCP 工具 23 个'));
-  assert.ok(readme.includes('23 个 MCP 工具'));
-  assert.ok(arch.includes('23 个工具'));
-  assert.ok(road.includes('23 个工具'));
-  assert.ok(landing.includes('<strong>23</strong> 只读 MCP 工具'));
+  assert.ok(skill.includes('## MCP tools (24)'));
+  assert.ok(mcpReadme.includes('24 个工具') && mcpReadme.includes('OPENFINLENS_USER_RECORDS'));
+  assert.ok(agents.includes('当前 MCP 工具 24 个'));
+  assert.ok(readme.includes('24 个 MCP 工具'));
+  assert.ok(arch.includes('24 个工具'));
+  assert.ok(road.includes('24 个工具'));
+  assert.ok(landing.includes('<strong>24</strong> 只读 MCP 工具'));
   for (const n of newNames) {
     assert.ok(skill.includes('`' + n + '`'), 'SKILL 缺 ' + n);
     assert.ok(api.includes('| `' + n + '` |'), 'API.md 工具表缺 ' + n);

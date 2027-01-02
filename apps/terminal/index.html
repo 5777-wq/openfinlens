@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OpenFinLens">
 <script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='nexus'){document.documentElement.dataset.theme='nexus';document.documentElement.style.colorScheme='dark';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#090909';}else{document.documentElement.style.colorScheme='light';}if(s&&s.academy===false){document.documentElement.dataset.academy='off';}}catch(e){}})();</script>
-<link rel="stylesheet" href="css/bundle.css?v=20270102g">
+<link rel="stylesheet" href="css/bundle.css?v=20270102h">
 </head>
 <body data-updown="red">
 <a class="skip-link" href="#main">跳到主内容</a>
@@ -237,10 +237,12 @@
 
     <div id="cryptoMoodPanel" data-zone="sentiment" hidden style="margin-bottom:var(--sp-32)">
       <div class="mood-crypto crypto-only" id="moodCrypto"></div>
+      <div class="mood-ext crypto-only" id="cryptoAltMood" hidden></div>
     </div>
 
     <div id="usMoodPanel" data-zone="sentiment" hidden style="margin-bottom:var(--sp-32)">
       <div class="mood-crypto" id="moodUS"></div>
+      <div class="mood-ext" id="usAltMood" hidden></div>
     </div>
 
     <div id="aFundsPanel" data-zone="disclosure" hidden>
@@ -496,6 +498,8 @@
       <span class="tool-status num" id="globeStatus">等待采集数据…</span>
     </div>
     <div id="evGlobePane">
+      <div class="alt-strip" id="evAltStrip" hidden></div>
+      <div class="alt-detail" id="evAltDetail" hidden></div>
       <div class="heat-toolbar chipbar" id="evTypeBar"></div>
       <div class="globe-stage" id="mapStage">
         <div class="map-layers" id="mapLayers" role="group" aria-label="地图图层"></div>
@@ -951,7 +955,7 @@
   </div>
 </div>
 
-<script defer src="js/bundle.js?v=20270102g"></script>
+<script defer src="js/bundle.js?v=20270102h"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
 </body>
 </html>

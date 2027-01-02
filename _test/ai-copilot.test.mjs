@@ -926,7 +926,7 @@ await test('serve.mjs：live-view 往返 + mcp-tool 调度 + /_desktop/llm SSRF 
 });
 
 await test('MCP #23 get_live_view + 23 工具契约同步', async () => {
-  assert.equal(toolsMod.TOOLS.length, 23);
+  assert.equal(toolsMod.TOOLS.length, 24);
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'ofl-lv-'));
   try {
     const fp = path.join(tmp, 'live-view.json');
@@ -950,16 +950,16 @@ await test('MCP #23 get_live_view + 23 工具契约同步', async () => {
   const api = read('docs/API.md');
   const mcpReadme = read('mcp/README.md');
   const agents = read('AGENTS.md');
-  assert.ok(skill.includes('## MCP tools (23)') && skill.includes('`get_live_view`'));
+  assert.ok(skill.includes('## MCP tools (24)') && skill.includes('`get_live_view`'));
   assert.ok(api.includes('| `get_live_view` |') && api.includes('实时美股搜索补充'));
-  assert.ok(mcpReadme.includes('23 个工具') && mcpReadme.includes('OPENFINLENS_LIVE_VIEW') && mcpReadme.includes('实时美股搜索'));
-  assert.ok(agents.includes('当前 MCP 工具 23 个') && agents.includes('`get_live_view`'));
+  assert.ok(mcpReadme.includes('24 个工具') && mcpReadme.includes('OPENFINLENS_LIVE_VIEW') && mcpReadme.includes('实时美股搜索'));
+  assert.ok(agents.includes('当前 MCP 工具 24 个') && agents.includes('`get_live_view`'));
   assert.ok(harnessMod.SYSTEM_PROMPT.includes('不要仅凭模型记忆断言某标的不存在或未上市'));
   assert.ok(harnessMod.TOOL_SCHEMAS.find((t) => t.name === 'search_symbols').description.includes('实时美股搜索'));
   assert.deepEqual(
     Array.from(harnessMod.TOOL_SCHEMAS, (t) => t.name).sort(),
     toolsMod.TOOLS.map((t) => t.name).sort(),
-    'AI 盘面助手暴露的工具必须覆盖 MCP 全部 23 个工具（含预测市场/机构持仓/公告/披露日历/盘面视野）'
+    'AI 盘面助手暴露的工具必须覆盖 MCP 全部 24 个工具（含预测市场/机构持仓/公告/披露日历/盘面视野/另类风向标）'
   );
   for (const t of harnessMod.TOOL_SCHEMAS) {
     assert.ok(t.description && t.parameters && t.parameters.type === 'object' && t.parameters.properties && typeof t.parameters.properties === 'object', '工具 schema 不合法：' + t.name);

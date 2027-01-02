@@ -212,7 +212,7 @@ export async function verifyStandalone(outDir = OUT_DIR) {
     client.notify('notifications/initialized', {});
 
     const toolList = await client.request('tools/list', {});
-    assert.equal(toolList.tools.length, 23, `期望 23 个工具，实际 ${toolList.tools.length}`);
+    assert.equal(toolList.tools.length, 24, `期望 24 个工具，实际 ${toolList.tools.length}`);
 
     const resList = await client.request('resources/list', {});
     assert.ok(Array.isArray(resList.resources) && resList.resources.length > 0, 'resources/list 不应为空');
@@ -230,6 +230,7 @@ export async function verifyStandalone(outDir = OUT_DIR) {
       ['search_glossary', { id: 'pe-ratio' }],
       ['get_user_records', { section: 'inventory' }],
       ['get_live_view', {}],
+      ['get_alt_indices', { category: 'all' }],
     ];
 
     const results = {};
