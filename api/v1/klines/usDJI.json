@@ -8,38 +8,10 @@
       "day": {
         "interval": "day",
         "count": 160,
-        "asof": "2026-12-24",
+        "asof": "2026-12-31",
         "stale": false,
         "source": "tencent/eastmoney/binance（经 js/sources 适配器）",
         "rows": [
-          {
-            "time": "2026-05-08",
-            "open": 49581.09,
-            "high": 49830.7,
-            "low": 49486.96,
-            "close": 49609.16
-          },
-          {
-            "time": "2026-05-11",
-            "open": 49549.07,
-            "high": 49771.24,
-            "low": 49475.78,
-            "close": 49704.47
-          },
-          {
-            "time": "2026-05-12",
-            "open": 49739.62,
-            "high": 49823.94,
-            "low": 49307.66,
-            "close": 49760.56
-          },
-          {
-            "time": "2026-05-13",
-            "open": 49674.58,
-            "high": 49747.61,
-            "low": 49451,
-            "close": 49693.2
-          },
           {
             "time": "2026-05-14",
             "open": 49843.58,
@@ -1131,23 +1103,44 @@
             "high": 50554.51,
             "low": 50223.47,
             "close": 50539.15
+          },
+          {
+            "time": "2026-12-28",
+            "open": 50455.94,
+            "high": 50549.64,
+            "low": 50309.73,
+            "close": 50481.92
+          },
+          {
+            "time": "2026-12-29",
+            "open": 50456.11,
+            "high": 50584.99,
+            "low": 50344.04,
+            "close": 50455.94
+          },
+          {
+            "time": "2026-12-30",
+            "open": 50448.66,
+            "high": 50495.69,
+            "low": 49858.83,
+            "close": 49962.51
+          },
+          {
+            "time": "2026-12-31",
+            "open": 49843.87,
+            "high": 49843.87,
+            "low": 49236.86,
+            "close": 49520.78
           }
         ]
       },
       "week": {
         "interval": "week",
         "count": 104,
-        "asof": "2026-12-24",
+        "asof": "2026-12-31",
         "stale": false,
         "source": "tencent/eastmoney/binance（经 js/sources 适配器）",
         "rows": [
-          {
-            "time": "2025-01-03",
-            "open": 42863.86,
-            "high": 42905.09,
-            "low": 42174.8,
-            "close": 42732.13
-          },
           {
             "time": "2025-01-10",
             "open": 42835.52,
@@ -1868,13 +1861,20 @@
             "high": 50554.51,
             "low": 49585.4,
             "close": 50539.15
+          },
+          {
+            "time": "2026-12-31",
+            "open": 50455.94,
+            "high": 50584.99,
+            "low": 49236.86,
+            "close": 49520.78
           }
         ]
       },
       "month": {
         "interval": "month",
         "count": 60,
-        "asof": "2026-12-24",
+        "asof": "2026-12-31",
         "stale": false,
         "source": "tencent/eastmoney/binance（经 js/sources 适配器）",
         "rows": [
@@ -2292,11 +2292,11 @@
             "close": 50823.73
           },
           {
-            "time": "2026-12-24",
+            "time": "2026-12-31",
             "open": 50771.17,
             "high": 51429.33,
             "low": 47513.97,
-            "close": 50539.15
+            "close": 49520.78
           }
         ]
       }
@@ -2304,8 +2304,8 @@
   },
   "meta": {
     "dataset": "klines.symbol",
-    "asof": "2026-12-24",
-    "generatedAt": "2026-12-24T20:22:42.759Z",
+    "asof": "2026-12-31",
+    "generatedAt": "2027-01-02T05:53:49.603Z",
     "source": "腾讯 ifzq / 东方财富 push2his / 币安 klines（复用 js/sources 口径）",
     "stale": false,
     "license": "公开数据，仅用于信息展示与统计研究；不构成任何投资建议。",
