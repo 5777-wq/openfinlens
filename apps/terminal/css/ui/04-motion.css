@@ -64,12 +64,17 @@ html[data-theme="daylight"] {
     box-shadow var(--dur-2) var(--ease-out);
 }
 
-/* 按下：瞬时。紧凑控件轻缩 0.97，高密度表格行只变底色不缩放（Telegram/Linear 克制手感）。 */
-body :is(button, [role="button"], .pressable, .tab, .pill, .chip, .bchip,
+/* 按下：瞬时。紧凑控件轻缩 0.97 + inset 蒙版叠层（绝不覆盖实心按钮/激活态自身底色）；
+   导航页签保持稳重不缩放，只做轻柔不透明度反馈；高密度表格行只变底色不缩放。 */
+body :is(button, [role="button"], .pressable, .pill, .chip, .bchip,
     .sr-item, .icon-btn, .ask, .seg button,
-    .ma-menu label, .gcard, .link-node, .av-cell, .pm-tab):not([disabled]):not([data-no-press]):not([draggable="true"]):not(.k-pane-div):is(:active, .is-press) {
-  background-color: var(--mo-press);
+    .ma-menu label, .gcard, .link-node, .av-cell, .pm-tab):not([disabled]):not([data-no-press]):not([draggable="true"]):not(.k-pane-div):not(.nav-primary):not(.tab):is(:active, .is-press) {
   transform: scale(0.97);
+  box-shadow: inset 0 0 0 100vmax var(--mo-press-lite);
+  transition: none;
+}
+body :is(.nav-primary, .subnav-tabs .tab):not([disabled]):not([data-no-press]):is(:active, .is-press) {
+  opacity: 0.72;
   transition: none;
 }
 body :is(.qrow, .crow, .srow, .opt-row, .prow):not([data-no-press]):is(:active, .is-press) {
@@ -140,13 +145,30 @@ body :is(.pm-card, .wcard, .event-item):not([data-no-press]):is(:active, .is-pre
 }
 .gloss-tip[data-instant] { animation: none; }
 
-/* ② 侧栏抽屉、设置面板与斜杠命令菜单：GPU 合成层平滑进场 */
+/* ② 侧栏抽屉、设置面板与斜杠命令菜单：GPU 合成层对称滑入/滑出（收起比出现快，不用弹簧） */
 .ai-drawer:not([hidden]),
 .wiki-drawer:not([hidden]) {
   animation: aiDrawerIn var(--dur-3) var(--ease-drawer);
 }
+.ai-drawer.is-closing,
+.wiki-drawer.is-closing {
+  animation: aiDrawerOut var(--dur-2) var(--ease-exit) both;
+  pointer-events: none;
+}
 .wiki-backdrop:not([hidden]) {
   animation: moFadeIn var(--dur-2) var(--ease-out);
+}
+.wiki-backdrop.is-closing {
+  animation: moOverlayOut var(--dur-2) var(--ease-exit) both;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .ai-drawer:not([hidden]) {
+    animation: aiSheetIn var(--dur-3) var(--ease-drawer);
+  }
+  .ai-drawer.is-closing {
+    animation: aiSheetOut var(--dur-2) var(--ease-exit) both;
+  }
 }
 .ai-cfg:not([hidden]) {
   transform-origin: 50% 0;
@@ -223,8 +245,20 @@ body :is(.pm-card, .wcard, .event-item):not([data-no-press]):is(:active, .is-pre
   to   { transform: translateY(0) scale(1); }
 }
 @keyframes aiDrawerIn {
-  from { opacity: 0.72; transform: translateX(24px); }
+  from { opacity: 0; transform: translateX(32px); }
   to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes aiDrawerOut {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(28px); }
+}
+@keyframes aiSheetIn {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes aiSheetOut {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(24px); }
 }
 @keyframes moPanelOut {
   from { opacity: 1; transform: translateY(0) scale(1); }
@@ -395,8 +429,11 @@ body .view.active.mo-vt-skip { animation: none; }
   .board-drawer:not([hidden]),
   .gloss-tip,
   .ai-drawer:not([hidden]),
+  .ai-drawer.is-closing,
   .wiki-drawer:not([hidden]),
+  .wiki-drawer.is-closing,
   .wiki-backdrop:not([hidden]),
+  .wiki-backdrop.is-closing,
   .ai-cfg:not([hidden]),
   .ai-slash-menu:not([hidden]) { animation: none; }
   .modal-overlay.is-closing,

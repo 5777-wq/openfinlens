@@ -7761,11 +7761,11 @@
     const root = document.documentElement;
     if (root.dataset.theme === t) { syncThemeChrome(t); syncAcademyTheme(t); return; }
 
-  // 无级换肤：切换瞬间给全元素短暂挂颜色过渡类，450ms 后摘掉
+    // 无级换肤：切换瞬间仅给主要表面短暂挂 180ms 过渡，220ms 后摘掉
     if (!reduceMotion()) {
       root.classList.add('theming');
       clearTimeout(themeTimer);
-      themeTimer = setTimeout(() => root.classList.remove('theming'), 450);
+      themeTimer = setTimeout(() => root.classList.remove('theming'), 220);
     }
     root.dataset.theme = t;
     syncThemeChrome(t);

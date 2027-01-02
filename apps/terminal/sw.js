@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v52';                // ← 发版时修改这个版本号（20270102h：五角大楼披萨指数探针与另类/情绪/衰退信用/实物周期领先风向标接入 + MCP #24 get_alt_indices）
+const CACHE = 'ofl-v53';                // ← 发版时修改这个版本号（20270102i：品牌圆角方 Squircle 图标管线 + 日光纸面与导航质感精修 + 抽屉对称滑出与按压叠层修复）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

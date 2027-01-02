@@ -27,6 +27,7 @@ const DATA_CACHE_DIR = app.isPackaged
 const STATE_FILE = () => path.join(app.getPath('userData'), 'window-state.json');
 const ICON_PATH = path.join(UNPACKED_DIR, 'icons', process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 const PNG_ICON_PATH = path.join(UNPACKED_DIR, 'icons', 'icon.png');
+const TRAY_ICON_PATH = path.join(UNPACKED_DIR, 'icons', 'icon-32.png');
 const SMOKE_TEST = process.env.OFL_SMOKE_TEST === '1';
 
 let mainWin = null;
@@ -36,6 +37,7 @@ let serverHandle = null;
 let baseUrl = '';
 let isQuitting = false;
 let currentMode = 'terminal'; // 'terminal' | 'workstation'
+let currentTheme = 'daylight'; // 'daylight' | 'nexus'
 let ipcRegistered = false;
 let trayCreated = false;
 let initPromise = null;
@@ -57,14 +59,15 @@ if (!SMOKE_TEST) {
 }
 
 function loadState() {
-  const defaults = { width: 1440, height: 920, maximized: false, mode: 'terminal' };
+  const defaults = { width: 1440, height: 920, maximized: false, mode: 'terminal', theme: 'daylight' };
   try {
     const raw = JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8'));
     if (!raw || typeof raw !== 'object') return defaults;
     const mode = raw.mode === 'workstation' ? 'workstation' : 'terminal';
+    const theme = raw.theme === 'nexus' ? 'nexus' : 'daylight';
     const w = Math.max(960, Number(raw.width) || 1440);
     const h = Math.max(640, Number(raw.height) || 920);
-    const st = { width: w, height: h, maximized: !!raw.maximized, mode };
+    const st = { width: w, height: h, maximized: !!raw.maximized, mode, theme };
     if (Number.isFinite(raw.x) && Number.isFinite(raw.y)) {
       const visible = screen.getAllDisplays().some(d => {
         const b = d.workArea;
@@ -89,6 +92,7 @@ function saveState() {
       height: bounds.height,
       maximized: mainWin.isMaximized(),
       mode: currentMode,
+      theme: currentTheme,
     };
     fs.mkdirSync(path.dirname(STATE_FILE()), { recursive: true });
     fs.writeFileSync(STATE_FILE(), JSON.stringify(st, null, 2));
@@ -231,7 +235,9 @@ function createTray() {
   if (SMOKE_TEST || trayCreated || tray) return;
   trayCreated = true;
   try {
-    const iconFile = fs.existsSync(PNG_ICON_PATH) ? PNG_ICON_PATH : ICON_PATH;
+    const iconFile = fs.existsSync(TRAY_ICON_PATH)
+      ? TRAY_ICON_PATH
+      : (fs.existsSync(PNG_ICON_PATH) ? PNG_ICON_PATH : ICON_PATH);
     if (!fs.existsSync(iconFile)) return;
     const img = nativeImage.createFromPath(iconFile);
     const resized = process.platform === 'darwin' ? img.resize({ width: 16, height: 16 }) : img;
@@ -271,7 +277,11 @@ function registerIpc() {
   ipcMain.handle('ofl:sync-snapshots', () => syncSnapshots());
   ipcMain.handle('ofl:refresh', () => { triggerPageRefresh(); return true; });
   ipcMain.handle('ofl:set-theme', (_e, theme) => {
-    nativeTheme.themeSource = theme === 'daylight' ? 'light' : 'dark';
+    currentTheme = theme === 'nexus' ? 'nexus' : 'daylight';
+    nativeTheme.themeSource = currentTheme === 'daylight' ? 'light' : 'dark';
+    const bg = currentTheme === 'daylight' ? '#F5F5F3' : '#090909';
+    if (mainWin && !mainWin.isDestroyed()) mainWin.setBackgroundColor(bg);
+    saveState();
     return nativeTheme.themeSource;
   });
   ipcMain.handle('ofl:toggle-top', () => {
@@ -370,7 +380,8 @@ async function ensureBackend() {
       else if (process.argv.includes('--terminal')) currentMode = 'terminal';
       else currentMode = st.mode;
 
-      nativeTheme.themeSource = 'light';
+      currentTheme = st.theme === 'nexus' ? 'nexus' : 'daylight';
+      nativeTheme.themeSource = currentTheme === 'daylight' ? 'light' : 'dark';
       registerIpc();
       createTray();
 
@@ -395,7 +406,8 @@ async function createMainWindow() {
     height: st.height,
     minWidth: 960,
     minHeight: 640,
-    backgroundColor: '#F5F5F3',
+    autoHideMenuBar: true,
+    backgroundColor: st.theme === 'nexus' ? '#090909' : '#F5F5F3',
     icon: fs.existsSync(ICON_PATH) ? ICON_PATH : undefined,
     title: 'OpenFinLens',
     show: SMOKE_TEST,

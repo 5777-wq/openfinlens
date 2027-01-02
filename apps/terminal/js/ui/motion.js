@@ -568,6 +568,11 @@
       var el = a.target;
       if (!el || el.nodeType !== 1) continue;
       if (a.attributeName === 'aria-selected') { onInkMutate(el, 'aria-selected'); continue; }
+      if (el.id === 'subbar' && a.attributeName === 'hidden' && !el.hidden) {
+        var subHost = doc.getElementById('tabs');
+        if (subHost && subHost.__moInkMove) subHost.__moInkMove(false);
+        continue;
+      }
       // 视图离开时清掉 VT 标记，下次进来照常播 CSS 入场动画
       if (el.classList && el.classList.contains('view') && !el.classList.contains('active')) {
         el.classList.remove('mo-vt-skip');

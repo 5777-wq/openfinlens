@@ -66,6 +66,7 @@
   var shortcutHintTimer = null;
   var liveSubBound = false;
   var liveTimer = null;
+  var closeTimer = 0;
   var pendingPromptText = '';
   var slashIdx = 0;
   var slashItems = [];
@@ -1619,6 +1620,8 @@
     ensureSessionsLoaded();
     renderSessionSelect();
     lastFocus = document.activeElement;
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
+    if (drawer.classList && drawer.classList.remove) drawer.classList.remove('is-closing');
     drawer.hidden = false;
     isOpen = true;
     if (orbWrap) orbWrap.hidden = true;
@@ -1646,13 +1649,29 @@
   function close() {
     if (!drawer || !isOpen) return;
     isOpen = false;
-    drawer.hidden = true;
     hideSlashMenu();
     if (orbWrap) orbWrap.hidden = false;
     if (orbBtn) orbBtn.setAttribute('aria-expanded', 'false');
     if (lastFocus && lastFocus.focus) {
       try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     }
+    var canAnim = !!(typeof window !== 'undefined' && typeof drawer.getAnimations === 'function'
+      && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+    if (!canAnim) {
+      if (drawer.classList && drawer.classList.remove) drawer.classList.remove('is-closing');
+      drawer.hidden = true;
+      return;
+    }
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
+    drawer.classList.add('is-closing');
+    var finish = function () {
+      if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
+      if (isOpen) return;
+      drawer.classList.remove('is-closing');
+      drawer.hidden = true;
+    };
+    if (drawer.addEventListener) drawer.addEventListener('animationend', finish, { once: true });
+    closeTimer = setTimeout(finish, 190);
   }
 
   function askWithContext(prompt, opts) {

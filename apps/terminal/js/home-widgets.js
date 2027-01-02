@@ -174,12 +174,11 @@
     const customTag = cfg.preset === 'custom' ? '<span class="hw-custom-tag">自定义 DIY</span>' : '';
     els.bar.innerHTML = `
       <div class="home-bar-left" role="group" aria-label="首页布局预设">
-        <span class="home-bar-cap">布局</span>
         ${presetsHtml}
         ${customTag}
       </div>
       <div class="home-bar-right">
-        <button type="button" class="pill${editMode ? ' active' : ''}" data-hwedit aria-pressed="${editMode}">${IC_EDIT}<span>${editMode ? '完成' : '布局'}</span></button>
+        <button type="button" class="pill${editMode ? ' active' : ''}" data-hwedit aria-pressed="${editMode}">${IC_EDIT}<span>${editMode ? '完成' : '排布'}</span></button>
         <button type="button" class="pill" data-hwdiy>${IC_SLIDERS}<span>DIY</span></button>
       </div>`;
   }

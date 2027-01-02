@@ -16,7 +16,7 @@
 <meta name="color-scheme" content="light dark">
 <title>OpenFinLens 桌面版 · 全球金融看板</title>
 <meta name="description" content="OpenFinLens 桌面版：自选实时盘、K线详情、新闻流与美股信号，应用壳多面板布局。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23FFFFFF' stroke='%23E5E5E2' stroke-width='2'/%3E%3Cpolygon points='6,44 14.8,44 18.825,32.5 10.025,32.5' fill='%23737373'/%3E%3Cpolygon points='16.8,48 25.6,48 33.65,25 24.85,25' fill='%23141414'/%3E%3Cpolygon points='29,48 37.8,48 49,16 40.2,16' fill='%23141414'/%3E%3Cpolygon points='44.35,39 53.15,39 58.05,25 49.25,25' fill='%231563C0'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='%23FAFAF8' stroke='%23D8D8D4' stroke-width='1.5'/%3E%3Cg transform='translate(5.5 5.5) scale(0.83)'%3E%3Cpolygon points='6,44 14.8,44 18.825,32.5 10.025,32.5' fill='%23737373'/%3E%3Cpolygon points='16.8,48 25.6,48 33.65,25 24.85,25' fill='%23141414'/%3E%3Cpolygon points='29,48 37.8,48 49,16 40.2,16' fill='%23141414'/%3E%3Cpolygon points='44.35,39 53.15,39 58.05,25 49.25,25' fill='%231563C0'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="manifest" href="desktop.webmanifest">
 <meta name="theme-color" content="#F5F5F3">
 <script>
@@ -31,8 +31,8 @@
   } catch (e) { /* 隐私模式保持静态值 */ }
 })();
 </script>
-<link rel="stylesheet" href="css/bundle.css?v=20270102h">
-<link rel="stylesheet" href="css/desktop.css?v=20270102h">
+<link rel="stylesheet" href="css/bundle.css?v=20270102i">
+<link rel="stylesheet" href="css/desktop.css?v=20270102i">
 </head>
 <body>
 <div class="dt-app">
@@ -134,10 +134,10 @@
 </div>
 
 <script src="core/vendor/lightweight-charts.standalone.production.js?v=4.2.3" defer></script>
-<script src="js/bundle.js?v=20270102h" defer></script>
+<script src="js/bundle.js?v=20270102i" defer></script>
 <!-- NewsSource 在懒加载包里，桌面版不载懒加载包，单独挂这一个源模块（window.U 依赖 → 必须在 bundle.js 之后） -->
-<script src="js/sources/news.js?v=20270102h" defer></script>
-<script src="js/desktop.js?v=20270102h" defer></script>
+<script src="js/sources/news.js?v=20270102i" defer></script>
+<script src="js/desktop.js?v=20270102i" defer></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
 </body>
 </html>

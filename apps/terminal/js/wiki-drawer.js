@@ -43,6 +43,7 @@
   let stack = [];         // [{ kind:'term'|'note', id, opts }]
   let lastFocus = null;
   let openState = false;
+  let closeTimer = 0;
 
   const esc = (s) => (window.U && window.U.escapeHTML
     ? window.U.escapeHTML(s)
@@ -350,6 +351,9 @@
     if (!openState) {
       lastFocus = document.activeElement;
     }
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
+    if (backdrop.classList && backdrop.classList.remove) backdrop.classList.remove('is-closing');
+    if (drawer.classList && drawer.classList.remove) drawer.classList.remove('is-closing');
     backdrop.hidden = false;
     drawer.hidden = false;
     openState = true;
@@ -704,8 +708,6 @@
   function close() {
     if (!drawer) return;
     openState = false;
-    drawer.hidden = true;
-    if (backdrop) backdrop.hidden = true;
     if (els && els.searchRes) els.searchRes.hidden = true;
     if (els && els.search) els.search.value = '';
     stack = [];
@@ -714,6 +716,28 @@
     if (back && back.focus && back.isConnected) {
       try { back.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ }
     }
+    const canAnim = !!(typeof window !== 'undefined' && typeof drawer.getAnimations === 'function'
+      && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+    if (!canAnim) {
+      if (drawer.classList && drawer.classList.remove) drawer.classList.remove('is-closing');
+      if (backdrop && backdrop.classList && backdrop.classList.remove) backdrop.classList.remove('is-closing');
+      drawer.hidden = true;
+      if (backdrop) backdrop.hidden = true;
+      return;
+    }
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
+    drawer.classList.add('is-closing');
+    if (backdrop && backdrop.classList) backdrop.classList.add('is-closing');
+    const finish = () => {
+      if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
+      if (openState) return;
+      drawer.classList.remove('is-closing');
+      if (backdrop && backdrop.classList) backdrop.classList.remove('is-closing');
+      drawer.hidden = true;
+      if (backdrop) backdrop.hidden = true;
+    };
+    if (drawer.addEventListener) drawer.addEventListener('animationend', finish, { once: true });
+    closeTimer = setTimeout(finish, 190);
   }
 
   function isOpen() { return openState; }

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <title>OpenFinLens — 通往全球市场的金融终端与 AI Agent 数据层</title>
 <meta name="description" content="零依赖、免 API Key 的纯前端全球金融终端与 AI Agent 数据层：A 股、港股、美股、加密资产、宏观利率与免密钥 MCP 全部收进一块实时画布。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23FFFFFF' stroke='%23E5E5E2' stroke-width='2'/%3E%3Cpolygon points='6,44 14.8,44 18.825,32.5 10.025,32.5' fill='%23737373'/%3E%3Cpolygon points='16.8,48 25.6,48 33.65,25 24.85,25' fill='%23141414'/%3E%3Cpolygon points='29,48 37.8,48 49,16 40.2,16' fill='%23141414'/%3E%3Cpolygon points='44.35,39 53.15,39 58.05,25 49.25,25' fill='%231563C0'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='%23FAFAF8' stroke='%23D8D8D4' stroke-width='1.5'/%3E%3Cg transform='translate(5.5 5.5) scale(0.83)'%3E%3Cpolygon points='6,44 14.8,44 18.825,32.5 10.025,32.5' fill='%23737373'/%3E%3Cpolygon points='16.8,48 25.6,48 33.65,25 24.85,25' fill='%23141414'/%3E%3Cpolygon points='29,48 37.8,48 49,16 40.2,16' fill='%23141414'/%3E%3Cpolygon points='44.35,39 53.15,39 58.05,25 49.25,25' fill='%231563C0'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#F5F5F3">
 <script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='nexus'){document.documentElement.dataset.theme='nexus';document.documentElement.style.colorScheme='dark';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#090909';}else{document.documentElement.style.colorScheme='light';}}catch(e){}})();</script>
@@ -113,7 +113,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .brand {
   display: inline-flex; align-items: center; gap: 10px;
-  font-size: 13px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   white-space: nowrap;
 }
 .brand svg { width: 24px; height: 24px; display: block; flex: none; }
@@ -241,18 +241,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .btn-primary {
   height: 46px; padding: 0 22px; display: inline-flex; align-items: center; gap: 8px;
   border-radius: var(--r-pill);
-  background: var(--bg-elev);
-  color: var(--ink);
-  border: 1px solid rgba(var(--accent-rgb), 0.72);
+  background: var(--accent);
+  color: #090909;
+  border: 1px solid var(--accent);
   font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
-  transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), transform 0.12s var(--ease-out);
+  transition: opacity 0.16s var(--ease-out), transform 0.12s var(--ease-out);
 }
-.btn-primary:hover {
-  background: var(--bg-hover);
-  border-color: var(--accent);
-}
-.btn-primary:active { transform: scale(0.97); }
-.btn-primary .chev { color: var(--accent); font-weight: 700; transition: transform 0.16s var(--ease-out); }
+html[data-theme="daylight"] .btn-primary { color: #FFFFFF; }
+.btn-primary:hover { opacity: 0.9; }
+.btn-primary:active { transform: scale(0.97); transition: none; }
+.btn-primary .chev { color: currentColor; font-weight: 700; transition: transform 0.16s var(--ease-out); }
 .btn-primary:hover .chev { transform: translateX(2px); }
 
 .btn-secondary {

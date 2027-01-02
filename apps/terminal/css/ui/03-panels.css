@@ -1412,7 +1412,10 @@ html[data-theme="daylight"] .fq-verdict { box-shadow: var(--shadow-1); }
 .mc-price { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-15); color: var(--text); }
 .mc-pct { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-12); text-align: right; }
 /* 读数卡（宏观指标）：数字 20px mono，标签 12 大写字距 */
-.mac-sig-grid { gap: var(--sp-12); grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }   /* auto-fit：5 张读数卡均摊整行，不留空轨 */
+.mac-sig-grid { gap: var(--sp-12); grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }   /* auto-fit：窄宽均摊整行 */
+@media (min-width: 1280px) {
+  .mac-sig-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
 .sig-card {
   padding: var(--sp-16);
   border: 1px solid var(--border);
@@ -2111,8 +2114,9 @@ body[data-academy="off"] .wiki-progress { display: none; }
 }
 .hw-card .pill.active, .home-bar .pill.active {
   color: var(--text);
-  background: var(--bg-elevated);
-  border-color: var(--border-hover);
+  background: var(--bg-card);
+  border-color: var(--border);
+  box-shadow: var(--shadow-1);
   font-weight: 600;
 }
 .k-hist-badge {
@@ -3756,7 +3760,7 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
   height: calc(100vh - var(--topbar-h));
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  background: var(--bg-card);
   border-left: 1px solid var(--border);
   border-radius: 0;
   box-shadow: var(--shadow-2);
@@ -3777,8 +3781,21 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
   cursor: col-resize;
   background: transparent;
 }
-.ai-resize-handle:hover, .ai-drawer.resizing .ai-resize-handle {
-  background: color-mix(in srgb, var(--accent-signature) 45%, transparent);
+.ai-resize-handle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 32px;
+  border-radius: var(--r-pill);
+  background: var(--accent-signature);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+.ai-resize-handle:hover::after, .ai-drawer.resizing .ai-resize-handle::after {
+  opacity: 0.78;
 }
 
 /* 顶栏（单行克制：会话选择器左 + token 仪表与幽灵工具右） */
@@ -3791,7 +3808,7 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
   gap: var(--sp-8);
   padding: 0 var(--sp-12);
   border-bottom: 1px solid var(--border-soft);
-  background: var(--bg);
+  background: var(--bg-card);
   user-select: none;
 }
 .ai-sess-row { display: flex; align-items: center; gap: var(--sp-4); flex: 1; min-width: 0; }
@@ -3842,7 +3859,7 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
   bottom: 0;
   z-index: 5;
   padding: var(--sp-16);
-  background: var(--bg);
+  background: var(--bg-card);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -3911,15 +3928,16 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
   text-align: center;
   padding: var(--sp-8) var(--sp-12);
   font-size: var(--fs-12);
-  color: var(--bg);
-  background: var(--text);
-  border: 1px solid var(--text);
+  color: var(--accent-signature);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-signature) 38%, transparent);
   border-radius: var(--r-sm);
   font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
 .ai-copy-cta::after { display: none; }
-.ai-copy-cta:hover { opacity: 0.92; }
+.ai-copy-cta:hover { background: color-mix(in srgb, var(--accent-signature) 16%, transparent); border-color: var(--accent-signature); }
 .ai-copy-cta:focus-visible, .ai-setup-btn:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
@@ -4018,7 +4036,7 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
   flex: none;
   padding: var(--sp-8) var(--sp-12) var(--sp-12);
   border-top: 1px solid var(--border-soft);
-  background: var(--bg);
+  background: var(--bg-card);
 }
 .ai-shortcut-hint {
   position: absolute; left: var(--sp-12); right: var(--sp-12); bottom: calc(100% + var(--sp-4)); z-index: 4;
@@ -4065,9 +4083,10 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
   background: var(--bg-sunken);
   border: 1px solid var(--border-soft);
   border-radius: var(--r-md);
-  transition: border-color var(--dur-fast) var(--ease-out);
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
-.ai-composer:focus-within { border-color: var(--border-hover); }
+html[data-theme="daylight"] .ai-composer { background: var(--bg); border-color: var(--border); }
+.ai-composer:focus-within { border-color: var(--accent-signature); }
 .ai-input {
   width: 100%; min-width: 0; min-height: 44px; max-height: 160px; resize: none;
   padding: 0; font-size: var(--fs-13); color: var(--text);

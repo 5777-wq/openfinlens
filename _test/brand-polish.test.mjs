@@ -1,0 +1,160 @@
+#!/usr/bin/env node
+/* _test/brand-polish.test.mjs —— 品牌圆角方图标、日光质感、动效丝滑度与 Electron 原生壳守卫（纯离线） */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+
+const REPO = path.resolve(import.meta.dirname, '..');
+const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
+
+let pass = 0, fail = 0;
+function test(name, fn) {
+  try { fn(); pass++; console.log('✓ ' + name); }
+  catch (e) { fail++; console.log('✗ ' + name + '\n   ' + (e && e.message || e)); }
+}
+
+/* 最小 PNG 解码器（仅支持 8-bit RGBA 无隔行，匹配 build-brand-icons.mjs 产物） */
+function decodePngRgba(filePath) {
+  const buf = fs.readFileSync(filePath);
+  assert.equal(buf.readUInt32BE(0), 0x89504e47, filePath + ' 不是合法 PNG');
+  let off = 8;
+  let width = 0, height = 0;
+  const idats = [];
+  while (off < buf.length) {
+    const len = buf.readUInt32BE(off);
+    const type = buf.toString('ascii', off + 4, off + 8);
+    const data = buf.subarray(off + 8, off + 8 + len);
+    if (type === 'IHDR') {
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+      assert.equal(data[8], 8, 'bit depth 应为 8');
+      assert.equal(data[9], 6, 'color type 应为 RGBA(6)');
+    } else if (type === 'IDAT') {
+      idats.push(data);
+    } else if (type === 'IEND') break;
+    off += 12 + len;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(idats));
+  const stride = width * 4;
+  const rgba = Buffer.alloc(stride * height);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    const rowIn = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    const rowOut = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const a = x >= 4 ? rgba[rowOut + x - 4] : 0;
+      const b = y > 0 ? rgba[rowOut - stride + x] : 0;
+      let val = rowIn[x];
+      if (filter === 1) val = (val + a) & 0xff;
+      else if (filter === 2) val = (val + b) & 0xff;
+      else if (filter === 3) val = (val + ((a + b) >> 1)) & 0xff;
+      rgba[rowOut + x] = val;
+    }
+  }
+  return { width, height, rgba };
+}
+
+function pixelAt(img, x, y) {
+  const i = (y * img.width + x) * 4;
+  return [img.rgba[i], img.rgba[i + 1], img.rgba[i + 2], img.rgba[i + 3]];
+}
+
+test('透明圆角方图标（desktop / PWA / Android）：四角透明、中心不透明、含机构钴蓝尾柱', () => {
+  for (const rel of [
+    'desktop/icons/icon.png',
+    'desktop/icons/icon-256.png',
+    'desktop/icons/icon-32.png',
+    'apps/terminal/assets/icons/icon-512.png',
+    'apps/terminal/assets/icons/icon-192.png',
+    'android/res/mipmap-xxxhdpi/ic_launcher.png',
+  ]) {
+    const img = decodePngRgba(path.join(REPO, rel));
+    assert.equal(pixelAt(img, 0, 0)[3], 0, `${rel} 左上角必须是透明（圆角方，非直角正方形）`);
+    assert.equal(pixelAt(img, img.width - 1, 0)[3], 0, `${rel} 右上角必须是透明`);
+    assert.equal(pixelAt(img, 0, img.height - 1)[3], 0, `${rel} 左下角必须是透明`);
+    assert.equal(pixelAt(img, img.width - 1, img.height - 1)[3], 0, `${rel} 右下角必须是透明`);
+    assert.equal(pixelAt(img, img.width >> 1, img.height >> 1)[3], 255, `${rel} 中心必须不透明`);
+    let hasCobalt = false;
+    for (let i = 0; i < img.rgba.length; i += 4) {
+      if (img.rgba[i + 3] > 200 && img.rgba[i] < 45 && img.rgba[i + 1] > 75 && img.rgba[i + 1] < 130 && img.rgba[i + 2] > 165) {
+        hasCobalt = true;
+        break;
+      }
+    }
+    assert.ok(hasCobalt, `${rel} 缺少官方机构钴蓝 #1563C0 尾柱像素`);
+  }
+});
+
+test('满幅图标（apple-touch-icon & maskable）：四角不透明无黑边', () => {
+  for (const rel of [
+    'apps/terminal/assets/icons/apple-touch-icon.png',
+    'apps/terminal/assets/icons/icon-maskable-512.png',
+  ]) {
+    const img = decodePngRgba(path.join(REPO, rel));
+    assert.equal(pixelAt(img, 0, 0)[3], 255, `${rel} 左上角必须满幅不透明`);
+    assert.equal(pixelAt(img, img.width - 1, img.height - 1)[3], 255, `${rel} 右下角必须满幅不透明`);
+  }
+});
+
+test('Windows desktop/icons/icon.ico 包含 7 帧多分辨率（16/24/32/48/64/128/256）', () => {
+  const ico = fs.readFileSync(path.join(REPO, 'desktop/icons/icon.ico'));
+  assert.equal(ico.readUInt16LE(0), 0, 'ICO reserved');
+  assert.equal(ico.readUInt16LE(2), 1, 'ICO type=1');
+  const count = ico.readUInt16LE(4);
+  assert.equal(count, 7, `应包含 7 帧分辨率，实际 ${count}`);
+  const sizes = [];
+  for (let i = 0; i < count; i++) {
+    const b = 6 + i * 16;
+    sizes.push(ico.readUInt8(b) === 0 ? 256 : ico.readUInt8(b));
+  }
+  assert.deepEqual(sizes, [16, 24, 32, 48, 64, 128, 256]);
+});
+
+test('CSS 卫生：全站零 transition:all、无 html.theming body * 通配掉帧', () => {
+  const cssFiles = [
+    'apps/terminal/css/style.css',
+    'apps/terminal/css/ui/01-shell.css',
+    'apps/terminal/css/ui/02-market.css',
+    'apps/terminal/css/ui/03-panels.css',
+    'apps/terminal/css/ui/04-motion.css',
+    'apps/terminal/css/desktop.css',
+  ];
+  for (const f of cssFiles) {
+    const src = read(f);
+    assert.ok(!/transition\s*:\s*all\b/i.test(src), `${f} 不得出现 transition: all`);
+  }
+  const style = read('apps/terminal/css/style.css');
+  assert.ok(!/html\.theming\s+body\s*\*/.test(style), 'style.css 不得使用 html.theming body * 通配过渡');
+});
+
+test('动效层：按压用 inset 蒙版不覆盖实心底色 + 抽屉支持对称滑出 .is-closing', () => {
+  const motion = read('apps/terminal/css/ui/04-motion.css');
+  assert.ok(motion.includes('@keyframes aiDrawerOut'), '04-motion.css 缺少 aiDrawerOut');
+  assert.ok(motion.includes('@keyframes aiSheetOut'), '04-motion.css 缺少 aiSheetOut');
+  assert.ok(motion.includes('.ai-drawer.is-closing'), '04-motion.css 缺少 .ai-drawer.is-closing');
+  assert.ok(motion.includes('.wiki-drawer.is-closing'), '04-motion.css 缺少 .wiki-drawer.is-closing');
+  assert.ok(motion.includes('box-shadow: inset 0 0 0 100vmax var(--mo-press-lite);'), '按压反馈应走 inset 蒙版叠层');
+
+  const ai = read('apps/terminal/js/ai-drawer.js');
+  const wiki = read('apps/terminal/js/wiki-drawer.js');
+  assert.ok(ai.includes("drawer.classList.add('is-closing')") && ai.includes('canAnim'), 'ai-drawer.js 需支持可中断平滑关闭');
+  assert.ok(wiki.includes("drawer.classList.add('is-closing')") && wiki.includes('canAnim'), 'wiki-drawer.js 需支持可中断平滑关闭');
+});
+
+test('宏观 7 项读数一行平衡规则位于 03-panels.css 基础规则之后', () => {
+  const panels = read('apps/terminal/css/ui/03-panels.css');
+  const iBase = panels.indexOf('.mac-sig-grid {');
+  const iSeven = panels.indexOf('grid-template-columns: repeat(7, minmax(0, 1fr));');
+  assert.ok(iBase > 0 && iSeven > iBase, '03-panels.css 需在基础 .mac-sig-grid 后覆盖 7 等分媒体查询');
+});
+
+test('Electron 原生壳：自动隐藏旧菜单条、主题感知窗口底色与高清 32px 托盘图标', () => {
+  const main = read('desktop/main.mjs');
+  assert.ok(main.includes('autoHideMenuBar: true'), 'main.mjs 需设置 autoHideMenuBar: true');
+  assert.ok(main.includes('setBackgroundColor('), 'main.mjs 需在切肤时调用 setBackgroundColor');
+  assert.ok(main.includes("'icon-32.png'"), 'main.mjs 托盘应优先使用 icon-32.png');
+});
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
