@@ -124,6 +124,81 @@
     return scored.slice(0, 8);
   }
 
+  function getLiveSnap() {
+    try {
+      return (window.AppNav && typeof window.AppNav.getLiveSnapshot === 'function')
+        ? window.AppNav.getLiveSnapshot({ includeUser: false })
+        : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function buildWikiPrompt(entry, terms) {
+    const snap = getLiveSnap();
+    const focus = (snap && snap.focus) ? (snap.focus.name || snap.focus.symbol || '') : '';
+    if (!entry) return '请用金融小白能听懂的大白话结合当前盘面解释这个概念，并说明常见误区（只讲事实，不给买卖建议）。';
+    if (entry.kind === 'term') {
+      const t = terms && terms[entry.id];
+      const label = (t && t.term) || (entry.opts && entry.opts.title) || entry.id;
+      return focus
+        ? `请用金融小白能听懂的大白话解释「${label}」，并结合我当前正在看的 ${focus} 盘面举例说明它代表什么、容易踩什么坑（只讲事实，不给买卖建议）。`
+        : `请用金融小白能听懂的大白话解释「${label}」，结合当前盘面说说怎么看这个指标以及容易踩什么坑（只讲事实，不给买卖建议）。`;
+    }
+    const title = (entry.opts && entry.opts.title) || '当前标的';
+    return `请用金融小白能听懂的大白话结合当前盘面介绍「${title}」核心该看哪几个指标、有哪些常见误区（只讲事实，不给买卖建议）。`;
+  }
+
+  function buildWikiTermObj(entry, terms) {
+    if (!entry || entry.kind !== 'term') return null;
+    const t = terms && terms[entry.id];
+    if (!t) return { id: entry.id, term: (entry.opts && entry.opts.title) || entry.id };
+    return {
+      id: entry.id,
+      term: t.term || entry.id,
+      one: t.one || '',
+      metaphor: t.metaphor || '',
+      pit: t.pit || '',
+    };
+  }
+
+  function copyWikiText(txt, btnEl) {
+    if (!txt) return;
+    const done = () => {
+      if (!btnEl) return;
+      const orig = btnEl.textContent || '免 Key 复制给外部 AI';
+      btnEl.textContent = '已复制，去粘贴';
+      setTimeout(() => { btnEl.textContent = orig; }, 1600);
+    };
+    const fallback = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = typeof document.execCommand === 'function' ? document.execCommand('copy') : false;
+        document.body.removeChild(ta);
+        if (ok) done();
+      } catch (e) { /* ignore */ }
+    };
+    if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(txt).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function aiBarHtml() {
+    return `<div class="wiki-ai-bar">
+        <button type="button" class="wiki-ai-btn" data-wikiask="1">结合当前盘面问 AI</button>
+        <button type="button" class="wiki-ai-copy" data-wikicopy="1">免 Key 复制给外部 AI</button>
+      </div>`;
+  }
+
   function ensureDom() {
     if (drawer) return drawer;
     backdrop = document.createElement('div');
@@ -174,6 +249,32 @@
     });
 
     drawer.addEventListener('click', (e) => {
+      const askBtn = e.target && e.target.closest ? e.target.closest('[data-wikiask]') : null;
+      if (askBtn) {
+        e.preventDefault();
+        const cur = stack[stack.length - 1];
+        const q = buildWikiPrompt(cur, termsCache);
+        close();
+        if (window.AiDrawer && typeof window.AiDrawer.askWithContext === 'function') {
+          window.AiDrawer.askWithContext(q);
+        } else if (window.AiDrawer && typeof window.AiDrawer.open === 'function') {
+          window.AiDrawer.open({ prompt: q });
+        }
+        return;
+      }
+      const copyBtn = e.target && e.target.closest ? e.target.closest('[data-wikicopy]') : null;
+      if (copyBtn) {
+        e.preventDefault();
+        const cur = stack[stack.length - 1];
+        const q = buildWikiPrompt(cur, termsCache);
+        const termObj = buildWikiTermObj(cur, termsCache);
+        const snap = getLiveSnap();
+        const txt = (window.ScreenSnapshot && typeof window.ScreenSnapshot.toPromptText === 'function')
+          ? window.ScreenSnapshot.toPromptText(snap, { beginner: true, question: q, term: termObj })
+          : q;
+        copyWikiText(txt, copyBtn);
+        return;
+      }
       const btn = e.target && e.target.closest ? e.target.closest('[data-wikiterm]') : null;
       if (!btn) return;
       e.preventDefault();
@@ -264,7 +365,8 @@
     if (!t) {
       els.body.innerHTML = `${leadHtml}
         <h2 id="wikiTitle" class="wiki-title">${esc((opts && opts.title) || id)}</h2>
-        <div class="wiki-sec"><div class="wiki-sec-k">一句话</div><p class="wiki-sec-v">${esc(fallbackOne || '词库暂未加载到完整解释，可点击下方链接打开白话金融完整站查阅。')}</p></div>`;
+        <div class="wiki-sec"><div class="wiki-sec-k">一句话</div><p class="wiki-sec-v">${esc(fallbackOne || '词库暂未加载到完整解释，可点击下方链接打开白话金融完整站查阅。')}</p></div>
+        ${aiBarHtml()}`;
       renderFooter((opts && opts.href) || (academyBase() + '#/term/' + encodeURIComponent(id) + '?from=lens'), (opts && opts.label) || '在白话金融完整站打开 ↗');
       return;
     }
@@ -301,6 +403,7 @@
         <p class="wiki-sec-v">${renderRichText(t.pit, terms)}</p>
       </div>
       ${t.source ? `<p class="wiki-source">出处：${esc(t.source)}</p>` : ''}
+      ${aiBarHtml()}
       ${relHtml}`;
 
     const fullHref = (opts && opts.href) || (academyBase() + '#/term/' + encodeURIComponent(id) + '?from=lens');
@@ -328,6 +431,7 @@
         <div class="wiki-sec-k">这是什么</div>
         <p class="wiki-sec-v wiki-one">${esc(o.lead || '暂无补充说明。')}</p>
       </div>
+      ${aiBarHtml()}
       ${quickHtml}`;
     renderFooter(o.href || '', o.label || '在白话金融里看这一页 ↗');
   }

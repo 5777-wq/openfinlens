@@ -295,43 +295,67 @@
     }
   }
 
-  function toPromptText(snap) {
-    if (!snap || typeof snap !== 'object') return '（暂无盘面快照）';
+  function toPromptText(snap, opts) {
+    var o = (opts && typeof opts === 'object') ? opts : null;
+    var hasExtra = !!(o && (o.beginner || o.question || o.term));
+    if ((!snap || typeof snap !== 'object') && !hasExtra) return '（暂无盘面快照）';
     var lines = [];
-    lines.push('【OpenFinLens 实时盘面快照】');
-    lines.push('- 捕获时间: ' + (snap.capturedAt || '--') + ' | 行情 asof: ' + (snap.asof || '--'));
-    if (snap.view) {
-      lines.push('- 当前视图: ' + snap.view.primary + ' / ' + snap.view.tab + (snap.view.zone ? ' / ' + snap.view.zone : ''));
-    }
-    if (snap.focus) {
-      var f = snap.focus;
-      var qTxt = f.quote ? (f.quote.price + ' (' + (f.quote.changePct !== null ? (f.quote.changePct > 0 ? '+' : '') + f.quote.changePct + '%' : '--') + ')') : '--';
-      lines.push('- 聚焦标的: ' + f.name + ' (' + f.symbol + ') · 周期 ' + f.period + ' · 现价 ' + qTxt);
-      if (f.activeIndicators && (f.activeIndicators.maLines.length || f.activeIndicators.panes.length)) {
-        lines.push('- 启用指标: 主图[' + (f.activeIndicators.maLines.join(', ') || '无') + '] 副图[' + (f.activeIndicators.panes.join(', ') || '无') + ']');
+    if (snap && typeof snap === 'object') {
+      lines.push('【OpenFinLens 实时盘面快照】');
+      lines.push('- 捕获时间: ' + (snap.capturedAt || '--') + ' | 行情 asof: ' + (snap.asof || '--'));
+      if (snap.view) {
+        lines.push('- 当前视图: ' + snap.view.primary + ' / ' + snap.view.tab + (snap.view.zone ? ' / ' + snap.view.zone : ''));
       }
-      if (f.klineSummary) {
-        var k = f.klineSummary;
-        lines.push('- K线摘要(' + k.barsCount + '根 ' + k.startTime + '~' + k.endTime + '): 区间涨跌 ' + k.returnPct + '%, 最大回撤 ' + k.maxDrawdownPct + '%, 高 ' + k.high + ', 低 ' + k.low);
+      if (snap.focus) {
+        var f = snap.focus;
+        var qTxt = f.quote ? (f.quote.price + ' (' + (f.quote.changePct !== null ? (f.quote.changePct > 0 ? '+' : '') + f.quote.changePct + '%' : '--') + ')') : '--';
+        lines.push('- 聚焦标的: ' + f.name + ' (' + f.symbol + ') · 周期 ' + f.period + ' · 现价 ' + qTxt);
+        if (f.activeIndicators && (f.activeIndicators.maLines.length || f.activeIndicators.panes.length)) {
+          lines.push('- 启用指标: 主图[' + (f.activeIndicators.maLines.join(', ') || '无') + '] 副图[' + (f.activeIndicators.panes.join(', ') || '无') + ']');
+        }
+        if (f.klineSummary) {
+          var k = f.klineSummary;
+          lines.push('- K线摘要(' + k.barsCount + '根 ' + k.startTime + '~' + k.endTime + '): 区间涨跌 ' + k.returnPct + '%, 最大回撤 ' + k.maxDrawdownPct + '%, 高 ' + k.high + ', 低 ' + k.low);
+        }
       }
+      if (Array.isArray(snap.tape) && snap.tape.length) {
+        lines.push('- 核心盘面: ' + snap.tape.map(function (t) {
+          return t.name + ' ' + t.price + '(' + (t.changePct !== null ? (t.changePct > 0 ? '+' : '') + t.changePct + '%' : '--') + ')';
+        }).join(' | '));
+      }
+      if (snap.breadth) {
+        var b = snap.breadth;
+        lines.push('- 市场广度: 涨 ' + b.up + ' / 跌 ' + b.down + ' / 涨停 ' + b.limitUp + ' / 跌停 ' + b.limitDown + ' · 广度分 ' + b.score +
+          (b.attribution ? ' · 归因 ' + b.attribution.score + ' (' + b.attribution.band + ')' : ''));
+      }
+      if (Array.isArray(snap.news) && snap.news.length) {
+        lines.push('- 最新快讯:');
+        snap.news.slice(0, 6).forEach(function (n) {
+          lines.push('  · [' + (n.source || '快讯') + '] ' + n.title);
+        });
+      }
+    } else {
+      lines.push('（暂无盘面快照）');
     }
-    if (Array.isArray(snap.tape) && snap.tape.length) {
-      lines.push('- 核心盘面: ' + snap.tape.map(function (t) {
-        return t.name + ' ' + t.price + '(' + (t.changePct !== null ? (t.changePct > 0 ? '+' : '') + t.changePct + '%' : '--') + ')';
-      }).join(' | '));
+    if (o && o.term && (o.term.term || o.term.id)) {
+      var tm = o.term;
+      lines.push('');
+      lines.push('【当前查询的金融术语】');
+      lines.push('- 词条: ' + (tm.term || tm.id));
+      if (tm.one) lines.push('- 一句话: ' + tm.one);
+      if (tm.metaphor) lines.push('- 生活比喻: ' + tm.metaphor);
+      if (tm.pit) lines.push('- 常见坑: ' + tm.pit);
     }
-    if (snap.breadth) {
-      var b = snap.breadth;
-      lines.push('- 市场广度: 涨 ' + b.up + ' / 跌 ' + b.down + ' / 涨停 ' + b.limitUp + ' / 跌停 ' + b.limitDown + ' · 广度分 ' + b.score +
-        (b.attribution ? ' · 归因 ' + b.attribution.score + ' (' + b.attribution.band + ')' : ''));
+    if (o && o.question && String(o.question).trim()) {
+      lines.push('');
+      lines.push('【我想问的问题】');
+      lines.push(String(o.question).trim());
     }
-    if (Array.isArray(snap.news) && snap.news.length) {
-      lines.push('- 最新快讯:');
-      snap.news.slice(0, 6).forEach(function (n) {
-        lines.push('  · [' + (n.source || '快讯') + '] ' + n.title);
-      });
+    if (o && o.beginner) {
+      lines.push('请用金融小白也能听懂的大白话解释：先报数据时间与来源（若有缺失/滞后直说），遇到专业词顺带给个生活比方；严格区分「盘面事实 DATA」「历史统计 CORRELATION」「推演解释 AI」，不要给出买卖建议或目标价。');
+    } else {
+      lines.push('请基于以上事实区分「盘面事实 DATA」「历史统计 CORRELATION」「推演解释 AI」，不要给出买卖建议或目标价。');
     }
-    lines.push('请基于以上事实区分「盘面事实 DATA」「历史统计 CORRELATION」「推演解释 AI」，不要给出买卖建议或目标价。');
     return lines.join('\n');
   }
 

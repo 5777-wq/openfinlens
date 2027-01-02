@@ -7,6 +7,19 @@ description: Query OpenFinLens financial market data, breaking news, live CN/US 
 
 Use the local MCP server (stdio) or the static REST snapshots. Zero API keys, zero third-party dependencies, read-only.
 
+## Beginner-friendly research playbooks (4)
+
+Follow [`PLAYBOOKS.md`](PLAYBOOKS.md) when the user asks a broad plain-language question instead of naming a specific tool:
+
+| Playbook | Typical user prompt | Core tools |
+| --- | --- | --- |
+| 1. 个股财报人话体检 | 把某只 A 股最新财报翻译成人话 | `search_symbols` → `get_financials` → `get_valuation` → `get_announcements` → `get_earnings_calendar` → `search_glossary` |
+| 2. 盘后自选与持仓复盘 | 看看今天自选和持仓有什么异动 | `get_user_records` → `get_quotes` → `get_live_view` → `get_money_flow` / `get_announcements` → `get_news` → `search_glossary` |
+| 3. 突发新闻与宏观事件传导解读 | 这条快讯是什么意思、怎么传导 | `get_news` / `get_events` → `get_macro_live` → `get_prediction_markets` → `get_quotes` → `search_glossary` |
+| 4. 两只股票/基金客观横向对比 | 客观对比两只股票或基金的区别 | `search_symbols` → `get_quotes` + `get_klines` + `get_valuation` / `get_financials` (or `get_fund_profile`) → `search_glossary` |
+
+Every playbook requires citing `meta.asof`, `via`, and `meta.stale`, explaining jargon via `search_glossary`, separating `DATA / CORRELATION / AI`, and strictly forbidding buy/sell or target-price advice.
+
 ## MCP tools (23)
 
 | User question | MCP tool | Key arguments |
@@ -109,6 +122,8 @@ External Agents connecting to this Skill should follow this exact workflow to ac
 ```bash
 node mcp/server.mjs            # live public sources first, fallback to static snapshots
 node mcp/server.mjs --offline  # local static snapshots only (no network)
+node _scripts/pack-mcp.mjs --verify  # assemble standalone dist/openfinlens-mcp/ and verify from os.tmpdir()
+node _scripts/pack-mcp.mjs --pack    # also build a local openfinlens-mcp-<ver>.tgz tarball
 ```
 
 Optional env vars:

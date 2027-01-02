@@ -3,6 +3,11 @@
 > 本文件由「持续开发工作流」按小时驱动：每轮取最靠前的未勾选项施工，离线测试全绿后才允许勾选。
 > 人工轮次也可直接编辑。进度留痕见 `docs/OPTIMIZER-LOG.md`，家规见 `docs/FIELD-NOTES.md`。
 
+> **2027-01 方向收敛与维护边界**
+> - **当前主航道（积极迭代）**：Web / 桌面端 **AI 盘面助手**（支持国产模型与本机 Ollama）、**免 Key 一键复制盘面问外部 AI**、**306 条白话金融百科 ↔ AI 抽屉联动**、**独立零依赖 `openfinlens-mcp` 打包（`_scripts/pack-mcp.mjs`）** 以及 **4 套入门研究手册（`skills/openfinlens/PLAYBOOKS.md`）**。一切以「与 Agent 深度结合 + 纯开源分发 + 金融小白友好」为优先级；不搞商业化。
+> - **冻结 / 维持轨道（仅修严重故障，不扩功能）**：`miniprogram/` 微信小程序壳、`android/` 原生壳新增特性，以及下方尚未开工的重度专业 TradingView 克隆项（如全市场选股器方案库、复杂触摸手势重构等）。
+> - **许可证说明**：仓库根目录 `LICENSE` 当前仍为 `MITNC-1.0`（非 OSI 标准开源许可）；切换为 MIT / Apache-2.0 需由项目所有者明示决策，不在此擅自改动。
+
 ## 使命与纪律
 
 **目标**：企业级、对标 TradingView 的行情终端（网页 + Android App 端，App 是 WebView 直载本站，网页即 App）。

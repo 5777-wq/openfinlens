@@ -1778,6 +1778,38 @@ body[data-academy="off"] .explain-box { display: none; }
   font-size: var(--fs-12);
   color: var(--text-faint);
 }
+.wiki-ai-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-8);
+  margin-top: var(--sp-12);
+  padding-top: var(--sp-12);
+  border-top: 1px solid var(--border-soft);
+}
+.wiki-ai-btn, .wiki-ai-copy {
+  padding: var(--sp-4) var(--sp-12);
+  font-size: var(--fs-12);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wiki-ai-btn {
+  color: var(--bg);
+  background: var(--accent-signature);
+  border: 1px solid var(--accent-signature);
+  font-weight: 600;
+}
+.wiki-ai-btn:hover { opacity: 0.92; }
+.wiki-ai-copy {
+  color: var(--text-secondary);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+}
+.wiki-ai-copy:hover { color: var(--text); border-color: var(--border-hover); }
+.wiki-ai-btn:focus-visible, .wiki-ai-copy:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
 .wiki-rel {
   margin-top: var(--sp-16);
   padding-top: var(--sp-12);
@@ -3581,6 +3613,26 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
 .ai-empty { padding: var(--sp-12); border: 1px solid var(--border-soft); border-radius: var(--r-md); background: var(--bg-sunken); }
 .ai-empty-t { margin: 0 0 var(--sp-8); font-size: var(--fs-13); font-weight: 600; color: var(--text); }
 .ai-empty-s { margin: 0 0 var(--sp-12); font-size: var(--fs-12); color: var(--text-secondary); line-height: 1.6; }
+.ai-empty-acts { display: flex; flex-direction: column; gap: var(--sp-8); }
+.ai-copy-cta {
+  width: 100%;
+  text-align: center;
+  padding: var(--sp-8) var(--sp-12);
+  font-size: var(--fs-12);
+  color: var(--bg);
+  background: var(--accent-signature);
+  border: 1px solid var(--accent-signature);
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ai-copy-cta:hover { opacity: 0.92; }
+.ai-copy-cta:focus-visible, .ai-setup-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.ai-copy-pending-wrap { margin-top: var(--sp-8); }
+.ai-copy-pending-wrap[hidden] { display: none; }
 .ai-msg-user { display: flex; justify-content: flex-end; }
 .ai-bubble {
   max-width: 88%; padding: var(--sp-8) var(--sp-12);

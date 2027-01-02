@@ -17,7 +17,14 @@ import { fileURLToPath } from 'node:url';
 
 // Node 20.11+ 提供 import.meta.dirname；更老的 Node 用 fileURLToPath 兜底
 const HERE = import.meta.dirname || path.dirname(fileURLToPath(import.meta.url));
-export const ROOT = path.resolve(HERE, '..', '..');
+export const MCP_DIR = path.resolve(HERE, '..');
+const MONOREPO_ROOT = path.resolve(MCP_DIR, '..');
+const STANDALONE_BUNDLE = path.join(MCP_DIR, 'bundle');
+export const ROOT = existsSync(path.join(MONOREPO_ROOT, 'api', 'v1', 'manifest.json'))
+  ? MONOREPO_ROOT
+  : (existsSync(path.join(STANDALONE_BUNDLE, 'api', 'v1', 'manifest.json'))
+    ? STANDALONE_BUNDLE
+    : MONOREPO_ROOT);
 
 /* 与浏览器给定的一套最小全局对象。vm 上下文拿不到宿主的隐式全局，必须显式注入。 */
 function makeContext({ fetchImpl, timeoutMs }) {

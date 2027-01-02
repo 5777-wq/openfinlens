@@ -15,12 +15,16 @@
     "announcements-snapshot.json",
     "valuation-snapshot.json",
     "earnings-snapshot.json",
+    "bundle",
+    "skills",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "start": "node server.mjs",
-    "offline": "node server.mjs --offline"
+    "offline": "node server.mjs --offline",
+    "verify:standalone": "node ../_scripts/pack-mcp.mjs --verify",
+    "pack:standalone": "node ../_scripts/pack-mcp.mjs --pack"
   },
   "engines": {
     "node": ">=18.17"

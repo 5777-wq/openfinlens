@@ -58,6 +58,7 @@
 - **宏观与产业链**：中美国债收益率曲线、10Y-2Y / 10Y-3M / 中美利差、大类资产矩阵，10 条产业链各环节强度；另有独立的「美股信号」Tab（Meridian）。
 - **搜索与分享**：中文 / 代码 / 拼音搜索，⌘K / Ctrl+K 命令面板，跨市场自选；地址栏 URL 就是分享链接。
 - **界面与降级**：默认暗色炭灰 + 琥珀（`#0D0D0D` / `#F0A500`），可切日光模式、红涨绿跌；390px 手机宽度可用。数据走主源 → 备源 → 本地缓存/静态快照，降级时保留旧数据并打角标，不弹窗也不编数字。
+- **金融小白友好 × AI 助手**：内置 306 条「白话金融」四段式词条抽屉，每个词条底部都能「结合当前盘面问 AI」或「免 Key 复制给外部 AI」；AI 助手按 6 类视图自动切换小白速问芯片，**没配 API Key 也能一键复制当前盘面（含问题）去问豆包 / DeepSeek**。
 
 ## 给 Agent 的接口
 
@@ -70,9 +71,10 @@
 curl -s https://5777-wq.github.io/openfinlens/api/v1/manifest.json   # 有哪些数据集、字段和新鲜度
 claude mcp add openfinlens -- node "/absolute/path/to/openfinlens/mcp/server.mjs"
 node mcp/server.mjs --offline                                        # 不发任何网络请求，只读静态快照
+node _scripts/pack-mcp.mjs --verify                                  # 脱离仓库独立打包并在临时目录自检
 ```
 
-端点表、参数示例和错误语义在 [docs/API.md](docs/API.md) 与 [mcp/README.md](mcp/README.md)；给 Agent 装 Skill 见 [skills/openfinlens/SKILL.md](skills/openfinlens/SKILL.md)。
+端点表、参数示例和错误语义在 [docs/API.md](docs/API.md) 与 [mcp/README.md](mcp/README.md)；给 Agent 装 Skill 见 [skills/openfinlens/SKILL.md](skills/openfinlens/SKILL.md)，4 套零基础研究手册（财报人话体检 / 盘后复盘 / 宏观传导 / 横向对比）见 [skills/openfinlens/PLAYBOOKS.md](skills/openfinlens/PLAYBOOKS.md)。
 
 ## 数据从哪来
 

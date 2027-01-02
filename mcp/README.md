@@ -110,7 +110,30 @@ Windows 的 `args` 写绝对路径并保留反斜杠转义，例如 `"D:\\57的v
 }
 ```
 
-任何支持 stdio MCP 的客户端都可以接入；服务端不依赖工作目录，但**必须能读到仓库里的 `api/v1/**`**（server 会按自身位置向上一级定位仓库根目录）。
+任何支持 stdio MCP 的客户端都可以接入；在仓库内运行时 server 会按自身位置向上一级定位仓库根目录，独立打包后会自动识别包内的 `bundle/` 目录（不依赖工作目录）。
+
+## 独立打包（脱离仓库运行 / `.tgz` / `npx`）
+
+仓库根提供零依赖打包脚本 `_scripts/pack-mcp.mjs`，会把 `server.mjs`、`lib/`、5 份内置快照、`api/v1/**`、`api/openapi.json`、306 条白话金融词库、`academy-terms.json`、10 个只读前端适配器、`skills/` 与 `LICENSE` 组装进 `dist/openfinlens-mcp/`（已 `.gitignore`）：
+
+```bash
+# 仅组装 dist/openfinlens-mcp/
+node _scripts/pack-mcp.mjs
+
+# 组装并从 os.tmpdir() 启动独立进程跑 stdio MCP 离线自检（23 个工具 + 核心快照清单）
+node _scripts/pack-mcp.mjs --verify
+
+# 生成可本地分发的 openfinlens-mcp-<version>.tgz
+node _scripts/pack-mcp.mjs --pack
+```
+
+也可在 `mcp/` 目录下执行 `npm run verify:standalone` 或 `npm run pack:standalone`。生成 `.tgz` 后，可在任意目录验证或接入 MCP 客户端：
+
+```bash
+npx -y ./dist/openfinlens-mcp-1.0.0.tgz --offline
+```
+
+> 说明：发布到公共 npm registry 前请确认许可证策略；仓库根目录 `LICENSE` 未改动（当前为 `MITNC-1.0`）。
 
 ## 环境变量
 

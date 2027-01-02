@@ -15,7 +15,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadWindowModules, runScriptText, ROOT } from './window-env.mjs';
+import { loadWindowModules, runScriptText, ROOT, MCP_DIR } from './window-env.mjs';
 
 const BASE_SCRIPTS = ['js/utils.js', 'js/data/universe.js'];
 const QUOTE_SCRIPTS = [...BASE_SCRIPTS, 'js/sources/tencent.js', 'js/sources/eastmoney.js', 'js/sources/binance.js'];
@@ -1850,20 +1850,24 @@ function statRecordFile(id, absPath) {
 }
 
 function buildSnapshotInventory(cacheDir) {
+  const mcpSnapshot = (file) => {
+    const direct = path.join(MCP_DIR, file);
+    return existsSync(direct) ? direct : path.join(ROOT, 'mcp', file);
+  };
   const repoFiles = [
-    ['api.index', 'api/v1/index.json'],
-    ['api.quotes', 'api/v1/quotes/latest.json'],
-    ['api.events', 'api/v1/events/global.json'],
-    ['api.prediction', 'api/v1/prediction/markets.json'],
-    ['api.institutions', 'api/v1/institutions/holdings.json'],
-    ['api.macro', 'api/v1/macro/series.json'],
-    ['mcp.financials', 'mcp/financials-snapshot.json'],
-    ['mcp.moneyflow', 'mcp/moneyflow-snapshot.json'],
-    ['mcp.announcements', 'mcp/announcements-snapshot.json'],
-    ['mcp.valuation', 'mcp/valuation-snapshot.json'],
-    ['mcp.earnings', 'mcp/earnings-snapshot.json'],
-    ['academy.glossary', 'apps/academy/data/content/glossary.json'],
-  ].map(([id, rel]) => statRecordFile(id, path.join(ROOT, rel)));
+    ['api.index', path.join(ROOT, 'api/v1/index.json')],
+    ['api.quotes', path.join(ROOT, 'api/v1/quotes/latest.json')],
+    ['api.events', path.join(ROOT, 'api/v1/events/global.json')],
+    ['api.prediction', path.join(ROOT, 'api/v1/prediction/markets.json')],
+    ['api.institutions', path.join(ROOT, 'api/v1/institutions/holdings.json')],
+    ['api.macro', path.join(ROOT, 'api/v1/macro/series.json')],
+    ['mcp.financials', mcpSnapshot('financials-snapshot.json')],
+    ['mcp.moneyflow', mcpSnapshot('moneyflow-snapshot.json')],
+    ['mcp.announcements', mcpSnapshot('announcements-snapshot.json')],
+    ['mcp.valuation', mcpSnapshot('valuation-snapshot.json')],
+    ['mcp.earnings', mcpSnapshot('earnings-snapshot.json')],
+    ['academy.glossary', path.join(ROOT, 'apps/academy/data/content/glossary.json')],
+  ].map(([id, absPath]) => statRecordFile(id, absPath));
 
   const localCacheBase = cacheDir || path.join(ROOT, '.data-local');
   const localFiles = [

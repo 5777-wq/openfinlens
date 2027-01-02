@@ -33,6 +33,7 @@
   var shortcutHintTimer = null;
   var liveSubBound = false;
   var liveTimer = null;
+  var pendingPromptText = '';
 
   var esc = function (s) {
     return (global.U && global.U.escapeHTML)
@@ -392,25 +393,97 @@
     return null;
   }
 
+  function copyPromptToClipboard(txt, btnEl, defaultLabel, doneLabel) {
+    if (!txt) return Promise.resolve(false);
+    var showDone = function () {
+      if (!btnEl) return;
+      var orig = defaultLabel || btnEl.textContent || '复制';
+      btnEl.textContent = doneLabel || '已复制';
+      setTimeout(function () { btnEl.textContent = orig; }, 1600);
+    };
+    var fallback = function () {
+      try {
+        if (typeof document === 'undefined' || !document.body) return false;
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = typeof document.execCommand === 'function' ? document.execCommand('copy') : false;
+        document.body.removeChild(ta);
+        if (ok) showDone();
+        return !!ok;
+      } catch (e) {
+        return false;
+      }
+    };
+    if (global.navigator && global.navigator.clipboard && typeof global.navigator.clipboard.writeText === 'function') {
+      return global.navigator.clipboard.writeText(txt)
+        .then(function () { showDone(); return true; })
+        .catch(function () { return fallback(); });
+    }
+    return Promise.resolve(fallback());
+  }
+
+  function buildCopyPrompt(extraOpts) {
+    var snap = currentSnapshot();
+    var opts = Object.assign({ beginner: true }, extraOpts || {});
+    if (global.ScreenSnapshot && typeof global.ScreenSnapshot.toPromptText === 'function') {
+      return global.ScreenSnapshot.toPromptText(snap, opts);
+    }
+    return opts.question ? String(opts.question) : '';
+  }
+
+  function updatePendingCopyUi() {
+    if (!els || !els.copyPendingWrap) return;
+    var show = !!(pendingPromptText && !isConfigured(loadCfg()));
+    els.copyPendingWrap.hidden = !show;
+  }
+
   function quickPromptsFor(snap) {
     if (snap && snap.focus) {
       var label = snap.focus.name || snap.focus.symbol;
       return [
-        '解读 ' + label + ' 当前 K 线走势、关键支撑阻力与指标读数',
-        '结合最新估值、财报与资金流给我一份 ' + label + ' 事实简报',
-        '查一下近期有哪些快讯或事件影响 ' + label,
+        '用大白话解读 ' + label + ' 当前走势与主要指标',
+        '用财报和估值给 ' + label + ' 做一次人话体检',
+        '查一下近期有哪些快讯或公告影响 ' + label,
       ];
     }
-    if (snap && snap.view && snap.view.primary === 'events') {
+    var v = (snap && snap.view) || {};
+    if (v.primary === 'fund' || v.tab === 'compare') {
       return [
-        '总结当前快讯流里最重要的 3 条宏观与市场事件',
-        '按我的自选股与订阅标签筛出需要关注的快讯',
-        '分析中美最新宏观数据对主要资产的传导方向',
+        '用大白话对比当前页面的基金收益、回撤与波动差异',
+        '解释一下夏普比率、最大回撤和费率对小白意味着什么',
+        '看看当前基金的重仓股主要分布在哪些方向',
+      ];
+    }
+    if (v.primary === 'assets' || v.tab === 'portfolio' || v.tab === 'watch') {
+      return [
+        '帮我做一次盘后自选与持仓异动复盘',
+        '检查我的自选里最近有没有新公告或财报披露安排',
+        '用大白话解释我当前组合的分散度与波动来源',
+      ];
+    }
+    if (v.primary === 'insight' || v.tab === 'fxmacro' || v.tab === 'chain') {
+      return [
+        '用大白话解读当前中美宏观指标和利差信号',
+        '做一次「加息 / 美元走强」场景的跨资产压力推演',
+        '解释收益率曲线倒挂与 CPI 变化通常怎么影响股市债市',
+      ];
+    }
+    if (v.primary === 'events') {
+      return [
+        '用大白话总结当前最重要的 3 条快讯与宏观事件',
+        '按我的自选股与订阅标签筛出需要留意的快讯',
+        '解读最近一条重要快讯对利率、黄金和股指的传导路径',
       ];
     }
     return [
-      '解读当前全球盘面强弱、市场广度与情绪背离',
-      '汇总我自选股里的重点变化并结合最新快讯说明',
+      '用大白话解读当前全球盘面冷暖与市场广度',
+      '帮我复盘今天自选股的涨跌变化和相关快讯',
       '做一次「加息 / 美元走强」场景的跨资产压力推演',
     ];
   }
@@ -503,9 +576,14 @@
       var needKey = !isConfigured(cfg);
       els.list.innerHTML =
         '<div class="ai-empty">' +
-          '<p class="ai-empty-t">把当前盘面交给 AI 做事实拆解</p>' +
-          '<p class="ai-empty-s">悬浮窗可拖动，浏览其他页面或标的时会自动同步视野；点上方「解读本页」即可一键拉取分析。</p>' +
-          (needKey ? '<button type="button" class="pill active ai-setup-btn" data-aiaction="cfg">先配置 API（OpenCode Go / Command Code / OpenAI）</button>' : '') +
+          '<p class="ai-empty-t">把当前盘面交给 AI 用大白话拆解</p>' +
+          '<p class="ai-empty-s">悬浮窗可拖动，切换标的或页面时会自动同步视野；没有 API Key 也能直接把当前盘面复制去问外部 AI。</p>' +
+          (needKey
+            ? '<div class="ai-empty-acts">' +
+                '<button type="button" class="pill active ai-setup-btn ai-copy-cta" data-aiaction="copy-beginner">没 Key？一键复制盘面去问豆包 / DeepSeek</button>' +
+                '<button type="button" class="pill ai-setup-btn" data-aiaction="cfg">配置 API Key（支持国产模型 / 本机 Ollama）</button>' +
+              '</div>'
+            : '') +
         '</div>';
       return;
     }
@@ -685,12 +763,16 @@
     ensureSessionsLoaded();
     var cfg = loadCfg();
     if (!isConfigured(cfg)) {
+      pendingPromptText = text;
       setCfgOpen(true);
+      updatePendingCopyUi();
       if (els) els.cfgStatus.textContent = (!cfg.baseUrl || !cfg.model)
-        ? '请先填写 Base URL 与模型名称并保存。'
-        : '请先填写 API Key（仅存本机浏览器）并保存。';
+        ? '请先填写 Base URL 与模型名称并保存；也可以直接点上方按钮复制「当前盘面 + 这个问题」。'
+        : '没配 API Key 也能用：点上方按钮复制「当前盘面 + 这个问题」去问外部 AI，或填 Key 后保存。';
       return;
     }
+    pendingPromptText = '';
+    updatePendingCopyUi();
 
     var H = getHarness();
     if (!H) return;
@@ -1030,6 +1112,9 @@
           '<button type="button" class="pill" data-aiaction="test">测试连接</button>' +
           '<button type="button" class="pill active" data-aiaction="savecfg">保存并收起</button>' +
         '</div>' +
+        '<div class="ai-copy-pending-wrap" id="aiCopyPendingWrap" hidden>' +
+          '<button type="button" class="pill active ai-copy-cta" data-aiaction="copy-pending">无 API Key？复制「当前盘面 + 这个问题」去问外部 AI</button>' +
+        '</div>' +
         '<p class="ai-cfg-status" id="aiCfgStatus"></p>' +
       '</div>' +
       '<span class="ai-shortcut-hint" id="aiShortcutHint" aria-live="polite"></span>' +
@@ -1086,6 +1171,7 @@
       cfgThink: drawer.querySelector('#aiCfgThink'),
       cfgMaxTok: drawer.querySelector('#aiCfgMaxTok'),
       cfgHint: drawer.querySelector('#aiCfgHint'),
+      copyPendingWrap: drawer.querySelector('#aiCopyPendingWrap'),
       cfgStatus: drawer.querySelector('#aiCfgStatus'),
       ctxLabel: drawer.querySelector('#aiCtxLabel'),
       sessSelect: drawer.querySelector('#aiSessSelect'),
@@ -1123,8 +1209,11 @@
         els.cfgKey.type = show ? 'text' : 'password';
         actBtn.textContent = show ? '隐藏' : '显示';
       } else if (act === 'savecfg') {
-        saveCfg(readCfgForm());
+        var nextCfg = readCfgForm();
+        saveCfg(nextCfg);
+        if (isConfigured(nextCfg)) pendingPromptText = '';
         setCfgOpen(false);
+        updatePendingCopyUi();
         els.cfgStatus.textContent = '';
         uiMsgs.push({ role: 'system', text: '已保存配置并收纳设置面板（密钥仅存本机浏览器）。' });
         renderMessages();
@@ -1175,14 +1264,16 @@
         updateHeader();
         renderMessages();
       } else if (act === 'copy') {
-        var snap = currentSnapshot();
-        var txt = (global.ScreenSnapshot && snap) ? global.ScreenSnapshot.toPromptText(snap) : '';
-        if (txt && global.navigator && global.navigator.clipboard) {
-          global.navigator.clipboard.writeText(txt).then(function () {
-            actBtn.textContent = '已复制';
-            setTimeout(function () { actBtn.textContent = '复制盘面'; }, 1400);
-          }).catch(function () {});
-        }
+        var txt = buildCopyPrompt();
+        copyPromptToClipboard(txt, actBtn, '复制盘面', '已复制');
+      } else if (act === 'copy-beginner') {
+        var bq = (els && els.input && els.input.value) ? els.input.value.trim() : '';
+        var bTxt = buildCopyPrompt(bq ? { question: bq } : {});
+        copyPromptToClipboard(bTxt, actBtn, '没 Key？一键复制盘面去问豆包 / DeepSeek', '已复制，去粘贴');
+      } else if (act === 'copy-pending') {
+        var pq = pendingPromptText || ((els && els.input && els.input.value) ? els.input.value.trim() : '');
+        var pTxt = buildCopyPrompt(pq ? { question: pq } : {});
+        copyPromptToClipboard(pTxt, actBtn, '无 API Key？复制「当前盘面 + 这个问题」去问外部 AI', '已复制，去粘贴');
       }
     });
 
@@ -1266,6 +1357,7 @@
     applyWinPos(storeGet(WIN_KEY, null));
     if (opts && opts.openConfig) setCfgOpen(true);
     else setCfgOpen(false);
+    updatePendingCopyUi();
     updateHeader();
     renderQuickPrompts();
     renderMessages();
@@ -1292,6 +1384,24 @@
     }
   }
 
+  function askWithContext(prompt, opts) {
+    var q = String(prompt || '').trim();
+    var o = opts || {};
+    var cfg = loadCfg();
+    if (isConfigured(cfg) && o.autoSend !== false) {
+      pendingPromptText = '';
+      open({ prompt: q, autoSend: true });
+      return;
+    }
+    pendingPromptText = q;
+    open({ openConfig: !isConfigured(cfg) });
+    if (els && els.input && q) els.input.value = q;
+    updatePendingCopyUi();
+    if (!isConfigured(cfg) && els && els.cfgStatus) {
+      els.cfgStatus.textContent = '还没配置 API Key？点上方按钮复制「当前盘面 + 这个问题」直接粘贴到豆包 / DeepSeek，或填 Key 后保存。';
+    }
+  }
+
   function toggle() {
     if (isOpen) close();
     else open({});
@@ -1303,6 +1413,8 @@
     toggle: toggle,
     mountOrb: mountOrb,
     interpretCurrentPage: interpretCurrentPage,
+    askWithContext: askWithContext,
+    buildCopyPrompt: buildCopyPrompt,
     refreshContext: refreshLiveViewUi,
     isOpen: function () { return isOpen; },
     CFG_KEY: CFG_KEY,
