@@ -118,15 +118,28 @@ const EastmoneySource = (() => {
 
       // 并发拉剩余页（控并发至 4 + 批间 30ms 间隔防触发 WAF）
       let pn = 2;
+      let failedPages = 0;
+      let aborted = false;
       while (pn <= pages) {
         const batch = [];
         for (let i = 0; i < concurrency && pn <= pages; i++, pn++) batch.push(pn);
         let batchOk = 0;
         const res = await Promise.all(batch.map(p =>
-          request(mkUrl(p)).then(j => { batchOk++; return (j && j.data && j.data.diff) || []; }).catch(() => [])
+          request(mkUrl(p)).then(j => {
+            const diff = j && j.data && j.data.diff;
+            if (!Array.isArray(diff) || (p < pages && !diff.length)) {
+              failedPages++;
+              return [];
+            }
+            batchOk++;
+            return diff;
+          }).catch(() => {
+            failedPages++;
+            return [];
+          })
         ));
         res.forEach(r => rows.push(...r));
-        if (batchOk === 0) { push2Failed(); break; }
+        if (batchOk === 0) { aborted = true; push2Failed(); break; }
         if (pages > 3 && pn <= pages) await sleep(30);
       }
       // 盘中按 f3 排序分页抓取时，相邻页之间个股会位移：同一只股可能重复出现。
@@ -153,6 +166,11 @@ const EastmoneySource = (() => {
            面积失真、视觉被巨大指数块吃掉、还会被算进"涨跌家数"（家数只该数个股）。
            在数据源剔一次，热力图 / 市场宽度 / Movers 三榜同时干净。 */
         .filter(x => !window.AUniverse.isIndexRow(x));
+      // 分页中途失败或覆盖严重残缺：绝不能把按涨幅倒序取到的前 100 只标为 ok（会算出 100 分假情绪）
+      if (pages > 1 && (aborted || failedPages > Math.max(1, Math.floor(pages * 0.2)) || (total > 100 && rows.length < Math.floor(total * 0.7)))) {
+        window.SourceState.fail('em-clist', '分页中断，仅取得 ' + list.length + '/' + total + ' 条');
+        return [];
+      }
       if (list.length) {
         // total 字段缺失/为 0 时只抓到首页 100 行样本：宽度与热力图建立在残缺样本上，
         // 必须打 fail 让角标说话——照常 ok 会让降级完全隐形

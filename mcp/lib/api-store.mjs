@@ -112,13 +112,14 @@ export function searchSymbols(query, limit = 10) {
   return rows.map((x) => ({ ...x.entry, score: x.score }));
 }
 
-/* 把用户口语（600519 / 贵州茅台 / gzmt / AAPL / 苹果）解析成宇宙里的标准 symbol */
-export function resolveSymbol(input) {
+/* 精确解析：仅接受静态宇宙里的代码 / 符号 / 中文全名 / 拼音全拼 / 精确别名，绝不做 ASCII 子串模糊误配 */
+export function resolveSymbolExact(input) {
   const raw = String(input == null ? '' : input).trim();
   if (!raw) return null;
   const symbols = universeSymbols();
+  const q = norm(raw);
   const lower = raw.toLowerCase();
-  const bySymbol = symbols.find((s) => norm(s.symbol) === norm(raw));
+  const bySymbol = symbols.find((s) => norm(s.symbol) === q);
   if (bySymbol) return bySymbol;
 
   // 纯数字：优先按 code 精确匹配（600519 → sh600519，00700 → hk00700）
@@ -128,16 +129,33 @@ export function resolveSymbol(input) {
     if (byCode) return byCode;
   }
 
-  // 拉丁字母：常见美股/加密写法补前缀
-  if (/^[a-z][a-z0-9.]{0,9}$/i.test(raw)) {
+  // 拉丁字母：常见美股/加密写法补前缀（仅精确相等）
+  if (/^[a-z][a-z0-9._-]{0,12}$/i.test(raw)) {
     const us = symbols.find((s) => norm(s.symbol) === 'us' + lower || norm(s.code) === lower);
     if (us) return us;
     const crypto = symbols.find((s) => norm(s.symbol) === lower + 'usdt' || norm(s.symbol) === lower + '-usdt');
     if (crypto) return crypto;
   }
 
+  const exactByMeta = symbols.find((s) => {
+    const pinyin = norm(s.pinyin);
+    const name = norm(s.name);
+    const aliases = Array.isArray(s.aliases) ? s.aliases.map(norm) : [];
+    return (pinyin && pinyin === q) || (name && name === q) || aliases.includes(q);
+  });
+  return exactByMeta || null;
+}
+
+/* 把用户口语（600519 / 贵州茅台 / 茅台 / gzmt / AAPL / 苹果）解析成宇宙里的标准 symbol。
+   对纯 ASCII / 拉丁代码形态（如 ANT / ARM / LI / usAM）不做子串模糊匹配，避免错配成其他公司。 */
+export function resolveSymbol(input) {
+  const raw = String(input == null ? '' : input).trim();
+  if (!raw) return null;
+  const exact = resolveSymbolExact(raw);
+  if (exact) return exact;
+  if (!/[\u4e00-\u9fa5]/.test(raw)) return null;
   const ranked = searchSymbols(raw, 1);
-  return ranked.length ? ranked[0] : null;
+  return (ranked.length && ranked[0].score >= 700) ? ranked[0] : null;
 }
 
 /* ---------------- resources ---------------- */

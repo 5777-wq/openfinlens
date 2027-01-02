@@ -196,7 +196,7 @@ const Cache = {
   // （gdelt/polymarket/南向/13F/ETF持股/世界银行，最大单 key ~80KB），刷新后仍可用；
   // crypto:cap 是加密流通市值富化（~250 条 [symbol,市值]，~10KB），旧市值仍比成交额代理诚实
   _persist: ['q:', 'heat:crypto', 'heat:hk', 'lhb', 'news', 'report:',
-             'events:', 'sb', 'brk', 'etf', 'fundholds', 'wbmacro', 'crypto:cap'],
+             'events:', 'sb', 'brk', 'etf', 'fundholds', 'wbmacro', 'macroCnUsV1', 'crypto:cap'],
   _canPersist(key) { return this._persist.some(p => key.startsWith(p)); },
 
   // 落盘攒批：**只对行情缓存（q:）攒批**。

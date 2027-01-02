@@ -1658,6 +1658,7 @@ export async function loadUsSignals(opts = {}) {
       matched = [];
     }
   }
+  const symbolMatched = symQ ? matched.length > 0 : null;
 
   if (filter !== 'all') {
     matched = matched.filter((it) => {
@@ -1685,7 +1686,7 @@ export async function loadUsSignals(opts = {}) {
     summary: stripDisallowedDeep(raw.summary || null),
     spmo: (filter === 'all' && (!symQ || symQ === 'SPMO')) ? spmo : null,
     symbol: symQ || null,
-    symbolMatched: symQ ? matched.length > 0 : null,
+    symbolMatched,
     total: allItems.length,
     count: Math.min(matched.length, limit),
     items: matched.slice(0, limit).map((it) => stripDisallowedDeep(it)),
@@ -1918,11 +1919,13 @@ export function readUserRecords(opts = {}) {
   if (process.platform === 'win32') winStateCandidates.push('D:\\OpenFinLens\\user-data\\window-state.json');
   let windowState = null;
   let windowStatePath = null;
+  let windowStateAsof = null;
   for (const wp of [...new Set(winStateCandidates)]) {
     try {
       if (existsSync(wp) && statSync(wp).isFile()) {
         windowState = JSON.parse(readFileSync(wp, 'utf8'));
         windowStatePath = wp;
+        windowStateAsof = new Date(statSync(wp).mtimeMs).toISOString();
         break;
       }
     } catch { /* ignore */ }
@@ -1930,19 +1933,22 @@ export function readUserRecords(opts = {}) {
 
   const cacheDir = sourcePath ? path.dirname(sourcePath) : path.join(ROOT, '.data-local');
   const snapshotInventory = buildSnapshotInventory(cacheDir);
+  const recordsAsof = (records && (records.syncedAt || records.updatedAt)) || null;
+  const invTimes = snapshotInventory.map((x) => x && x.exists && x.updatedAt ? Date.parse(x.updatedAt) : NaN).filter(Number.isFinite);
+  const inventoryAsof = invTimes.length ? new Date(Math.max(...invTimes)).toISOString() : recordsAsof;
   const note = found
     ? '已读取本机同步的用户记录与工作台状态（只读，含快照清单）。'
     : '尚未检测到本地 user-records.json：请先打开 OpenFinLens 桌面端或本地服务（node scripts/serve.mjs）自动同步，或通过 OPENFINLENS_USER_RECORDS 指定路径。';
 
   if (section !== 'all') {
     if (section === 'windowState') {
-      return { found: !!windowState, section, sourcePath: windowStatePath, searchedPaths: candidates, data: windowState, note };
+      return { found: !!windowState, section, asof: windowStateAsof, sourcePath: windowStatePath, searchedPaths: candidates, data: windowState, note };
     }
     if (section === 'inventory') {
-      return { found: true, section, sourcePath: cacheDir, searchedPaths: candidates, data: snapshotInventory, note };
+      return { found: true, section, asof: inventoryAsof, sourcePath: cacheDir, searchedPaths: candidates, data: snapshotInventory, note };
     }
     if (RECORD_SECTIONS.includes(section)) {
-      return { found, section, sourcePath, searchedPaths: candidates, data: records[section], note };
+      return { found, section, asof: recordsAsof, sourcePath, searchedPaths: candidates, data: records[section], note };
     }
     throw new Error('未知的 section：' + section);
   }
@@ -1950,6 +1956,7 @@ export function readUserRecords(opts = {}) {
   return {
     found,
     section: 'all',
+    asof: recordsAsof,
     sourcePath,
     searchedPaths: candidates,
     records,

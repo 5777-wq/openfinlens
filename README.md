@@ -20,10 +20,10 @@
 [![deps](https://img.shields.io/badge/runtime%20deps-0-000?style=flat-square)](#怎么用)
 
 <a href="docs/demo/openfinlens-demo.mp4">
-  <img src="docs/demo/openfinlens-demo.gif" alt="OpenFinLens 27 秒演示：全市场热力图、宁德时代详情与财报、全球事件地图、暗色/日光双主题" width="100%">
+  <img src="docs/demo/openfinlens-demo.gif" alt="OpenFinLens 31 秒演示：产品主页真实 K 线封面、DIY 首页工作台、宁德时代详情与财报、市场预测与 Wiki、AI 盘面助手与日光模式、宏观压力推演" width="100%">
 </a>
 
-<sub><a href="docs/demo/openfinlens-demo.mp4">▶ 高清 MP4（1440×900 · 27 秒 · 配乐：Lily J「House 02」）</a></sub>
+<sub><a href="docs/demo/openfinlens-demo.mp4">▶ 高清 MP4（1440×900 · 31 秒 · 配乐：Lily J「House 02」）</a></sub>
 
 </div>
 

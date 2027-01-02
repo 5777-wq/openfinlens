@@ -186,13 +186,21 @@
     return out;
   }
 
-  function move(cfg, id, dir) {
+  function move(cfg, id, dir, opts) {
     const cur = normalize(cfg);
     const idx = cur.items.findIndex((x) => x.id === id);
     if (idx < 0) return cur;
     const step = dir < 0 ? -1 : 1;
-    const nextIdx = idx + step;
-    if (nextIdx < 0 || nextIdx >= cur.items.length) return cur;
+    let nextIdx = -1;
+    if (opts && opts.visibleOnly) {
+      for (let j = idx + step; j >= 0 && j < cur.items.length; j += step) {
+        if (cur.items[j] && cur.items[j].on) { nextIdx = j; break; }
+      }
+    } else {
+      const cand = idx + step;
+      if (cand >= 0 && cand < cur.items.length) nextIdx = cand;
+    }
+    if (nextIdx < 0) return cur;
     const out = cloneConfig(cur);
     const tmp = out.items[idx];
     out.items[idx] = out.items[nextIdx];

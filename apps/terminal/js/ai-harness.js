@@ -553,15 +553,53 @@
     }
     if (name === 'get_news' && global.NewsSource && typeof global.NewsSource.getNews === 'function') {
       return global.NewsSource.getNews().then(function (r) {
-        return { ok: true, via: 'browser-news', count: (r && r.items ? r.items.length : 0), items: ((r && r.items) || []).slice(0, Number(a.limit) || 15) };
+        var rawList = (r && Array.isArray(r.list)) ? r.list : ((r && Array.isArray(r.items)) ? r.items : []);
+        var filtered = rawList;
+        var toArr = function (v) {
+          if (Array.isArray(v)) return v.map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+          if (typeof v === 'string' && v.trim()) return v.split(/[\s,，、]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+          return [];
+        };
+        var kw = String(a.keyword || '').trim();
+        var tags = toArr(a.tags);
+        var sources = toArr(a.sources);
+        var mutes = toArr(a.mutes);
+        var onlyImp = a.only_important === true || a.only_important === 'true';
+        if (typeof global.NewsSource.filterList === 'function' && (kw || tags.length || sources.length || mutes.length || onlyImp)) {
+          var hasMy = tags.length > 0 || sources.length > 0 || mutes.length > 0 || onlyImp;
+          filtered = global.NewsSource.filterList(rawList, {
+            mode: hasMy ? 'my' : 'all',
+            tags: tags,
+            sources: sources,
+            mutes: mutes,
+            onlyImportant: onlyImp,
+          }, { keyword: kw });
+        } else if (kw) {
+          var kwLow = kw.toLowerCase();
+          filtered = rawList.filter(function (it) {
+            if (!it) return false;
+            return (String(it.title || '') + ' ' + String(it.summary || '')).toLowerCase().indexOf(kwLow) >= 0;
+          });
+        }
+        var lim = Math.max(1, Math.min(120, Number(a.limit) || 15));
+        var sliced = filtered.slice(0, lim);
+        return { ok: true, via: 'browser-news', total: rawList.length, count: sliced.length, items: sliced };
       });
     }
     if (name === 'get_macro_live' && global.MacroLiveSource && typeof global.MacroLiveSource.getAll === 'function') {
       return global.MacroLiveSource.getAll().then(function (r) {
-        var stress = (global.MacroLab && a.stress_preset)
-          ? global.MacroLab.runStress((global.MacroLab.STRESS_PRESETS.find(function (p) { return p.id === a.stress_preset; }) || { shocks: {} }).shocks)
-          : null;
-        return { ok: true, via: 'browser-macro', data: r, stress: stress };
+        var stress = null;
+        if (global.MacroLab && typeof global.MacroLab.runStress === 'function') {
+          if (a.shocks && typeof a.shocks === 'object' && !Array.isArray(a.shocks)) {
+            stress = global.MacroLab.runStress(a.shocks);
+          } else if (a.stress_preset) {
+            var preset = (Array.isArray(global.MacroLab.STRESS_PRESETS) ? global.MacroLab.STRESS_PRESETS : [])
+              .find(function (p) { return p.id === a.stress_preset; });
+            stress = global.MacroLab.runStress((preset && preset.shocks) || {});
+          }
+        }
+        var payload = Object.assign({}, (r && typeof r === 'object') ? r : { cn: [], us: [], calendar: [], via: 'browser-macro' }, { stress: stress });
+        return { ok: true, via: 'browser-macro', data: payload };
       });
     }
     if (name === 'search_glossary' && global.Explain && global.Explain.CONCEPT_NOTES) {
@@ -615,13 +653,25 @@
       if (wantedQ.length && !rowsQ.length) {
         return Promise.resolve({ ok: false, isError: true, error: '浏览器静态模式只能读取当前盘面已加载的行情（' + wantedQ.join('、') + ' 不在快照内）；请在本地服务或桌面端获取任意标的实时行情。' });
       }
+      var snapAsof = (snap && snap.asof) || null;
+      var asofMs = snapAsof ? Date.parse(snapAsof) : NaN;
+      var isStale = !Number.isFinite(asofMs) || (Date.now() - asofMs) > 15 * 60 * 1000;
       return Promise.resolve({
         ok: true,
         via: 'browser-live-snapshot',
         count: rowsQ.length,
         quotes: rowsQ,
         tape: tape,
-        meta: { dataset: 'quotes.latest', asof: (snap && snap.capturedAt) || null, stale: false, source: '当前页面盘面快照', note: '静态网页模式仅返回页面已加载行情，非全市场查询。' },
+        meta: {
+          dataset: 'quotes.latest',
+          asof: snapAsof,
+          capturedAt: (snap && snap.capturedAt) || null,
+          stale: isStale,
+          source: '当前页面盘面快照',
+          note: isStale
+            ? '静态网页模式返回页面已加载行情快照，行情时间戳已超过 15 分钟或缺失（滞后）。'
+            : '静态网页模式仅返回页面已加载行情，非全市场查询。',
+        },
       });
     }
     return Promise.resolve({
@@ -727,6 +777,8 @@
     var repeatCount = 0;
     var doomLoopTriggered = false;
     var forceFinalText = false;
+    var pendingToolResults = false;
+    var toolStepsExhausted = false;
     var doomThreshold = Number(o.doomLoopThreshold) || DOOM_LOOP_THRESHOLD;
 
     for (var step = 0; step < maxSteps; step++) {
@@ -744,6 +796,7 @@
         onText: function (delta) { if (o.onText) o.onText(delta, step); },
         onRetry: o.onRetry,
       });
+      pendingToolResults = false;
 
       if (acc && acc.usage) {
         s.lastUsage = acc.usage;
@@ -829,6 +882,7 @@
           isError: results[ri].out.isError,
         });
       }
+      pendingToolResults = true;
       var postPrune = pruneToolOutputs(s.messages, { keepRecentToolTurns: 2, maxChars: 1200 });
       s.messages = postPrune.messages;
       modelMsgs = buildModelMessages(s.messages, s.compactedSummary);
@@ -841,13 +895,48 @@
       });
     }
 
-    var truncated = finishReason === 'length' || finishReason === 'max_tokens' || finishReason === 'incomplete';
+    // 工具轮次耗尽且仍有未汇总的工具回执：强制发一次 tools: [] 总结，杜绝静默空气泡
+    if (pendingToolResults) {
+      toolStepsExhausted = true;
+      modelMsgs = buildModelMessages(s.messages, s.compactedSummary);
+      var finalReqCount = s.messages.length;
+      var finalAcc = await (o.chatFn || P.streamChat)(cfg, {
+        system: SYSTEM_PROMPT,
+        messages: modelMsgs,
+        tools: [],
+      }, {
+        signal: o.signal,
+        fetchImpl: o.fetchImpl,
+        onReasoning: o.onReasoning,
+        onText: function (delta) { if (o.onText) o.onText(delta, maxSteps); },
+        onRetry: o.onRetry,
+      });
+      if (finalAcc && finalAcc.usage) {
+        s.lastUsage = finalAcc.usage;
+        if (Number(finalAcc.usage.totalInputTokens) > 0) s.lastUsageMsgCount = finalReqCount;
+      }
+      finishReason = (finalAcc && finalAcc.finishReason) ? String(finalAcc.finishReason) : '';
+      if (finalAcc && finalAcc.thinkingFallbackNote) fallbackNote = String(finalAcc.thinkingFallbackNote);
+      if (o.onStepEnd) o.onStepEnd(finalAcc);
+      s.messages.push({
+        role: 'assistant',
+        content: (finalAcc && finalAcc.text) || '',
+        reasoning: (finalAcc && finalAcc.reasoning) || '',
+        toolCalls: [],
+        at: new Date().toISOString(),
+      });
+      if (finalAcc && finalAcc.text) finalText += (finalText ? '\n\n' : '') + finalAcc.text;
+    }
+
+    var truncated = finishReason === 'length' || finishReason === 'max_tokens' || finishReason === 'incomplete'
+      || (toolStepsExhausted && !finalText);
     return {
       text: finalText,
       toolTrace: toolTrace,
       finishReason: finishReason,
       truncated: truncated,
       doomLoopTriggered: doomLoopTriggered,
+      toolStepsExhausted: toolStepsExhausted,
       compactions: autoCompactions,
       thinkingFallbackNote: fallbackNote,
       estimatedTokens: est,

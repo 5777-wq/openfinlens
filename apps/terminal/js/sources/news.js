@@ -112,7 +112,15 @@ const NewsSource = (() => {
       return { title: m[1].trim(), summary: String(m[2] || '').trim() };
     }
     if (clean.length > 96) {
-      return { title: clean.slice(0, 96).trim(), summary: clean };
+      const head = clean.slice(0, 96);
+      let cut = -1;
+      for (let i = head.length - 1; i >= 24; i--) {
+        if ('。！？；.!?'.indexOf(head[i]) >= 0) { cut = i + 1; break; }
+      }
+      if (cut > 0) {
+        return { title: clean.slice(0, cut).trim(), summary: clean.slice(cut).trim() };
+      }
+      return { title: head.trim() + '…', summary: '…' + clean.slice(96).trim() };
     }
     return { title: clean, summary: '' };
   }

@@ -18,8 +18,10 @@ const ROOT = path.resolve(HERE, '..');
 const offline = !process.argv.includes('--net');
 
 const suites = [
-  { name: '主仓 + core/ + Meridian（53 组）', cmd: path.join(ROOT, '_test', 'run-all.mjs'), args: offline ? ['--offline'] : [] },
+  { name: '主仓 + core/ + Meridian（离线门禁）', cmd: path.join(ROOT, '_test', 'run-all.mjs'), args: offline ? ['--offline'] : [] },
   { name: '白话金融 Academy（引擎/契约/渲染/无障碍/基建）', cmd: path.join(ROOT, 'apps', 'academy', '_test', 'run-all.mjs'), args: [] },
+  { name: '白话金融 Academy SEO/PWA 基建校验', cmd: path.join(ROOT, 'apps', 'academy', '_test', 'infra-test.mjs'), args: [] },
+  { name: '白话金融 Academy 文档规模同步校验', cmd: path.join(ROOT, 'pipelines', 'academy', '_scripts', 'sync-docs.mjs'), args: ['--check'] },
 ];
 
 let failed = 0;

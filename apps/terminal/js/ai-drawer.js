@@ -699,9 +699,12 @@
     if (els) els.input.value = '';
     var skipContext = !!(sendOpts && sendOpts.skipSnapshot);
     var snap = (cfg.includeScreen && !skipContext) ? currentSnapshot() : null;
-    // 同步一份最新的盘面视野到 /_desktop/live-view，确保模型随即调用 get_live_view 时不会读到旧缓存
+    // 立即同步一份最新的盘面视野到 /_desktop/live-view，确保模型随即调用 get_live_view 时不会读到旧缓存
     if (snap && global.ScreenSnapshot && typeof global.ScreenSnapshot.syncToLocal === 'function') {
-      global.ScreenSnapshot.syncToLocal(snap);
+      await Promise.race([
+        Promise.resolve(global.ScreenSnapshot.syncToLocal(snap, { immediate: true })),
+        new Promise(function (resolve) { setTimeout(resolve, 400); }),
+      ]);
     }
     var image = null;
     if (cfg.includeImage && !skipContext && global.AppNav && typeof global.AppNav.captureChartImage === 'function') {
@@ -806,6 +809,15 @@
       }
       if (turnRes && turnRes.doomLoopTriggered && !aiMsg.note) {
         aiMsg.note = '已触发死循环熔断保护，已改为基于已有事实总结。';
+      }
+      if (turnRes && turnRes.toolStepsExhausted && !aiMsg.note) {
+        aiMsg.note = '已达本轮工具调用上限，已基于已获取数据直接汇总。';
+      }
+      if (!aiMsg.text && !aiMsg.error) {
+        aiMsg.truncated = true;
+        aiMsg.error = (turnRes && turnRes.toolStepsExhausted)
+          ? '工具调用达到上限且模型未输出总结，请点击「继续生成」基于已获取数据完成汇总。'
+          : '模型未输出正文内容，可点击「继续生成」重试。';
       }
     } catch (e) {
       aiMsg.streaming = false;

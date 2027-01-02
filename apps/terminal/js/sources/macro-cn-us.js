@@ -203,10 +203,15 @@
     return { items, calendar };
   }
 
+  function getCache() {
+    return (global.U && global.U.Cache) || global.Cache || null;
+  }
+
   function readStoreCache() {
     try {
-      if (global.Cache && typeof global.Cache.raw === 'function') {
-        const c = global.Cache.raw(CACHE_KEY);
+      const cApi = getCache();
+      if (cApi && typeof cApi.raw === 'function') {
+        const c = cApi.raw(CACHE_KEY);
         if (c && c.val && Array.isArray(c.val.cn)) return c;
       }
     } catch { /* ignore */ }
@@ -215,7 +220,8 @@
 
   function writeStoreCache(val) {
     try {
-      if (global.Cache && typeof global.Cache.set === 'function') global.Cache.set(CACHE_KEY, val);
+      const cApi = getCache();
+      if (cApi && typeof cApi.set === 'function') cApi.set(CACHE_KEY, val);
     } catch { /* ignore */ }
   }
 

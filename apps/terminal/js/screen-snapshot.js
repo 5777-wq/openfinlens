@@ -335,22 +335,32 @@
     return lines.join('\n');
   }
 
-  function syncToLocal(snap) {
+  function postSnapshot(snap) {
+    try {
+      var body = JSON.stringify(snap);
+      if (body.length > 240000) return Promise.resolve(false);
+      return fetch('/_desktop/live-view', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: body,
+        keepalive: true,
+      }).then(function (res) { return !!(res && res.ok); }).catch(function () { return false; });
+    } catch (e) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function syncToLocal(snap, opts) {
     if (typeof global === 'undefined' || global.PROXY !== '/proxy' || typeof fetch !== 'function') return false;
     if (!snap || typeof snap !== 'object') return false;
+    if (opts && opts.immediate) {
+      if (_syncTimer) { clearTimeout(_syncTimer); _syncTimer = null; }
+      return postSnapshot(snap);
+    }
     if (_syncTimer) clearTimeout(_syncTimer);
     _syncTimer = setTimeout(function () {
       _syncTimer = null;
-      try {
-        var body = JSON.stringify(snap);
-        if (body.length > 240000) return;
-        fetch('/_desktop/live-view', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: body,
-          keepalive: true,
-        }).catch(function () {});
-      } catch (e) { /* ignore */ }
+      postSnapshot(snap);
     }, 1500);
     if (_syncTimer && typeof _syncTimer.unref === 'function') _syncTimer.unref();
     return true;

@@ -121,12 +121,12 @@ function metaOf(env, extra = {}) {
   return { ...slimMeta(env.meta), stale: envelopeStale(env), ...extra };
 }
 
-/* 静态标的库优先后，联网模式用东方财富实时搜索补充美股（新上市/长尾代码）；
-   离线或搜索失败时保持原有静态结果，不阻塞其它工具。 */
-async function resolveSymbolForTool(raw, ctx) {
+/* 静态标的库优先（精确 + 受控中文简称）后，仅在允许联网时用东方财富实时搜索补充美股（新上市/长尾代码）；
+   live=false、离线或搜索失败时保持原有静态结果且零网络请求。 */
+async function resolveSymbolForTool(raw, ctx, { allowLive = true } = {}) {
   const local = resolveSymbol(raw);
   if (local) return local;
-  if (!raw || !ctx || ctx.offline) return null;
+  if (!allowLive || !raw || !ctx || ctx.offline) return null;
   try {
     return await resolveLiveSymbol(raw, { timeoutMs: Math.min(8000, ctx.timeoutMs || 12000) });
   } catch (e) {
@@ -279,7 +279,7 @@ async function tGetQuotes(args, ctx) {
 
   const resolved = [];
   const unknown = [];
-  const resolvedPairs = await Promise.all(wanted.map(async (raw) => ({ raw, hit: await resolveSymbolForTool(raw, ctx) })));
+  const resolvedPairs = await Promise.all(wanted.map(async (raw) => ({ raw, hit: await resolveSymbolForTool(raw, ctx, { allowLive: liveAllowed }) })));
   for (const { raw, hit } of resolvedPairs) {
     if (hit) resolved.push(hit);
     else unknown.push(raw);
@@ -389,7 +389,8 @@ async function tGetQuotes(args, ctx) {
 async function tGetKlines(args, ctx) {
   const rawSymbol = asStr(args.symbol);
   if (!rawSymbol) throw new Error('symbol 不能为空，例如 sh600519 / 600519 / 贵州茅台 / AAPL');
-  const entry = await resolveSymbolForTool(rawSymbol, ctx);
+  const liveAllowed = !ctx.offline && asBool(args.live, true);
+  const entry = await resolveSymbolForTool(rawSymbol, ctx, { allowLive: liveAllowed });
   if (!entry) throw new Error('无法识别标的：' + rawSymbol + '，请先用 search_symbols 查询。');
   // EM: 前缀的海外指数/外汇/商品/利率（如 EM:101.GC00Y）也是合法 K 线标的
   if (!/^(?:EM:[A-Za-z0-9.]{2,24}|[A-Za-z0-9.]{2,16})$/.test(entry.symbol)) throw new Error('标的代码格式不合法：' + entry.symbol);
@@ -397,7 +398,6 @@ async function tGetKlines(args, ctx) {
   const period = asStr(args.period) || 'day';
   if (!['day', 'week', 'month'].includes(period)) throw new Error('period 只支持 day / week / month');
   const limit = asInt(args.limit, 120, 1, 400);
-  const liveAllowed = !ctx.offline && asBool(args.live, true);
 
   let rows = [];
   let via = 'static';
@@ -812,7 +812,8 @@ function klineFacts(rows) {
 async function tGetStockBrief(args, ctx) {
   const rawSymbol = asStr(args.symbol);
   if (!rawSymbol) throw new Error('symbol 不能为空，例如 sh600519 / 600519 / 贵州茅台 / AAPL');
-  const entry = await resolveSymbolForTool(rawSymbol, ctx);
+  const liveAllowed = !ctx.offline && asBool(args.live, true);
+  const entry = await resolveSymbolForTool(rawSymbol, ctx, { allowLive: liveAllowed });
   if (!entry) throw new Error('无法识别标的：' + rawSymbol + '，请先用 search_symbols 查询。');
   const days = asInt(args.days, 60, 20, 250);
   const errors = [];
@@ -1548,7 +1549,8 @@ async function tGetUsSignals(args, ctx) {
       stale: res.via === 'local',
       license: '公开技术指标计算结果，仅用于事实陈述；不构成投资建议。',
       note: '美股日/周线 RSI6/14 与 Vegas 三通道扫描结果（含 SPMO 标签）；只报技术指标事实，不构成买卖建议。'
-        + (res.symbol && res.symbolMatched === false ? ' 快照中未命中请求的 symbol（未用其它标的替代）。' : ''),
+        + (res.symbol && res.symbolMatched === false ? ' 快照中未命中请求的 symbol（未用其它标的替代）。' : '')
+        + (res.symbol && res.symbolMatched === true && filter !== 'all' && res.count === 0 ? ' 快照中已命中 ' + res.symbol + '，但当前不满足 filter=' + filter + ' 条件。' : ''),
     },
     found: true,
     via: res.via,
@@ -1596,7 +1598,7 @@ async function tGetUserRecords(args) {
   const section = asStr(args.section) || 'all';
   const recordsPath = asStr(args.records_path);
   const res = readUserRecords({ section, recordsPath });
-  const asof = (res.records && (res.records.syncedAt || res.records.updatedAt)) || null;
+  const asof = res.asof || (res.records && (res.records.syncedAt || res.records.updatedAt)) || null;
   return {
     ok: true,
     meta: {

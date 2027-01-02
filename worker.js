@@ -11,7 +11,7 @@
        <script>window.PROXY = 'https://<你的worker>.workers.dev/';</script>
 */
 
-// 只允许代理这些域名，避免被当成开放代理滥用
+// 只允许代理这些域名（与 scripts/serve.mjs PROXY_ALLOW_HOSTS 1:1 对齐，38 个公开主机），避免被当成开放代理滥用
 const ALLOW_HOSTS = [
   'qt.gtimg.cn',
   'web.ifzq.gtimg.cn',
@@ -34,22 +34,51 @@ const ALLOW_HOSTS = [
   'api.coinpaprika.com',
   'api.coingecko.com',
   'api.stlouisfed.org',
-  'datacenter.eastmoney.com',
+  'vip.stock.finance.sina.com.cn',
+  'datacenter-web.eastmoney.com',
+  'www.deribit.com',
+  'fund.eastmoney.com',
   'fundmobapi.eastmoney.com',
-  'api.nasdaq.com',
+  'api.worldbank.org',
+  'financialmodelingprep.com',
   's3-symbol-logo.tradingview.com',
+  'datacenter.eastmoney.com',
+  'api.nasdaq.com',
+  'flash-api.jin10.com',
+  'www.jin10.com',
+  'm.cls.cn',
+  'api-one-wscn.awtmt.com',
+  'www.gelonghui.com',
+  'np-weblist.eastmoney.com',
+  'zhibo.sina.com.cn',
 ];
 
 // 按目标站点补齐必要请求头
 function headersFor(host) {
   const h = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
     'Accept': '*/*',
   };
   if (host === 'fundmobapi.eastmoney.com') {
     h['User-Agent'] = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
     h.Accept = 'application/json, text/plain, */*';
     h.Referer = 'https://fundmobapi.eastmoney.com/';
+  } else if (host === 'flash-api.jin10.com') {
+    h['x-app-id'] = 'bVBF4FyRTn5NJF5n';
+    h['x-version'] = '1.0.0';
+    h.Accept = 'application/json, text/plain, */*';
+    h.Referer = 'https://www.jin10.com/';
+  } else if (host === 'www.jin10.com') {
+    h.Referer = 'https://www.jin10.com/';
+  } else if (host === 'm.cls.cn') {
+    h.Accept = 'application/json, text/plain, */*';
+    h.Referer = 'https://www.cls.cn/';
+  } else if (host === 'api-one-wscn.awtmt.com') {
+    h.Accept = 'application/json, text/plain, */*';
+    h.Referer = 'https://wallstreetcn.com/';
+  } else if (host === 'www.gelonghui.com') {
+    h.Accept = 'application/json, text/plain, */*';
+    h.Referer = 'https://www.gelonghui.com/';
   } else if (host.includes('sina')) h.Referer = 'https://finance.sina.com.cn/';
   else if (host.includes('eastmoney')) h.Referer = 'https://quote.eastmoney.com/';
   else if (host.includes('gtimg')) h.Referer = 'https://gu.qq.com/';
@@ -84,8 +113,16 @@ export default {
     try { t = new URL(target); }
     catch { return new Response('bad url', { status: 400 }); }
     if (!/^https?:$/.test(t.protocol)) return new Response('bad scheme', { status: 400 });
-    if (!ALLOW_HOSTS.includes(t.hostname)) {
+    const hostLower = t.hostname.toLowerCase();
+    if (!ALLOW_HOSTS.includes(hostLower)) {
       return new Response('host not allowed: ' + t.hostname, { status: 403 });
+    }
+    const isFmp = hostLower === 'financialmodelingprep.com';
+    const isTv = hostLower === 's3-symbol-logo.tradingview.com';
+    const isFmpLogo = isFmp && !t.pathname.includes('..') && /^\/image-stock\/[A-Za-z0-9][A-Za-z0-9._-]*\.png$/i.test(t.pathname);
+    const isTvLogo = isTv && !t.pathname.includes('..') && /^\/[a-z0-9][a-z0-9-]{0,96}--big\.svg$/i.test(t.pathname);
+    if ((isFmp && !isFmpLogo) || (isTv && !isTvLogo)) {
+      return new Response('path not allowed: ' + t.pathname, { status: 403 });
     }
 
     const cacheKey = new Request('https://gfd-proxy/' + encodeURIComponent(target), { method: 'GET' });

@@ -517,32 +517,58 @@ export function createServer(options = {}) {
     }
   }
 
+  function sanitizeDataishRel(rel) {
+    const raw = String(rel || '').replace(/^\/+/, '');
+    if (!raw || raw.includes('\0') || raw.includes('\\')) return null;
+    const parts = raw.split('/');
+    if (parts.some(p => !p || p === '.' || p === '..')) return null;
+    try {
+      const redecoded = decodeURIComponent(raw);
+      if (redecoded.includes('\0') || redecoded.includes('\\') || redecoded.split('/').some(p => !p || p === '.' || p === '..')) {
+        return null;
+      }
+    } catch {
+      return null;
+    }
+    const clean = parts.join('/');
+    if (!/^(?:data|api)\/.+/.test(clean)) return null;
+    if (!safeJoin(LOCAL_OVERRIDE, clean) || !safeJoin(ROOT, clean)) return null;
+    return clean;
+  }
+
   async function fetchRemoteSnapshot(rel, timeoutMs = 8000) {
-    if (remoteInflight.has(rel)) return remoteInflight.get(rel);
+    const cleanRel = sanitizeDataishRel(rel);
+    if (!cleanRel) return null;
+    if (remoteInflight.has(cleanRel)) return remoteInflight.get(cleanRel);
     const p = (async () => {
       try {
-        const res = await upstreamFetch(REMOTE_DATA_BASE + rel, {
+        const res = await upstreamFetch(REMOTE_DATA_BASE + cleanRel, {
           headers: { 'User-Agent': DESKTOP_UA, Accept: 'application/json,*/*' },
           timeoutMs,
         });
         if (res.status < 200 || res.status >= 300 || !res.body || !res.body.length) return null;
-        if (rel.endsWith('.json')) {
+        if (cleanRel.endsWith('.json')) {
           JSON.parse(res.body.toString('utf8'));
         }
-        try { writeAtomic(path.join(LOCAL_OVERRIDE, rel), res.body); } catch { /* 写缓存失败仍返回内存响应 */ }
+        const dest = safeJoin(LOCAL_OVERRIDE, cleanRel);
+        if (dest) {
+          try { writeAtomic(dest, res.body); } catch { /* 写缓存失败仍返回内存响应 */ }
+        }
         return res.body;
       } catch {
         return null;
       }
-    })().finally(() => { remoteInflight.delete(rel); });
-    remoteInflight.set(rel, p);
+    })().finally(() => { remoteInflight.delete(cleanRel); });
+    remoteInflight.set(cleanRel, p);
     return p;
   }
 
   async function serveDataish(req, res, rel) {
-    const type = typeOf(rel);
-    const override = safeJoin(LOCAL_OVERRIDE, rel);
-    const staleMs = staleMsFor(rel);
+    const cleanRel = sanitizeDataishRel(rel);
+    if (!cleanRel) return send(req, res, 403, Buffer.from('forbidden'), 'text/plain; charset=utf-8');
+    const type = typeOf(cleanRel);
+    const override = safeJoin(LOCAL_OVERRIDE, cleanRel);
+    const staleMs = staleMsFor(cleanRel);
 
     if (override && fs.existsSync(override) && fs.statSync(override).isFile()) {
       const stat = fs.statSync(override);
@@ -550,20 +576,20 @@ export function createServer(options = {}) {
       const buf = fs.readFileSync(override);
       if (ageMs > staleMs) {
         // 过期但先秒回本地磁盘缓存，后台静默走系统代理更新
-        void fetchRemoteSnapshot(rel, 10000);
+        void fetchRemoteSnapshot(cleanRel, 10000);
         return send(req, res, 200, buf, type, { 'x-data-cache': 'STALE' });
       }
       return send(req, res, 200, buf, type, { 'x-data-cache': 'HIT' });
     }
 
-    const remote = await fetchRemoteSnapshot(rel, 8000);
+    const remote = await fetchRemoteSnapshot(cleanRel, 8000);
     if (remote) return send(req, res, 200, remote, type, { 'x-data-cache': 'REMOTE' });
 
-    const repo = safeJoin(ROOT, rel);
+    const repo = safeJoin(ROOT, cleanRel);
     if (repo && fs.existsSync(repo) && fs.statSync(repo).isFile()) {
       return send(req, res, 200, fs.readFileSync(repo), type, { 'x-data-cache': 'REPO' });
     }
-    send(req, res, 404, Buffer.from('not found: ' + rel), 'text/plain; charset=utf-8');
+    send(req, res, 404, Buffer.from('not found: ' + cleanRel), 'text/plain; charset=utf-8');
   }
 
   async function handleProxy(req, res, reqUrlObj) {
@@ -814,14 +840,30 @@ export function createServer(options = {}) {
       const outHeaders = { ...headers, 'accept-encoding': 'identity' };
       if (bodyBuf && bodyBuf.length) outHeaders['content-length'] = String(bodyBuf.length);
       let activeReq = null;
+      let tunnelSock = null;
       let finished = false;
+      const destroyTunnel = () => {
+        if (tunnelSock && !tunnelSock.destroyed) {
+          try { tunnelSock.destroy(); } catch {}
+        }
+      };
       const finish = (err) => { if (!finished) { finished = true; resolve(err || null); } };
       const onClientClose = () => {
-        if (!res.writableEnded && activeReq && !activeReq.destroyed) activeReq.destroy();
+        if (!res.writableEnded) {
+          if (activeReq && !activeReq.destroyed) activeReq.destroy();
+          destroyTunnel();
+        }
       };
       res.once('close', onClientClose);
 
       const startReq = (socketOpt) => {
+        tunnelSock = socketOpt || null;
+        if (finished || res.writableEnded || res.destroyed) {
+          destroyTunnel();
+          res.off('close', onClientClose);
+          finish();
+          return;
+        }
         const opts = {
           hostname: targetUrl.hostname,
           port: Number(targetUrl.port) || (isHttps ? 443 : 80),
@@ -830,9 +872,9 @@ export function createServer(options = {}) {
           headers: outHeaders,
           timeout: timeoutMs,
         };
+        // Node _http_client 仅在未设置 agent:false 时才使用 createConnection 返回的既有隧道 socket
         if (socketOpt) {
           opts.createConnection = () => socketOpt;
-          opts.agent = false;
         }
         activeReq = mod.request(opts, (upRes) => {
           const ct = String(upRes.headers['content-type'] || 'application/json; charset=utf-8');
@@ -846,13 +888,14 @@ export function createServer(options = {}) {
             if (upRes.headers[hk] !== undefined) resHeaders[hk] = String(upRes.headers[hk]);
           }
           if (!res.headersSent) res.writeHead(upRes.statusCode || 502, resHeaders);
-          upRes.on('error', () => { res.off('close', onClientClose); if (!res.writableEnded) res.end(); finish(); });
+          upRes.on('error', () => { res.off('close', onClientClose); destroyTunnel(); if (!res.writableEnded) res.end(); finish(); });
           upRes.on('end', () => { res.off('close', onClientClose); finish(); });
           upRes.pipe(res);
         });
         activeReq.once('timeout', () => { activeReq.destroy(new Error('upstream llm timeout')); });
         activeReq.once('error', (err) => {
           res.off('close', onClientClose);
+          destroyTunnel();
           if (!res.headersSent) finish(err);
           else { if (!res.writableEnded) res.end(); finish(); }
         });
@@ -862,7 +905,15 @@ export function createServer(options = {}) {
 
       if (useProxy && isHttps && sysProxy) {
         openProxyTunnel(targetUrl, sysProxy, timeoutMs)
-          .then((tlsSock) => startReq(tlsSock))
+          .then((tlsSock) => {
+            if (finished || res.writableEnded || res.destroyed) {
+              try { tlsSock.destroy(); } catch {}
+              res.off('close', onClientClose);
+              finish();
+              return;
+            }
+            startReq(tlsSock);
+          })
           .catch(() => startReq(null));
       } else {
         startReq(null);

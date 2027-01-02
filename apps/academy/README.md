@@ -59,7 +59,7 @@
 
 词条卡在「一句话」之后还多一段**名称由来**——「日经225」的 225 是 1950 年定下的样本股数量，成分股换了几轮但数字没变；「恒生指数」干脆没有数字，1969 年发布时 33 只成分股，到 2024 年 11 月已经 82 只。名字里的数字不等于现在的覆盖面，这是读指数最常踩的坑。
 
-术语库现在有 **293 个词**，按十个分类排：研报数据 / 基金与策略 / 资产类别 / 期权与期权策略 / 宏观经济 / 基础概念 / 微观与行为 / 机构与人物 / 风险与交易 / 技术指标。每个分类配一张**速查表**（`#/data?cat=macro` 这种），一行一个词，看不懂某个数时不用在两百多条里翻；每张表前面还有「入门三词」，第一次接触这一类，先读这三个就够用。
+术语库现在有 **306 个词**，按十个分类排：研报数据 / 基金与策略 / 资产类别 / 期权与期权策略 / 宏观经济 / 基础概念 / 微观与行为 / 机构与人物 / 风险与交易 / 技术指标。每个分类配一张**速查表**（`#/data?cat=macro` 这种），一行一个词，看不懂某个数时不用在两百多条里翻；每张表前面还有「入门三词」，第一次接触这一类，先读这三个就够用。
 
 每个词还有一条能直接发出去的链接：`#/term/<id>`（例：`#/term/gold`），落地就是那张四段式术语卡；`#/terms` 是完整术语库。行情终端那边鼠标挨着一个标的就浮出「这是什么」，点一下就跳到对应的术语页——两边共用同一套解释，不各说各话。
 
@@ -94,7 +94,7 @@
 ## 当前规模
 
 <!-- AUTO:stats -->
-| 术语 | 293 |
+| 术语 | 306 |
 | 标的页 | 114 |
 | 文章 | 134 |
 | 危机复盘 | 7 |
@@ -216,7 +216,7 @@ openfin-academy/
 - **Crisis replay player** — S&P 500, gold, oil, US 10Y and VIX on one synchronized, day-frequency timeline. Drag to any day and see what every asset did. Daily bars matter: in October 1997 the Hang Seng closed the month at 10,623.78 while its lowest close that month was 9,059.89 — monthly bars would hide the crash. On September 15, 2008 (Lehman), the S&P fell 4.71% while gold rose 2.94% to $787 — exactly the kind of counterintuitive day this player exists to show.
 - **Term drawer** — key terms in articles carry a dotted gold underline; tap one and a four-part card slides in — one sentence, one analogy, one real number, one common trap — without losing your reading position. Every term has a shareable link (`#/term/gold`).
 
-**Content & scale.** Seven columns — money & rates, crisis replays, asset encyclopedia, industry chains, cycles, family finance, reading reports. Day-frequency replay packs for **7 replayable crises**; an asset encyclopedia with detail pages for **114 tickers** with real historical readings (all-time high/low, max drawdown, one-year change); industry maps — **10 industry chains** with **49 segments** and **177 constituents**; and a glossary of **293 terms** across ten categories, each with a category cheat-sheet and three "start here" picks.
+**Content & scale.** Seven columns — money & rates, crisis replays, asset encyclopedia, industry chains, cycles, family finance, reading reports. Day-frequency replay packs for **7 replayable crises**; an asset encyclopedia with detail pages for **114 tickers** with real historical readings (all-time high/low, max drawdown, one-year change); industry maps — **10 industry chains** with **49 segments** and **177 constituents**; and a glossary of **306 terms** across ten categories, each with a category cheat-sheet and three "start here" picks.
 
 **Toolbox.** `#/compare` (normalized multi-asset comparison) · `#/curve` (US/China yield-curve shapes and spreads) · `#/analogy` (dot-com vs. AI cycle scoring) · `#/calc` (inflation, DCA, mortgage, drawdown-recovery calculators) · `#/quiz` (glossary quiz) · `#/saved` (local bookmarks) · `#/status` (data ledger — every number traces back to its file).
 

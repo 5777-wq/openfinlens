@@ -28,14 +28,14 @@ await test('对比条移动规则显式 height:36px，压过 pointer:coarse 的 
   assert.ok(rule.includes('.cmp-bar .icon-btn') && rule.includes('height: 36px'), '需用更高特异性 .cmp-bar .icon-btn 显式压回 36px');
 });
 
-await test('发版版本：20261227b / ofl-v44（index/desktop/sw 一致，残留 r 清零）', () => {
+await test('发版版本：20270102a / ofl-v45（index/desktop/sw 一致，残留 r 清零）', () => {
   for (const f of ['index.html', 'desktop.html']) {
     const h = read('apps/terminal/' + f);
-    assert.ok(h.includes('20261227b'), f + ' 未 bump 到 20261227b');
+    assert.ok(h.includes('20270102a'), f + ' 未 bump 到 20270102a');
     assert.ok(!h.includes('20261218r'), f + ' 仍有旧版本 r');
   }
   const sw = read('apps/terminal/sw.js');
-  assert.ok(sw.includes("const CACHE = 'ofl-v44';") && sw.includes('20261227b'), 'sw.js 需 bump 到 ofl-v44 并注明 20261227b');
+  assert.ok(sw.includes("const CACHE = 'ofl-v45';") && sw.includes('20270102a'), 'sw.js 需 bump 到 ofl-v45 并注明 20270102a');
   assert.ok(!sw.includes('ofl-v25'), 'sw.js 不应残留 ofl-v25');
 });
 

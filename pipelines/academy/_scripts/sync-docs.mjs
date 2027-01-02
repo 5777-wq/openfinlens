@@ -14,21 +14,22 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ACADEMY_ROOT = path.join(REPO_ROOT, 'apps', 'academy');
 const CHECK = process.argv.indexOf('--check') >= 0;
 
 /* ---------- 从数据里算 ---------- */
 async function stats() {
-  const glossary = JSON.parse(await readFile(path.join(ROOT, 'content/_meta/glossary.json'), 'utf8'));
+  const glossary = JSON.parse(await readFile(path.join(REPO_ROOT, 'content/_meta/glossary.json'), 'utf8'));
   const terms = Object.keys(glossary.terms || glossary).length;
 
-  const assetIds = JSON.parse(await readFile(path.join(ROOT, 'content/_meta/asset-ids.json'), 'utf8'));
+  const assetIds = JSON.parse(await readFile(path.join(REPO_ROOT, 'content/_meta/asset-ids.json'), 'utf8'));
   const assets = assetIds.count || (assetIds.symbols || []).length;
 
-  // 产业链：vendor 里的那一份（与页面用的是同一份）
+  // 产业链：legacy 单源副本（与页面用的是同一份）
   const sandbox = { window: {} };
   const ctx = vm.createContext(sandbox);
-  vm.runInContext(await readFile(path.join(ROOT, 'vendor/core/industry-chains.js'), 'utf8'), ctx, { filename: 'chains' });
+  vm.runInContext(await readFile(path.join(ACADEMY_ROOT, 'js/legacy/industry-chains.js'), 'utf8'), ctx, { filename: 'chains' });
   const chains = (sandbox.window.INDUSTRY_CHAINS) || [];
   const links = chains.reduce((n, c) => n + (c.links || []).length, 0);
   const uniq = new Set();
@@ -36,7 +37,7 @@ async function stats() {
     (s) => uniq.add(typeof s === 'string' ? s : (s.symbol || s.code || JSON.stringify(s))))));
   const stocks = uniq.size;
 
-  const idx = JSON.parse(await readFile(path.join(ROOT, 'data/content/index.json'), 'utf8'));
+  const idx = JSON.parse(await readFile(path.join(ACADEMY_ROOT, 'data/content/index.json'), 'utf8'));
   const articles = (idx.items || []).length;
   const crises = (idx.items || []).filter((i) => i.section === 'crisis').length;
 
@@ -115,7 +116,7 @@ async function main() {
   const s = await stats();
   console.log('[sync-docs] 统计：' + JSON.stringify(s));
 
-  const readmePath = path.join(ROOT, 'README.md');
+  const readmePath = path.join(ACADEMY_ROOT, 'README.md');
   let text = await readFile(readmePath, 'utf8');
 
   // AUTO 块：有就替换，没有就插到「## 数据从哪来」前面
@@ -135,7 +136,7 @@ async function main() {
   if (CHECK) {
     const cur = await readFile(readmePath, 'utf8');
     if (cur !== text) {
-      console.error('[sync-docs] README 与数据对不上，请运行 node _scripts/sync-docs.mjs 并提交');
+      console.error('[sync-docs] README 与数据对不上，请运行 node pipelines/academy/_scripts/sync-docs.mjs 并提交');
       process.exit(1);
     }
     console.log('[sync-docs] README 与数据一致 ✓');

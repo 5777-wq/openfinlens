@@ -18,7 +18,8 @@ import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'https://5777-wq.github.io/openfin-academy/';
+const GEN_SEO_PATH = path.resolve(ROOT, '..', '..', 'pipelines', 'academy', '_scripts', 'gen-seo.mjs');
+const SITE = 'https://5777-wq.github.io/openfinlens/academy/';
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -186,15 +187,15 @@ async function main() {
       }
       const cross = fetchEvent('GET', 'https://push2.eastmoney.com/api/qt/ulist.np/get?x=1', 'cors');
       ok('sw.js 对跨域 GET 不调用 respondWith（直接放行，不缓存行情）', cross.responded === false);
-      const post = fetchEvent('POST', 'https://5777-wq.github.io/openfin-academy/data/content/index.json', 'same-origin');
+      const post = fetchEvent('POST', 'https://5777-wq.github.io/openfinlens/academy/data/content/index.json', 'same-origin');
       ok('sw.js 对同源 POST 不介入', post.responded === false);
-      const plainHttp = fetchEvent('GET', 'http://example.com/openfin-academy/data/content/index.json', 'cors');
+      const plainHttp = fetchEvent('GET', 'http://example.com/openfinlens/academy/data/content/index.json', 'cors');
       ok('sw.js 对非 127.0.0.1 的明文 http 不介入缓存', plainHttp.responded === false);
-      const nav = fetchEvent('GET', 'https://5777-wq.github.io/openfin-academy/', 'navigate');
+      const nav = fetchEvent('GET', 'https://5777-wq.github.io/openfinlens/academy/', 'navigate');
       ok('sw.js 对同源导航用 respondWith 接管', nav.responded === true);
-      const data = fetchEvent('GET', 'https://5777-wq.github.io/openfin-academy/data/content/index.json', 'same-origin');
+      const data = fetchEvent('GET', 'https://5777-wq.github.io/openfinlens/academy/data/content/index.json', 'same-origin');
       ok('sw.js 对 data/content 请求用 respondWith 接管', data.responded === true);
-      const asset = fetchEvent('GET', 'https://5777-wq.github.io/openfin-academy/js/site/pwa.js?v=1', 'same-origin');
+      const asset = fetchEvent('GET', 'https://5777-wq.github.io/openfinlens/academy/js/site/pwa.js?v=1', 'same-origin');
       ok('sw.js 对同源 js 资源用 respondWith 接管', asset.responded === true);
       /* 策略行为：导航 network-first、断网回退壳；数据 stale-while-revalidate。 */
       async function runHandler(source, fetchImpl, cachedFor) {
@@ -237,23 +238,23 @@ async function main() {
       const navOnline = await runHandler(src,
         async () => ({ ok: true, body: 'fresh-shell', clone() { return this; } }),
         null);
-      const onlineNav = await navOnline('https://5777-wq.github.io/openfin-academy/', 'navigate');
+      const onlineNav = await navOnline('https://5777-wq.github.io/openfinlens/academy/', 'navigate');
       eq('导航 network-first：在线时返回网络响应', onlineNav && onlineNav.body, 'fresh-shell');
 
       const navOffline = await runHandler(src,
         async () => { throw new Error('offline'); },
         () => ({ ok: true, body: 'cached-shell' }));
-      const offlineNav = await navOffline('https://5777-wq.github.io/openfin-academy/#/term/gold', 'navigate');
+      const offlineNav = await navOffline('https://5777-wq.github.io/openfinlens/academy/#/term/gold', 'navigate');
       eq('导航断网时回退到缓存的 index.html', offlineNav && offlineNav.body, 'cached-shell');
       const noShell = await runHandler(src, async () => { throw new Error('offline'); }, null);
-      const emptyNav = await noShell('https://5777-wq.github.io/openfin-academy/', 'navigate');
+      const emptyNav = await noShell('https://5777-wq.github.io/openfinlens/academy/', 'navigate');
       eq('导航断网且无壳时返回 503（不白屏也不伪装成功）', emptyNav && emptyNav.status, 503);
 
       const dataFire = await runHandler(src,
         async () => ({ ok: true, body: 'fresh-data', clone() { return this; } }),
         (url) => (url.endsWith('data/content/index.json') ? { ok: true, body: 'cached-data' } : null));
       // put 计数只在上面 fakeCache 里：这里以「有缓存时立刻返回旧值」为断言。
-      const swr = await dataFire('https://5777-wq.github.io/openfin-academy/data/content/index.json', 'same-origin');
+      const swr = await dataFire('https://5777-wq.github.io/openfinlens/academy/data/content/index.json', 'same-origin');
       eq('data/content 用 stale-while-revalidate：先返回缓存值', swr && swr.body, 'cached-data');
       /* 再跑一遍，这次记录 cache.put：有缓存时后台必须仍把新数据写回。 */
       let swrPut = 0;
@@ -282,7 +283,7 @@ async function main() {
       let swrResponse = null;
       const swrWaits = [];
       putHandlers.fetch({
-        request: { method: 'GET', url: 'https://5777-wq.github.io/openfin-academy/data/history/SPX.json', mode: 'same-origin', headers: { has() { return false; } } },
+        request: { method: 'GET', url: 'https://5777-wq.github.io/openfinlens/academy/data/history/SPX.json', mode: 'same-origin', headers: { has() { return false; } } },
         respondWith(p) { swrResponse = p; },
         waitUntil(p) { swrWaits.push(p); },
       });
@@ -294,7 +295,7 @@ async function main() {
   /* ============================================================
      4. gen-seo.mjs —— 可 import、可复现、--check 跑得通
      ============================================================ */
-  const gen = await import(pathToFileURL(path.join(ROOT, '_scripts/gen-seo.mjs')).href);
+  const gen = await import(pathToFileURL(GEN_SEO_PATH).href);
   ok('gen-seo.mjs 导出 buildSeo', typeof gen.buildSeo === 'function');
   ok('gen-seo.mjs 导出 main', typeof gen.main === 'function');
 
@@ -307,12 +308,12 @@ async function main() {
     typeof builtA.stats.generatedAt === 'string' && /^\d{4}-\d{2}-\d{2}/.test(builtA.stats.generatedAt),
     builtA.stats.generatedAt);
 
-  const check = spawnSync(process.execPath, [path.join(ROOT, '_scripts/gen-seo.mjs'), '--check'], {
+  const check = spawnSync(process.execPath, [GEN_SEO_PATH, '--check'], {
     cwd: ROOT,
     encoding: 'utf8',
     timeout: 120000,
   });
-  ok('node _scripts/gen-seo.mjs --check 退出码为 0', check.status === 0,
+  ok('node pipelines/academy/_scripts/gen-seo.mjs --check 退出码为 0', check.status === 0,
     `status=${check.status} stderr=${String(check.stderr || '').trim().slice(0, 500)}`);
 
   /* ============================================================
@@ -412,7 +413,7 @@ async function main() {
         }
         const article = J.build('concept', { id: 'inflation' }, { title: '通胀', dek: 'D', dataAsOf: '2026-10-21' });
         ok('jsonld Article 的 URL 是本站 hash 深链',
-          /^https:\/\/5777-wq\.github\.io\/openfin-academy\/#\/concepts\//.test(article.url || ''),
+          /^https:\/\/5777-wq\.github\.io\/openfinlens\/academy\/#\/concepts\//.test(article.url || ''),
           article.url);
         ok('jsonld DefinedTerm 有 inDefinedTermSet',
           !!J.build('term', { id: 'gold' }, { term: { term: '黄金' } }).inDefinedTermSet);
@@ -477,7 +478,7 @@ async function main() {
       // 重复调用不应反复注册：页面里 boot 与视图都可能调用一次。
       let repeatCalls = 0;
       const repeat = loadBrowserScript('js/site/pwa.js', {
-        location: { protocol: 'https:', hostname: '5777-wq.github.io', search: '', href: 'https://5777-wq.github.io/openfin-academy/' },
+        location: { protocol: 'https:', hostname: '5777-wq.github.io', search: '', href: 'https://5777-wq.github.io/openfinlens/academy/' },
         navigator: { serviceWorker: { register() { repeatCalls++; return Promise.resolve({}); } } },
       });
       await Promise.all([repeat.PWA.register(), repeat.PWA.register()]);

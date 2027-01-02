@@ -38,13 +38,13 @@
 
   /* 全球 7 大金融中心坐标（ox/oy 避让像素偏移，防止欧美/亚洲拥挤重叠） */
   const HUB_DEFS = [
-    { symbol: 'usINX', label: '纽约', marketName: '美股市场', indexName: '标普500', lat: 40.7, lng: -74.0, ox: 0, oy: -4, core: true },
-    { symbol: 'EM:100.FTSE', label: '伦敦', marketName: '英国市场', indexName: '富时100', lat: 51.5, lng: -0.1, ox: -22, oy: -12, core: true },
-    { symbol: 'EM:100.GDAXI', label: '法兰克福', marketName: '德国市场', indexName: '德国DAX', lat: 50.1, lng: 8.7, ox: 34, oy: 18 },
-    { symbol: 'EM:100.SENSEX', label: '孟买', marketName: '印度市场', indexName: 'SENSEX', lat: 19.1, lng: 72.9, ox: 0, oy: 24 },
-    { symbol: 'sh000001', label: '上海', marketName: 'A股市场', indexName: '上证指数', lat: 31.2, lng: 121.5, ox: -20, oy: -14, core: true },
-    { symbol: 'hkHSI', label: '香港', marketName: '港股市场', indexName: '恒生指数', lat: 22.3, lng: 114.2, ox: -10, oy: 26 },
-    { symbol: 'EM:100.N225', label: '东京', marketName: '日本市场', indexName: '日经225', lat: 35.7, lng: 139.7, ox: 30, oy: -6 },
+    { symbol: 'usINX', code: '.INX', tencent: 'usINX', secid: '100.SPX', label: '纽约', marketName: '美股市场', indexName: '标普500', lat: 40.7, lng: -74.0, ox: 0, oy: -4, core: true },
+    { symbol: 'EM:100.FTSE', code: 'FTSE', secid: '100.FTSE', label: '伦敦', marketName: '英国市场', indexName: '富时100', lat: 51.5, lng: -0.1, ox: -22, oy: -12, core: true },
+    { symbol: 'EM:100.GDAXI', code: 'GDAXI', secid: '100.GDAXI', label: '法兰克福', marketName: '德国市场', indexName: '德国DAX', lat: 50.1, lng: 8.7, ox: 34, oy: 18 },
+    { symbol: 'EM:100.SENSEX', code: 'SENSEX', secid: '100.SENSEX', label: '孟买', marketName: '印度市场', indexName: 'SENSEX', lat: 19.1, lng: 72.9, ox: 0, oy: 24 },
+    { symbol: 'sh000001', code: '000001', tencent: 'sh000001', secid: '1.000001', label: '上海', marketName: 'A股市场', indexName: '上证指数', lat: 31.2, lng: 121.5, ox: -20, oy: -14, core: true },
+    { symbol: 'hkHSI', code: 'HSI', tencent: 'hkHSI', secid: '100.HSI', label: '香港', marketName: '港股市场', indexName: '恒生指数', lat: 22.3, lng: 114.2, ox: -10, oy: 26 },
+    { symbol: 'EM:100.N225', code: 'N225', secid: '100.N225', label: '东京', marketName: '日本市场', indexName: '日经225', lat: 35.7, lng: 139.7, ox: 30, oy: -6 },
   ];
 
   const DEFAULT_CHART_SYMS = [
@@ -455,6 +455,9 @@
       const pct = q && typeof q.changePct === 'number' && Number.isFinite(q.changePct) ? q.changePct : null;
       return {
         symbol: h.symbol,
+        code: h.code || h.symbol,
+        secid: h.secid || '',
+        tencent: h.tencent || '',
         label: h.label,
         marketName: h.marketName,
         indexName: h.indexName,
@@ -499,7 +502,14 @@
       const ok = await inst.create(stage, {
         onHubPick: (h) => {
           if (deps.openDetail) {
-            deps.openDetail({ symbol: h.symbol, name: h.indexName, market: 'index', code: h.symbol });
+            deps.openDetail({
+              symbol: h.symbol,
+              name: h.indexName,
+              market: 'index',
+              code: h.code || h.symbol,
+              secid: h.secid || undefined,
+              tencent: h.tencent || undefined,
+            });
           }
         },
         onSelect: (ev) => {
@@ -1113,9 +1123,14 @@
       return;
     }
     const items = raw.filter((x) => x && Number.isFinite(Number(x.price)));
-    if (moverSort === 'up') items.sort((a, b) => (Number(b.changePct) || -999) - (Number(a.changePct) || -999));
-    else if (moverSort === 'down') items.sort((a, b) => (Number(a.changePct) || 999) - (Number(b.changePct) || 999));
-    else items.sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0));
+    const pctVal = (x, fb) => {
+      if (!x || x.changePct === null || x.changePct === undefined || x.changePct === '') return fb;
+      const n = Number(x.changePct);
+      return Number.isFinite(n) ? n : fb;
+    };
+    if (moverSort === 'up') items.sort((a, b) => pctVal(b, -999) - pctVal(a, -999));
+    else if (moverSort === 'down') items.sort((a, b) => pctVal(a, 999) - pctVal(b, 999));
+    else items.sort((a, b) => (Number.isFinite(Number(b.amount)) ? Number(b.amount) : 0) - (Number.isFinite(Number(a.amount)) ? Number(a.amount) : 0));
     const top = items.slice(0, 8);
     listEl.innerHTML = `<div class="hw-mv-tr hw-mv-th"><span>标的</span><span>现价</span><span>涨跌%</span><span>成交额</span></div>` +
       top.map((it) => {
@@ -1196,7 +1211,7 @@
         const colBtn = e.target.closest('[data-hwcol]');
         if (colBtn) { saveCfg(HL().setCol(getCfg(), colBtn.dataset.hwid, Number(colBtn.dataset.hwcol))); return; }
         const mvBtn = e.target.closest('[data-hwmove]');
-        if (mvBtn) { saveCfg(HL().move(getCfg(), mvBtn.dataset.hwid, Number(mvBtn.dataset.hwmove))); return; }
+        if (mvBtn) { saveCfg(HL().move(getCfg(), mvBtn.dataset.hwid, Number(mvBtn.dataset.hwmove), { visibleOnly: true })); return; }
         const hideBtn = e.target.closest('[data-hwhide]');
         if (hideBtn) { saveCfg(HL().toggle(getCfg(), hideBtn.dataset.hwhide)); return; }
 

@@ -3332,6 +3332,16 @@
     if (target && target.market === 'crypto' && !CRYPTO_ON) return;   // 合规开关：加密标的详情不放行
     // 防御：hashchange/popstate 可能在 el 尚未填充时触发（真深链由 init 尾部 renderFromHash 兜底）
     if (!el.detailName) return;
+    // 纵深防御：若调用方（如地图金融中心/快捷图全屏按钮）只传了 symbol，自动补齐 secid/tencent/binance
+    if (target && target.symbol && !target.secid && !target.tencent && !target.binance) {
+      const inferred = targetFromHashSymbol(target.symbol);
+      target = Object.assign({}, inferred, target, {
+        code: target.code && target.code !== target.symbol ? target.code : inferred.code,
+        secid: target.secid || inferred.secid,
+        tencent: target.tencent || inferred.tencent,
+        binance: target.binance || inferred.binance,
+      });
+    }
     const prevSymbol = state.detail && state.detail.symbol;
     // 深链 #tab=ussig 时行可能早于 init 末尾的 renderFromHash 可点：以地址栏里的 tab 为准落定来源，
     // 否则返回会落到"全部"且一级高亮停在市场
@@ -6397,9 +6407,15 @@
           state.tab = 'compare';
           syncNavDom();
           setView('compare');
-          // 懒加载包未到时先跳过：init 末尾的深链还原（已在懒加载之后）会再走一遍
-          if (window.CompareView) window.CompareView.applyHash(h);
-          applyCmpModeFromHash(h);
+          const targetCmpMode = cmpModeOfHash(h);
+          if (targetCmpMode === 'compare') {
+            // 懒加载包未到时先跳过：init 末尾的深链还原（已在懒加载之后）会再走一遍
+            if (window.CompareView) window.CompareView.applyHash(h);
+            setCmpMode('compare', { skipEnter: true, syncUrl: false });
+          } else {
+            // 画像/测评默认态绝不提前触发 CompareView 全量历史取数，也不锁死 entered
+            applyCmpModeFromHash(h, { syncUrl: false });
+          }
           renderStatus();
           return;
         }
@@ -6446,7 +6462,15 @@
      默认落点是「基金画像与持仓」（直接展示热门 ETF/公募与前十大重仓股）；
      对比分享链接（m=compare 或 s=）切到「多标的对比」，m=quiz 切到「风格测评」。 */
   let cmpMode = 'profile';
-  function setCmpMode(mode) {
+  function cmpModeOfHash(h) {
+    const mMode = h.match(/[?&]m=([a-z]+)/);
+    const mP = h.match(/[?&]p=([^&]+)/);
+    const hasCompareList = /[?&](?:s|f)=[^&]+/.test(h);
+    if ((mMode && mMode[1] === 'compare') || (hasCompareList && !mP && (!mMode || mMode[1] === 'compare'))) return 'compare';
+    if (mMode && mMode[1] === 'quiz') return 'quiz';
+    return 'profile';
+  }
+  function setCmpMode(mode, opts) {
     cmpMode = mode === 'compare' ? 'compare' : mode === 'quiz' ? 'quiz' : 'profile';
     document.querySelectorAll('[data-cmpmode]').forEach(b => {
       const on = b.getAttribute('data-cmpmode') === cmpMode;
@@ -6465,19 +6489,28 @@
           : '热门 ETF 与公募基金重仓持仓透视 · 净值档案与多标的对比';
     }
     syncRovingTab(el.cmpModeBar);
-    if (cmpMode === 'compare' && window.CompareView) window.CompareView.onEnter();
+    const skipEnter = !!(opts && opts.skipEnter);
+    const syncUrl = !(opts && opts.syncUrl === false);
+    if (cmpMode === 'compare' && !skipEnter && window.CompareView) window.CompareView.onEnter();
     if (cmpMode === 'profile' && window.FundProfile && window.FundProfile.onEnter) window.FundProfile.onEnter();
+    if (syncUrl && state.tab === 'compare') {
+      let nextHash = '#tab=compare';
+      if (cmpMode === 'quiz') nextHash = '#tab=compare&m=quiz';
+      else if (cmpMode === 'compare') {
+        nextHash = window.CompareView ? window.CompareView.hashFor() : '#tab=compare&m=compare';
+        if (!/[?&](?:f|m)=/.test(nextHash)) nextHash += '&m=compare';
+      }
+      if (location.hash !== nextHash) {
+        try { history.replaceState(null, '', nextHash); }
+        catch { try { location.hash = nextHash; } catch { /* ignore */ } }
+      }
+    }
   }
-  function applyCmpModeFromHash(h) {
-    const mMode = h.match(/[?&]m=([a-z]+)/);
+  function applyCmpModeFromHash(h, opts) {
+    const mode = cmpModeOfHash(h);
     const mP = h.match(/[?&]p=([^&]+)/);
-    const hasCompareList = /[?&](?:s|f)=[^&]+/.test(h);
-    if ((mMode && mMode[1] === 'compare') || (hasCompareList && !mP && (!mMode || mMode[1] === 'compare'))) {
-      setCmpMode('compare');
-    } else if (mMode && mMode[1] === 'quiz') {
-      setCmpMode('quiz');
-    } else {
-      setCmpMode('profile');
+    setCmpMode(mode, { skipEnter: opts && opts.skipEnter, syncUrl: opts && opts.syncUrl });
+    if (mode === 'profile') {
       const codeM = mP ? mP[1].trim().match(/^(\d{5,6})$/) : null;
       if (codeM && window.FundProfile) window.FundProfile.open(codeM[1]);
     }
@@ -7234,15 +7267,7 @@
     return false;
   }
 
-  function applyTheme(t) {
-    if (THEMES.indexOf(t) < 0) t = DEFAULT_THEME;   // 旧皮肤名 / random / 脏值 → 默认（日光）
-    if (el.segTheme) {
-      // 只有两个模式按钮，没有一次性动作按钮了（随机换肤已删除）
-      syncSegPressed(el.segTheme, b => b.dataset.theme === t);
-    }
-    const root = document.documentElement;
-    if (root.dataset.theme === t) { syncThemeChrome(t); syncAcademyTheme(t); return; }
-    /* Wave 1-4（Gemini 裁定）：跨站主题同步。终端切肤时把映射值镜像进 academy 的
+  /* Wave 1-4（Gemini 裁定）：跨站主题同步。终端切肤时把映射值镜像进 academy 的
      ofa_state（nexus→night、daylight→day，并退出 academy 的跟随系统）；反向回流
      靠下方 storage 监听——同源跨 tab 才触发 storage，本 tab 自己写不会触发，无乒乓。 */
   function syncAcademyTheme(t) {
@@ -7262,6 +7287,15 @@
       if (t && t !== document.documentElement.dataset.theme) applyTheme(t);
     } catch (err) { /* 脏值忽略 */ }
   });
+
+  function applyTheme(t) {
+    if (THEMES.indexOf(t) < 0) t = DEFAULT_THEME;   // 旧皮肤名 / random / 脏值 → 默认（日光）
+    if (el.segTheme) {
+      // 只有两个模式按钮，没有一次性动作按钮了（随机换肤已删除）
+      syncSegPressed(el.segTheme, b => b.dataset.theme === t);
+    }
+    const root = document.documentElement;
+    if (root.dataset.theme === t) { syncThemeChrome(t); syncAcademyTheme(t); return; }
 
   // 无级换肤：切换瞬间给全元素短暂挂颜色过渡类，450ms 后摘掉
     if (!reduceMotion()) {
@@ -7409,7 +7443,7 @@
     // 否则 163 只成分股每 10s、新闻每 60s 白跑请求，浪费配额还提高被上游限流的风险
     schedule('news', async () => {
       const onNews = state.view === 'events' && state.eventsSub === 'news';
-      const onHomeNews = state.view === 'all' && window.HomeWidgets && window.HomeWidgets.isWidgetOn('news');
+      const onHomeNews = state.view === 'market' && state.tab === 'all' && window.HomeWidgets && window.HomeWidgets.isWidgetOn('news');
       if (!onNews && !onHomeNews) return;
       await loadNews();
     }, 30000);

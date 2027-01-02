@@ -749,6 +749,7 @@ window.CompareView = (() => {
   function hashFor() {
     const parts = ['#tab=compare'];
     if (state.items.length) parts.push('f=' + encodeURIComponent(state.items.map(i => i.code).join(',')));
+    else parts.push('m=compare');
     if (state.start) parts.push('start=' + state.start);
     if (state.end) parts.push('end=' + state.end);
     if (state.granularity !== 'auto') parts.push('g=' + state.granularity);

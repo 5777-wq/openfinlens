@@ -36,6 +36,9 @@ let serverHandle = null;
 let baseUrl = '';
 let isQuitting = false;
 let currentMode = 'terminal'; // 'terminal' | 'workstation'
+let ipcRegistered = false;
+let trayCreated = false;
+let initPromise = null;
 
 // 单实例锁（冒烟测试时跳过，防止阻塞）
 if (!SMOKE_TEST) {
@@ -225,7 +228,8 @@ function buildMenu() {
 }
 
 function createTray() {
-  if (SMOKE_TEST) return;
+  if (SMOKE_TEST || trayCreated || tray) return;
+  trayCreated = true;
   try {
     const iconFile = fs.existsSync(PNG_ICON_PATH) ? PNG_ICON_PATH : ICON_PATH;
     if (!fs.existsSync(iconFile)) return;
@@ -252,6 +256,8 @@ function createTray() {
 }
 
 function registerIpc() {
+  if (ipcRegistered) return;
+  ipcRegistered = true;
   ipcMain.handle('ofl:switch-mode', (_e, mode) => switchMode(mode));
   ipcMain.handle('ofl:get-mode', () => currentMode);
   ipcMain.handle('ofl:get-status', async () => {
@@ -344,26 +350,44 @@ async function runSmokeTest() {
   app.exit(report.ok ? 0 : 1);
 }
 
-async function start() {
-  const serveModUrl = pathToFileURL(path.join(APP_ASSETS_ROOT, 'scripts', 'serve.mjs')).href;
-  const { startServer } = await import(serveModUrl);
-  const envPort = Number(process.env.OFL_PORT || 0);
-  serverHandle = await startServer({
-    port: Number.isFinite(envPort) ? envPort : 0,
-    host: '127.0.0.1',
-    root: APP_ASSETS_ROOT,
-    dataCacheDir: DATA_CACHE_DIR,
-  });
-  baseUrl = serverHandle.url;
+async function ensureBackend() {
+  if (serverHandle) return;
+  if (!initPromise) {
+    initPromise = (async () => {
+      const serveModUrl = pathToFileURL(path.join(APP_ASSETS_ROOT, 'scripts', 'serve.mjs')).href;
+      const { startServer } = await import(serveModUrl);
+      const envPort = Number(process.env.OFL_PORT || 0);
+      serverHandle = await startServer({
+        port: Number.isFinite(envPort) ? envPort : 0,
+        host: '127.0.0.1',
+        root: APP_ASSETS_ROOT,
+        dataCacheDir: DATA_CACHE_DIR,
+      });
+      baseUrl = serverHandle.url;
 
+      const st = loadState();
+      if (process.argv.includes('--workstation')) currentMode = 'workstation';
+      else if (process.argv.includes('--terminal')) currentMode = 'terminal';
+      else currentMode = st.mode;
+
+      nativeTheme.themeSource = 'dark';
+      registerIpc();
+      createTray();
+
+      // 后台异步预热核心快照（不阻塞窗口首帧）
+      void fetch(`${baseUrl}/_desktop/refresh-snapshots`, { method: 'POST' }).catch(() => {});
+    })().finally(() => { initPromise = null; });
+  }
+  await initPromise;
+}
+
+async function createMainWindow() {
+  if (mainWin && !mainWin.isDestroyed()) {
+    mainWin.show();
+    mainWin.focus();
+    return mainWin;
+  }
   const st = loadState();
-  if (process.argv.includes('--workstation')) currentMode = 'workstation';
-  else if (process.argv.includes('--terminal')) currentMode = 'terminal';
-  else currentMode = st.mode;
-
-  nativeTheme.themeSource = 'dark';
-  registerIpc();
-
   mainWin = new BrowserWindow({
     x: st.x,
     y: st.y,
@@ -385,20 +409,21 @@ async function start() {
 
   attachWindowHandlers(mainWin);
   buildMenu();
-  createTray();
 
   if (st.maximized && !SMOKE_TEST) mainWin.maximize();
   mainWin.once('ready-to-show', () => {
-    if (!SMOKE_TEST) mainWin.show();
+    if (!SMOKE_TEST && mainWin && !mainWin.isDestroyed()) mainWin.show();
   });
   mainWin.on('close', () => { saveState(); });
   mainWin.on('closed', () => { mainWin = null; });
 
   await mainWin.loadURL(modeUrl(currentMode));
+  return mainWin;
+}
 
-  // 后台异步预热核心快照（不阻塞窗口首帧）
-  void fetch(`${baseUrl}/_desktop/refresh-snapshots`, { method: 'POST' }).catch(() => {});
-
+async function start() {
+  await ensureBackend();
+  await createMainWindow();
   if (SMOKE_TEST) {
     await runSmokeTest();
   }
@@ -426,6 +451,8 @@ app.on('window-all-closed', () => {
 });
 
 app.on('activate', () => {
-  if (!mainWin) void start();
-  else { mainWin.show(); mainWin.focus(); }
+  if (mainWin && !mainWin.isDestroyed()) { mainWin.show(); mainWin.focus(); return; }
+  void ensureBackend()
+    .then(() => { if (!mainWin && !isQuitting) return createMainWindow(); })
+    .catch((err) => { console.error('OpenFinLens activate failed:', err); });
 });

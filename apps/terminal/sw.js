@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v44';                // ← 发版时修改这个版本号（20261227b：AI 工具链实时美股标的解析 + 信号精确匹配 + 提示词防臆断）
+const CACHE = 'ofl-v45';                // ← 发版时修改这个版本号（20270102a：修复缺陷排查 29 项已复核问题）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [
