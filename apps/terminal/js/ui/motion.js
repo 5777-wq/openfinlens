@@ -480,6 +480,149 @@
     if (host && host.__moInkMove) host.__moInkMove(true);
   }
 
+  /* ==================================================================== 6b. 通用分段滑块
+     为 .home-bar-left / .heat-mkt-switch / .seg / .ussig-switch 挂入 GPU 合成滑片。
+     用 segPrevRect 记录重绘前位置，home-widgets innerHTML 整段重渲染后仍能丝滑接续位移。 */
+  var SEG_SEL = '.home-bar-left, .heat-mkt-switch, .seg, .ussig-switch';
+  var segPrevRect = new Map();
+
+  function segKey(host) {
+    if (!host) return '';
+    return host.id || host.getAttribute('aria-label') || host.className || '';
+  }
+
+  function activeSegBtn(host) {
+    var btns = host.querySelectorAll('button:not([hidden])');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.classList.contains('active') || b.classList.contains('on')
+          || b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-pressed') === 'true') {
+        return b;
+      }
+    }
+    return null;
+  }
+
+  function attachSeg(host) {
+    if (!host || host.nodeType !== 1 || host.dataset.moSegAttached === '1') return;
+    var btns = host.querySelectorAll('button:not([hidden])');
+    if (btns.length < 2) return;
+    host.dataset.moSegAttached = '1';
+
+    var thumb = host.querySelector(':scope > .mo-seg-thumb');
+    if (!thumb) {
+      thumb = doc.createElement('span');
+      thumb.className = 'mo-seg-thumb';
+      thumb.setAttribute('aria-hidden', 'true');
+      host.insertBefore(thumb, host.firstChild);
+    }
+
+    var key = segKey(host);
+    function move(animate) {
+      if (!host.isConnected || !thumb.isConnected) return;
+      var vis = [];
+      var all = host.querySelectorAll('button');
+      for (var i = 0; i < all.length; i++) {
+        if (!all[i].hidden && el_rendered(all[i])) vis.push(all[i]);
+      }
+      if (vis.length < 2) { delete host.dataset.moSegReady; thumb.style.opacity = '0'; return; }
+      var top0 = vis[0].getBoundingClientRect().top;
+      var topN = vis[vis.length - 1].getBoundingClientRect().top;
+      if (Math.abs(topN - top0) > 6) {
+        delete host.dataset.moSegReady;
+        thumb.style.opacity = '0';
+        return;
+      }
+      var cur = activeSegBtn(host);
+      if (!cur || !el_rendered(cur)) {
+        delete host.dataset.moSegReady;
+        thumb.style.opacity = '0';
+        return;
+      }
+      var hr = host.getBoundingClientRect();
+      var r = cur.getBoundingClientRect();
+      var base = thumb.offsetWidth || hr.width || 1;
+      var x = (r.left - hr.left) - (host.clientLeft || 0) + (host.scrollLeft || 0);
+      var s = r.width / base;
+      var prev = key ? segPrevRect.get(key) : null;
+      var canSlide = !reduce && animate;
+      if (canSlide && !prev) {
+        thumb.classList.remove('mo-ink-static');
+        thumb.style.setProperty('--mo-seg-x', x.toFixed(2) + 'px');
+        thumb.style.setProperty('--mo-seg-s', s.toFixed(6));
+      } else if (!reduce && prev && (Math.abs(prev.x - x) > 0.5 || Math.abs(prev.s - s) > 0.002) && !animate) {
+        // innerHTML 重建后：先无过渡落回上一次位置，下一帧滑至新位置
+        thumb.classList.add('mo-ink-static');
+        thumb.style.setProperty('--mo-seg-x', prev.x.toFixed(2) + 'px');
+        thumb.style.setProperty('--mo-seg-s', prev.s.toFixed(6));
+        thumb.style.opacity = '1';
+        host.dataset.moSegReady = '1';
+        raf(function () {
+          thumb.classList.remove('mo-ink-static');
+          thumb.style.setProperty('--mo-seg-x', x.toFixed(2) + 'px');
+          thumb.style.setProperty('--mo-seg-s', s.toFixed(6));
+        });
+        if (key) segPrevRect.set(key, { x: x, s: s });
+        return;
+      } else {
+        if (!canSlide) thumb.classList.add('mo-ink-static');
+        thumb.style.setProperty('--mo-seg-x', x.toFixed(2) + 'px');
+        thumb.style.setProperty('--mo-seg-s', s.toFixed(6));
+        if (!canSlide) {
+          raf(function () { raf(function () { thumb.classList.remove('mo-ink-static'); }); });
+        }
+      }
+      thumb.style.opacity = '1';
+      host.dataset.moSegReady = '1';
+      if (key) segPrevRect.set(key, { x: x, s: s });
+    }
+
+    host.__moSegMove = move;
+    move(false);
+    host.addEventListener('click', function () {
+      raf(function () { move(true); });
+    });
+    if ('ResizeObserver' in window) {
+      var rsT = 0;
+      try {
+        new ResizeObserver(function () {
+          if (rsT) clearTimeout(rsT);
+          rsT = setTimeout(function () { rsT = 0; move(false); }, 60);
+        }).observe(host);
+      } catch (e) { /* ignore */ }
+    }
+  }
+
+  function initSegGliders() {
+    var hosts = doc.querySelectorAll(SEG_SEL);
+    for (var i = 0; i < hosts.length; i++) attachSeg(hosts[i]);
+    window.addEventListener('resize', function () {
+      var all = doc.querySelectorAll('[data-mo-seg-attached="1"]');
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].__moSegMove) all[i].__moSegMove(false);
+      }
+    }, { passive: true });
+  }
+
+  /* ==================================================================== 6c. 滚动景深
+     仅在 body.is-scrolled 布尔值翻转时改 DOM（单 passive scroll + rAF 合并）。 */
+  function initScrollDepth() {
+    if (!doc.body) return;
+    var ticking = false;
+    var last = null;
+    function apply() {
+      ticking = false;
+      var sc = (window.scrollY || doc.documentElement.scrollTop || 0) > 4;
+      if (sc === last) return;
+      last = sc;
+      doc.body.classList.toggle('is-scrolled', sc);
+    }
+    apply();
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; raf(apply); }
+    }, { passive: true });
+  }
+
   /* ==================================================================== 7. 页面切换
      次要方案（永远在）：CSS 给 .view.active 播 180ms 淡入+4px 位移（见 04-motion.css）。
      增强方案：一级 tab 点击时用 View Transitions API 包一层（旧页快照 → 新页快照交叉淡出）。
@@ -567,7 +710,16 @@
       var a = attrs[i];
       var el = a.target;
       if (!el || el.nodeType !== 1) continue;
-      if (a.attributeName === 'aria-selected') { onInkMutate(el, 'aria-selected'); continue; }
+      if (a.attributeName === 'aria-selected') {
+        onInkMutate(el, 'aria-selected');
+        var segA = closest(el, SEG_SEL);
+        if (segA && segA.__moSegMove) segA.__moSegMove(true);
+        continue;
+      }
+      if (a.attributeName === 'aria-pressed' || a.attributeName === 'class') {
+        var segB = closest(el, SEG_SEL);
+        if (segB && segB.__moSegMove) segB.__moSegMove(true);
+      }
       if (el.id === 'subbar' && a.attributeName === 'hidden' && !el.hidden) {
         var subHost = doc.getElementById('tabs');
         if (subHost && subHost.__moInkMove) subHost.__moInkMove(false);
@@ -590,9 +742,12 @@
         revealNew(n);
         // 数字种子：新渲染的数字节点记下当前值，下一次变化才有"旧值"可滚
         if (n.matches && n.matches(NUM_SEL)) seedNum(n);
+        if (n.matches && n.matches(SEG_SEL)) attachSeg(n);
         if (n.querySelectorAll) {
           var seeds = n.querySelectorAll(NUM_SEL);
           for (var k = 0; k < seeds.length && k < 80; k++) seedNum(seeds[k]);
+          var segs = n.querySelectorAll(SEG_SEL);
+          for (var s = 0; s < segs.length && s < 16; s++) attachSeg(segs[s]);
         }
       }
     }
@@ -629,7 +784,7 @@
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ['hidden', 'class', 'style', 'aria-selected']
+      attributeFilter: ['hidden', 'class', 'style', 'aria-selected', 'aria-pressed']
     });
   }
 
@@ -650,7 +805,7 @@
   function init() {
     if (inited) return;
     inited = true;
-    var steps = [initPress, initReveal, initInk, initPageTransition, seedOverlays, seedAllNumbers];
+    var steps = [initPress, initReveal, initInk, initSegGliders, initScrollDepth, initPageTransition, seedOverlays, seedAllNumbers];
     for (var i = 0; i < steps.length; i++) {
       try { steps[i](); } catch (e) { /* 单模块失败不拖垮其余模块 */ }
     }

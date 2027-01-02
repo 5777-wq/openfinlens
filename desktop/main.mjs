@@ -261,6 +261,15 @@ function createTray() {
   } catch { /* 托盘创建失败不阻塞主窗口 */ }
 }
 
+function overlayOpts(theme) {
+  const isLight = theme !== 'nexus';
+  return {
+    color: isLight ? '#FFFFFF' : '#0B0B0B',
+    symbolColor: isLight ? '#3F3F3F' : '#C2C2C2',
+    height: 44,
+  };
+}
+
 function registerIpc() {
   if (ipcRegistered) return;
   ipcRegistered = true;
@@ -280,7 +289,12 @@ function registerIpc() {
     currentTheme = theme === 'nexus' ? 'nexus' : 'daylight';
     nativeTheme.themeSource = currentTheme === 'daylight' ? 'light' : 'dark';
     const bg = currentTheme === 'daylight' ? '#F5F5F3' : '#090909';
-    if (mainWin && !mainWin.isDestroyed()) mainWin.setBackgroundColor(bg);
+    if (mainWin && !mainWin.isDestroyed()) {
+      mainWin.setBackgroundColor(bg);
+      if (typeof mainWin.setTitleBarOverlay === 'function' && process.platform !== 'darwin') {
+        try { mainWin.setTitleBarOverlay(overlayOpts(currentTheme)); } catch { /* ignore */ }
+      }
+    }
     saveState();
     return nativeTheme.themeSource;
   });
@@ -407,6 +421,10 @@ async function createMainWindow() {
     minWidth: 960,
     minHeight: 640,
     autoHideMenuBar: true,
+    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'hidden',
+    ...(process.platform !== 'darwin'
+      ? { titleBarOverlay: overlayOpts(st.theme) }
+      : { trafficLightPosition: { x: 14, y: 14 } }),
     backgroundColor: st.theme === 'nexus' ? '#090909' : '#F5F5F3',
     icon: fs.existsSync(ICON_PATH) ? ICON_PATH : undefined,
     title: 'OpenFinLens',

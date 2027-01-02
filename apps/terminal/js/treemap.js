@@ -526,7 +526,10 @@ const Treemap = (() => {
         else ctx.fillRect(sx, sy, w, h);
 
         if (i === hoverIdx) {
-          ctx.strokeStyle = inkOn(tileRgb, 0.85);
+          ctx.fillStyle = _cs.dark ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.05)';
+          if (w > 8 && h > 8) roundRect(ctx, sx, sy, w, h, 2);
+          else ctx.fillRect(sx, sy, w, h);
+          ctx.strokeStyle = inkOn(tileRgb, 0.88);
           ctx.lineWidth = 1.5;
           ctx.strokeRect(sx + 0.75, sy + 0.75, w - 1.5, h - 1.5);
         }
@@ -555,6 +558,7 @@ const Treemap = (() => {
         const isCrypto = !!(item.payload && item.payload.market === 'crypto');
         const icon = (iconFor && w >= 56 && h >= 24) ? requestIcon(item, w * h) : null;
 
+        const HEAT_UI_FONT = '"Segoe UI Variable Text", "Inter", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
         // 一级A（大块）：纵向堆叠（LOGO 居上 + 名称居中 + 涨跌幅居下）
         if (icon && w >= 66 && h >= 68) {
           const sTop = Math.max(10, Math.min(base * 0.16, 26));
@@ -566,11 +570,11 @@ const Treemap = (() => {
           if (blockH <= h - 8) {
             const topY = cy - blockH / 2;
             drawLogoBadge(ctx, icon, cx - iconSz / 2, topY, iconSz, isCrypto);
-            ctx.font = `600 ${sTop}px -apple-system, "PingFang SC", sans-serif`;
+            ctx.font = `600 ${sTop}px ${HEAT_UI_FONT}`;
             ctx.fillStyle = inkOn(tileRgb, 0.96);
             ctx.fillText(fitText(ctx, item.name, w - 10), cx, topY + iconSz + gap1 + sTop * 0.52);
-            ctx.fillStyle = inkOn(tileRgb, 0.82);
-            ctx.font = `${spTop}px ui-monospace, Menlo, monospace`;
+            ctx.fillStyle = inkOn(tileRgb, 0.86);
+            ctx.font = `500 ${spTop}px ${HEAT_UI_FONT}`;
             ctx.fillText(pctTxt, cx, topY + iconSz + gap1 + sTop + gap2 + spTop * 0.5);
             continue;
           }
@@ -580,7 +584,7 @@ const Treemap = (() => {
         let s = Math.max(9, Math.min(base * 0.17, 24));
         const sp = Math.max(8, Math.round(s * 0.82));
         if (w >= 44 && h >= s * 2.55) {
-          ctx.font = `600 ${s}px -apple-system, "PingFang SC", sans-serif`;
+          ctx.font = `600 ${s}px ${HEAT_UI_FONT}`;
           ctx.fillStyle = inkOn(tileRgb, 0.96);
           if (icon && w >= 64 && h >= 40) {
             const iconSz = Math.round(Math.max(14, Math.min(20, s * 1.15, h * 0.36)));
@@ -599,8 +603,8 @@ const Treemap = (() => {
             const name = fitText(ctx, item.name, w - 10);
             ctx.fillText(name, cx, cy - s * 0.62);
           }
-          ctx.fillStyle = inkOn(tileRgb, 0.82);
-          ctx.font = `${sp}px ui-monospace, Menlo, monospace`;
+          ctx.fillStyle = inkOn(tileRgb, 0.86);
+          ctx.font = `500 ${sp}px ${HEAT_UI_FONT}`;
           ctx.fillText(pctTxt, cx, cy + s * 0.68);
           continue;
         }
@@ -609,7 +613,7 @@ const Treemap = (() => {
         const s1 = Math.max(8, Math.min(base * 0.34, 15));
         if (w >= 34 && h >= s1 + 3) {
           ctx.fillStyle = inkOn(tileRgb, 0.94);
-          ctx.font = `500 ${s1}px -apple-system, "PingFang SC", sans-serif`;
+          ctx.font = `500 ${s1}px ${HEAT_UI_FONT}`;
           if (icon && w >= 56 && h >= 24) {
             const iconSz = Math.min(14, Math.max(12, Math.floor(h * 0.58)));
             const gap = 4;
@@ -628,8 +632,8 @@ const Treemap = (() => {
 
         // 三级：只放得下一个数字——画涨幅（比名称信息量大），8px 是可辨认下限
         if (w >= 28 && h >= 11) {
-          ctx.fillStyle = inkOn(tileRgb, 0.85);
-          ctx.font = '9px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = inkOn(tileRgb, 0.88);
+          ctx.font = `500 9px ${HEAT_UI_FONT}`;
           ctx.fillText(pctTxt, cx, cy);
         }
       }

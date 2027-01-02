@@ -623,11 +623,11 @@ html[data-theme="daylight"] .pm-overview { box-shadow: var(--shadow-1); }
   color: var(--text-tertiary);
 }
 .pstat-value {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums lining-nums;
   font-size: var(--fs-20);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.2;
   margin-top: var(--sp-8);
   color: var(--text);
@@ -684,8 +684,8 @@ html[data-theme="daylight"] .pm-overview { box-shadow: var(--shadow-1); }
 .prow { border-bottom: 1px solid var(--border-soft); }
 .prow:hover { background-color: var(--bg-hover); }
 .prow .num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums lining-nums;
   text-align: right;
   white-space: nowrap;
 }
@@ -1409,8 +1409,8 @@ html[data-theme="daylight"] .fq-verdict { box-shadow: var(--shadow-1); }
 }
 .mac-chip:hover { border-color: var(--border-hover); background-color: var(--bg-hover); transform: none; }
 .mc-name { font-size: var(--fs-12); color: var(--text-tertiary); }
-.mc-price { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-15); color: var(--text); }
-.mc-pct { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-12); text-align: right; }
+.mc-price { font-family: var(--font-num); font-variant-numeric: tabular-nums lining-nums; font-size: var(--fs-15); font-weight: 600; color: var(--text); }
+.mc-pct { font-family: var(--font-num); font-variant-numeric: tabular-nums lining-nums; font-size: var(--fs-12); font-weight: 500; text-align: right; }
 /* 读数卡（宏观指标）：数字 20px mono，标签 12 大写字距 */
 .mac-sig-grid { gap: var(--sp-12); grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }   /* auto-fit：窄宽均摊整行 */
 @media (min-width: 1280px) {
@@ -1425,15 +1425,15 @@ html[data-theme="daylight"] .fq-verdict { box-shadow: var(--shadow-1); }
 .sig-card.inv { border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
 .sig-label { font-size: var(--fs-12); letter-spacing: 0.08em; color: var(--text-tertiary); margin-bottom: var(--sp-8); }
 .sig-value {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums lining-nums;
   font-size: var(--fs-20);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 .sig-value small { font-size: var(--fs-12); color: var(--text-tertiary); font-weight: 400; margin-left: 3px; }
 .sig-caption { font-size: var(--fs-12); line-height: 1.7; color: var(--text-tertiary); margin-top: var(--sp-8); }
-.sig-extra { font-size: var(--fs-12); margin-top: 2px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.sig-extra { font-size: var(--fs-12); margin-top: 2px; font-family: var(--font-num); font-variant-numeric: tabular-nums lining-nums; }
 
 html[data-theme="daylight"] .mac-chip,
 html[data-theme="daylight"] .sig-card { box-shadow: var(--shadow-1); }
@@ -3949,6 +3949,7 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
   padding: 0 var(--sp-16) var(--sp-12);
 }
 .ai-chip {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8);
   padding: var(--sp-8) var(--sp-12);
   font-size: var(--fs-12); color: var(--text-secondary);
   background: var(--bg-card);
@@ -3956,6 +3957,12 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
   cursor: pointer; text-align: left;
   transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
+.ai-chip-txt { flex: 1; min-width: 0; }
+.ai-chip .ui-ic {
+  width: 13px; height: 13px; flex: none; color: var(--text-faint);
+  transition: color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.ai-chip:hover .ui-ic { color: var(--accent-signature); transform: translateX(2px); }
 .ai-chip:hover { color: var(--text); border-color: var(--border-hover); background: var(--bg-hover); }
 
 .ai-msg-user { display: flex; justify-content: flex-end; }
@@ -3973,6 +3980,16 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
 .ai-msg-ai.is-streaming {
   border-left-color: var(--accent-signature);
 }
+.ai-msg-ai.is-streaming .ai-body > :is(p, li):last-child::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: var(--accent-signature);
+  animation: moLivePulse 0.95s ease-in-out infinite;
+}
 .ai-msg-foot {
   display: flex; align-items: center; gap: var(--sp-8); margin-top: var(--sp-8);
 }
@@ -3984,9 +4001,13 @@ html[data-theme="daylight"] .ml-stress { box-shadow: var(--shadow-1); }
 .ai-note { font-size: var(--fs-12); color: var(--text-faint); text-align: center; padding: var(--sp-4) var(--sp-8); border: 1px solid var(--border-soft); border-radius: var(--r-sm); }
 .ai-tools { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-bottom: var(--sp-8); }
 .ai-tool-tag {
+  display: inline-flex; align-items: center; gap: var(--sp-4);
   font-family: var(--font-mono); font-size: var(--fs-12); color: var(--text-secondary);
   padding: 2px var(--sp-8); background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: var(--r-sm);
 }
+.ai-tool-tag .ui-ic { width: 12px; height: 12px; flex: none; }
+@keyframes aiSpin { to { transform: rotate(360deg); } }
+.ai-spin { animation: aiSpin 0.9s linear infinite; }
 .ai-tool-tag.err, .ai-tool-tag.trunc { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
 .ai-reason { margin-bottom: var(--sp-8); font-size: var(--fs-12); color: var(--text-faint); }
 .ai-reason summary { cursor: pointer; }

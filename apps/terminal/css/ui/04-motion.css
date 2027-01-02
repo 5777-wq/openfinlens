@@ -145,6 +145,53 @@ body :is(.pm-card, .wcard, .event-item):not([data-no-press]):is(:active, .is-pre
 }
 .gloss-tip[data-instant] { animation: none; }
 
+/* ② 顶栏弹层（提醒 / 数据源健康）：从右上角触发器利落长出 */
+.alert-panel:not([hidden]),
+.health-panel:not([hidden]) {
+  transform-origin: 100% 0;
+  animation:
+    moPanelIn var(--dur-2) var(--ease-out),
+    moFadeIn var(--dur-1) var(--ease-out);
+}
+
+/* 通用分段控件滑块（motion.js .mo-seg-thumb） */
+[data-mo-seg-ready="1"] { position: relative; isolation: isolate; }
+[data-mo-seg-ready="1"] > :is(button, .pill, .chip) { position: relative; z-index: 1; }
+[data-mo-seg-ready="1"] > :is(button, .pill, .chip):is(.active, .on, [aria-selected="true"], [aria-pressed="true"]) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.mo-seg-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 100%;
+  z-index: 0;
+  border-radius: var(--r-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-1);
+  transform-origin: 0 50%;
+  transform: translateX(var(--mo-seg-x, 0px)) scaleX(var(--mo-seg-s, 0));
+  transition: transform var(--dur-3) var(--ease-signature), opacity var(--dur-1) var(--ease-out);
+  pointer-events: none;
+  will-change: transform;
+}
+.mo-seg-thumb::after { display: none; }
+.seg .mo-seg-thumb { top: 3px; bottom: 3px; }
+.seg-lg .mo-seg-thumb {
+  background: var(--accent-soft);
+  border-color: rgba(var(--accent-rgb), 0.35);
+}
+.mo-seg-thumb.mo-ink-static { transition: none; }
+
+/* 顶栏实时脉冲与复制图标反馈 */
+.live-dot { animation: moLivePulse 2.6s var(--ease-in-out) infinite; }
+.ai-copy-msg.is-copied { color: var(--accent-signature); }
+.ai-copy-msg.is-copied .ui-ic { animation: moIconPop 200ms var(--ease-out); }
+
 /* ② 侧栏抽屉、设置面板与斜杠命令菜单：GPU 合成层对称滑入/滑出（收起比出现快，不用弹簧） */
 .ai-drawer:not([hidden]),
 .wiki-drawer:not([hidden]) {
@@ -267,6 +314,14 @@ body :is(.pm-card, .wcard, .event-item):not([data-no-press]):is(:active, .is-pre
 @keyframes moOverlayOut {
   from { opacity: 1; }
   to   { opacity: 0; }
+}
+@keyframes moLivePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.42; }
+}
+@keyframes moIconPop {
+  from { opacity: 0; transform: scale(0.65); filter: blur(2px); }
+  to   { opacity: 1; transform: scale(1); filter: blur(0); }
 }
 
 /* ============================================================ 3. 数字滚动
@@ -423,7 +478,15 @@ body .view.active.mo-vt-skip { animation: none; }
   .mo-roll-old { display: none; }
   .sk::after { animation: none; opacity: 0; }
   .nav-ink[data-mo-ink],
-  .subnav-ink[data-mo-ink] { transition: none; }
+  .subnav-ink[data-mo-ink],
+  .mo-seg-thumb { transition: none; }
+  .live-dot,
+  .ai-spin,
+  .ai-copy-msg.is-copied .ui-ic,
+  .ai-msg-ai.is-streaming .ai-body > :is(p, li):last-child::after { animation: none; }
+  [data-fold] > .section-head::after { transition: none; }
+  .alert-panel:not([hidden]),
+  .health-panel:not([hidden]) { animation: none; }
   body .view.active { animation: none; }
   .ma-menu:not([hidden]),
   .board-drawer:not([hidden]),

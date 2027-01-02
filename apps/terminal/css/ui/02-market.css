@@ -825,13 +825,13 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
   color: var(--text-tertiary); letter-spacing: 0.04em;
 }
 .detail-price {
-  margin-left: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
-  font-size: var(--fs-32); font-weight: 500; letter-spacing: -0.02em; line-height: 1;
+  margin-left: 0; font-family: var(--font-num); font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--fs-32); font-weight: 700; letter-spacing: -0.03em; line-height: 1;
 }
 .detail-chg {
   display: inline-flex; align-items: baseline; gap: var(--sp-8);
-  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
-  font-size: var(--fs-15); padding-bottom: 2px;
+  font-family: var(--font-num); font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--fs-15); font-weight: 600; padding-bottom: 2px;
 }
 .detail-gloss {
   font-size: var(--fs-12); color: var(--text-tertiary);
@@ -863,8 +863,8 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
 }
 .detail-stats b {
   display: block; margin-top: var(--sp-4);
-  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
-  font-size: var(--fs-15); font-weight: 500; letter-spacing: -0.01em;
+  font-family: var(--font-num); font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--fs-15); font-weight: 600; letter-spacing: -0.015em;
   color: var(--text);
 }
 @media (max-width: 640px) {
@@ -901,8 +901,8 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
   color: var(--text-tertiary);
 }
 .thermo-score {
-  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
-  font-size: var(--fs-32); font-weight: 500; letter-spacing: -0.03em;
+  font-family: var(--font-num); font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--fs-32); font-weight: 700; letter-spacing: -0.03em;
   line-height: 1.05; margin-top: var(--sp-8); color: var(--text);
 }
 .thermo-band { font-size: var(--fs-13); margin-top: var(--sp-4); font-family: var(--font-mono); }
@@ -944,8 +944,8 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
   color: var(--text-tertiary);
 }
 .bd-value {
-  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
-  font-size: var(--fs-20); font-weight: 500; letter-spacing: -0.01em;
+  font-family: var(--font-num); font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--fs-20); font-weight: 700; letter-spacing: -0.02em;
   line-height: 1.2; margin-top: var(--sp-8); color: var(--text);
 }
 .bd-sub {

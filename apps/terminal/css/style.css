@@ -117,11 +117,11 @@
   --topbar-h: 44px;
   --tape-h: 28px;
 
-  /* ---------- 字体：无衬线 UI + 紧凑等宽表格数字，等宽仅留给股票代码与快捷键 ---------- */
-  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-             "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-num: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI",
-              "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* ---------- 字体：光学字号无衬线 UI + 紧凑等宽表格数字，等宽仅留给股票代码与快捷键 ---------- */
+  --font-ui: "Segoe UI Variable Text", "Segoe UI Variable", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC",
+             "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-num: "Segoe UI Variable Text", "Segoe UI Variable", "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI",
+              "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
 }
 
@@ -992,8 +992,9 @@ h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01e
 /* ---- 板块折叠：点标题收起/展开正文（聪明钱/情绪/热力图等长板块） ---- */
 [data-fold] > .section-head { cursor: pointer; user-select: none; }
 [data-fold] > .section-head::after { content: '▾'; margin-left: auto;
-  color: var(--text-faint); font-size: var(--fs-12); }
-[data-fold].folded > .section-head::after { content: '▸'; }
+  display: inline-block; color: var(--text-faint); font-size: var(--fs-12);
+  transition: transform var(--dur-2) var(--ease-out), color var(--dur-1) var(--ease-out); }
+[data-fold].folded > .section-head::after { transform: rotate(-90deg); }
 [data-fold].folded > :not(.section-head) { display: none; }
 /* 折叠标题的焦点环用强调色：原来的 --border-hover 合成到白底只有 1.90:1，
    低于非文本对比 3:1，折叠标题每屏好几个，等于看不见焦点在哪。 */

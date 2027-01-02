@@ -45,6 +45,9 @@
     stop: icSvg('<rect x="6" y="6" width="12" height="12" rx="1"/>'),
     copy: icSvg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
     check: icSvg('<path d="M20 6 9 17l-5-5"/>'),
+    spin: '<svg class="ui-ic ai-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg>',
+    xCircle: icSvg('<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>'),
+    arrowRight: icSvg('<path d="M5 12h14m-6-6 6 6-6 6"/>'),
   };
 
   var orbWrap = null;
@@ -253,7 +256,7 @@
     if (els && els.sessSelect) renderSessionSelect();
     if (els) {
       updateHeader();
-      renderMessages();
+      renderMessages(true);
     }
     return true;
   }
@@ -471,11 +474,19 @@
       var orig = defaultLabel || btnEl.textContent || '复制';
       var origHtml = btnEl.innerHTML;
       var hasIcon = btnEl.classList && btnEl.classList.contains('ai-copy-msg');
-      if (hasIcon) btnEl.innerHTML = IC.check + '<span>' + esc(doneLabel || '已复制') + '</span>';
-      else btnEl.textContent = doneLabel || '已复制';
+      if (hasIcon) {
+        btnEl.innerHTML = IC.check + '<span>' + esc(doneLabel || '已复制') + '</span>';
+        if (btnEl.classList && btnEl.classList.add) btnEl.classList.add('is-copied');
+      } else {
+        btnEl.textContent = doneLabel || '已复制';
+      }
       setTimeout(function () {
-        if (hasIcon) btnEl.innerHTML = origHtml;
-        else btnEl.textContent = orig;
+        if (hasIcon) {
+          btnEl.innerHTML = origHtml;
+          if (btnEl.classList && btnEl.classList.remove) btnEl.classList.remove('is-copied');
+        } else {
+          btnEl.textContent = orig;
+        }
       }, 1600);
     };
     var fallback = function () {
@@ -642,13 +653,14 @@
     if (!els || !els.quick) return;
     var list = quickPromptsFor(currentSnapshot());
     els.quick.innerHTML = list.map(function (q) {
-      return '<button type="button" class="ai-chip" data-aiprompt="' + esc(q) + '">' + esc(q) + '</button>';
+      return '<button type="button" class="ai-chip" data-aiprompt="' + esc(q) + '"><span class="ai-chip-txt">' + esc(q) + '</span>' + IC.arrowRight + '</button>';
     }).join('');
     els.quick.hidden = uiMsgs.length > 0;
   }
 
-  function renderMessages() {
+  function renderMessages(forceBottom) {
     if (!els || !els.list) return;
+    var nearBottom = !!forceBottom || ((els.list.scrollHeight - els.list.scrollTop - els.list.clientHeight) < 88);
     if (els.quick) els.quick.hidden = uiMsgs.length > 0;
     if (!uiMsgs.length) {
       var cfg = loadCfg();
@@ -686,10 +698,10 @@
       if (Array.isArray(m.tools) && m.tools.length) {
         toolsHtml = '<div class="ai-tools">' + m.tools.map(function (t) {
           var cls = 'ai-tool-tag' + (t.isError ? ' err' : '') + (t.truncated ? ' trunc' : '');
-          var icon = t.ms === undefined ? '… ' : (t.isError ? '✕ ' : '✓ ');
+          var icon = t.ms === undefined ? IC.spin : (t.isError ? IC.xCircle : IC.check);
           var tail = (t.ms !== undefined ? ' · ' + t.ms + 'ms' : '') + (t.truncated ? ' · 截断' : '');
           var ttl = (t.truncated && t.rawChars) ? ' title="原始输出 ' + Number(t.rawChars) + ' 字符，已截断"' : '';
-          return '<span class="' + cls + '"' + ttl + '>' + icon + esc(t.name) + tail + '</span>';
+          return '<span class="' + cls + '"' + ttl + '>' + icon + '<span>' + esc(t.name) + tail + '</span></span>';
         }).join('') + '</div>';
       }
       var reasonHtml = '';
@@ -716,7 +728,7 @@
         : '';
       return '<div class="ai-msg ai-msg-ai' + (m.streaming ? ' is-streaming' : '') + '">' + toolsHtml + noteHtml + reasonHtml + statusHtml + '<div class="ai-body">' + bodyHtml + errHtml + '</div>' + footHtml + '</div>';
     }).join('');
-    els.list.scrollTop = els.list.scrollHeight;
+    if (nearBottom) els.list.scrollTop = els.list.scrollHeight;
   }
 
   function renderProviderPills(activeId) {
@@ -1030,7 +1042,7 @@
     uiMsgs.push({ role: 'user', text: text });
     var aiMsg = { role: 'assistant', text: '', reasoning: '', tools: [], streaming: true, error: '', statusText: '', truncated: false };
     uiMsgs.push(aiMsg);
-    renderMessages();
+    renderMessages(true);
     setBusy(true);
     var myCtl = new AbortController();
     abortCtl = myCtl;
@@ -1631,7 +1643,7 @@
     updatePendingCopyUi();
     updateHeader();
     renderQuickPrompts();
-    renderMessages();
+    renderMessages(true);
     if (opts && opts.autoInterpret) {
       interpretCurrentPage(opts.prompt);
       return;

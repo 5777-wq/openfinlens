@@ -149,11 +149,54 @@ test('宏观 7 项读数一行平衡规则位于 03-panels.css 基础规则之�
   assert.ok(iBase > 0 && iSeven > iBase, '03-panels.css 需在基础 .mac-sig-grid 后覆盖 7 等分媒体查询');
 });
 
-test('Electron 原生壳：自动隐藏旧菜单条、主题感知窗口底色与高清 32px 托盘图标', () => {
+test('Electron 原生壳：自动隐藏旧菜单条、一体化无边框顶栏、主题感知底色与高清 32px 托盘图标', () => {
   const main = read('desktop/main.mjs');
+  const preload = read('desktop/preload.cjs');
+  const shell = read('apps/terminal/css/ui/01-shell.css');
+  const desk = read('apps/terminal/css/desktop.css');
   assert.ok(main.includes('autoHideMenuBar: true'), 'main.mjs 需设置 autoHideMenuBar: true');
+  assert.ok(main.includes('titleBarStyle:'), 'main.mjs 需启用一体化 titleBarStyle');
+  assert.ok(main.includes('titleBarOverlay:'), 'main.mjs 需配置 Windows titleBarOverlay');
+  assert.ok(main.includes('setTitleBarOverlay('), 'main.mjs 需在切肤时同步 setTitleBarOverlay');
   assert.ok(main.includes('setBackgroundColor('), 'main.mjs 需在切肤时调用 setBackgroundColor');
   assert.ok(main.includes("'icon-32.png'"), 'main.mjs 托盘应优先使用 icon-32.png');
+  assert.ok(preload.includes('ofl-electron') && preload.includes('hasCustomTitlebar: true'), 'preload.cjs 需注入 ofl-electron 标记');
+  assert.ok(shell.includes('-webkit-app-region: drag') && shell.includes('-webkit-app-region: no-drag'), '01-shell.css 需定义顶栏拖拽区');
+  assert.ok(desk.includes('-webkit-app-region: drag') && desk.includes('-webkit-app-region: no-drag'), 'desktop.css 需定义工作台顶栏拖拽区');
+});
+
+test('通用分段滑块、滚动景深、弹层动效、旋转箭头与实时脉冲', () => {
+  const motionJs = read('apps/terminal/js/ui/motion.js');
+  const motionCss = read('apps/terminal/css/ui/04-motion.css');
+  const style = read('apps/terminal/css/style.css');
+  const deskJs = read('apps/terminal/js/desktop.js');
+  assert.ok(motionJs.includes('initSegGliders') && motionJs.includes('segPrevRect'), 'motion.js 需包含通用分段滑块与跨重绘位置记忆');
+  assert.ok(motionJs.includes('initScrollDepth') && motionJs.includes('is-scrolled'), 'motion.js 需包含滚动景深监听');
+  assert.ok(motionCss.includes('.mo-seg-thumb'), '04-motion.css 需包含 .mo-seg-thumb 样式');
+  assert.ok(motionCss.includes('.alert-panel:not([hidden])') && motionCss.includes('.health-panel:not([hidden])'), '顶栏弹层需有进场动效');
+  assert.ok(motionCss.includes('@keyframes moLivePulse'), '缺少 moLivePulse');
+  assert.ok(style.includes('transform: rotate(-90deg)'), '折叠箭头应平滑旋转');
+  assert.ok(deskJs.includes('syncSegThumb'), 'desktop.js 周期切换应支持滑块过渡');
+});
+
+test('光学字号字体栈与价格/KPI 数字无衬线表格对齐统一', () => {
+  const style = read('apps/terminal/css/style.css');
+  const market = read('apps/terminal/css/ui/02-market.css');
+  const panels = read('apps/terminal/css/ui/03-panels.css');
+  assert.ok(style.includes('Segoe UI Variable Text'), 'style.css 字体栈应优先光学字号字体');
+  assert.ok(/\.detail-price\s*\{[^}]*font-family:\s*var\(--font-num\)/.test(market), '.detail-price 应使用 --font-num');
+  assert.ok(/\.thermo-score\s*\{[^}]*font-family:\s*var\(--font-num\)/.test(market), '.thermo-score 应使用 --font-num');
+  assert.ok(/\.sig-value\s*\{[^}]*font-family:\s*var\(--font-num\)/.test(panels), '.sig-value 应使用 --font-num');
+  assert.ok(/\.pstat-value\s*\{[^}]*font-family:\s*var\(--font-num\)/.test(panels), '.pstat-value 应使用 --font-num');
+});
+
+test('AI Harness 体验精修：智能贴底、SVG 工具图标、复制形变与流式光标', () => {
+  const ai = read('apps/terminal/js/ai-drawer.js');
+  const panels = read('apps/terminal/css/ui/03-panels.css');
+  assert.ok(ai.includes('nearBottom'), 'ai-drawer.js renderMessages 需支持智能贴底');
+  assert.ok(ai.includes('IC.spin') && ai.includes('IC.xCircle') && ai.includes('IC.arrowRight'), 'ai-drawer.js 工具与快捷提问需使用 SVG 图标');
+  assert.ok(ai.includes("btnEl.classList.add('is-copied')"), 'ai-drawer.js 复制按钮需带 is-copied 态');
+  assert.ok(panels.includes('.ai-msg-ai.is-streaming .ai-body') && panels.includes('@keyframes aiSpin'), '03-panels.css 需包含流式光标与旋转关键帧');
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -9831,6 +9831,7 @@
       }
     }
     if (window.OpenFinDesktop && window.OpenFinDesktop.isDesktop) {
+      document.documentElement.classList.add('ofl-electron');
       const dtLink = document.querySelector('a.topbar-link[href="desktop.html"]');
       if (dtLink) { dtLink.textContent = '多栏看盘'; dtLink.title = '切换到多栏看盘工作台（Ctrl+Shift+2）'; }
     }

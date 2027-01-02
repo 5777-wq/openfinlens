@@ -90,6 +90,9 @@
       if (rerender && Charts && typeof Charts.retheme === 'function' && Kline.chart) {
         try { Charts.retheme(Kline.chart); } catch (e) { /* 图表未就绪时忽略 */ }
       }
+      if (window.OpenFinDesktop && window.OpenFinDesktop.isDesktop) {
+        document.documentElement.classList.add('ofl-electron');
+      }
       if (window.OpenFinDesktop && typeof window.OpenFinDesktop.setTheme === 'function') {
         try { window.OpenFinDesktop.setTheme(t); } catch (e) { /* 忽略 */ }
       }
@@ -236,6 +239,33 @@
         host.innerHTML = '<div class="dt-empty">行情源暂不可达，稍后再试</div>';
       });
     },
+    syncSegThumb: function (animate) {
+      var seg = document.querySelector('.dt-seg');
+      if (!seg) return;
+      var thumb = seg.querySelector('.dt-seg-thumb');
+      if (!thumb) {
+        thumb = document.createElement('span');
+        thumb.className = 'dt-seg-thumb';
+        thumb.setAttribute('aria-hidden', 'true');
+        seg.insertBefore(thumb, seg.firstChild);
+      }
+      var cur = seg.querySelector('.dt-seg-btn.on');
+      if (!cur) return;
+      var sr = seg.getBoundingClientRect();
+      var br = cur.getBoundingClientRect();
+      if (!sr.width || !br.width) return;
+      var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (!animate || reduce) thumb.classList.add('is-static');
+      var base = thumb.offsetWidth || sr.width || 1;
+      var x = br.left - sr.left - (seg.clientLeft || 0);
+      var s = br.width / base;
+      thumb.style.setProperty('--dt-seg-x', x.toFixed(2) + 'px');
+      thumb.style.setProperty('--dt-seg-s', s.toFixed(6));
+      seg.setAttribute('data-glider', '1');
+      if (!animate || reduce) {
+        requestAnimationFrame(function () { requestAnimationFrame(function () { thumb.classList.remove('is-static'); }); });
+      }
+    },
     setPeriod: function (p) {
       this.period = (p === 'min' || p === 'week' || p === 'month') ? p : 'day';
       [].forEach.call(document.querySelectorAll('.dt-seg-btn'), function (b) {
@@ -243,6 +273,7 @@
         b.classList.toggle('on', on);
         b.setAttribute('aria-pressed', String(on));
       });
+      this.syncSegThumb(true);
       if (this.target) this.show(this.target);
     },
     syncWatchActive: function () {
@@ -256,6 +287,8 @@
       [].forEach.call(document.querySelectorAll('.dt-seg-btn'), function (b) {
         b.addEventListener('click', function () { self.setPeriod(b.getAttribute('data-period')); });
       });
+      self.syncSegThumb(false);
+      window.addEventListener('resize', function () { self.syncSegThumb(false); }, { passive: true });
       var star = $('dtKlineStar');
       if (star) star.addEventListener('click', function () {
         var sym = self.watchSymbolOf(self.target);

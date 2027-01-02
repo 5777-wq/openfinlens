@@ -456,6 +456,10 @@
     emptyHint = $('cmdEmpty');
     trigger = $('cmdOpen');
     if (!host || !panel || !input || !list) return;
+    if (trigger && typeof navigator !== 'undefined' && !/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '')) {
+      const k = trigger.querySelector && trigger.querySelector('.cmd-btn-key');
+      if (k) k.textContent = 'Ctrl+K';
+    }
 
     input.addEventListener('input', onInput);
     input.addEventListener('keydown', onKeydown);

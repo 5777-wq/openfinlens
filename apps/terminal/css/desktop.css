@@ -25,6 +25,14 @@ body { overflow: hidden; }
   border-bottom: 1px solid var(--border-soft, var(--line));
   background: var(--bg);
 }
+html.ofl-electron .dt-top {
+  min-height: 44px;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+html.ofl-electron:not(.ofl-platform-darwin) .dt-top { padding-right: 148px; }
+html.ofl-electron.ofl-platform-darwin .dt-top { padding-left: 80px; }
+html.ofl-electron .dt-top :is(a, button, input, .dt-search, .dt-actions) { -webkit-app-region: no-drag; }
 .dt-brand {
   display: inline-flex;
   align-items: center;
@@ -333,9 +341,27 @@ html[data-theme="nexus"] .dt-btn:hover { box-shadow: none; }
 .dt-kline-host.is-on > :first-child { height: 100%; }
 .dt-kline-host .k-legend { font-size: 12px; }
 
-/* 分段控件：连体胶囊槽 + 浮起选中片 */
-.dt-seg { display: inline-flex; gap: 2px; margin-left: auto; background: var(--bg-sunken); border: 1px solid var(--border-soft, var(--line)); border-radius: var(--r-pill); padding: 3px; }
+/* 分段控件：连体胶囊槽 + GPU 滑行选中片 */
+.dt-seg { position: relative; isolation: isolate; display: inline-flex; gap: 2px; margin-left: auto; background: var(--bg-sunken); border: 1px solid var(--border-soft, var(--line)); border-radius: var(--r-pill); padding: 3px; }
+.dt-seg-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: 100%;
+  z-index: 0;
+  border-radius: var(--r-pill);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-1), inset 0 0 0 1px var(--border-soft, var(--line));
+  transform-origin: 0 50%;
+  transform: translateX(var(--dt-seg-x, 0px)) scaleX(var(--dt-seg-s, 0));
+  transition: transform var(--dur-3) var(--ease-signature);
+  pointer-events: none;
+}
+.dt-seg-thumb.is-static { transition: none; }
 .dt-seg-btn {
+  position: relative;
+  z-index: 1;
   appearance: none;
   border: 0;
   background: none;
@@ -352,6 +378,10 @@ html[data-theme="nexus"] .dt-btn:hover { box-shadow: none; }
   background: var(--bg-card);
   color: var(--text);
   box-shadow: var(--shadow-1), inset 0 0 0 1px var(--border-soft, var(--line));
+}
+.dt-seg[data-glider="1"] .dt-seg-btn.on {
+  background: transparent;
+  box-shadow: none;
 }
 
 /* ---------- 新闻流 ---------- */
@@ -473,5 +503,5 @@ html[data-theme="nexus"] .dt-btn:hover { box-shadow: none; }
 
 /* 动效克制：与移动站同一 reduced-motion 约定 */
 @media (prefers-reduced-motion: reduce) {
-  .dt-btn, .dt-seg-btn, .dt-tape-item, .dt-star, .dt-search-list li, .dt-logo { transition: none; }
+  .dt-btn, .dt-seg-btn, .dt-seg-thumb, .dt-tape-item, .dt-star, .dt-search-list li, .dt-logo { transition: none; }
 }
