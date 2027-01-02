@@ -11,11 +11,12 @@
        <script>window.PROXY = 'https://<你的worker>.workers.dev/';</script>
 */
 
-// 只允许代理这些域名（与 scripts/serve.mjs PROXY_ALLOW_HOSTS 1:1 对齐，38 个公开主机），避免被当成开放代理滥用
+// 只允许代理这些域名（与 scripts/serve.mjs PROXY_ALLOW_HOSTS 1:1 对齐，39 个公开主机），避免被当成开放代理滥用
 const ALLOW_HOSTS = [
   'qt.gtimg.cn',
   'web.ifzq.gtimg.cn',
   'ifzq.gtimg.cn',
+  'proxy.finance.qq.com',
   'hq.sinajs.cn',
   'feed.mix.sina.com.cn',
   'push2.eastmoney.com',
@@ -81,7 +82,7 @@ function headersFor(host) {
     h.Referer = 'https://www.gelonghui.com/';
   } else if (host.includes('sina')) h.Referer = 'https://finance.sina.com.cn/';
   else if (host.includes('eastmoney')) h.Referer = 'https://quote.eastmoney.com/';
-  else if (host.includes('gtimg')) h.Referer = 'https://gu.qq.com/';
+  else if (host.includes('gtimg') || host === 'proxy.finance.qq.com') h.Referer = 'https://gu.qq.com/';
   else if (host.includes('nasdaq')) {
     h.Accept = 'application/json, text/plain, */*';
     h['Accept-Language'] = 'en-US,en;q=0.9';

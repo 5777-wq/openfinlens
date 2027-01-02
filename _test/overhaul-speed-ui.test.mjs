@@ -129,6 +129,7 @@ function makeDom() {
 console.log('◆ overhaul-speed-ui.test.mjs');
 
 await test('1) IdbCache 内存回退读写、TTL 过期与无 indexedDB 安全降级', async () => {
+  let failIfzqOnce = false;
   const ctx = vm.createContext({ console, Map, Number, String, Date, Promise, Math });
   ctx.window = ctx;
   ctx.globalThis = ctx;
@@ -146,6 +147,7 @@ await test('1) IdbCache 内存回退读写、TTL 过期与无 indexedDB 安全�
 
 await test('2) K线三源提速与向左翻页参数（东财 push2his 居首 / 腾讯美股预置后缀 / 币安 endTime）', async () => {
   const seen = [];
+  let failIfzqOnce = false;
   const ctx = vm.createContext({
     console, Map, Set, Array, Object, String, Number, Boolean, RegExp, Math, Date, URL, URLSearchParams,
     encodeURIComponent, decodeURIComponent, Promise, Error, setTimeout, clearTimeout,
@@ -160,7 +162,14 @@ await test('2) K线三源提速与向左翻页参数（东财 push2his 居首 / 
         if (url.includes('push2his.eastmoney.com')) {
           return { data: { klines: ['2024-01-02,10,11,12,9,100'] } };
         }
-        if (url.includes('fqkline/get')) {
+        if (url.includes('newfqkline/get')) {
+          if (failIfzqOnce && url.includes('ifzq.gtimg.cn')) {
+            failIfzqOnce = false;
+            throw new Error('HTTP 501');
+          }
+          if (url.includes('us.IXIC')) {
+            return { data: { 'us.IXIC': { day: [['2024-01-02', '15000', '15100', '15150', '14950', '100'], ['2024-01-03', '15100', '15200', '15250', '15050', '120']] } } };
+          }
           return { data: { 'usAAPL.OQ': { qfqday: [['2024-01-02', '100', '102', '103', '99', '10'], ['2024-01-03', '102', '104', '105', '101', '10']] } } };
         }
         if (url.includes('klines')) {
@@ -185,6 +194,19 @@ await test('2) K线三源提速与向左翻页参数（东财 push2his 居首 / 
   assert.equal(seen.length, 1, '已预置的美股代码只应发 1 次带后缀请求');
   assert.ok(decodeURIComponent(seen[0]).includes('usAAPL.OQ,day,,2024-01-03,640,qfq'));
   assert.equal(tc.length, 1, 'endDate 过滤应剔除边界日 >= endDate 的 bar');
+
+  seen.length = 0;
+  const tcIdx = await ctx.TencentSource.getKline('usIXIC', 'day', 60);
+  assert.equal(tcIdx.length, 2);
+  assert.ok(decodeURIComponent(seen[0]).includes('us.IXIC,day,,,60,qfq'), 'usIXIC 应使用 us.IXIC 而非 usIXIC.OQ');
+
+  seen.length = 0;
+  failIfzqOnce = true;
+  const tcFallback = await ctx.TencentSource.getKline('usAAPL', 'day', 60);
+  assert.equal(tcFallback.length, 2, 'ifzq 501 时应回退 proxy.finance.qq.com 返回 K 线');
+  assert.equal(seen.length, 2);
+  assert.ok(seen[0].startsWith('https://ifzq.gtimg.cn/appstock/app/newfqkline/get?param='));
+  assert.ok(seen[1].startsWith('https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get?param='));
 
   seen.length = 0;
   const bn = await ctx.BinanceSource.getKline('BTCUSDT', '1d', 1000, 1700000000000);
@@ -217,6 +239,7 @@ await test('3) charts.js prependData 零跳动向左翻页与 onNeedMoreHistory 
       timeToCoordinate: () => 50,
     }),
   };
+  let failIfzqOnce = false;
   const ctx = vm.createContext({
     console, Map, Set, Array, Object, String, Number, Boolean, RegExp, Math, Date, JSON,
     isFinite, setTimeout, clearTimeout, requestAnimationFrame: () => 1, cancelAnimationFrame() {},
@@ -254,7 +277,7 @@ await test('3) charts.js prependData 零跳动向左翻页与 onNeedMoreHistory 
 
 await test('4) serve.mjs /proxy 历史分页长缓存与 STALE 兜底契约', () => {
   const src = read('scripts/serve.mjs');
-  assert.ok(src.includes("if ((end && end !== '20500101') || endTime) return 1800000;"), '历史分页 K 线应长缓存 30 分钟');
+  assert.ok(src.includes("if ((end && end !== '20500101') || endTime || /^\\d{4}-\\d{2}-\\d{2}$/.test(tcEnd)) return 1800000;"), '历史分页 K 线应长缓存 30 分钟');
   assert.ok(src.includes('const staleHit = proxyCache.get(cacheKey);'), '熔断前必须提取 staleHit');
   assert.ok((src.match(/'x-proxy-cache': 'STALE'/g) || []).length >= 2, '熔断与上游失败两处均需返回 STALE 旧数据');
 });

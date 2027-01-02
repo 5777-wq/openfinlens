@@ -187,25 +187,36 @@ const TencentSource = (() => {
     } catch { return []; }
   }
 
-  // 日K / 周K / 月K：ifzq.gtimg.cn fqkline（qfq 前复权，单页上限约 640 根；支持 endDate 向左翻页）
-  // 2027-01 实测：web.ifzq.gtimg.cn 返回 501 挑战页，裸域 ifzq.gtimg.cn 直连 200 OK（~140-300ms 且 CORS *）
+  // 日K / 周K / 月K：双端 newfqkline/get（qfq 前复权，单页上限约 640 根；支持 endDate 向左翻页）
+  // 2027-01 实测：旧 fqkline/get 在 ifzq 与 web.ifzq 上均会返回 501 JS 挑战页且缺 ACAO 头；
+  // newfqkline/get 双域（ifzq.gtimg.cn 与 proxy.finance.qq.com）21/21 并发全 200 OK 且 CORS *。
   // 美股先查预置/本地缓存后缀直发带后缀代码，避免先打裸代码白费一次往返。
+  const KLINE_ENDPOINTS = [
+    'https://ifzq.gtimg.cn/appstock/app/newfqkline/get?param=',
+    'https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get?param=',
+  ];
   async function getKline(symbol, period = 'day', limit = 640, endDate = '') {
     const lmt = Math.min(640, Math.max(2, Math.round(Number(limit) || 640)));
     const endSafe = /^\d{4}-\d{2}-\d{2}$/.test(String(endDate || '')) ? String(endDate) : '';
+    const param = [period, '', endSafe, lmt, 'qfq'].join(',');
     const tryOnce = async (code) => {
-      const url = 'https://ifzq.gtimg.cn/appstock/app/fqkline/get?param='
-        + encodeURIComponent([code, period, '', endSafe, lmt, 'qfq'].join(','));
-      const j = await request(url);
-      const node = j && j.data && (j.data[code] || j.data[symbol]);
-      if (!node) return [];
-      const rows = node['qfq' + period] || node[period] || [];
-      const parsed = rows.map(r => ({
-        time: r[0],
-        open: num(r[1]), close: num(r[2]), high: num(r[3]), low: num(r[4]),
-        volume: num(r[5]) || 0,
-      })).filter(k => k.open !== null && k.close !== null);
-      return endSafe ? parsed.filter(k => String(k.time) < endSafe) : parsed;
+      for (const base of KLINE_ENDPOINTS) {
+        try {
+          const url = base + encodeURIComponent(code + ',' + param);
+          const j = await request(url);
+          const node = j && j.data && (j.data[code] || j.data[symbol]);
+          if (!node) continue;
+          const rows = node['qfq' + period] || node[period] || [];
+          const parsed = rows.map(r => ({
+            time: r[0],
+            open: num(r[1]), close: num(r[2]), high: num(r[3]), low: num(r[4]),
+            volume: num(r[5]) || 0,
+          })).filter(k => k.open !== null && k.close !== null);
+          const out = endSafe ? parsed.filter(k => String(k.time) < endSafe) : parsed;
+          if (out.length > 0) return out;
+        } catch { /* 切下一个腾讯 K 线端点 */ }
+      }
+      return [];
     };
     try {
       if (/^us/i.test(symbol)) {
@@ -228,13 +239,13 @@ const TencentSource = (() => {
     usAVGO: 'AVGO.OQ', usNFLX: 'NFLX.OQ', usQQQ: 'QQQ.OQ', usSPY: 'SPY.AM',
     usPLTR: 'PLTR.OQ', usCOIN: 'COIN.OQ', usMSTR: 'MSTR.OQ', usPDD: 'PDD.OQ',
     usBABA: 'BABA.N', usTSM: 'TSM.N', 'usBRK.B': 'BRK.B.N', usJPM: 'JPM.N',
-    usV: 'V.N', usIXIC: 'IXIC.OQ', usINX: 'INX.N', usDJI: 'DJI.N',
+    usV: 'V.N', usIXIC: '.IXIC', usINX: '.INX', usDJI: '.DJI',
   };
   const usCodeCache = new Map(Object.entries(US_CODE_SEED));
   try {
     const saved = JSON.parse(localStorage.getItem(US_CODE_KEY) || 'null');
     if (saved && typeof saved === 'object') {
-      Object.entries(saved).forEach(([k, v]) => { if (typeof v === 'string' && /\./.test(v)) usCodeCache.set(k, v); });
+      Object.entries(saved).forEach(([k, v]) => { if (!US_CODE_SEED[k] && typeof v === 'string' && /\./.test(v)) usCodeCache.set(k, v); });
     }
   } catch { /* ignore */ }
   function persistUsCode(sym, full) {

@@ -177,25 +177,38 @@ function emSecidFor(symbol) {
   return null;
 }
 
-/* 腾讯 fqkline 的裸域兜底：web.ifzq 子域被 WAF 挑战时（FIELD-NOTES 有记录），
-   同一后端的 ifzq.gtimg.cn 仍可用。解析口径与 js/sources/tencent.js 的 getKline 完全一致：
+/* 腾讯 newfqkline 双端兜底：旧 fqkline/get 在 ifzq 与 web.ifzq 子域均可能被 WAF 501 拦截，
+   改用 newfqkline/get 双域（ifzq.gtimg.cn → proxy.finance.qq.com）。解析口径与 js/sources/tencent.js 一致：
    data[code]['qfq'+period] || data[code][period]，行序 [time, open, close, high, low, ...]。 */
+const TENCENT_KLINE_ENDPOINTS = [
+  'https://ifzq.gtimg.cn/appstock/app/newfqkline/get?param=',
+  'https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get?param=',
+];
 async function tencentKlineBare(symbol, period, limit, timeoutMs) {
+  const num = (v) => (v === null || v === undefined || v === '' ? null : (Number.isFinite(Number(v)) ? Number(v) : null));
   const tryOnce = async (code) => {
-    const url = 'https://ifzq.gtimg.cn/appstock/app/fqkline/get?param=' +
-      encodeURIComponent([code, period, '', '', limit, 'qfq'].join(','));
-    const res = await fetch(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0' },
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const j = await res.json();
-    const node = j && j.data && (j.data[code] || j.data[symbol]);
-    const rows = (node && (node['qfq' + period] || node[period])) || [];
-    const num = (v) => (v === null || v === undefined || v === '' ? null : (Number.isFinite(Number(v)) ? Number(v) : null));
-    return rows.map((r) => ({
-      time: r[0], open: num(r[1]), close: num(r[2]), high: num(r[3]), low: num(r[4]),
-    })).filter((k) => k.open !== null && k.close !== null);
+    let lastErr = null;
+    for (const base of TENCENT_KLINE_ENDPOINTS) {
+      try {
+        const url = base + encodeURIComponent([code, period, '', '', limit, 'qfq'].join(','));
+        const res = await fetch(url, {
+          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0' },
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const j = await res.json();
+        const node = j && j.data && (j.data[code] || j.data[symbol]);
+        const rows = (node && (node['qfq' + period] || node[period])) || [];
+        const parsed = rows.map((r) => ({
+          time: r[0], open: num(r[1]), close: num(r[2]), high: num(r[3]), low: num(r[4]),
+        })).filter((k) => k.open !== null && k.close !== null);
+        if (parsed.length > 0) return parsed;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    if (lastErr) throw lastErr;
+    return [];
   };
   let rows = await tryOnce(symbol);
   // 美股裸代码只回 2 根脏数据，必须补交易所后缀（后缀取自 qt.gtimg.cn 的 f[2]，与 tencent.js 同法）

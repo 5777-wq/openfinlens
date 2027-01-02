@@ -39,6 +39,7 @@ const PROXY_ALLOW_HOSTS = new Set([
   'qt.gtimg.cn',
   'web.ifzq.gtimg.cn',
   'ifzq.gtimg.cn',
+  'proxy.finance.qq.com',
   'hq.sinajs.cn',
   'feed.mix.sina.com.cn',
   'push2.eastmoney.com',
@@ -214,7 +215,7 @@ function headersFor(host) {
     h.Referer = 'https://www.gelonghui.com/';
   } else if (host.includes('sina')) h.Referer = 'https://finance.sina.com.cn/';
   else if (host.includes('eastmoney')) h.Referer = 'https://quote.eastmoney.com/';
-  else if (host.includes('gtimg')) h.Referer = 'https://gu.qq.com/';
+  else if (host.includes('gtimg') || host === 'proxy.finance.qq.com') h.Referer = 'https://gu.qq.com/';
   else if (host.includes('nasdaq')) {
     h.Accept = 'application/json, text/plain, */*';
     h['Accept-Language'] = 'en-US,en;q=0.9';
@@ -233,10 +234,13 @@ function proxyTtlFor(u) {
   if (h === 'financialmodelingprep.com' || h === 's3-symbol-logo.tradingview.com') return 86400000;
   if (h === 'datacenter.eastmoney.com' || h === 'api.nasdaq.com' ||
       u.pathname.includes('FundMNDetailInformation') || u.pathname.includes('FundMNInverstPosition')) return 1800000;
-  if (h.includes('kline') || u.pathname.includes('/kline/') || u.pathname.includes('/mkline')) {
+  if (h.includes('kline') || u.pathname.includes('/kline/') || u.pathname.includes('/mkline') ||
+      u.pathname.includes('newfqkline') || u.pathname.includes('fqkline')) {
     const end = u.searchParams.get('end');
     const endTime = u.searchParams.get('endTime');
-    if ((end && end !== '20500101') || endTime) return 1800000;
+    const paramParts = String(u.searchParams.get('param') || '').split(',');
+    const tcEnd = paramParts.length >= 4 ? paramParts[3] : '';
+    if ((end && end !== '20500101') || endTime || /^\d{4}-\d{2}-\d{2}$/.test(tcEnd)) return 1800000;
     return 300000;
   }
   if (h.includes('datacenter') ||

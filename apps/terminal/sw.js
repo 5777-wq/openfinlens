@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v47';                // ← 发版时修改这个版本号（20270102c：IdbCache 秒开/K线深历史翻页 + 去 AI 味视觉精修 + OpenBB/OpenCode 停靠 AI 侧栏）
+const CACHE = 'ofl-v48';                // ← 发版时修改这个版本号（20270102d：腾讯 K 线双域 newfqkline/get + 美股指数 .IXIC/.INX/.DJI 后缀修复）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

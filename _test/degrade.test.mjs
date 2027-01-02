@@ -309,7 +309,7 @@ function fakeResponse(absUrl) {
   const u = new URL(absUrl);
   const h = u.host, p = u.pathname;
   if (h === 'qt.gtimg.cn' && p.startsWith('/q=')) return { text: fakeTencentQuotes(p) };
-  if ((h === 'ifzq.gtimg.cn' || h === 'web.ifzq.gtimg.cn') && p === '/appstock/app/fqkline/get') return { json: fakeTencentKline(u) };
+  if ((h === 'ifzq.gtimg.cn' || h === 'web.ifzq.gtimg.cn' || h === 'proxy.finance.qq.com') && /(?:new)?fqkline\/get$/.test(p)) return { json: fakeTencentKline(u) };
   if ((h === 'ifzq.gtimg.cn' || h === 'web.ifzq.gtimg.cn') && p === '/appstock/app/minute/query') return { json: fakeTencentMinute(u) };
   if ((h === 'ifzq.gtimg.cn' || h === 'web.ifzq.gtimg.cn') && p === '/appstock/app/usMinute/query') return { json: fakeTencentMinute(u) };
   if (h === 'ifzq.gtimg.cn' && p === '/appstock/app/kline/mkline') return { json: fakeTencentKline(u) };
@@ -772,7 +772,7 @@ if (!NET) {
 
   /* ---------- 链 I：K线 腾讯挂 → 东财 kline 备源 ---------- */
   await test('降级链I1：腾讯K线挂 → 东财 kline 备源接管（字段完整）', async () => {
-    const { W } = makeEnv({ blockHosts: ['ifzq.gtimg.cn'] });
+    const { W } = makeEnv({ blockHosts: ['ifzq.gtimg.cn', 'proxy.finance.qq.com'] });
     const primary = await W.TencentSource.getKline('sh600519', 'day', 60);
     assert.equal(primary.length, 0, '主源应失败');
     const backup = await W.EastmoneySource.getKline('1.600519', 101, 60);
@@ -863,7 +863,7 @@ if (!NET) {
   await test('降级链K1：所有源全挂 → 全部空数组/诚实空态、零异常', async () => {
     const { W } = makeEnv({
       blockHosts: [
-        'qt.gtimg.cn', 'ifzq.gtimg.cn', 'eastmoney.com', 'binance', 'okx.com',
+        'qt.gtimg.cn', 'ifzq.gtimg.cn', 'proxy.finance.qq.com', 'eastmoney.com', 'binance', 'okx.com',
         'sinajs.cn', 'stlouisfed.org', STATIC_HOST,
       ].concat(NEWS_ALL_HOSTS),
     });
@@ -924,7 +924,7 @@ if (NET) {
   const down = (env) => env.netErrors.length > 0;
 
   await test('降级链N1：腾讯挂 → 东财 secid 接管同一批标的（实网）', async () => {
-    const env = netEnv(['qt.gtimg.cn', 'ifzq.gtimg.cn']);
+    const env = netEnv(['qt.gtimg.cn', 'ifzq.gtimg.cn', 'proxy.finance.qq.com']);
     const { W } = env;
     const syms = ['sh600519', 'hk00700', 'usAAPL', 'sh000001'];
     const primary = await W.TencentSource.getQuotes(syms);
