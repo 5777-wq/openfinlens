@@ -757,10 +757,10 @@ html { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; 
   .nav-primary { padding: 0 var(--sp-12); }
 }
 @media (max-width: 640px) {
-  .topbar .cmd-btn-key { display: inline; letter-spacing: -0.02em; }
   /* 第一行：品牌 + 动作；第二行：一级栏（横向滚动 + 边缘渐隐）。
      6 列等宽在 390px 每列仅 ~60px，「美股信号」四字会溢出——横滚模式改按
      内容宽排（滚动条由 overflow-x 承担，右缘 mask 渐隐提示还有项）。 */
+  .topbar .cmd-btn-key { display: inline; letter-spacing: -0.02em; }
   .primary-nav {
     order: 3;
     flex: 0 0 100%;
