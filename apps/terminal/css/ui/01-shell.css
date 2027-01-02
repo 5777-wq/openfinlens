@@ -839,7 +839,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; 
 .alert-badge {
   display: inline-block; min-width: 16px; height: 16px; margin-left: var(--sp-4);
   padding: 0 var(--sp-4); border-radius: var(--r-sm);
-  background: var(--accent-signature); color: #0D0D0D;
+  background: var(--accent-signature); color: var(--bg);
   font-size: var(--fs-12); font-weight: 700; line-height: 16px; text-align: center; vertical-align: 1px;
 }
 .alert-badge[hidden] { display: none; }

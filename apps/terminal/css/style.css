@@ -7,7 +7,7 @@
    旧 8 套皮肤与 v2 青蓝玻璃风已永久废止。
 
    宪法要点（由 _test/tokens.test.mjs 自动化强守卫）：
-   · 唯一强调色：彭博终端琥珀黄（暗 #F0A500 / 浅 #9F4807），必须与 --accent-rgb 同值；
+   · 唯一强调色：机构钴蓝（默认白底 #1563C0 / 暗色 #4F9EFF），必须与 --accent-rgb 同值；
      红绿只表示涨跌，绝不外溢到导航、徽标或装饰。
    · 工业锐角三档：--r-sm 2px / --r-md 4px / --r-lg 6px（+ --r-pill 999px），暗色禁阴影禁毛玻璃。
    · 间距七档 --sp-4…48（4/8/12/16/24/32/48），字号五档 --fs-12/13/15/20/32（Floor=12px）。
@@ -38,25 +38,25 @@
   --border-soft: rgba(255,255,255,0.055);
   --border-strong: rgba(255,255,255,0.34);
 
-  /* ---------- 唯一终端信号色（彭博琥珀黄，0 蓝紫调；仅用于当前态/聚焦环/品牌标） ----------
+  /* ---------- 唯一终端信号色（机构钴蓝，与白话金融 Academy 同源；仅用于当前态/聚焦环/品牌标） ----------
      --accent-signature 与 --accent-rgb 必须同值（tokens.test 卡）；改色时同步。 */
-  --accent-signature: #F0A500;
-  --accent-rgb: 240,165,0;
-  --accent-2: #D49200;
-  --accent-2-rgb: 212,146,0;
-  --accent-soft: rgba(240,165,0,0.12);
-  --accent-line: linear-gradient(90deg, rgba(240,165,0,0), rgba(240,165,0,0.85) 18%, rgba(240,165,0,0.85) 78%, rgba(240,165,0,0));
+  --accent-signature: #4F9EFF;
+  --accent-rgb: 79,158,255;
+  --accent-2: #3B82F6;
+  --accent-2-rgb: 59,130,246;
+  --accent-soft: rgba(79,158,255,0.12);
+  --accent-line: linear-gradient(90deg, rgba(79,158,255,0), rgba(79,158,255,0.85) 18%, rgba(79,158,255,0.85) 78%, rgba(79,158,255,0));
 
   /* ---------- 刻度与实底顶栏（零毛玻璃模糊） ---------- */
   --grid-line: rgba(255,255,255,0.04);
-  --glow-1: 240,165,0;
-  --glow-2: 240,165,0;
+  --glow-1: 79,158,255;
+  --glow-2: 79,158,255;
   --topbar-bg: #0B0B0B;
   --tape-bg: #070707;
 
-  /* ---------- 均线调色板：CIEDE2000 两两最小 ΔE 18.3 ≥ 15，与涨跌最小 ΔE 23.9 ≥ 15 ---------- */
-  --ma-0: #F0A500;
-  --ma-1: #38BDF8;
+  /* ---------- 均线调色板：CIEDE2000 两两最小 ΔE 18.28 ≥ 15，MA0 与涨跌 ΔE ≥ 45.25 ---------- */
+  --ma-0: #4F9EFF;
+  --ma-1: #F59E0B;
   --ma-2: #C084FC;
   --ma-3: #E5E5E5;
   --ma-4: #F472B6;
@@ -1869,7 +1869,7 @@ body.no-crypto .crypto-only { display: none !important; }
 /* ---- 到价提醒（2026-09-17）：顶栏铃铛面板 / 详情按钮 / 创建弹层 / toast ---- */
 .alert-badge {
   display: inline-block; min-width: 15px; height: 15px; margin-left: var(--sp-4);
-  padding: 0 var(--sp-4); border-radius: var(--r-sm); background: var(--accent-signature); color: #0a0a0b;
+  padding: 0 var(--sp-4); border-radius: var(--r-sm); background: var(--accent-signature); color: var(--bg);
   font-size: var(--fs-12); line-height: 15px; text-align: center; vertical-align: 1px;
 }
 .icon-btn[aria-expanded="true"] { background: var(--bg-hover); border-color: var(--border-hover); }
@@ -1940,18 +1940,18 @@ html[data-theme="daylight"] {
   --border-hover: rgba(0,0,0,0.20);
   --border-soft: rgba(0,0,0,0.05);
   --border-strong: rgba(0,0,0,0.32);
-  --accent-signature: #9F4807;
-  --accent-rgb: 159,72,7;
-  --accent-2: #B45309;
-  --accent-2-rgb: 180,83,9;
-  --accent-soft: rgba(159,72,7,0.09);
+  --accent-signature: #1563C0;
+  --accent-rgb: 21,99,192;
+  --accent-2: #1D4ED8;
+  --accent-2-rgb: 29,78,216;
+  --accent-soft: rgba(21,99,192,0.08);
   --grid-line: rgba(0,0,0,0.04);
-  --glow-1: 159,72,7;
-  --glow-2: 180,83,9;
+  --glow-1: 21,99,192;
+  --glow-2: 29,78,216;
   --topbar-bg: #FAFAF8;
   --tape-bg: #F0F0EC;
-  --ma-0: #9F4807;
-  --ma-1: #0369A1;
+  --ma-0: #1563C0;
+  --ma-1: #B45309;
   --ma-2: #7E22CE;
   --ma-3: #1F2937;
   --ma-4: #A21CAF;
@@ -1964,7 +1964,7 @@ html[data-theme="daylight"] {
   --down-bg: rgba(24,150,94,0.08);
   --up-rgb: 201,42,55;
   --down-rgb: 24,150,94;
-  --focus-ring: #9F4807;
+  --focus-ring: #1563C0;
   --warn: #9A3412;
   --chart-text: #555555;
   --chart-grid: rgba(0,0,0,0.06);

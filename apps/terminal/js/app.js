@@ -7411,13 +7411,13 @@
   /* ==================== 界面模式（UI v2：一套语言、两个模式） ====================
      旧 8 套皮肤（dark/aurora/oled/paper/swiss/bauhaus/clay/memphis）与「随机换肤」
      已按 docs/UI-V2-SPEC.md §1 删除：nexus = 深空 / daylight = 日光。
-     NEXUS v4 起 **nexus 是默认**（机构炭灰盘面），DEFAULT_THEME 常量是唯一出处；
-     顶栏 themeToggle 一键切到日光（daylight），老用户已存设置原样保留。
+     白底 daylight 是官方默认（瑞士哑光白纸 + 机构钴蓝 #1563C0），DEFAULT_THEME 常量是唯一出处；
+     顶栏 themeToggle 一键切到深空（nexus，黑曜炭灰 + #4F9EFF），老用户已存设置原样保留。
      存量 localStorage 里可能是旧皮肤名（含 'random'、空值、脏值）——
-     applyTheme 一律 sanitize 到 nexus；css/style.css 里已经没有那些主题块，
+     applyTheme 一律 sanitize 到 DEFAULT_THEME；css/style.css 里已经没有那些主题块，
      停在旧值上会得到一块没有令牌可用的页面（老用户白屏/发灰）。 */
   const THEMES = ['nexus', 'daylight'];
-  const DEFAULT_THEME = 'nexus';
+  const DEFAULT_THEME = 'daylight';
   let themeTimer = 0;
 
   // 外围同步：原生控件明暗 + 移动端状态栏色。与换肤同值早退时也要跑

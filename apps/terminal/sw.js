@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v50';                // ← 发版时修改这个版本号（20270102f：极简黑曜/日光配色校准 + 热力图置顶各市场 + 全景默认首页 + 学院带题看真图与点亮图鉴）
+const CACHE = 'ofl-v51';                // ← 发版时修改这个版本号（20270102g：官方默认切换为白底 daylight + 唯一强调色升级为机构钴蓝 #1563C0 / #4F9EFF + 全套四柱图标重生成）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

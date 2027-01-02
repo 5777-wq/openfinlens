@@ -113,5 +113,23 @@ await test('5) app.js 解析 &study= 并实现受纯净模式守卫的 applyGuid
   assert.ok(app.includes('study-spotlight'), '缺少 .study-spotlight 高亮联动');
 });
 
+await test('6) 官方默认主题为白色 daylight，强调色全端统一为机构钴蓝（#1563C0 / #4F9EFF）', () => {
+  const idx = read('apps/terminal/index.html');
+  const dsk = read('apps/terminal/desktop.html');
+  const lnd = read('apps/terminal/landing.html');
+  const app = read('apps/terminal/js/app.js');
+  const store = read('apps/terminal/js/store.js');
+  const css = read('apps/terminal/css/style.css');
+  const logoDark = read('apps/terminal/assets/logo.svg');
+  const logoLight = read('apps/terminal/assets/logo-light.svg');
+  assert.ok(idx.includes('data-theme="daylight"'), 'index.html 默认主题须为 daylight');
+  assert.ok(dsk.includes('data-theme="daylight"'), 'desktop.html 默认主题须为 daylight');
+  assert.ok(lnd.includes('data-theme="daylight"'), 'landing.html 默认主题须为 daylight');
+  assert.ok(app.includes("const DEFAULT_THEME = 'daylight';"), 'app.js DEFAULT_THEME 须为 daylight');
+  assert.ok(store.includes("theme: 'daylight'"), 'store.js 默认主题须为 daylight');
+  assert.ok(css.includes('--accent-signature: #4F9EFF;') && css.includes('--accent-signature: #1563C0;'), 'style.css 须使用机构钴蓝令牌');
+  assert.ok(logoDark.includes('#4F9EFF') && logoLight.includes('#1563C0'), '官方 Logo 尾柱须同步机构钴蓝');
+});
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

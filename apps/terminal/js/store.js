@@ -28,10 +28,10 @@ const Store = {
 
   settings: {
     get() {
-      // 默认主题 = 机构炭灰盘面 nexus（v4 视觉基线）；老用户已存过设置（含 daylight）不受影响
+      // 默认主题 = 官方白底 daylight（瑞士哑光白纸 + 机构钴蓝）；老用户已存过设置（含 nexus）不受影响
       // academy：白话金融的科普入口（悬停「这是什么」+ 顶栏链接 + 详情页链接）
       return Object.assign(
-        { updown: 'red', refresh: 10, showDegraded: true, theme: 'nexus', academy: true },
+        { updown: 'red', refresh: 10, showDegraded: true, theme: 'daylight', academy: true },
         Store.get('settings', {})
       );
     },

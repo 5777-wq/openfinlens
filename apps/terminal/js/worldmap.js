@@ -121,7 +121,7 @@ window.WorldMapView = (() => {
     let resizeBound = null;
     let themeColors = {
       fontMono: 'monospace',
-      accentRgb: '240,165,0',
+      accentRgb: '79,158,255',
       ocean: '#0a0c0f',
       landFill: 'rgba(139,158,182,0.32)',
       landStroke: 'rgba(255,255,255,0.10)',
@@ -143,7 +143,7 @@ window.WorldMapView = (() => {
         const isLight = document.documentElement.dataset.theme === 'daylight';
         themeColors = {
           fontMono: cs.getPropertyValue('--font-mono').trim() || 'monospace',
-          accentRgb: cs.getPropertyValue('--accent-rgb').trim() || '240,165,0',
+          accentRgb: cs.getPropertyValue('--accent-rgb').trim() || '79,158,255',
           ocean: isLight ? '#ECECE8' : '#0a0c0f',
           landFill: isLight ? 'rgba(100,116,139,0.28)' : 'rgba(139,158,182,0.32)',
           landStroke: isLight ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.10)',

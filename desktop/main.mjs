@@ -140,7 +140,7 @@ function openAcademyWindow(targetUrl) {
   academyWin = new BrowserWindow({
     width: 1200,
     height: 820,
-    backgroundColor: '#0D0D0D',
+    backgroundColor: '#F5F5F3',
     icon: fs.existsSync(ICON_PATH) ? ICON_PATH : undefined,
     title: '白话金融 · OpenFin Academy',
     webPreferences: {
@@ -370,7 +370,7 @@ async function ensureBackend() {
       else if (process.argv.includes('--terminal')) currentMode = 'terminal';
       else currentMode = st.mode;
 
-      nativeTheme.themeSource = 'dark';
+      nativeTheme.themeSource = 'light';
       registerIpc();
       createTray();
 
@@ -395,7 +395,7 @@ async function createMainWindow() {
     height: st.height,
     minWidth: 960,
     minHeight: 640,
-    backgroundColor: '#0D0D0D',
+    backgroundColor: '#F5F5F3',
     icon: fs.existsSync(ICON_PATH) ? ICON_PATH : undefined,
     title: 'OpenFinLens',
     show: SMOKE_TEST,

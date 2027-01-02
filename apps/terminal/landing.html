@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="nexus">
+<html lang="zh-CN" data-theme="daylight">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>OpenFinLens — 通往全球市场的金融终端与 AI Agent 数据层</title>
 <meta name="description" content="零依赖、免 API Key 的纯前端全球金融终端与 AI Agent 数据层：A 股、港股、美股、加密资产、宏观利率与免密钥 MCP 全部收进一块实时画布。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230D0D0D'/%3E%3Cpolygon points='6,44 14.8,44 18.825,32.5 10.025,32.5' fill='%237A7A7A'/%3E%3Cpolygon points='16.8,48 25.6,48 33.65,25 24.85,25' fill='%23F0F0F0'/%3E%3Cpolygon points='29,48 37.8,48 49,16 40.2,16' fill='%23F0F0F0'/%3E%3Cpolygon points='44.35,39 53.15,39 58.05,25 49.25,25' fill='%23F0A500'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23FFFFFF' stroke='%23E5E5E2' stroke-width='2'/%3E%3Cpolygon points='6,44 14.8,44 18.825,32.5 10.025,32.5' fill='%23737373'/%3E%3Cpolygon points='16.8,48 25.6,48 33.65,25 24.85,25' fill='%23141414'/%3E%3Cpolygon points='29,48 37.8,48 49,16 40.2,16' fill='%23141414'/%3E%3Cpolygon points='44.35,39 53.15,39 58.05,25 49.25,25' fill='%231563C0'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<meta name="theme-color" content="#0B0B0B">
-<script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='daylight'){document.documentElement.dataset.theme='daylight';document.documentElement.style.colorScheme='light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#F4F4F2';}}catch(e){}})();</script>
+<meta name="theme-color" content="#F5F5F3">
+<script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='nexus'){document.documentElement.dataset.theme='nexus';document.documentElement.style.colorScheme='dark';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#090909';}else{document.documentElement.style.colorScheme='light';}}catch(e){}})();</script>
 <style>
 :root {
-  --bg: #0B0B0B;
+  --bg: #090909;
   --bg-elev: #111111;
   --bg-panel: #141414;
   --bg-hover: #1C1C1C;
@@ -23,9 +23,9 @@
   --ink-4: #565552;
   --line: rgba(255, 255, 255, 0.09);
   --line-strong: rgba(255, 255, 255, 0.18);
-  --accent: #F0A500;
-  --accent-rgb: 240, 165, 0;
-  --accent-soft: rgba(240, 165, 0, 0.12);
+  --accent: #4F9EFF;
+  --accent-rgb: 79, 158, 255;
+  --accent-soft: rgba(79, 158, 255, 0.12);
   --up: #F25C66;
   --down: #26C281;
   --up-tile: #9E2632;
@@ -45,7 +45,7 @@
   --max-w: 1240px;
 }
 html[data-theme="daylight"] {
-  --bg: #F4F4F2;
+  --bg: #F5F5F3;
   --bg-elev: #FFFFFF;
   --bg-panel: #FFFFFF;
   --bg-hover: #EAEAE6;
@@ -56,9 +56,9 @@ html[data-theme="daylight"] {
   --ink-4: #8A8A85;
   --line: rgba(0, 0, 0, 0.09);
   --line-strong: rgba(0, 0, 0, 0.20);
-  --accent: #9F4807;
-  --accent-rgb: 159, 72, 7;
-  --accent-soft: rgba(159, 72, 7, 0.09);
+  --accent: #1563C0;
+  --accent-rgb: 21, 99, 192;
+  --accent-soft: rgba(21, 99, 192, 0.08);
   --up: #C41E30;
   --down: #0A6B43;
   --up-tile: #B22A37;
@@ -910,14 +910,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 (function () {
   /* ---------------- 1. Theme Sync with index.html (gfd_settings) ---------------- */
   function getTheme() {
-    return document.documentElement.dataset.theme === 'daylight' ? 'daylight' : 'nexus';
+    return document.documentElement.dataset.theme === 'nexus' ? 'nexus' : 'daylight';
   }
   function applyTheme(t) {
-    var next = t === 'daylight' ? 'daylight' : 'nexus';
+    var next = t === 'nexus' ? 'nexus' : 'daylight';
     document.documentElement.dataset.theme = next;
     document.documentElement.style.colorScheme = next === 'daylight' ? 'light' : 'dark';
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = next === 'daylight' ? '#F4F4F2' : '#0B0B0B';
+    if (meta) meta.content = next === 'daylight' ? '#F5F5F3' : '#090909';
     try {
       var cur = JSON.parse(localStorage.getItem('gfd_settings') || '{}') || {};
       cur.theme = next;
@@ -1088,11 +1088,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
       ctx.closePath();
       var areaGrad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
       if (light) {
-        areaGrad.addColorStop(0, 'rgba(159, 72, 7, 0.08)');
-        areaGrad.addColorStop(1, 'rgba(159, 72, 7, 0.00)');
+        areaGrad.addColorStop(0, 'rgba(21, 99, 192, 0.08)');
+        areaGrad.addColorStop(1, 'rgba(21, 99, 192, 0.00)');
       } else {
-        areaGrad.addColorStop(0, 'rgba(240, 165, 0, 0.09)');
-        areaGrad.addColorStop(1, 'rgba(240, 165, 0, 0.00)');
+        areaGrad.addColorStop(0, 'rgba(79, 158, 255, 0.09)');
+        areaGrad.addColorStop(1, 'rgba(79, 158, 255, 0.00)');
       }
       ctx.fillStyle = areaGrad;
       ctx.fill();
@@ -1145,26 +1145,26 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
       }
       var lineGrad = ctx.createLinearGradient(padLeft, 0, padLeft + plotW, 0);
       if (light) {
-        lineGrad.addColorStop(0, 'rgba(159, 72, 7, 0.22)');
-        lineGrad.addColorStop(0.35, 'rgba(159, 72, 7, 0.82)');
-        lineGrad.addColorStop(1, 'rgba(159, 72, 7, 1)');
+        lineGrad.addColorStop(0, 'rgba(21, 99, 192, 0.22)');
+        lineGrad.addColorStop(0.35, 'rgba(21, 99, 192, 0.82)');
+        lineGrad.addColorStop(1, 'rgba(21, 99, 192, 1)');
       } else {
-        lineGrad.addColorStop(0, 'rgba(240, 165, 0, 0.20)');
-        lineGrad.addColorStop(0.35, 'rgba(240, 165, 0, 0.82)');
-        lineGrad.addColorStop(1, 'rgba(240, 165, 0, 1)');
+        lineGrad.addColorStop(0, 'rgba(79, 158, 255, 0.20)');
+        lineGrad.addColorStop(0.35, 'rgba(79, 158, 255, 0.82)');
+        lineGrad.addColorStop(1, 'rgba(79, 158, 255, 1)');
       }
       ctx.strokeStyle = lineGrad;
       ctx.lineWidth = 1.8;
       ctx.stroke();
     }
 
-    /* 5. Live Terminal Close Line, Breathing Amber Beacon & Right-Axis Price Tag */
+    /* 5. Live Terminal Close Line, Breathing Cobalt Beacon & Right-Axis Price Tag */
     var lastBar = rows[visibleCount - 1];
     var lastX = padLeft + (visibleCount - 0.5) * step;
     var lastY = yOf(lastBar.close);
 
     ctx.setLineDash([3, 4]);
-    ctx.strokeStyle = light ? 'rgba(159, 72, 7, 0.45)' : 'rgba(240, 165, 0, 0.45)';
+    ctx.strokeStyle = light ? 'rgba(21, 99, 192, 0.45)' : 'rgba(79, 158, 255, 0.45)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(padLeft, Math.round(lastY) + 0.5);
@@ -1175,8 +1175,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
     var pulse = reduced ? 0 : (Math.sin(now * 0.0032) * 0.5 + 0.5);
     var haloR = 14 + pulse * 10;
     var halo = ctx.createRadialGradient(lastX, lastY, 1, lastX, lastY, haloR);
-    halo.addColorStop(0, light ? 'rgba(159, 72, 7, 0.34)' : 'rgba(240, 165, 0, 0.38)');
-    halo.addColorStop(1, light ? 'rgba(159, 72, 7, 0)' : 'rgba(240, 165, 0, 0)');
+    halo.addColorStop(0, light ? 'rgba(21, 99, 192, 0.34)' : 'rgba(79, 158, 255, 0.38)');
+    halo.addColorStop(1, light ? 'rgba(21, 99, 192, 0)' : 'rgba(79, 158, 255, 0)');
     ctx.beginPath();
     ctx.arc(lastX, lastY, haloR, 0, Math.PI * 2);
     ctx.fillStyle = halo;
@@ -1184,7 +1184,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
     ctx.beginPath();
     ctx.arc(lastX, lastY, 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = light ? '#9F4807' : '#F0A500';
+    ctx.fillStyle = light ? '#1563C0' : '#4F9EFF';
     ctx.fill();
 
     if (!compact) {
@@ -1192,9 +1192,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
       var tagW = 62, tagH = 20;
       var tagX = w - padRight + 6;
       var tagY = Math.round(lastY - tagH / 2);
-      ctx.fillStyle = light ? '#9F4807' : '#F0A500';
+      ctx.fillStyle = light ? '#1563C0' : '#4F9EFF';
       ctx.fillRect(tagX, tagY, tagW, tagH);
-      ctx.fillStyle = light ? '#FFFFFF' : '#0B0B0B';
+      ctx.fillStyle = light ? '#FFFFFF' : '#090909';
       ctx.font = '600 10.5px ui-monospace, "SF Mono", Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';

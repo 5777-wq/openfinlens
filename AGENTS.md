@@ -8,7 +8,7 @@
 - 新功能默认面向 Agent：优先补齐 `mcp/lib/tools.mjs` 工具、`docs/API.md` 工具表与 `skills/openfinlens/SKILL.md`；UI 是消费端之一，不是唯一交付。
 
 ## 2. 品牌与视觉宪法
-- 默认暗色 `html[data-theme="nexus"]`：纯中性炭灰（R=G=B，0 蓝紫/青偏色）；日光 `daylight`：中性纸面；唯一强调色为琥珀（暗 `#F0A500` / 日光深琥珀），只用于当前态/焦点/关键交互/品牌尾柱。
+- 默认白色官方主题 `html[data-theme="daylight"]`：中性哑光纸面（`#F5F5F3` / `#FFFFFF`）；可选暗色 `nexus`：纯中性黑曜炭灰（`#090909`，R=G=B，0 偏色）；唯一强调色为机构钴蓝（白底 `#1563C0` / 暗色 `#4F9EFF`，与白话金融 Academy 同源），只用于当前态/焦点/关键交互/品牌尾柱。
 - 官方 Logo「量化盘口斜切四柱」几何与资产不可篡改（`assets/logo*.svg/png`、`assets/icons/*`、`android/res/mipmap-*/ic_launcher.png`、`index.html .logo-mark`）。
 - 工业锐角 `--r-sm/md/lg = 2/4/6px`；暗色零阴影零毛玻璃；不用粉彩百分比胶囊；涨跌色只表达涨跌方向（`body[data-updown]` 可反转）。
 - CSS 只消费 `css/style.css` 令牌：字号只用 `--fs-12/13/15/20/32`，间距只用 `--sp-4/8/12/16/24/32/48`，圆角只允许 `var(--r-sm/md/lg/pill)/0/50%/999px`。遵守 `_test/tokens.test.mjs` 的裸值与方向色白名单守卫。

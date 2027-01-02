@@ -71,7 +71,7 @@
   /* ---------- 主题（与 index.html 同一份 Store.settings 存量，默认 nexus） ---------- */
   var Theme = {
     label: { nexus: '日光', daylight: '深空' },
-    meta: { daylight: '#F4F4F2', nexus: '#0D0D0D' },
+    meta: { daylight: '#F5F5F3', nexus: '#090909' },
     /* 状态栏色（meta theme-color）：运行时读 style.css 的 --bg，读不到兜底 '#0D0D0D' */
     metaOf: function (t) {
       if (t !== 'nexus') return this.meta.daylight;
@@ -81,7 +81,7 @@
       } catch (e) { return this.meta.nexus; }
     },
     apply: function (t, rerender) {
-      if (t !== 'nexus' && t !== 'daylight') t = 'nexus';
+      if (t !== 'nexus' && t !== 'daylight') t = 'daylight';
       document.documentElement.dataset.theme = t;
       var m = document.querySelector('meta[name="theme-color"]');
       if (m) m.content = this.metaOf(t);
@@ -96,7 +96,7 @@
     },
     init: function () {
       var self = this;
-      var cur = (Store && Store.settings && Store.settings.get().theme) || 'nexus';
+      var cur = (Store && Store.settings && Store.settings.get().theme) || 'daylight';
       this.apply(cur, false);
       var btn = $('dtTheme');
       if (btn) btn.addEventListener('click', function () {

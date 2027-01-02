@@ -627,7 +627,7 @@ window.FundProfile = (() => {
     const X = (i) => pad.l + (w - pad.l - pad.r) * (i / (vals.length - 1));
     const Y = (v) => pad.t + (h - pad.t - pad.b) * (1 - (v - min) / span);
     const css = getComputedStyle(document.documentElement);
-    const accent = css.getPropertyValue('--accent-signature').trim() || '#f0a500';
+    const accent = css.getPropertyValue('--accent-signature').trim() || '#1563C0';
     const gridC = css.getPropertyValue('--border').trim() || 'rgba(255,255,255,0.08)';
     const textC = css.getPropertyValue('--text-tertiary').trim() || 'rgba(255,255,255,0.55)';
     ctx.strokeStyle = gridC;

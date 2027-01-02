@@ -200,7 +200,7 @@ await test('eastmoney.js：parseTreasuryYields 独立回退中美错位日期，
   assert.ok(Math.abs(us10.change - 0.01) < 1e-6);
 });
 
-await test('app.js 与 desktop.js 静态契约：无 setInterval、默认 nexus、安全早退与 sw 豁免', () => {
+await test('app.js 与 desktop.js 静态契约：无 setInterval、默认 daylight、安全早退与 sw 豁免', () => {
   const app = read('apps/terminal/js/app.js');
   assert.ok(/if \(!document\.getElementById\('cardWall'\) \|\| !document\.getElementById\('tabs'\)\) return;/.test(app), 'app.js init 需对 desktop.html 早退');
   assert.ok(/if \(state\.tab === 'all' \|\| state\.tab === 'fxmacro'\)/.test(app), 'fxmacro 下应隐藏 cardWall 避免残留加载中');
@@ -210,7 +210,7 @@ await test('app.js 与 desktop.js 静态契约：无 setInterval、默认 nexus�
   assert.ok(!/\bsetInterval\s*\(/.test(dt), 'desktop.js 严禁使用 setInterval');
   assert.ok(!/\.dt-grid/.test(dt), 'desktop.js 不得残留错误选择器 .dt-grid');
   assert.ok(dt.includes("document.querySelector('.dt-main')"), 'desktop.js 兜底应挂载 .dt-main');
-  assert.ok(dt.includes("|| 'nexus'"), 'desktop.js 默认主题应为 nexus');
+  assert.ok(dt.includes("|| 'daylight'"), 'desktop.js 默认主题应为 daylight');
 
   const sw = read('apps/terminal/sw.js');
   assert.ok(sw.includes("url.pathname.indexOf('/proxy') === 0"), 'sw.js 需豁免 /proxy');

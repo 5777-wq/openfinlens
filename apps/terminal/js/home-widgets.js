@@ -1037,7 +1037,7 @@
       grid: cs.getPropertyValue('--grid-line').trim() || 'rgba(255,255,255,0.04)',
       border: cs.getPropertyValue('--border').trim() || 'rgba(255,255,255,0.14)',
       up, down,
-      ma5: cs.getPropertyValue('--ma-0').trim() || '#F0A500',
+      ma5: cs.getPropertyValue('--ma-0').trim() || '#1563C0',
       ma20: cs.getPropertyValue('--ma-1').trim() || '#38BDF8',
     };
   }
