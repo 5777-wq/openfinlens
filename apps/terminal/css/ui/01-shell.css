@@ -168,18 +168,20 @@
 .topbar-actions { margin-left: auto; gap: var(--sp-4); flex: 0 0 auto; }
 .topbar-link {
   font-size: var(--fs-12);
+  color: var(--text-tertiary);
   border-color: transparent;
   border-radius: var(--r-sm);
   background: transparent;
+  padding: 0 var(--sp-8);
   transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out),
               border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
-.topbar-link:hover { background: var(--bg-hover); border-color: var(--border-soft); }
-.topbar-link:active { transform: scale(0.97); transition: none; }
+.topbar-link:hover { color: var(--text); background: var(--bg-hover); border-color: transparent; }
+.topbar-link:active { transform: scale(0.96); transition: none; }
 /* 产品主页入口：退为克制幽灵链接，把顶栏唯一琥珀信号让给「AI 解盘」 */
 .topbar-link.topbar-cta {
   display: inline-flex;
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
   border-color: transparent;
   background: transparent;
   font-weight: 500;
@@ -189,7 +191,7 @@
 .topbar-link.topbar-cta:hover {
   color: var(--text);
   background: var(--bg-hover);
-  border-color: var(--border-soft);
+  border-color: transparent;
 }
 .topbar .icon-btn {
   height: 28px;
@@ -198,16 +200,39 @@
   border-color: transparent;
   border-radius: var(--r-sm);
   background: transparent;
+  color: var(--text-tertiary);
   transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out),
               border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
+.topbar .tb-lbl { display: none; }
+#alertBell, #settingsBtn {
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+  justify-content: center;
+  position: relative;
+}
+#alertBell .alert-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  margin-left: 0;
+  min-width: 14px;
+  height: 14px;
+  line-height: 14px;
+  padding: 0 3px;
+}
 .ui-ic {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   display: inline-block;
   flex: none;
   pointer-events: none;
 }
+.theme-btn .ui-ic,
+.refresh-btn .ui-ic,
+#alertBell .ui-ic,
+#settingsBtn .ui-ic { width: 15px; height: 15px; }
 .search-icon .ui-ic { width: 14px; height: 14px; }
 .cmd-glyph .ui-ic { width: 16px; height: 16px; display: block; }
 .theme-btn { position: relative; }
@@ -221,37 +246,39 @@
 .theme-btn .ic-moon { opacity: 0; transform: translate(-50%, -50%) scale(0.75) rotate(-25deg); }
 html[data-theme="daylight"] .theme-btn .ic-sun { opacity: 0; transform: translate(-50%, -50%) scale(0.75) rotate(25deg); }
 html[data-theme="daylight"] .theme-btn .ic-moon { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
-.topbar .icon-btn:hover { background: var(--bg-hover); border-color: var(--border-soft); }
-.topbar .icon-btn:active { transform: scale(0.97); transition: none; }
+.topbar .icon-btn:hover { color: var(--text); background: var(--bg-hover); border-color: transparent; }
+.topbar .icon-btn:active { transform: scale(0.96); transition: none; }
 
 .cmd-btn {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-8);
+  justify-content: center;
+  gap: var(--sp-4);
   height: 28px;
+  min-width: 28px;
   padding: 0 var(--sp-8);
   border: 1px solid var(--border-soft);
   border-radius: var(--r-sm);
   background: var(--bg-sunken);
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
   font-size: var(--fs-12);
   white-space: nowrap;
   transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out),
               background-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
 .cmd-btn:hover { color: var(--text); border-color: var(--border-hover); background: var(--bg-hover); }
-.cmd-btn:active { transform: scale(0.97); transition: none; }
+.cmd-btn:active { transform: scale(0.96); transition: none; }
 .cmd-btn-key {
   font-family: var(--font-mono);
   font-size: var(--fs-12);
   letter-spacing: 0.02em;
-  color: var(--text-tertiary);
-  padding: 0 var(--sp-4);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--r-sm);
-  background: var(--bg-card);
+  color: inherit;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
-.cmd-btn:hover .cmd-btn-key { color: var(--text); border-color: var(--border); }
+.cmd-btn:hover .cmd-btn-key { color: var(--text); }
 .cmd-btn[aria-expanded="true"] { color: var(--text); border-color: var(--accent-signature); }
 
 .live-stat {
@@ -416,9 +443,9 @@ body.has-subbar .main {
 
 .page-head {
   align-items: center;
-  padding-bottom: var(--sp-8);
-  border-bottom: 1px solid var(--border);
-  margin-bottom: var(--sp-12);
+  padding-bottom: 0;
+  border-bottom: 0;
+  margin-bottom: var(--sp-8);
 }
 .page-head .page-title { letter-spacing: 0.02em; }
 .page-sub { letter-spacing: 0.01em; text-wrap: pretty; }
@@ -819,8 +846,11 @@ html { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; 
 
 /* 热力图容器在 JS 量出 canvas 尺寸前没有高度 → 加载期是一块纯白。
    给个最小高度，让静态骨架（#heatSk）有地方显示。 */
-.heat-wrap { min-height: 420px; }
-@media (max-width: 640px) { .heat-wrap { min-height: 300px; } }
+@media (prefers-reduced-motion: reduce) {
+  .topbar-link:active, .topbar .icon-btn:active, .cmd-btn:active { transform: none; }
+}
+.heat-wrap { min-height: 360px; }
+@media (max-width: 640px) { .heat-wrap { min-height: 280px; } }
 
 /* ============================================================ S2：数据源健康度浮层
    顶栏 liveStat 点击展开（div 动态补 role="button"/tabindex，见 app.js bindEvents）。

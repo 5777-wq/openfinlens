@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230D0D0D'/%3E%3Cpolygon points='6,44 14.8,44 18.825,32.5 10.025,32.5' fill='%237A7A7A'/%3E%3Cpolygon points='16.8,48 25.6,48 33.65,25 24.85,25' fill='%23F0F0F0'/%3E%3Cpolygon points='29,48 37.8,48 49,16 40.2,16' fill='%23F0F0F0'/%3E%3Cpolygon points='44.35,39 53.15,39 58.05,25 49.25,25' fill='%23F0A500'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<meta name="theme-color" content="#0D0D0D">
+<meta name="theme-color" content="#090909">
 <link rel="preconnect" href="https://qt.gtimg.cn">
 <link rel="preconnect" href="https://push2delay.eastmoney.com" crossorigin>
 <link rel="preconnect" href="https://push2.eastmoney.com" crossorigin>
@@ -18,8 +18,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OpenFinLens">
-<script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='daylight'){document.documentElement.dataset.theme='daylight';document.documentElement.style.colorScheme='light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#F4F4F2';}if(s&&s.academy===false){document.documentElement.dataset.academy='off';}}catch(e){}})();</script>
-<link rel="stylesheet" href="css/bundle.css?v=20270102e">
+<script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='daylight'){document.documentElement.dataset.theme='daylight';document.documentElement.style.colorScheme='light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#F5F5F3';}if(s&&s.academy===false){document.documentElement.dataset.academy='off';}}catch(e){}})();</script>
+<link rel="stylesheet" href="css/bundle.css?v=20270102f">
 </head>
 <body data-updown="red">
 <a class="skip-link" href="#main">跳到主内容</a>
@@ -61,15 +61,15 @@
     <button id="cmdOpen" class="cmd-btn" type="button" title="命令面板（⌘K / Ctrl+K）" aria-keyshortcuts="Control+K Meta+K"
             aria-haspopup="dialog" aria-controls="cmdPalette" aria-expanded="false">
       <span class="cmd-btn-key" aria-hidden="true">⌘K</span>
-      <span class="cmd-btn-label">命令</span>
+      <span class="cmd-btn-label sr-only">命令</span>
     </button>
     <div class="live-stat" id="liveStat" title="行情刷新状态：轮询间隔 / 数据到达">
       <span class="live-dot" aria-hidden="true"></span>
       <span class="live-label num" id="liveLabel">--</span>
     </div>
     <button id="manualRefresh" class="icon-btn refresh-btn" type="button" title="立即刷新行情与当前面板" aria-label="立即刷新"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
-    <button id="alertBell" class="icon-btn" title="到价提醒" aria-haspopup="true" aria-expanded="false"
-            aria-controls="alertPanel"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>提醒</span><span id="alertBadge" class="alert-badge num" hidden>0</span></button>
+    <button id="alertBell" class="icon-btn" title="到价提醒" aria-label="到价提醒" aria-haspopup="true" aria-expanded="false"
+            aria-controls="alertPanel"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="tb-lbl">提醒</span><span id="alertBadge" class="alert-badge num" hidden>0</span></button>
     <div id="alertPanel" class="alert-panel" role="dialog" aria-label="到价提醒" tabindex="-1" hidden>
       <div class="al-head">
         <span>到价提醒</span>
@@ -80,7 +80,7 @@
     </div>
     <button id="aiCopilotBtn" class="icon-btn ai-btn" type="button" title="AI 盘面解盘助手（支持 OpenCode Go / Command Code / OpenAI / Anthropic 等）" aria-label="AI 解盘"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/></svg><span>AI 解盘</span></button>
     <button id="themeToggle" class="icon-btn theme-btn" type="button" title="切换到日光模式" aria-label="切换到日光模式" aria-pressed="true"><svg class="ui-ic ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg><svg class="ui-ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
-    <button id="settingsBtn" class="icon-btn" title="设置" aria-label="设置"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3"/><circle cx="12" cy="4" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="20" r="2"/></svg><span>设置</span></button>
+    <button id="settingsBtn" class="icon-btn" title="设置" aria-label="设置"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3"/><circle cx="12" cy="4" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="20" r="2"/></svg><span class="tb-lbl">设置</span></button>
   </div>
 </header>
 
@@ -130,31 +130,11 @@
 
     <nav class="zone-bar" id="zoneBar" role="tablist" aria-label="市场分区切换" hidden></nav>
 
-    <div class="section" id="watchSection" data-zone="overview" hidden>
-      <div class="section-head">
-        <h2 class="section-title">我的自选</h2>
-        <span class="sec-line"></span>
-        <span class="section-sub" id="watchSub">—</span>
-        <button class="pill" id="watchMore" title="去自选页排序 / 管理">全部自选 →</button>
-      </div>
-      <div class="wgrid" id="watchGrid"></div>
-    </div>
-
-    <div id="cardWall" data-zone="overview"></div>
-
-    <div class="section" id="moversSection" data-zone="focus" hidden data-fold>
-      <div class="section-head">
-        <h2 class="section-title" id="moversTitle">市场焦点</h2>
-        <span class="sec-line"></span>
-        <span class="section-sub" id="moversSub">—</span>
-      </div>
-      <div class="movers-grid" id="moversGrid"></div>
-    </div>
-
-    <div class="section" id="heatSection" data-zone="heat" data-fold>
+    <div class="section" id="heatSection" data-zone="overview" data-fold>
       <div class="section-head">
         <h2 class="section-title">热力图</h2>
         <span class="section-sub" id="heatSub">—</span>
+        <div class="heat-pulse" id="heatPulse" hidden></div>
       </div>
       <div class="heat-toolbar">
         <span class="heat-mkt-switch" id="heatMktSwitch">
@@ -174,9 +154,9 @@
         <button class="pill" id="heatTopToggle">范围：市值 Top 500</button>
         <div class="heat-legend" id="heatLegend" role="group" aria-label="涨跌幅区间筛选（点击可隐藏该区间）"></div>
         <button class="pill" id="heatTableToggle" aria-pressed="false"
-                title="把热力图换成可读表格（Top 涨/跌榜）">表格视图</button>
-        <button class="pill" id="heatFull" title="热力图全屏（Esc 退出）">全屏</button>
-        <button class="pill" id="heatReset" hidden>复位 ×<span id="heatZoom" class="num">1.0</span></button>
+                title="把热力图换成可读表格（Top 涨/跌榜）"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><span class="ht-lbl">表格视图</span></button>
+        <button class="pill" id="heatFull" title="热力图全屏（Esc 退出）"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="ht-lbl">全屏</span></button>
+        <button class="pill" id="heatReset" hidden><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>×<span id="heatZoom" class="num">1.0</span></button>
       </div>
       <div class="heat-wrap" id="heatWrap">
         <div class="sk heat-sk" id="heatSk" aria-hidden="true"></div>
@@ -189,6 +169,27 @@
       </div>
       <div id="heatTable" class="heat-table" hidden></div>
       <div id="heatCursorLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>
+
+    <div class="section" id="watchSection" data-zone="overview" hidden>
+      <div class="section-head">
+        <h2 class="section-title">我的自选</h2>
+        <span class="sec-line"></span>
+        <span class="section-sub" id="watchSub">—</span>
+        <button class="pill" id="watchMore" title="去自选页排序 / 管理">全部自选 →</button>
+      </div>
+      <div class="wgrid" id="watchGrid"></div>
+    </div>
+
+    <div id="cardWall" data-zone="overview"></div>
+
+    <div class="section" id="moversSection" data-zone="focus" hidden data-fold>
+      <div class="section-head">
+        <h2 class="section-title" id="moversTitle">市场焦点</h2>
+        <span class="sec-line"></span>
+        <span class="section-sub" id="moversSub">—</span>
+      </div>
+      <div class="movers-grid" id="moversGrid"></div>
     </div>
 
     <div class="section" id="moodPanel" data-zone="sentiment" hidden data-fold>
@@ -350,7 +351,7 @@
   <!-- ========== 详情 ========== -->
   <section class="view tab-panel" id="view-detail" role="tabpanel" tabindex="-1" aria-label="标的详情">
     <div class="detail-head">
-      <button class="back-btn" id="detailBack">← 返回</button>
+      <button class="back-btn" id="detailBack"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>返回</span></button>
       <div class="detail-title">
         <span class="detail-logo" id="detailLogo" hidden></span>
         <h1 class="detail-name" id="detailName">—</h1>
@@ -364,7 +365,7 @@
         <button type="button" class="pill detail-ai-btn" id="detailAiBtn" title="让 AI 结合当前 K 线与指标解读此标的">AI 解读</button>
         <a class="detail-gloss" id="detailGloss" href="#" target="_blank" rel="noopener" hidden>在白话金融里看解释 ↗</a>
       </div>
-      <button class="star" id="detailStar" title="收藏" aria-label="收藏" aria-pressed="false">☆</button>
+      <button class="star" id="detailStar" title="收藏" aria-label="收藏" aria-pressed="false"><svg class="ui-ic ic-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
     </div>
     <div class="detail-stats num" id="detailStats"></div>
       <div class="heat-toolbar k-toolbar">
@@ -950,7 +951,7 @@
   </div>
 </div>
 
-<script defer src="js/bundle.js?v=20270102e"></script>
+<script defer src="js/bundle.js?v=20270102f"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
 </body>
 </html>

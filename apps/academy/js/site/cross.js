@@ -44,20 +44,24 @@
     const opt = o || {};
     if (!enabled()) return [];
     const out = [];
+    const rawStudy = String(opt.study || '').trim().toLowerCase();
+    const studyQ = /^[a-z0-9-]+$/.test(rawStudy) ? `&study=${encodeURIComponent(rawStudy)}` : '';
     // lensSym：站内的 id 常常不是终端的 symbol（老链接 #/assets/gold 就是）；
     // 显式传入 lensSym: '' 时尊重“不给终端链接”（如 VIX / IXIC 站内自有序列）。
     const sym = ('lensSym' in opt) ? (opt.lensSym || '') : (opt.sym || '');
     if (sym) {
       // symLabel：术语抽屉的出口也叫「回到 OpenFinLens 看行情」，但深链目标一样——
       // 都落回终端里那一只标的的详情页。不传就用术语页原来的「去看历史数据」。
-      out.push(`<a class="btn sm" href="${LENS}#symbol=${encodeURIComponent(sym)}" target="_blank" rel="noopener">${esc(opt.symLabel || '去看历史数据 →')}</a>`);
+      out.push(`<a class="btn sm" href="${LENS}#symbol=${encodeURIComponent(sym)}${studyQ}" target="_blank" rel="noopener">${esc(opt.symLabel || '去看历史数据 →')}</a>`);
     } else if (opt.lens) {
-      out.push(`<a class="btn sm" href="${esc(resolveLensHref(opt.lens))}" target="_blank" rel="noopener">${esc(opt.lensLabel || '去 OpenFinLens 看这一块 →')}</a>`);
+      let href = resolveLensHref(opt.lens);
+      if (studyQ && href.indexOf('#') >= 0 && !/[?&]study=/i.test(href)) href += studyQ;
+      out.push(`<a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener">${esc(opt.lensLabel || '去 OpenFinLens 看这一块 →')}</a>`);
     }
     if (opt.fromLens) {
       // 回链带上下文：从「某只标的」点过来的，回去时还落回那只标的的详情页——
       // 以前固定回终端根，读者得自己重新把标的找出来。没有 sym 上下文才回根。
-      const back = sym ? `${LENS}#symbol=${encodeURIComponent(sym)}` : LENS;
+      const back = sym ? `${LENS}#symbol=${encodeURIComponent(sym)}${studyQ}` : LENS;
       out.push(`<a class="btn ghost sm" href="${back}" target="_blank" rel="noopener">← 回到 OpenFinLens</a>`);
     }
     if (opt.moreHref) {

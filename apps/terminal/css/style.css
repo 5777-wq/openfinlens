@@ -16,27 +16,27 @@
    ============================================================ */
 
 :root {
-  /* ---------- 底色阶梯（纯中性炭灰黑 R=G=B，0 蓝紫调 — Bloomberg / TradingView / Finviz 盘面） ---------- */
-  --bg: #0D0D0D;
-  --bg-elevated: #1A1A1A;
-  --bg-card: #131313;
+  /* ---------- 底色阶梯（纯中性黑曜炭灰 R=G=B，0 蓝紫调 — 克制层级，让数据说话） ---------- */
+  --bg: #090909;
+  --bg-elevated: #181818;
+  --bg-card: #111111;
   --bg-hover: #202020;
-  --bg-sunken: #080808;
-  --bg-zebra: #111111;
-  --heat-neutral: #323232;
-  --bg-glass: #111111;
+  --bg-sunken: #050505;
+  --bg-zebra: #0D0D0D;
+  --heat-neutral: #2B2B2B;
+  --bg-glass: #0E0E0E;
 
   /* ---------- 文字四级（纯中性灰阶，对全部四表面均 ≥5.0:1） ---------- */
-  --text: #ECECEC;
-  --text-secondary: #B8B8B8;
-  --text-tertiary: #9A9A9A;
+  --text: #F2F2F2;
+  --text-secondary: #C2C2C2;
+  --text-tertiary: #9E9E9E;
   --text-faint: #8F8F8F;
 
-  /* ---------- 描边三级（纯中性 1px 硬边发丝线） ---------- */
-  --border: rgba(255,255,255,0.14);
-  --border-hover: rgba(255,255,255,0.28);
-  --border-soft: rgba(255,255,255,0.08);
-  --border-strong: rgba(255,255,255,0.42);
+  /* ---------- 描边三级（克制 1px 发丝线，拒绝线框盒子汤） ---------- */
+  --border: rgba(255,255,255,0.11);
+  --border-hover: rgba(255,255,255,0.22);
+  --border-soft: rgba(255,255,255,0.055);
+  --border-strong: rgba(255,255,255,0.34);
 
   /* ---------- 唯一终端信号色（彭博琥珀黄，0 蓝紫调；仅用于当前态/聚焦环/品牌标） ----------
      --accent-signature 与 --accent-rgb 必须同值（tokens.test 卡）；改色时同步。 */
@@ -51,8 +51,8 @@
   --grid-line: rgba(255,255,255,0.04);
   --glow-1: 240,165,0;
   --glow-2: 240,165,0;
-  --topbar-bg: #111111;
-  --tape-bg: #0A0A0A;
+  --topbar-bg: #0B0B0B;
+  --tape-bg: #070707;
 
   /* ---------- 均线调色板：CIEDE2000 两两最小 ΔE 18.3 ≥ 15，与涨跌最小 ΔE 23.9 ≥ 15 ---------- */
   --ma-0: #F0A500;
@@ -400,17 +400,16 @@ h1.page-title { font-size: var(--fs-15); font-weight: 600; letter-spacing: 0.01e
    chip 用"实底 + 计数"承载信息，视觉重量天然比纯文字的 pill 重一档。 */
 .chip { display: inline-flex; align-items: center; gap: var(--sp-8); padding: var(--sp-4) var(--sp-8);
   font-size: var(--fs-12); color: var(--text-tertiary); background: transparent;
-  border: 1px solid var(--border); border-radius: var(--r-sm); white-space: nowrap;
+  border: 1px solid transparent; border-radius: var(--r-sm); white-space: nowrap;
   transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
     background var(--dur-fast) var(--ease-out); }
-.chip:hover { color: var(--text-secondary); border-color: var(--border-hover); }
-.chip.active { color: var(--text); border-color: var(--accent-signature);
-  background: rgba(var(--accent-rgb), 0.08); }
+.chip:hover { color: var(--text); background: var(--bg-hover); border-color: transparent; }
+.chip.active { color: var(--text); font-weight: 600; border-color: var(--border-hover);
+  background: var(--bg-elevated); }
 /* us-signals 的筛选 chips / RSI·周期开关用 .on 标记选中（us-signals.js 的历史约定，
-   aria-pressed 同步）。与 .chip.active 同口径：同文字、同强调描边、同 8% 强调底——
-   两套类名共存是历史包袱，样式值必须一字不差，改一处必须同步另一处。 */
-.chip.on { color: var(--text); border-color: var(--accent-signature);
-  background: rgba(var(--accent-rgb), 0.08); }
+   aria-pressed 同步）。与 .chip.active 同口径：同文字、同中性抬升描边、同底色。 */
+.chip.on { color: var(--text); font-weight: 600; border-color: var(--border-hover);
+  background: var(--bg-elevated); }
 .chip b { font-weight: 500; font-size: var(--fs-12); color: var(--text-faint); }
 .chip.active b, .chip.on b { color: var(--text-secondary); }
 .chip .ev-dot { width: 6px; height: 6px; }
@@ -1925,22 +1924,22 @@ body.no-crypto .crypto-only { display: none !important; }
 
 /* ==================== 日光模式（data-theme="daylight"：中性浅灰案头 + 锐利黑字盘面，0 蓝紫调）==================== */
 html[data-theme="daylight"] {
-  --bg: #F4F4F2;
+  --bg: #F5F5F3;
   --bg-elevated: #FFFFFF;
   --bg-card: #FFFFFF;
-  --bg-hover: #EAEAE6;
-  --bg-sunken: #E6E6E2;
-  --bg-zebra: #F9F9F7;
-  --heat-neutral: #323232;
+  --bg-hover: #ECECE8;
+  --bg-sunken: #EBEBE7;
+  --bg-zebra: #FAFAFA;
+  --heat-neutral: #2B2B2B;
   --bg-glass: #FFFFFF;
   --text: #141414;
   --text-secondary: #3F3F3F;
   --text-tertiary: #555555;
   --text-faint: #636363;
-  --border: rgba(0,0,0,0.13);
-  --border-hover: rgba(0,0,0,0.26);
-  --border-soft: rgba(0,0,0,0.07);
-  --border-strong: rgba(0,0,0,0.38);
+  --border: rgba(0,0,0,0.09);
+  --border-hover: rgba(0,0,0,0.20);
+  --border-soft: rgba(0,0,0,0.05);
+  --border-strong: rgba(0,0,0,0.32);
   --accent-signature: #9F4807;
   --accent-rgb: 159,72,7;
   --accent-2: #B45309;
@@ -1949,8 +1948,8 @@ html[data-theme="daylight"] {
   --grid-line: rgba(0,0,0,0.04);
   --glow-1: 159,72,7;
   --glow-2: 180,83,9;
-  --topbar-bg: #FFFFFF;
-  --tape-bg: #EFEFED;
+  --topbar-bg: #FAFAF8;
+  --tape-bg: #F0F0EC;
   --ma-0: #9F4807;
   --ma-1: #0369A1;
   --ma-2: #7E22CE;
@@ -1970,8 +1969,8 @@ html[data-theme="daylight"] {
   --chart-text: #555555;
   --chart-grid: rgba(0,0,0,0.06);
   --chart-border: rgba(0,0,0,0.13);
-  --shadow-1: 0 1px 2px rgba(0,0,0,0.05);
-  --shadow-2: 0 4px 12px rgba(0,0,0,0.10);
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-2: 0 6px 20px rgba(0,0,0,0.09), 0 1px 3px rgba(0,0,0,0.05);
   --ring-glow: 0 0 0 1px rgba(var(--accent-rgb),0.35);
 }
 

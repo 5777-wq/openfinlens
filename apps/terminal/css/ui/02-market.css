@@ -41,13 +41,13 @@
 .hero {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
-  border: 1px solid var(--border); border-radius: var(--r-sm);
+  border: 1px solid var(--border-soft); border-radius: var(--r-md);
   background: var(--bg-card);
   overflow: hidden; margin-bottom: var(--sp-8);
 }
 .hero-cell {
   position: relative; min-width: 0; cursor: pointer;
-  padding: var(--sp-12) var(--sp-16);
+  padding: var(--sp-8) var(--sp-16);
   border: 0;
   border-left: 1px solid var(--border-soft);
   border-radius: 0;
@@ -97,7 +97,7 @@
 .hero-chg > span.down,
 .hero-chg.down { color: var(--text-fall); background: none; padding: 0; }
 
-.hero-cell .spark { display: block; width: 100%; height: 30px; margin-top: var(--sp-8); }
+.hero-cell .spark { display: block; width: 100%; height: 24px; margin-top: var(--sp-4); }
 .hero-cell .spark[hidden], .wcard .spark[hidden] { display: none; }
 .hero-cell .rbar { margin-top: var(--sp-4); }
 .rbar { display: flex; align-items: center; gap: var(--sp-8); margin-top: var(--sp-4); cursor: help; }
@@ -121,7 +121,7 @@ html[data-theme="daylight"] .hero { box-shadow: var(--shadow-1); }
 #globeBar {
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0; margin-top: 0;
-  border: 1px solid var(--border); border-radius: var(--r-sm);
+  border: 1px solid var(--border-soft); border-radius: var(--r-md);
   background: var(--bg-card); overflow: hidden;
 }
 #globeBar .gcard {
@@ -342,25 +342,28 @@ html[data-theme="daylight"] #globeBar { box-shadow: var(--shadow-1); }
    而不是浮在页面上的黑矩形。图例是色阶说明 + 区间筛选器，必须能点得到（≥24px 命中区）。 */
 .heat-toolbar {
   display: flex; align-items: center; gap: var(--sp-8); flex-wrap: wrap;
-  margin-bottom: var(--sp-12);
+  margin-bottom: var(--sp-8);
 }
 .heat-toolbar > .pill,
 .heat-toolbar .heat-mkt-switch .pill {
   display: inline-flex; align-items: center; gap: var(--sp-4);
-  padding: var(--sp-4) var(--sp-12);
-  border: 1px solid var(--border); border-radius: var(--r-sm);
-  background: var(--bg-card); color: var(--text-secondary); font-size: var(--fs-12);
+  padding: var(--sp-4) var(--sp-8);
+  border: 1px solid transparent; border-radius: var(--r-sm);
+  background: transparent; color: var(--text-tertiary); font-size: var(--fs-12);
   transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+    background-color var(--dur-fast) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
+.heat-toolbar > .pill .ui-ic { width: 14px; height: 14px; }
 .heat-toolbar > .pill:hover,
 .heat-toolbar .heat-mkt-switch .pill:hover {
-  color: var(--text); border-color: var(--border-hover); background: var(--bg-hover);
+  color: var(--text); border-color: transparent; background: var(--bg-hover);
 }
+.heat-toolbar > .pill:active,
+.heat-toolbar .heat-mkt-switch .chip:active { transform: scale(0.96); transition: none; }
 .heat-toolbar > .pill.active,
 .heat-toolbar > .pill[aria-pressed="true"],
 .heat-toolbar .heat-mkt-switch .pill.active {
-  color: var(--text); border-color: var(--border-strong); background: var(--bg-hover);
+  color: var(--text); border-color: var(--border); background: var(--bg-elevated);
 }
 .heat-toolbar > .pill::after,
 .heat-toolbar .heat-mkt-switch .pill::after { display: none; }
@@ -369,16 +372,43 @@ html[data-theme="daylight"] #globeBar { box-shadow: var(--shadow-1); }
 .heat-toolbar > .pill[hidden],
 .heat-toolbar .heat-mkt-switch .pill[hidden] { display: none; }
 .heat-wrap {
-  position: relative; padding: 2px;
-  border: 1px solid var(--border); border-radius: var(--r-sm);
+  position: relative; padding: 0;
+  border: 1px solid var(--border-soft); border-radius: var(--r-md);
   background: var(--bg-sunken);
   overflow: hidden;
 }
 #heatCanvas {
-  display: block; width: 100%; height: 500px;
+  display: block; width: 100%; height: 456px;
   border-radius: 0;
   outline: none;
 }
+@media (min-width: 961px) {
+  #homeBoard #heatCanvas { height: 392px; }
+}
+@media (max-width: 640px) {
+  #heatCanvas { height: 340px; }
+}
+.heat-pulse {
+  display: inline-flex; align-items: center; gap: var(--sp-8);
+  margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .heat-pulse { margin-left: 0; width: 100%; gap: var(--sp-8); }
+  .heat-pulse-bar { width: 72px; }
+}
+.heat-pulse[hidden] { display: none; }
+.heat-pulse-bar {
+  display: inline-flex; width: 96px; height: 4px; overflow: hidden;
+  border-radius: var(--r-pill); background: var(--bg-sunken); gap: 1px;
+}
+.heat-pulse-bar > i { display: block; height: 100%; }
+.heat-pulse-bar > i.up { background: var(--up); }
+.heat-pulse-bar > i.flat { background: var(--heat-neutral); }
+.heat-pulse-bar > i.down { background: var(--down); }
+.heat-pulse .up { color: var(--up-text); }
+.heat-pulse .down { color: var(--down-text); }
+.heat-pulse .flat { color: var(--text-tertiary); }
 #heatCanvas:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .heat-sk { position: absolute; inset: var(--sp-8); z-index: 2; border-radius: var(--r-sm); }
 .heat-empty {
@@ -386,11 +416,11 @@ html[data-theme="daylight"] #globeBar { box-shadow: var(--shadow-1); }
   color: var(--text-tertiary); font-size: var(--fs-12);
   background: var(--bg-card); z-index: 2;
 }
-/* 图例 = 一段色阶 + 两端刻度。做成一个描边小控件，与 toolbar 上的按钮同海拔。 */
+/* 图例 = 一段色阶 + 两端刻度。做成一个克制凹槽小控件，与工具栏分段轨同海拔。 */
 .heat-legend {
   display: inline-flex; align-items: center; gap: 2px;
   margin-left: auto; padding: var(--sp-4);
-  border: 1px solid var(--border); border-radius: var(--r-sm);
+  border: 1px solid var(--border-soft); border-radius: var(--r-sm);
   background: var(--bg-sunken);
 }
 .heat-band {
@@ -418,30 +448,33 @@ html[data-theme="daylight"] #globeBar { box-shadow: var(--shadow-1); }
   background: var(--accent-signature); vertical-align: 1px;
 }
 .heat-mkt-switch {
-  display: inline-flex; align-items: center; gap: 0;
-  padding: 0;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-md);
   overflow: hidden;
 }
 .heat-mkt-switch .chip {
-  padding: var(--sp-4) var(--sp-12);
-  border: 0;
-  border-left: 1px solid var(--border-soft);
-  border-radius: 0;
+  padding: 2px var(--sp-12);
+  border: 1px solid transparent;
+  border-left: 1px solid transparent;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--text-tertiary);
   font-size: var(--fs-12);
   font-weight: 500;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
-.heat-mkt-switch .chip:first-child { border-left: 0; }
+.heat-mkt-switch .chip:first-child { border-left: 1px solid transparent; }
 .heat-mkt-switch .chip:hover { color: var(--text); background: var(--bg-hover); }
 .heat-mkt-switch .chip.active {
-  color: var(--accent-signature);
+  color: var(--text);
   font-weight: 600;
-  background: var(--bg-hover);
-  box-shadow: inset 0 -2px 0 var(--accent-signature);
+  background: var(--bg-elevated);
+  border-color: var(--border);
+  box-shadow: none;
 }
 .heat-mkt-switch[hidden], .heat-mkt-tag[hidden] { display: none; }
 #heatReset {
@@ -777,12 +810,15 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
 .detail-links { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8) var(--sp-12); }
 .detail-links:not(:has(> :not([hidden]))) { display: none; }
 .back-btn {
-  align-self: center; min-height: 32px; padding: var(--sp-4) var(--sp-12);
-  border: 1px solid var(--border); border-radius: var(--r-sm);
-  font-size: var(--fs-12); color: var(--text-secondary);
-  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  align-self: center; display: inline-flex; align-items: center; gap: var(--sp-4);
+  min-height: 28px; padding: 0 var(--sp-8);
+  border: 1px solid transparent; border-radius: var(--r-sm);
+  font-size: var(--fs-12); color: var(--text-tertiary);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
 }
-.back-btn:hover { color: var(--text); border-color: var(--border-hover); }
+.back-btn:hover { color: var(--text); background: var(--bg-hover); }
+.back-btn:active { transform: scale(0.96); transition: none; }
 .detail-name { font-size: var(--fs-20); font-weight: 600; letter-spacing: -0.01em; }
 .detail-code {
   font-family: var(--font-mono); font-size: var(--fs-12);
@@ -806,12 +842,16 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
 #detailStar {
   align-self: center; width: 32px; height: 32px;
   display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--border); border-radius: var(--r-sm);
+  border: 1px solid transparent; border-radius: var(--r-sm);
   color: var(--text-tertiary); font-size: var(--fs-13);
-  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
-#detailStar:hover { color: var(--accent-signature); border-color: var(--border-hover); }
-#detailStar.on { color: var(--accent-signature); border-color: var(--accent-signature); }
+#detailStar .ic-star { width: 16px; height: 16px; }
+#detailStar.on .ic-star { fill: currentColor; }
+#detailStar:hover { color: var(--accent-signature); background: var(--bg-hover); }
+#detailStar:active { transform: scale(0.96); transition: none; }
+#detailStar.on { color: var(--accent-signature); border-color: transparent; }
 /* KPI 网格：自动铺，窄屏自然折行；标签 12 大写、数值 15 mono tabular */
 .detail-stats {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));

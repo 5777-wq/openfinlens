@@ -1798,7 +1798,35 @@
     const sk = document.getElementById('heatSk');
     if (sk) sk.remove();                     // 首次出图后摘掉骨架
     renderHeatSub();
+    renderHeatPulse();
     if (state.heatTable) renderHeatTable();  // 表格视图跟着重画（同一批行）
+  }
+
+  function renderHeatPulse() {
+    const box = document.getElementById('heatPulse');
+    if (!box) return;
+    const rows = state.heatItems[state.heatMode] || [];
+    let up = 0, down = 0, flat = 0;
+    for (let i = 0; i < rows.length; i++) {
+      const p = rows[i] && rows[i].changePct;
+      if (typeof p !== 'number' || !Number.isFinite(p)) continue;
+      if (p > 0) up++;
+      else if (p < 0) down++;
+      else flat++;
+    }
+    const tot = up + down + flat;
+    if (!tot) { box.hidden = true; box.innerHTML = ''; return; }
+    const uPct = (up / tot * 100).toFixed(1);
+    const fPct = (flat / tot * 100).toFixed(1);
+    const dPct = (down / tot * 100).toFixed(1);
+    box.innerHTML = `<span class="heat-pulse-bar" aria-hidden="true">` +
+      `<i class="up" style="width:${uPct}%"></i>` +
+      (flat ? `<i class="flat" style="width:${fPct}%"></i>` : '') +
+      `<i class="down" style="width:${dPct}%"></i></span>` +
+      `<span class="up num">涨 ${up}</span>` +
+      `<span class="down num">跌 ${down}</span>` +
+      (flat ? `<span class="flat num">平 ${flat}</span>` : '');
+    box.hidden = false;
   }
 
   /* ==================== 热力图的表格视图 ====================
@@ -1841,7 +1869,9 @@
     const on = !!state.heatTable;
     if (el.heatTableToggle) {
       el.heatTableToggle.setAttribute('aria-pressed', String(on));
-      el.heatTableToggle.textContent = on ? '图形视图' : '表格视图';
+      const lbl = el.heatTableToggle.querySelector('.ht-lbl');
+      if (lbl) lbl.textContent = on ? '图形视图' : '表格视图';
+      else el.heatTableToggle.textContent = on ? '图形视图' : '表格视图';
     }
     if (el.heatWrap) el.heatWrap.hidden = on;
     if (el.heatTable) {
@@ -4199,7 +4229,7 @@
     const t = state.detail;
     if (!t) return;
     const on = window.Store.watchlist.has(t.symbol);
-    el.detailStar.textContent = on ? '★' : '☆';
+    if (!el.detailStar.querySelector('svg')) el.detailStar.textContent = on ? '★' : '☆';
     el.detailStar.classList.toggle('on', on);
     // 读屏器需要知道按钮身份与收藏状态（卡片墙星标有，详情页这颗曾漏掉）
     el.detailStar.setAttribute('aria-label', on ? '取消收藏' : '收藏');
@@ -6443,7 +6473,7 @@
     // 热力图 canvas 在 display:none 时尺寸为 0，切回来必须重画一次。
     // 不查 state.heat：直进市场 tab 再切热力图分区时实例还没建过，
     // 这里一跳守卫会把首画永远挡掉（守卫本意只是防隐藏时白画，drawHeat 自己会查可见性）
-    if (key === 'heat') {
+    if (key === 'heat' || key === 'overview') {
       requestAnimationFrame(() => drawHeat());
     }
   }
@@ -6531,16 +6561,85 @@
     return { symbol: sym, name: sym.slice(2), code: sym.slice(2), market: mkt === 'hk' ? 'hk' : mkt === 'us' ? 'us' : mkt === 'sh' || mkt === 'sz' || mkt === 'bj' ? 'cn' : 'other', tencent: sym, secid: toSecid(sym) };
   }
 
+  function applyGuidedStudy(studyId) {
+    const id = String(studyId || '').trim().toLowerCase();
+    if (!/^[a-z0-9-]+$/.test(id)) return;
+    if (document.documentElement.dataset.academy === 'off' || (document.body && document.body.dataset.academy === 'off')) return;
+    try {
+      const cleaned = location.hash.replace(/([?&])study=[a-z0-9-]+(&?)/i, (_m, p1, p2) => (p2 ? p1 : ''));
+      if (cleaned !== location.hash && history.replaceState) history.replaceState(null, '', cleaned || '#');
+    } catch { /* ignore */ }
+    const ZONE_MAP = {
+      'market-breadth': { tab: 'cn', zone: 'sentiment', sel: '#moodPanel' },
+      'dragon-tiger-list': { tab: 'cn', zone: 'disclosure', sel: '#aFundsPanel' },
+      'fund-holdings': { tab: 'cn', zone: 'disclosure', sel: '#aFundsPanel' },
+      'sec-13f': { tab: 'us', zone: 'disclosure', sel: '#usFundsPanel' },
+      'southbound': { tab: 'hk', zone: 'disclosure', sel: '#hkFundsPanel' },
+    };
+    const SEL_MAP = {
+      'pe-ratio': '.val-block, #detailStats',
+      'pb-ratio': '.val-block, #detailStats',
+      'roe': '.val-block, #detailStats',
+      'dividend-yield': '.val-block, #detailStats',
+      'turnover-rate': '#detailStats',
+      'market-cap': '.val-block, #detailStats',
+      'candlestick': '#chartBox',
+      'moving-average': '#chartBox',
+      'rsi': '#chartBox',
+      'macd': '#chartBox',
+      'bollinger': '#chartBox',
+      'kdj': '#chartBox',
+      'volume': '#chartBox',
+      'vwap': '#chartBox',
+      'scale-log': '#chartBox',
+      'max-drawdown': '#chartBox',
+      'yield-curve': '#macCurves, #macroBox',
+      'inversion': '#macSpreadBar, #macCurves, #macroBox',
+      'risk-free-rate': '#macCurves, #macroBox',
+      'cpi': '#macroBox',
+      'dollar-index': '#macroBox',
+      'prediction-market': '#pmBox, #view-events',
+    };
+    const zm = ZONE_MAP[id];
+    if (zm && state.tab === zm.tab) applyZone(zm.zone, false);
+    const sel = (zm && zm.sel) || SEL_MAP[id] || '';
+    const open = () => {
+      if (window.WikiDrawer && typeof window.WikiDrawer.openTerm === 'function') {
+        window.WikiDrawer.openTerm(id, { guided: true });
+      }
+    };
+    setTimeout(() => {
+      if (sel) {
+        const node = document.querySelector(sel);
+        if (node && !node.hidden) {
+          node.classList.remove('study-spotlight');
+          void node.offsetWidth;
+          node.classList.add('study-spotlight');
+          try { node.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' }); } catch { /* ignore */ }
+          setTimeout(() => node.classList.remove('study-spotlight'), 2800);
+        }
+      }
+      if (window.WikiDrawer && typeof window.WikiDrawer.openTerm === 'function') open();
+      else if (typeof ensureLazy === 'function') ensureLazy().then(open).catch(() => {});
+    }, 260);
+  }
+
   function renderFromHash() {
     // 畸形 hash（如未编码完的 % 序列）会让 decodeURIComponent 抛 URIError → 按空 hash 处理
     let h = '';
     try { h = decodeURIComponent(location.hash || ''); } catch { h = ''; }
+    const mStudy = h.match(/[?&]study=([a-z0-9-]+)/i);
+    const studyId = mStudy ? mStudy[1].toLowerCase() : '';
     const mSym = h.match(/#symbol=([^&]+)/);
     if (mSym) {
       const t = targetFromHashSymbol(mSym[1]);
       // 只有真在详情视图里且同一标的才跳过（避免"切走后后退死点"）
-      if (state.view === 'detail' && state.detail && state.detail.symbol === t.symbol) return;
+      if (state.view === 'detail' && state.detail && state.detail.symbol === t.symbol) {
+        if (studyId) applyGuidedStudy(studyId);
+        return;
+      }
       openDetail(t, { push: false });
+      if (studyId) applyGuidedStudy(studyId);
       return;
     }
     const mEtf = h.match(/#etf=(spmo|splv|both)/);
@@ -6567,6 +6666,7 @@
       };
       requestAnimationFrame(scrollEtf);
       setTimeout(scrollEtf, 900);
+      if (studyId) applyGuidedStudy(studyId);
       return;
     }
     // Wave 1：旧版美股信号站（Meridian）的迁移深链是裸 #ussig（redirect 页写的），
@@ -6612,12 +6712,16 @@
         }
         // actor 视图不能进这个短路：openActor 不改 state.tab，从档案后退到 #tab=xx 时
         // tab 未变但 view 还是 actor，必须落下去执行 leaveActor + setTab，否则后退失效
-        if (state.view !== 'detail' && state.view !== 'actor' && state.tab === tabKey) return;
+        if (state.view !== 'detail' && state.view !== 'actor' && state.tab === tabKey) {
+          if (studyId) applyGuidedStudy(studyId);
+          return;
+        }
         if (state.view === 'actor') leaveActor();
         leaveDetail();
         // 别名原样传给 setTab（它负责 eventsSub=news 等副作用）；其余走解析结果
         if (tabKey === 'ussig') state.allowHiddenUssig = true;
         setTab(TAB_ALIAS[mTab[1]] ? mTab[1] : tabKey, { push: false });
+        if (studyId) applyGuidedStudy(studyId);
         return;
       }
     }
@@ -8456,7 +8560,9 @@
         });
         const onFsChange = () => {
           const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
-          el.heatFull.textContent = on ? '退出全屏' : '全屏';
+          const lbl = el.heatFull.querySelector('.ht-lbl');
+          if (lbl) lbl.textContent = on ? '退出全屏' : '全屏';
+          else el.heatFull.textContent = on ? '退出全屏' : '全屏';
           requestAnimationFrame(() => { if (state.heat) { state.heat.resize(); drawHeat(); } });
         };
         document.addEventListener('fullscreenchange', onFsChange);

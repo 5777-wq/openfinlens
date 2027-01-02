@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v49';                // ← 发版时修改这个版本号（20270102e：1.75px 矢量图标 + 丝滑动效 + 宏观压力滑杆收起为实验室 + 白话金融深度联动）
+const CACHE = 'ofl-v50';                // ← 发版时修改这个版本号（20270102f：极简黑曜/日光配色校准 + 热力图置顶各市场 + 全景默认首页 + 学院带题看真图与点亮图鉴）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

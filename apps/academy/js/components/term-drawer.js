@@ -153,7 +153,7 @@
       sym 取自 URL ?sym=（从终端带上下文跳过来时）优先，词条自带的 sym 字段兜底；
       都没有就给终端根链。相对基准由 site/base.js 的 lensUrl 提供（'../index.html'），
       这里不硬编码域名；受 window.Cross.enabled() 总开关控制（Cross.link 内部同样先判）。 */
-  function lensExit(t) {
+  function lensExit(t, termId) {
     if (!window.Cross || !window.Cross.link) return '';
     if (window.Cross.enabled && !window.Cross.enabled()) return '';
     let sym = (t && t.sym) || '';
@@ -161,8 +161,8 @@
       const cur = window.Router && window.Router.current ? window.Router.current() : null;
       if (cur && cur.query && cur.query.sym) sym = cur.query.sym;
     } catch (e) { /* Router 不在（极老桩）就用词条自带的 sym */ }
-    if (sym) return window.Cross.link({ sym: sym, symLabel: '回到 OpenFinLens 看行情 →' });
-    return window.Cross.link({ lens: (window.Cross.LENS || '../index.html'), lensLabel: '回到 OpenFinLens →' });
+    if (sym) return window.Cross.link({ sym: sym, study: termId || '', symLabel: '回到 OpenFinLens 看行情 →' });
+    return window.Cross.link({ lens: (window.Cross.LENS || '../index.html'), study: termId || '', lensLabel: '回到 OpenFinLens →' });
   }
 
   /** 术语抽屉 */
@@ -199,13 +199,25 @@
         foot: '',
       });
     } else {
+      try {
+        const k = String(termId || '').trim().toLowerCase();
+        if (/^[a-z0-9-]+$/.test(k) && window.localStorage) {
+          const raw = window.localStorage.getItem('ofl_study_progress_v1');
+          const st = raw ? JSON.parse(raw) : {};
+          const read = (st && st.read && typeof st.read === 'object') ? st.read : {};
+          if (!read[k] && Object.keys(read).length < 400) {
+            read[k] = Date.now();
+            window.localStorage.setItem('ofl_study_progress_v1', JSON.stringify({ read, updatedAt: Date.now() }));
+          }
+        }
+      } catch (e) { /* ignore */ }
       show({
         title: t.term || termId,
         body: window.TermCard.render(t) + (t.links || []).map((l) => `
         <a class="entry" style="display:flex;gap:8px;padding:10px 0;border-bottom:1px solid var(--rule-2);color:var(--teal);font-size:13px" href="${esc(l.href)}">${esc(l.text)} →</a>`).join(''),
         foot: (t.source ? `<span>出处：${esc(t.source)}</span>` : `<span>本站编写的通俗解释</span>`)
           + `<button class="btn ghost sm" data-copy-term="${esc(termId)}" style="margin-left:auto">复制链接</button>`
-          + lensExit(t),
+          + lensExit(t, termId),
       });
     }
     if (onOpen) onOpen(termId);

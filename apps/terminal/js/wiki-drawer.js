@@ -20,6 +20,8 @@
     tech: '技术指标',
   };
 
+  const STUDY_STORAGE_KEY = 'ofl_study_progress_v1';
+  const STARTER_TRACK = ['pe-ratio', 'pb-ratio', 'roe', 'turnover-rate', 'candlestick', 'moving-average', 'rsi', 'max-drawdown', 'yield-curve', 'risk-free-rate', 'market-breadth', 'etf'];
   const STOCK_QUICK_TERMS = ['pe-ratio', 'pb-ratio', 'roe', 'max-drawdown', 'turnover-rate', 'dividend-yield'];
   const CONTEXT_TERMS = {
     detail: ['pe-ratio', 'pb-ratio', 'roe', 'turnover-rate', 'max-drawdown', 'moving-average'],
@@ -382,11 +384,23 @@
       const px = (focus.price !== undefined && focus.price !== null && Number.isFinite(Number(focus.price)))
         ? String(focus.price)
         : ((snap && snap.view && snap.view.view === 'detail' && domText('detailPrice') !== '--') ? domText('detailPrice') : '');
-      const rawDomChg = (snap && snap.view && snap.view.view === 'detail' && domText('detailChg') !== '--') ? domText('detailChg') : '';
-      const pctMatch = /[+-]?\d+(?:\.\d+)?%/.exec(rawDomChg);
+      let rawDomChg = '';
+      if (snap && snap.view && snap.view.view === 'detail') {
+        try {
+          const chgEl = document && document.getElementById ? document.getElementById('detailChg') : null;
+          if (chgEl && chgEl.querySelectorAll) {
+            const spans = chgEl.querySelectorAll('span');
+            rawDomChg = spans.length ? String(spans[spans.length - 1].textContent || '').trim() : String(chgEl.textContent || '').trim();
+          } else {
+            rawDomChg = domText('detailChg');
+          }
+        } catch (e) { rawDomChg = domText('detailChg'); }
+      }
+      const pctMatch = /[+-]?\d+(?:\.\d+)?%$/.exec(rawDomChg === '--' ? '' : rawDomChg)
+        || /([+-]?\d{1,3}\.\d{1,2}%)/.exec(rawDomChg === '--' ? '' : rawDomChg);
       const pct = (focus.changePct !== undefined && focus.changePct !== null && Number.isFinite(Number(focus.changePct)))
         ? ((Number(focus.changePct) > 0 ? '+' : '') + Number(focus.changePct).toFixed(2) + '%')
-        : (pctMatch ? pctMatch[0] : '');
+        : (pctMatch ? (pctMatch[1] || pctMatch[0]) : '');
       parts.push(label + (px ? (' · 现价 ' + px + (pct ? ' (' + pct + ')' : '')) : ''));
     }
     const id = String(termId || '').toLowerCase();
@@ -429,6 +443,72 @@
     return 'market';
   }
 
+  function isAcademyOff() {
+    try {
+      return document.documentElement.dataset.academy === 'off' || (document.body && document.body.dataset.academy === 'off');
+    } catch (e) { return false; }
+  }
+
+  function readStudyMap() {
+    try {
+      const raw = window.localStorage && window.localStorage.getItem(STUDY_STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return (parsed && parsed.read && typeof parsed.read === 'object') ? parsed.read : {};
+    } catch (e) { return {}; }
+  }
+
+  function recordRead(id) {
+    const key = String(id || '').trim().toLowerCase();
+    if (!key || !/^[a-z0-9-]+$/.test(key) || isAcademyOff()) return false;
+    try {
+      if (!window.localStorage) return false;
+      const map = readStudyMap();
+      if (!map[key]) {
+        const keys = Object.keys(map);
+        if (keys.length >= 400) return false;
+        map[key] = Date.now();
+        window.localStorage.setItem(STUDY_STORAGE_KEY, JSON.stringify({ read: map, updatedAt: Date.now() }));
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function getProgress() {
+    const readMap = readStudyMap();
+    const count = Object.keys(readMap).length;
+    const starterDone = STARTER_TRACK.filter((k) => !!readMap[k]).length;
+    return { readMap, count, starterDone, starterTotal: STARTER_TRACK.length };
+  }
+
+  function nextSuggestion(terms) {
+    const readMap = readStudyMap();
+    for (let i = 0; i < STARTER_TRACK.length; i++) {
+      const k = STARTER_TRACK[i];
+      if (!readMap[k]) {
+        if (!terms || terms[k]) return k;
+      }
+    }
+    return null;
+  }
+
+  function progressBarHtml(terms) {
+    if (isAcademyOff()) return '';
+    const prog = getProgress();
+    const totalTerms = (terms && Object.keys(terms).length) || 306;
+    const pct = Math.min(100, Math.round((prog.starterDone / prog.starterTotal) * 100));
+    const nextId = nextSuggestion(terms);
+    const nextLabel = nextId ? ((terms && terms[nextId] && terms[nextId].term) || nextId) : '';
+    const nextHtml = nextId
+      ? `<button type="button" class="wiki-prog-next" data-wikiterm="${esc(nextId)}"><span>下一步建议看</span><b>${esc(nextLabel)} →</b></button>`
+      : `<div class="wiki-prog-next"><span>入门 12 词已全部点亮</span><b>继续自由探索</b></div>`;
+    return `<div class="wiki-progress">
+        <div class="wiki-prog-top"><span>已点亮 <b>${prog.count}</b> / ${totalTerms} 个概念</span><span>入门 <b>${prog.starterDone}</b>/${prog.starterTotal}</span></div>
+        <div class="wiki-prog-track" aria-hidden="true"><i style="width:${Math.max(prog.starterDone ? 6 : 0, pct)}%"></i></div>
+        ${nextHtml}
+      </div>`;
+  }
+
   function renderContextEntry(terms) {
     const snap = getLiveSnap();
     const key = contextKeyOf(snap);
@@ -442,11 +522,13 @@
     };
     const ids = CONTEXT_TERMS[key] || CONTEXT_TERMS.market;
     const notes = (window.Explain && window.Explain.CONCEPT_NOTES) || {};
+    const readMap = readStudyMap();
     const cards = ids.map((rid) => {
       const t = terms && terms[rid];
       const title = (t && t.term) || rid;
       const desc = (t && t.one) || notes[rid] || '点击查看四段式白话解释与常见误区';
-      return `<button type="button" class="wiki-ctx-card" data-wikiterm="${esc(rid)}"><b>${esc(title)}</b><span>${esc(String(desc).replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/gi, (_m, _id, lbl) => lbl || _id).replace(/\*\*/g, ''))}</span></button>`;
+      const done = readMap[rid] ? '<i class="wiki-ctx-done">✓ 已读</i>' : '';
+      return `<button type="button" class="wiki-ctx-card" data-wikiterm="${esc(rid)}"><span class="wiki-ctx-card-hd"><b>${esc(title)}</b>${done}</span><span>${esc(String(desc).replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/gi, (_m, _id, lbl) => lbl || _id).replace(/\*\*/g, ''))}</span></button>`;
     }).join('');
     els.body.innerHTML = `${liveCtxHtml('')}
       <div class="wiki-title-row">
@@ -454,12 +536,14 @@
         <span class="wiki-cat">${esc(labelMap[key] || '市场总览')}</span>
       </div>
       <p class="wiki-alias">结合当前页面精选的高频术语，点击直接展开四段式白话解释；也可在上方搜索 306 个词条。</p>
+      ${progressBarHtml(terms)}
       <div class="wiki-ctx-chips">${cards}</div>
       ${aiBarHtml()}`;
     renderFooter(academyBase(), '打开白话金融完整站 ↗');
   }
 
   function renderTermEntry(id, opts, terms) {
+    recordRead(id);
     const t = terms && terms[id];
     const notes = (window.Explain && window.Explain.CONCEPT_NOTES) || {};
     const fallbackOne = notes[id] || '';
@@ -510,6 +594,7 @@
       </div>
       ${t.source ? `<p class="wiki-source">出处：${esc(t.source)}</p>` : ''}
       ${aiBarHtml()}
+      ${progressBarHtml(terms)}
       ${relHtml}`;
 
     const fullHref = (opts && opts.href) || (academyBase() + '#/term/' + encodeURIComponent(id) + '?from=lens');
@@ -633,5 +718,5 @@
 
   function isOpen() { return openState; }
 
-  window.WikiDrawer = { openTerm, openNote, openContext, close, isOpen, _renderRichText: renderRichText, _searchTerms: searchTerms, _extractLiveMetric: extractLiveMetric };
+  window.WikiDrawer = { openTerm, openNote, openContext, close, isOpen, getProgress, recordRead, nextSuggestion, isAcademyOff, _renderRichText: renderRichText, _searchTerms: searchTerms, _extractLiveMetric: extractLiveMetric };
 })();

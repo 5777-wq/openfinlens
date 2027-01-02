@@ -38,8 +38,8 @@ const ML = ctx.MacroLiveSource;
 const WM = ctx.WorldMapView;
 const NS = ctx.NewsSource;
 
-test('HomeLayout：默认预设为事件流指挥台，且 4 套预设全部合法', () => {
-  assert.equal(HL.DEFAULT_PRESET, 'event-flow');
+test('HomeLayout：默认预设为全景一眼，且 4 套预设全部合法', () => {
+  assert.equal(HL.DEFAULT_PRESET, 'panorama');
   assert.equal(HL.PRESETS.length, 4);
   const defIds = new Set(HL.WIDGET_DEFS.map((d) => d.id));
   assert.equal(defIds.size, 10);

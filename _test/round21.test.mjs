@@ -48,14 +48,14 @@ await test('行情「?」透明命中区扩到 36×36（视觉 26×26 不变）'
   assert.ok(style.includes('.ask::before {\n    content: \'?\'; position: absolute; left: 5px; top: 5px;'), '问号视觉圆圈定位应保留');
 });
 
-await test('发版版本：20270102e / ofl-v49（index/desktop/sw 一致，且不再残留 q）', () => {
+await test('发版版本：20270102f / ofl-v50（index/desktop/sw 一致，且不再残留 q）', () => {
   for (const f of ['index.html', 'desktop.html']) {
     const h = read('apps/terminal/' + f);
-    assert.ok(h.includes('20270102e'), f + ' 未 bump 到 20270102e');
+    assert.ok(h.includes('20270102f'), f + ' 未 bump 到 20270102f');
     assert.ok(!h.includes('20261218q'), f + ' 仍有旧版本 q');
   }
   const sw = read('apps/terminal/sw.js');
-  assert.ok(sw.includes("const CACHE = 'ofl-v49';") && sw.includes('20270102e'), 'sw.js 需 bump 到 ofl-v49 并注明 20270102e');
+  assert.ok(sw.includes("const CACHE = 'ofl-v50';") && sw.includes('20270102f'), 'sw.js 需 bump 到 ofl-v50 并注明 20270102f');
 });
 
 console.log(pass + ' passed, ' + fail + ' failed');

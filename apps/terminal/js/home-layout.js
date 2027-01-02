@@ -27,6 +27,23 @@
 
   const PRESETS = [
     {
+      key: 'panorama',
+      label: '全景一眼',
+      desc: '全球核心指数 + 全市场热力图首屏直达，大地图与精简快讯随后',
+      items: [
+        { id: 'indices', on: true, col: 12 },
+        { id: 'heatmap', on: true, col: 12 },
+        { id: 'worldmap', on: true, col: 8 },
+        { id: 'news', on: true, col: 4 },
+        { id: 'watchlist', on: true, col: 6 },
+        { id: 'movers', on: true, col: 6 },
+        { id: 'predictions', on: false, col: 6 },
+        { id: 'macro-pulse', on: false, col: 6 },
+        { id: 'quick-chart', on: false, col: 8 },
+        { id: 'macro-stress', on: false, col: 6 },
+      ],
+    },
+    {
       key: 'event-flow',
       label: '事件流指挥台',
       desc: '大地图 + 实时快讯 + 预测概率 + 宏观脉搏 + 自选 + 异动焦点',
@@ -77,29 +94,13 @@
         { id: 'heatmap', on: false, col: 12 },
       ],
     },
-    {
-      key: 'classic',
-      label: '经典总览',
-      desc: '核心指数 + 自选 + 全市场热力图',
-      items: [
-        { id: 'indices', on: true, col: 12 },
-        { id: 'watchlist', on: true, col: 12 },
-        { id: 'heatmap', on: true, col: 12 },
-        { id: 'worldmap', on: false, col: 8 },
-        { id: 'news', on: false, col: 4 },
-        { id: 'predictions', on: false, col: 6 },
-        { id: 'macro-pulse', on: false, col: 6 },
-        { id: 'macro-stress', on: false, col: 6 },
-        { id: 'quick-chart', on: false, col: 8 },
-        { id: 'movers', on: false, col: 6 },
-      ],
-    },
   ];
 
-  const DEFAULT_PRESET = 'event-flow';
+  const DEFAULT_PRESET = 'panorama';
 
   function presetByKey(key) {
-    return PRESETS.find((p) => p.key === key) || null;
+    const k = key === 'classic' ? 'panorama' : key;
+    return PRESETS.find((p) => p.key === k) || null;
   }
 
   function defOf(id) {

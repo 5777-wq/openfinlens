@@ -446,11 +446,40 @@
 
     // —— 与行情终端的双向跳转：看数据 / 回终端 / 留在本站继续读 ——
     // 从终端点进来的（?from=lens&sym=xxx）：把"这只票"和"这个词"都带回去
+    try {
+      const k = String(id || '').trim().toLowerCase();
+      if (/^[a-z0-9-]+$/.test(k) && window.localStorage) {
+        const raw = window.localStorage.getItem('ofl_study_progress_v1');
+        const st = raw ? JSON.parse(raw) : {};
+        const read = (st && st.read && typeof st.read === 'object') ? st.read : {};
+        if (!read[k] && Object.keys(read).length < 400) {
+          read[k] = Date.now();
+          window.localStorage.setItem('ofl_study_progress_v1', JSON.stringify({ read, updatedAt: Date.now() }));
+        }
+      }
+    } catch (e) { /* 隐私模式/测试桩忽略 */ }
+    const STUDY_DEST = {
+      'pe-ratio': '#symbol=sh600519', 'pb-ratio': '#symbol=sh600519', 'roe': '#symbol=sh600519',
+      'turnover-rate': '#symbol=sh600519', 'dividend-yield': '#symbol=sh600519', 'market-cap': '#symbol=sh600519',
+      'gross-margin': '#symbol=sh600519', 'free-cash-flow': '#symbol=sh600519',
+      'candlestick': '#symbol=usNVDA', 'moving-average': '#symbol=usNVDA', 'rsi': '#symbol=usNVDA',
+      'macd': '#symbol=usNVDA', 'bollinger': '#symbol=usNVDA', 'kdj': '#symbol=usNVDA',
+      'volume': '#symbol=usNVDA', 'vwap': '#symbol=usNVDA', 'max-drawdown': '#symbol=usNVDA', 'scale-log': '#symbol=usNVDA',
+      'yield-curve': '#tab=fxmacro', 'inversion': '#tab=fxmacro', 'cpi': '#tab=fxmacro', 'ppi': '#tab=fxmacro',
+      'pmi': '#tab=fxmacro', 'fomc': '#tab=fxmacro', 'risk-free-rate': '#tab=fxmacro', 'dollar-index': '#tab=fxmacro',
+      'lpr': '#tab=fxmacro', 'stress-test': '#tab=fxmacro', 'inflation': '#tab=fxmacro', 'liquidity': '#tab=fxmacro',
+      'market-breadth': '#tab=cn', 'dragon-tiger-list': '#tab=cn', 'fund-holdings': '#tab=cn',
+      'southbound': '#tab=hk', 'sec-13f': '#tab=us', 'prediction-market': '#tab=events',
+      'etf': '#tab=compare', 'momentum': '#tab=compare', 'low-vol': '#tab=compare',
+    };
     const fromLens = q.from === 'lens';
     const sym = q.sym || t.sym || '';
+    const studyLens = (!sym && !t.lens && STUDY_DEST[id]) ? STUDY_DEST[id] : '';
     const cross = window.Cross.bar({
       sym: sym,
-      lens: t.lens || '',
+      lens: t.lens || studyLens || '',
+      lensLabel: studyLens ? '带这个概念去终端看真图 →' : '',
+      study: id,
       fromLens: fromLens,
       moreHref: '#/terms',
       moreLabel: '继续读别的 →',

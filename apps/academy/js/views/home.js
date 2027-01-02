@@ -228,6 +228,14 @@
     const assetCount = (window.Content.assetPages && window.Content.assetPages().length) || 0;
     const chainCount = (window.INDUSTRY_CHAINS || []).length;
 
+    let studiedCount = 0;
+    try {
+      const raw = window.localStorage && window.localStorage.getItem('ofl_study_progress_v1');
+      const st = raw ? JSON.parse(raw) : null;
+      if (st && st.read && typeof st.read === 'object') studiedCount = Object.keys(st.read).length;
+    } catch (e) { /* ignore */ }
+    const studiedBadge = studiedCount > 0 ? `<span><b>${studiedCount}</b> 已点亮</span>` : '';
+
     view.innerHTML = `<div class="home-page">
       <section class="home-hero h-sec" style="${si()}">
         <div class="home-copy">
@@ -235,7 +243,7 @@
           <h1>看懂金融，<br class="hero-br"><span class="hero-highlight">从一个概念开始。</span></h1>
           <p class="art-dek">把美债收益率、黄金、纳指、原油、A股讲成你听得懂的话。用真实数据、历史复盘和可交互工具，建立你自己的金融认知。</p>
           <div class="hero-actions"><a class="btn teal" href="#/path">从零开始 · 8 课<span aria-hidden="true">→</span></a><a class="btn ghost" href="#/crisis">探索危机复盘</a><a class="btn ghost" href="#/terms?q=PE">查一个词</a></div>
-          <div class="home-proof"><span><b>${articleCount}</b> 篇长文</span><span><b>${termIds.length}</b> 个词条</span><span><b>${assetCount}</b> 个标的页</span><span><b>${chainCount}</b> 条产业链</span></div>
+          <div class="home-proof"><span><b>${articleCount}</b> 篇长文</span><span><b>${termIds.length}</b> 个词条</span><span><b>${assetCount}</b> 个标的页</span><span><b>${chainCount}</b> 条产业链</span>${studiedBadge}</div>
         </div>
         <div id="home-snapshot">${marketSnapshot()}</div>
       </section>

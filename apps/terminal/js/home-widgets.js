@@ -110,19 +110,26 @@
 
   function HL() { return global.HomeLayout; }
 
+  const IC_GRIP = '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>';
+  const IC_UP = '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
+  const IC_DOWN = '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const IC_EDIT = '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
+  const IC_SLIDERS = '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3"/><circle cx="12" cy="4" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="20" r="2"/></svg>';
+
   function getCfg() {
     const raw = (deps.getLayout && deps.getLayout()) || null;
-    if (raw && raw.preset === 'event-flow' && !raw.v && Array.isArray(raw.items)) {
-      const hasStress = raw.items.some((x) => x && x.id === 'macro-stress' && x.on);
-      const hasMovers = raw.items.some((x) => x && x.id === 'movers' && x.on);
-      if (hasStress && !hasMovers) return HL().presetConfig('event-flow');
+    if (raw && raw.preset === 'event-flow' && (!raw.v || raw.v < 3)) {
+      return HL().presetConfig('panorama');
+    }
+    if (raw && raw.preset === 'classic') {
+      return HL().presetConfig('panorama');
     }
     return HL().normalize(raw);
   }
 
   function saveCfg(next) {
     const norm = HL().normalize(next);
-    norm.v = 2;
+    norm.v = 3;
     if (deps.saveLayout) deps.saveLayout(norm);
     renderBar();
     renderDiyPanel();
@@ -172,8 +179,8 @@
         ${customTag}
       </div>
       <div class="home-bar-right">
-        <button type="button" class="pill${editMode ? ' active' : ''}" data-hwedit aria-pressed="${editMode}">${editMode ? '完成编辑' : '编辑布局'}</button>
-        <button type="button" class="pill" data-hwdiy>小组件 DIY</button>
+        <button type="button" class="pill${editMode ? ' active' : ''}" data-hwedit aria-pressed="${editMode}">${IC_EDIT}<span>${editMode ? '完成' : '布局'}</span></button>
+        <button type="button" class="pill" data-hwdiy>${IC_SLIDERS}<span>DIY</span></button>
       </div>`;
   }
 
@@ -187,11 +194,11 @@
       return `<button type="button" class="hw-eb-btn${on}" data-hwcol="${c}" data-hwid="${esc(it.id)}"${dis} title="宽度 ${c}/12">${esc(HL().COL_LABELS[c])}</button>`;
     }).join('');
     return `<div class="hw-edit-bar">
-      <span class="hw-drag-handle" title="拖拽调整顺序">⋮⋮ ${esc(def.label)}</span>
+      <span class="hw-drag-handle" title="拖拽调整顺序">${IC_GRIP}<span>${esc(def.label)}</span></span>
       <span class="hw-eb-cols">${colBtns}</span>
       <span class="hw-eb-acts">
-        <button type="button" class="hw-eb-btn" data-hwmove="-1" data-hwid="${esc(it.id)}"${idx === 0 ? ' disabled' : ''} aria-label="前移">↑</button>
-        <button type="button" class="hw-eb-btn" data-hwmove="1" data-hwid="${esc(it.id)}"${idx === total - 1 ? ' disabled' : ''} aria-label="后移">↓</button>
+        <button type="button" class="hw-eb-btn" data-hwmove="-1" data-hwid="${esc(it.id)}"${idx === 0 ? ' disabled' : ''} aria-label="前移">${IC_UP}</button>
+        <button type="button" class="hw-eb-btn" data-hwmove="1" data-hwid="${esc(it.id)}"${idx === total - 1 ? ' disabled' : ''} aria-label="后移">${IC_DOWN}</button>
         <button type="button" class="hw-eb-btn hw-eb-hide" data-hwhide="${esc(it.id)}" aria-label="隐藏">隐藏</button>
       </span>
     </div>`;
@@ -416,7 +423,7 @@
     }
     const cfg = getCfg();
     if (cfg.items.some((x) => x.id === 'heatmap' && x.on) && deps.drawHeat) {
-      deps.drawHeat();
+      requestAnimationFrame(() => deps.drawHeat());
     }
     if (cfg.items.some((x) => x.id === 'indices' && x.on) && deps.ensureSparks) {
       deps.ensureSparks();
@@ -750,7 +757,7 @@
     const activeGroups = SRC_GROUP_ORDER.filter((g) => counts[g] > 0);
     if (newsSrc !== 'all' && !counts[newsSrc]) newsSrc = 'all';
     if (srcBar) {
-      if (activeGroups.length >= 2) {
+      if ((newsCfgOpen || newsSrc !== 'all') && activeGroups.length >= 2) {
         srcBar.innerHTML = ['all'].concat(activeGroups).map((g) => {
           const on = newsSrc === g;
           const cnt = g === 'all' ? raw.length : counts[g];
@@ -1168,13 +1175,13 @@
         return `<button type="button" class="hdiy-col${it.col === c ? ' active' : ''}" data-diycol="${c}" data-diyid="${esc(it.id)}"${dis}>${c}</button>`;
       }).join('');
       return `<div class="hdiy-row${it.on ? ' on' : ''}" draggable="true" data-diyrow="${esc(it.id)}">
-        <span class="hdiy-drag" title="拖拽排序">⋮⋮</span>
+        <span class="hdiy-drag" title="拖拽排序">${IC_GRIP}</span>
         <label class="hdiy-chk"><input type="checkbox" data-diytoggle="${esc(it.id)}"${it.on ? ' checked' : ''}${lastOne ? ' disabled' : ''}><span>${esc(def.label)}</span></label>
         <span class="hdiy-cat">${esc(def.cat)}</span>
         <span class="hdiy-cols" title="12 栅格列宽">${colBtns}</span>
         <span class="hdiy-acts">
-          <button type="button" class="hdiy-mv" data-diymove="-1" data-diyid="${esc(it.id)}"${idx === 0 ? ' disabled' : ''} aria-label="上移">↑</button>
-          <button type="button" class="hdiy-mv" data-diymove="1" data-diyid="${esc(it.id)}"${idx === cfg.items.length - 1 ? ' disabled' : ''} aria-label="下移">↓</button>
+          <button type="button" class="hdiy-mv" data-diymove="-1" data-diyid="${esc(it.id)}"${idx === 0 ? ' disabled' : ''} aria-label="上移">${IC_UP}</button>
+          <button type="button" class="hdiy-mv" data-diymove="1" data-diyid="${esc(it.id)}"${idx === cfg.items.length - 1 ? ' disabled' : ''} aria-label="下移">${IC_DOWN}</button>
         </span>
       </div>`;
     }).join('');
