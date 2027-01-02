@@ -220,8 +220,25 @@ await test('本机 data-cache 优先：在线读取新鲜事件/预测/机构缓
 
     const offlineEv = JSON.parse((await toolsMod.callTool('get_events', { keyword: 'Cache Fresh' }, { offline: true })).content[0].text);
     assert.equal(offlineEv.via, 'static');
-    assert.equal(offlineEv.meta.stale, true, '离线 api/v1 冻结快照应按年龄标 stale');
+    const staticEvEnv = JSON.parse(read('api/v1/events/global.json'));
+    const staticEvT = Date.parse((staticEvEnv.meta && staticEvEnv.meta.asof) || '');
+    const expectStaticStale = (staticEvEnv.meta && staticEvEnv.meta.stale === true)
+      || !Number.isFinite(staticEvT) || (Date.now() - staticEvT) > 180 * 60000;
+    assert.equal(offlineEv.meta.stale, expectStaticStale, '离线 api/v1 静态快照 stale 应与 asof 年龄一致');
     assert.equal(offlineEv.count, 0);
+
+    // 确定性验证：超龄缓存（5 小时前）必须标 stale=true
+    const oldIso = new Date(Date.now() - 5 * 3600000).toISOString();
+    writeRel('data/events/global-events.json', {
+      generatedAt: oldIso, source: 'test-events',
+      events: [
+        { id: 'evOld', type: 'macro', title: 'Cache Old Event', source: 's', sourceUrl: 'u', publishedAt: oldIso, country: '美国', lat: 1, lng: 2, importance: 'high', relatedSymbols: [], relatedAssets: [] },
+      ],
+    });
+    const oldEv = JSON.parse((await toolsMod.callTool('get_events', { keyword: 'Cache Old' }, { offline: false })).content[0].text);
+    assert.equal(oldEv.via, 'local-cache');
+    assert.equal(oldEv.meta.stale, true, '超龄缓存应标 stale=true');
+    assert.equal(oldEv.count, 1);
   } finally {
     if (prevCache === undefined) delete process.env.OPENFINLENS_DATA_CACHE;
     else process.env.OPENFINLENS_DATA_CACHE = prevCache;

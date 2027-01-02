@@ -352,7 +352,11 @@ jobs:
         # 必须排在提交步骤之后：先把已经成功的数据推上远端，再判断失败要不要判红。
         # 2026-12-17 软闸：失败采集器保留的旧产物若仍在硬红线内（与 deploy-pages 新鲜度哨兵同口径），
         # 只打 ::warning:: 退出 0（Actions 不再发失败邮件）；超红线（站点数据真过期）或步骤缺记录才 exit 1。
+        # 2027-01-02 加固：同步校验 gate/push 步骤结果，禁止提交前契约闸门或推送失败时整轮报假绿。
         if: always()
+        env:
+          GATE_OUTCOME: ${{ steps.gate.outcome }}
+          PUSH_OUTCOME: ${{ steps.push.outcome }}
         run: |
           STATUS_FILE="$RUNNER_TEMP/ofl-status.tsv"
           status_of() {
@@ -375,7 +379,15 @@ jobs:
               process.stdout.write(String(Math.max(0, Math.floor((Date.now() - t) / 60000))));
             ' "$1" 2>/dev/null
           }
-          BAD=""; MISSING=""; SOFT=""; HARD=""
+          BAD=""; MISSING=""; SOFT=""; HARD=""; STEP_FAIL=""
+          if [ "${GATE_OUTCOME:-}" = "failure" ]; then
+            echo "::error::提交前数据契约闸门（test/run-all.mjs）未通过，本轮产物未推送到 data 分支"
+            STEP_FAIL="$STEP_FAIL gate"
+          fi
+          if [ "${PUSH_OUTCOME:-}" = "failure" ]; then
+            echo "::error::提交采集产物到 data 分支失败"
+            STEP_FAIL="$STEP_FAIL push"
+          fi
           for n in global-events polymarket 13f fundholds etf; do
             st=$(status_of "$n")
             case "$st" in
@@ -405,7 +417,7 @@ jobs:
           if [ -n "$SOFT" ]; then
             echo "::warning::上游瞬断，旧产物仍在新鲜度红线内，本轮不判红（data 分支保留上一版）：${SOFT# }"
           fi
-          if [ -n "${MISSING}${HARD}" ]; then
+          if [ -n "${STEP_FAIL}${MISSING}${HARD}" ]; then
             exit 1
           fi
           echo "本轮无需要判红的采集失败"
