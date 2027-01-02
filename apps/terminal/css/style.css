@@ -2389,11 +2389,12 @@ body.no-options .options-only { display: none !important; }
   flex-direction: column;
   gap: var(--sp-4);
   color: var(--text);
-  transition: border-color 0.14s var(--ease-out), background-color 0.14s var(--ease-out), transform 0.12s var(--ease-out);
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
 .alt-chip:hover { border-color: var(--border-hover); background: var(--bg-hover); }
 .alt-chip:active { transform: scale(0.985); }
 .alt-chip.active { border-color: var(--accent-signature); }
+.alt-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .alt-chip-k { font-size: var(--fs-12); color: var(--text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .alt-chip-v { font-size: var(--fs-15); font-weight: 700; color: var(--text); }
 .alt-chip-v.is-accent { color: var(--accent-signature); }
@@ -2410,7 +2411,31 @@ body.no-options .options-only { display: none !important; }
 .alt-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-12); margin-bottom: var(--sp-8); flex-wrap: wrap; }
 .alt-detail-head strong { font-size: var(--fs-13); color: var(--text); }
 
-.alt-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-8); margin-bottom: var(--sp-12); }
+.alt-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  margin-bottom: var(--sp-12);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-md);
+}
+.alt-tabs .chip {
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+}
+.alt-tabs .chip:hover { color: var(--text); }
+.alt-tabs .chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.alt-tabs .chip.active {
+  color: var(--text);
+  background: var(--bg-card);
+  border-color: var(--border);
+  font-weight: 600;
+}
 .alt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: var(--sp-12); }
 .alt-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .alt-card {
@@ -2432,7 +2457,26 @@ html[data-theme="daylight"] .alt-bm-box { box-shadow: var(--shadow-1); }
 .alt-card-wide { width: 100%; }
 .alt-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); }
 .alt-card-k { font-size: var(--fs-12); color: var(--text-secondary); }
+.alt-card-mid {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-8);
+}
 .alt-card-v { font-size: var(--fs-20); font-weight: 700; color: var(--text); line-height: 1.15; }
+.alt-spark {
+  width: 88px;
+  height: 26px;
+  flex: none;
+  overflow: visible;
+  color: var(--text-tertiary);
+}
+.alt-spark.is-accent { color: var(--accent-signature); }
+.alt-spark.is-warn { color: var(--warn); }
+.alt-spark-fill { fill: currentColor; fill-opacity: 0.11; transition: fill-opacity var(--dur-1) var(--ease-out); }
+.alt-spark-line { stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.alt-spark-dot { fill: currentColor; }
+.alt-card:hover .alt-spark-fill { fill-opacity: 0.17; }
 .alt-card-v small { font-size: var(--fs-12); font-weight: 400; color: var(--text-tertiary); margin-left: var(--sp-4); }
 .alt-card-note { font-size: var(--fs-12); color: var(--text-secondary); line-height: 1.45; margin: 0; }
 .alt-card-meta { font-size: var(--fs-12); color: var(--text-tertiary); }
@@ -2449,7 +2493,7 @@ html[data-theme="daylight"] .alt-bm-box { box-shadow: var(--shadow-1); }
 .alt-badge.is-warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); }
 
 .alt-meter { height: 4px; width: 100%; background: var(--bg-elevated); border-radius: var(--r-sm); overflow: hidden; }
-.alt-meter > i { display: block; height: 100%; min-width: 2px; background: var(--text-tertiary); transition: width 0.25s var(--ease-out); }
+.alt-meter > i { display: block; height: 100%; min-width: 2px; background: var(--text-tertiary); transition: width var(--dur-3) var(--ease-out); }
 .alt-meter > i.is-accent { background: var(--accent-signature); }
 .alt-meter > i.is-warn { background: var(--warn); }
 

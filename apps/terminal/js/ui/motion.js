@@ -483,7 +483,7 @@
   /* ==================================================================== 6b. 通用分段滑块
      为 .home-bar-left / .heat-mkt-switch / .seg / .ussig-switch 挂入 GPU 合成滑片。
      用 segPrevRect 记录重绘前位置，home-widgets innerHTML 整段重渲染后仍能丝滑接续位移。 */
-  var SEG_SEL = '.home-bar-left, .heat-mkt-switch, .seg, .ussig-switch';
+  var SEG_SEL = '.home-bar-left, .heat-mkt-switch, .seg, .ussig-switch, .alt-tabs';
   var segPrevRect = new Map();
 
   function segKey(host) {

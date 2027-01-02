@@ -192,6 +192,12 @@ await test('AltIndicesSource 浏览器适配器纯函数与降级链', async () 
   assert.equal(AS.sahmState(0.55).tone, 'warn');
   assert.equal(AS.sahmState(-0.03).tone, 'accent');
   assert.equal(AS.pizzintSummary({ status: 'unavailable', httpStatus: 402 }).live, false);
+  const spark = AS.renderSparkline([{ date: '2026-12-03', value: 25 }, { date: '2026-12-02', value: 18 }, { date: '2026-12-01', value: 20 }], 'warn');
+  assert.ok(spark.startsWith('<svg class="alt-spark is-warn"') && spark.includes('<polygon class="alt-spark-fill"') && spark.includes('<polyline class="alt-spark-line"') && spark.includes('<circle class="alt-spark-dot"') && spark.endsWith('</svg>'), 'renderSparkline 应输出合法内联 SVG（含降序日期反转）');
+  const sparkFlat = AS.renderSparkline([5, 5, 5], 'accent');
+  assert.ok(sparkFlat.includes('is-accent') && sparkFlat.includes('cy="13"'), '平直线应居中渲染');
+  assert.equal(AS.renderSparkline([1, 2], 'neutral'), '', '少于 3 点应诚实返回空串');
+  assert.equal(AS.renderSparkline([NaN, null, 'bad'], 'neutral'), '', '无效输入应返回空串');
   const got = await AS.getAll();
   assert.equal(got._via, 'live');
   assert.equal(got._metaStale, true);

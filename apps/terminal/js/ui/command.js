@@ -231,13 +231,87 @@
     return true;
   }
 
+  const RECENT_KEY = 'oflRecentSymsV1';
+  const RECENT_LIMIT = 4;
+
+  const CMD_ICONS = {
+    nav: '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+    op: '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>',
+    symbol: '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+    term: '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    article: '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+    recent: '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
+  };
+
+  function iconOf(item) {
+    if (item && item.recent) return CMD_ICONS.recent;
+    if (item && item.kind === 'symbol') return CMD_ICONS.symbol;
+    if (item && item.kind === 'term') return CMD_ICONS.term;
+    if (item && item.kind === 'article') return CMD_ICONS.article;
+    if (item && item.group === '导航') return CMD_ICONS.nav;
+    return CMD_ICONS.op;
+  }
+
+  function highlightText(text, query) {
+    const raw = String(text == null ? '' : text);
+    const q = String(query == null ? '' : query).trim();
+    if (!q) return esc(raw);
+    const idx = raw.toLowerCase().indexOf(q.toLowerCase());
+    if (idx < 0) return esc(raw);
+    return esc(raw.slice(0, idx))
+      + '<mark class="cmd-hl">' + esc(raw.slice(idx, idx + q.length)) + '</mark>'
+      + esc(raw.slice(idx + q.length));
+  }
+
+  function readRecent() {
+    try {
+      if (typeof localStorage === 'undefined' || !localStorage) return [];
+      const raw = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      if (!Array.isArray(raw)) return [];
+      return raw.filter((x) => x && typeof x === 'object' && x.symbol).slice(0, RECENT_LIMIT).map((x) => ({
+        symbol: String(x.symbol),
+        label: String(x.label || x.code || x.symbol),
+        code: String(x.code || guessCode(x.symbol, x.secid)),
+        market: String(x.market || ''),
+        secid: String(x.secid || ''),
+      }));
+    } catch (e) { return []; }
+  }
+
+  function recordRecent(item) {
+    if (!item || !item.symbol) return;
+    try {
+      if (typeof localStorage === 'undefined' || !localStorage) return;
+      const entry = {
+        symbol: String(item.symbol),
+        label: String(item.name || item.label || item.code || item.symbol),
+        code: String(item.code || guessCode(item.symbol, item.secid)),
+        market: String(item.market || ''),
+        secid: String(item.secid || (String(item.symbol).indexOf('EM:') === 0 ? String(item.symbol).slice(3) : '')),
+      };
+      const next = [entry].concat(readRecent().filter((x) => x.symbol !== entry.symbol)).slice(0, RECENT_LIMIT);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    } catch (e) { /* 隐私模式静默 */ }
+  }
+
   function buildAll(query) {
     const q = String(query || '').trim();
     const cmds = buildCommands();
     const locals = buildLocalSymbols();
     if (!q) {
-      // 空查询：给"导航优先"的默认列表 + 操作，标的让用户开始打字再出现
-      return cmds.filter((c) => c.group === '导航').slice(0, 14)
+      // 空查询：若有最近查看标的则置顶，其余为"导航优先"的默认列表 + 操作
+      const recents = readRecent().map((r) => ({
+        kind: 'symbol',
+        group: '最近查看',
+        recent: true,
+        symbol: r.symbol,
+        label: r.label,
+        code: r.code,
+        market: r.market,
+        secid: r.secid,
+      }));
+      return recents
+        .concat(cmds.filter((c) => c.group === '导航').slice(0, 14))
         .concat(cmds.filter((c) => c.group === '操作'));
     }
     const acadOn = academyEnabled();
@@ -289,9 +363,9 @@
     const html = [];
     let lastGroup = '';
     items.forEach((item, i) => {
-      const g = item.kind === 'symbol' ? '标的' : (item.group || '命令');
+      const g = item.group || (item.kind === 'symbol' ? '标的' : '命令');
       if (g !== lastGroup) {
-        html.push('<div class="cmd-group-label" role="presentation">' + g + '</div>');
+        html.push('<div class="cmd-group-label" role="presentation">' + esc(g) + '</div>');
         lastGroup = g;
       }
       const meta = item.kind === 'symbol'
@@ -299,12 +373,15 @@
         : (item.hint || '');
       // 命令的分组已经在组标题里了（导航/操作），行内再挂一枚「导航」只是噪音；
       // 标的的 tag 是市场归属（A股/港股/美股…），扫读时有信息量，保留。
-      const tag = item.kind === 'symbol' ? '<span class="cmd-item-tag">' + tagOf(item) + '</span>' : '';
+      const tag = item.kind === 'symbol' ? '<span class="cmd-item-tag">' + esc(tagOf(item)) + '</span>' : '';
+      const labelHtml = highlightText(item.label, query);
+      const metaHtml = item.kind === 'symbol' ? highlightText(meta, query) : esc(meta);
       html.push(
         '<div class="cmd-item" id="cmd-opt-' + i + '" role="option" aria-selected="false" data-idx="' + i + '">'
+        + '<span class="cmd-item-ic" aria-hidden="true">' + iconOf(item) + '</span>'
         + tag
-        + '<span class="cmd-item-label">' + esc(item.label) + '</span>'
-        + '<span class="cmd-item-meta">' + esc(meta) + '</span>'
+        + '<span class="cmd-item-label">' + labelHtml + '</span>'
+        + '<span class="cmd-item-meta">' + metaHtml + '</span>'
         + '</div>');
     });
     list.innerHTML = html.join('');
@@ -356,6 +433,7 @@
     if (!item) return;
     closePalette();
     if (item.kind === 'symbol') {
+      recordRecent(item);
       if (global.AppNav && global.AppNav.openSymbol) global.AppNav.openSymbol(item);
     } else if (item.kind === 'term') {
       // Academy 术语：新标签打开术语页（相对路径，见 openTerm）
@@ -477,6 +555,8 @@
     });
     const scrim = $('cmdScrim');
     if (scrim) scrim.addEventListener('click', closePalette);
+    const closeBtn = $('cmdClose');
+    if (closeBtn) closeBtn.addEventListener('click', closePalette);
     if (trigger) trigger.addEventListener('click', openPalette);
 
     // 全局快捷键：⌘K / Ctrl+K 唤起面板；? 速查浮层；T 切主题。
@@ -755,8 +835,9 @@
     close: closePalette,
     toggle: togglePalette,
     isOpen: () => isOpen,
+    noteRecent: recordRecent,
     /* _internals：仅供 _test/*.test.mjs 在 vm 沙箱里直调纯函数/URL 构造，不是公开 API，
-       页面代码不得依赖（新增公开行为请走上面四个入口）。 */
+       页面代码不得依赖（新增公开行为请走上面入口）。 */
     _internals: {
       buildTermItems,
       fetchTermsIntoLocal,
@@ -768,6 +849,9 @@
       nextThemeOf,
       toggleThemeKey,
       toggleKbdSheet,
+      highlightText,
+      readRecent,
+      recordRecent,
       KBD_ROWS,
     },
   };

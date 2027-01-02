@@ -10,9 +10,9 @@
    纪律（AGENTS.md 宪法 & docs/UI-V2-SPEC.md §8）：
    · 只消费令牌，不写死 hex；间距只走 --sp-*，字号只走 --fs-*，圆角只走
      --r-sm/md/lg（2/4/6px）；暗色禁阴影禁毛玻璃，海拔=1px 实线发丝线 + 纯中性灰阶差。
-   · 强调色（彭博琥珀黄）只出现在「当前态 / 可交互高亮 / 焦点环 / 品牌尾柱」，不用红绿
+   · 强调色（机构钴蓝）只出现在「当前态 / 可交互高亮 / 焦点环 / 品牌尾柱」，不用红绿
      （红绿只表示涨跌）。
-   · 只有一条当前态表达：2px 底部琥珀指示条，不叠胶囊气泡。
+   · 只有一条当前态表达：2px 底部机构钴蓝指示条，不叠胶囊气泡。
    ============================================================ */
 
 /* ---------- 无障碍跳转链接（键盘 Tab 首项直达主内容） ---------- */
@@ -133,7 +133,7 @@ html[data-theme="daylight"] body.is-scrolled.has-subbar .subbar {
 .logo:hover .logo-word { color: var(--text); }
 .logo:hover .logo-dot { opacity: 1; }
 
-/* ---------- 一级导航：Bloomberg / TradingView 式平铺页签 + 2px 底部琥珀指示条 ---------- */
+/* ---------- 一级导航：Bloomberg / TradingView 式平铺页签 + 2px 底部机构钴蓝指示条 ---------- */
 .primary-nav {
   position: relative;
   display: grid;
@@ -206,7 +206,7 @@ html[data-theme="daylight"] body.is-scrolled.has-subbar .subbar {
 }
 .topbar-link:hover { color: var(--text); background: var(--bg-hover); border-color: transparent; }
 .topbar-link:active { transform: scale(0.96); transition: none; }
-/* 产品主页入口：退为克制幽灵链接，把顶栏唯一琥珀信号让给「AI 解盘」 */
+/* 产品主页入口：退为克制幽灵链接，把顶栏唯一强调色信号让给「AI 解盘」 */
 .topbar-link.topbar-cta {
   display: inline-flex;
   color: var(--text-tertiary);
@@ -524,6 +524,7 @@ body.has-subbar .main {
   opacity: 0;
   transition: opacity var(--dur-3) var(--ease-out);
 }
+html[data-theme="daylight"] .cmd-scrim { background: rgba(16, 18, 22, 0.36); }
 .cmd-panel {
   position: relative;
   width: min(680px, calc(100vw - var(--sp-32)));
@@ -620,6 +621,25 @@ body.has-subbar .main {
   border-color: rgba(var(--accent-rgb), 0.32);
   box-shadow: inset 2px 0 0 var(--accent-signature);
   color: var(--text);
+}
+.cmd-item-ic {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-faint);
+  transition: color var(--dur-1) var(--ease-out);
+}
+.cmd-item-ic .ui-ic { width: 14px; height: 14px; }
+.cmd-item.sel .cmd-item-ic { color: var(--accent-signature); }
+.cmd-hl {
+  background: var(--accent-soft);
+  color: var(--accent-signature);
+  border-radius: var(--r-sm);
+  padding: 0 2px;
+  font-weight: 600;
 }
 .cmd-item-tag {
   flex: 0 0 auto;

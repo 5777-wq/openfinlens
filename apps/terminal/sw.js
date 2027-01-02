@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v54';                // ← 发版时修改这个版本号（20270102j：Electron 一体化无边框顶栏 + 全站通用分段滑块 + 滚动景深 + 光学字号数字统一 + AI Harness 体验精修）
+const CACHE = 'ofl-v55';                // ← 发版时修改这个版本号（20270102k：另类指标内联趋势线与分段滑块 + ⌘K 高亮/图标/最近查看/ESC修复 + 详情页点代码复制与收藏微弹 + CSS 精简）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

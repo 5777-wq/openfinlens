@@ -163,15 +163,12 @@ html[data-theme="daylight"] #globeBar { box-shadow: var(--shadow-1); }
   #globeBar .gcard:nth-child(n+4) { border-top: 1px solid var(--border); }
 }
 @media (max-width: 560px) {
+  /* 32px 的 8 位数字在 179px 宽的格里放不下，降到 20 档（仍是 mono tabular） */
+  .hero-value { font-size: var(--fs-20); }
   #globeBar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #globeBar .gcard:nth-child(3n+1) { border-left: 1px solid var(--border); }
   #globeBar .gcard:nth-child(odd) { border-left: 0; }
   #globeBar .gcard:nth-child(n+3) { border-top: 1px solid var(--border); }
-}
-@media (max-width: 560px) {
-  /* 32px 的 8 位数字在 179px 宽的格里放不下，降到 20 档（仍是 mono tabular） */
-  .hero-value { font-size: var(--fs-20); }
-  #globeBar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* 390px 上「旗标 + 名称 + 疑问号 + 代码」四件挤在 151px 里，代码会把名称挤成
      「纳斯达…」——代码是二级元数据，让位给名称（详情页仍能看到完整代码）。 */
   .hero-cell .hero-label { letter-spacing: 0.06em; }
@@ -215,9 +212,6 @@ html[data-theme="daylight"] #globeBar { box-shadow: var(--shadow-1); }
 .tp-pct {
   min-width: 56px; text-align: right; font-family: var(--font-num);
   font-variant-numeric: tabular-nums lining-nums; font-weight: 600;
-}
-/* 窄屏：三段网格（160+120+数字）放不进 358px，整行堆叠，条身独占一行 */
-@media (max-width: 640px) {
 }
 
 /* ============================================================ 5. 行情行（hairline 表）
@@ -823,6 +817,19 @@ html[data-theme="daylight"] .wcard:hover { box-shadow: var(--shadow-2); }
 .detail-code {
   font-family: var(--font-mono); font-size: var(--fs-12);
   color: var(--text-tertiary); letter-spacing: 0.04em;
+  padding: 2px var(--sp-8); border-radius: var(--r-sm);
+  border: 1px solid transparent; cursor: pointer;
+  transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.detail-code:empty { display: none; }
+.detail-code:hover { color: var(--text); background: var(--bg-hover); border-color: var(--border-soft); }
+.detail-code:active { transform: scale(0.96); transition: none; }
+.detail-code:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.detail-code.is-copied {
+  color: var(--accent-signature);
+  background: var(--accent-soft);
+  border-color: rgba(var(--accent-rgb), 0.35);
 }
 .detail-price {
   margin-left: 0; font-family: var(--font-num); font-variant-numeric: tabular-nums lining-nums;

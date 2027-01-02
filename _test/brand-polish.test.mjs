@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import vm from 'node:vm';
 
 const REPO = path.resolve(import.meta.dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
@@ -197,6 +198,54 @@ test('AI Harness 体验精修：智能贴底、SVG 工具图标、复制形变�
   assert.ok(ai.includes('IC.spin') && ai.includes('IC.xCircle') && ai.includes('IC.arrowRight'), 'ai-drawer.js 工具与快捷提问需使用 SVG 图标');
   assert.ok(ai.includes("btnEl.classList.add('is-copied')"), 'ai-drawer.js 复制按钮需带 is-copied 态');
   assert.ok(panels.includes('.ai-msg-ai.is-streaming .ai-body') && panels.includes('@keyframes aiSpin'), '03-panels.css 需包含流式光标与旋转关键帧');
+});
+
+test('v55 精修守卫：CSS 去重、另类指标分段滑块与 SVG 趋势线、⌘K 增强、详情点代码复制与星标弹跳', () => {
+  const market = read('apps/terminal/css/ui/02-market.css');
+  assert.equal((market.match(/#globeBar \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/g) || []).length, 1, '02-market.css 不应有重复的 #globeBar 2列声明');
+  assert.ok(!/@media \(max-width: 560px\) \{[^}]*\}\s*@media \(max-width: 560px\) \{/.test(market), '02-market.css 不应有相邻重复的 560px 媒体查询块');
+  assert.ok(!/@media \(max-width: 640px\)\s*\{\s*\}/.test(market), '02-market.css 不应留有空 640px 媒体查询块');
+  assert.ok(market.includes('.detail-code.is-copied'), '02-market.css 需包含 .detail-code.is-copied 样式');
+
+  const motionJs = read('apps/terminal/js/ui/motion.js');
+  const motionCss = read('apps/terminal/css/ui/04-motion.css');
+  assert.ok(motionJs.includes('.alt-tabs'), 'motion.js SEG_SEL 需覆盖 .alt-tabs');
+  assert.ok(motionCss.includes('@keyframes moStarPop') && motionCss.includes('#detailStar.is-popping .ic-star'), '04-motion.css 需包含 moStarPop');
+  assert.ok(/prefers-reduced-motion: reduce[\s\S]*#detailStar\.is-popping \.ic-star/.test(motionCss), 'moStarPop 需遵守减动效');
+
+  const cmd = read('apps/terminal/js/ui/command.js');
+  assert.ok(cmd.includes("const closeBtn = $('cmdClose');") && cmd.includes("closeBtn.addEventListener('click', closePalette)"), 'command.js 需绑定 #cmdClose 点击关闭');
+  assert.ok(cmd.includes('CMD_ICONS') && cmd.includes('highlightText') && cmd.includes('<mark class="cmd-hl">'), 'command.js 需含 SVG 图标与 XSS 安全高亮');
+  assert.ok(cmd.includes('RECENT_KEY') && cmd.includes('最近查看') && cmd.includes('noteRecent: recordRecent'), 'command.js 需含最近查看能力');
+
+  const app = read('apps/terminal/js/app.js');
+  assert.ok(app.includes('CommandPalette.noteRecent'), 'app.js openDetail 需记录最近查看标的');
+  assert.ok(app.includes('copyDetailCode') && app.includes("el.detailCode.classList.add('is-copied')"), 'app.js 需支持详情代码点击复制');
+  assert.ok(app.includes("el.detailStar.classList.add('is-popping')"), 'app.js 收藏按钮需支持微弹类');
+
+  const store = new Map();
+  const ctx = vm.createContext({
+    console, Math, Date, JSON, Set, Map, Array, Object, String, Number, Boolean, Promise, Intl,
+    setTimeout: () => 0, clearTimeout: () => {},
+    encodeURIComponent, decodeURIComponent,
+    localStorage: {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => { store.set(k, String(v)); },
+    },
+    document: { readyState: 'loading', addEventListener() {}, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } },
+    navigator: { platform: 'Win32', userAgent: '' },
+    fetch: () => Promise.reject(new Error('offline')),
+  });
+  ctx.window = ctx;
+  ctx.globalThis = ctx;
+  vm.runInContext(cmd, ctx);
+  const CI = ctx.CommandPalette._internals;
+  const hl = CI.highlightText('<img src=x onerror=alert(1)> 贵州茅台', '茅台');
+  assert.equal(hl, '&lt;img src=x onerror=alert(1)&gt; 贵州<mark class="cmd-hl">茅台</mark>', 'highlightText 必须先转义再包裹高亮标签');
+  CI.recordRecent({ symbol: 'sh600519', name: '贵州茅台', code: '600519', market: 'cn' });
+  const rec = CI.buildAll('');
+  assert.equal(rec[0].group, '最近查看', '有历史记录时置顶最近查看分组');
+  assert.equal(rec[0].symbol, 'sh600519', '最近查看记录准确命中');
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

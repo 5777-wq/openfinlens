@@ -305,14 +305,17 @@ window.MacroView = (() => {
       return tip ? `<span title="${escapeHTML(tip)}" tabindex="0">${escapeHTML(text)}</span>` : escapeHTML(text);
     };
 
-    const card = (cat, title, gloss, mainVal, unit, badge, tone, barPct, note, asof, deltaText) => ({
+    const card = (cat, title, gloss, mainVal, unit, badge, tone, barPct, note, asof, deltaText, series) => ({
       cat,
       html: `<div class="alt-card${tone === 'warn' ? ' is-warn' : ''}">
         <div class="alt-card-head">
           <span class="alt-card-k">${labelWithHint(title, gloss)}</span>
           ${badge ? `<span class="alt-badge is-${tone}">${escapeHTML(badge)}</span>` : ''}
         </div>
-        <div class="alt-card-v num">${escapeHTML(mainVal)}${unit ? `<small>${escapeHTML(unit)}</small>` : ''}</div>
+        <div class="alt-card-mid">
+          <div class="alt-card-v num">${escapeHTML(mainVal)}${unit ? `<small>${escapeHTML(unit)}</small>` : ''}</div>
+          ${series && AS.renderSparkline ? AS.renderSparkline(series, tone) : ''}
+        </div>
         ${barPct !== null ? AS.renderGaugeBar(barPct, tone) : ''}
         <div class="alt-card-note">${escapeHTML(note)}</div>
         <div class="alt-card-meta num">${escapeHTML(asof || '—')}${deltaText ? ' · ' + escapeHTML(deltaText) : ''}</div>
@@ -331,6 +334,7 @@ window.MacroView = (() => {
         f.score, '7 项动量/宽度/期权/信用综合读数',
         (f.asof || '').slice(0, 10),
         f.previous1Week != null ? ('上周 ' + f.previous1Week) : '',
+        null,
       ));
     }
     if (cryptoAllowed && sent.cryptoFng) {
@@ -342,6 +346,7 @@ window.MacroView = (() => {
         cf.score, 'Alternative.me 综合加密情绪温度',
         (cf.asof || '').slice(0, 10),
         cf.previousClose != null ? ('前值 ' + cf.previousClose) : '',
+        cf.history || null,
       ));
     }
     if (vol.vix) {
@@ -352,6 +357,7 @@ window.MacroView = (() => {
         Number(v.value).toFixed(2), '', v.value >= 25 ? '偏高波动' : (v.value < 15 ? '低波区间' : '常态'), tone,
         AS.meterPct(v.value, 10, 45), '标普500未来30日隐含波动率',
         v.asof, v.mean30 != null ? ('均值 ' + Number(v.mean30).toFixed(1)) : '',
+        v.series || null,
       ));
     }
     if (vol.ovx) {
@@ -360,6 +366,7 @@ window.MacroView = (() => {
         Number(vol.ovx.value).toFixed(2), '', vol.ovx.value >= 45 ? '剧烈' : '常态', vol.ovx.value >= 45 ? 'warn' : 'neutral',
         AS.meterPct(vol.ovx.value, 15, 70), 'WTI 原油 ETF 隐含波动率',
         vol.ovx.asof, vol.ovx.mean30 != null ? ('均值 ' + Number(vol.ovx.mean30).toFixed(1)) : '',
+        vol.ovx.series || null,
       ));
     }
     if (vol.gvz) {
@@ -368,6 +375,7 @@ window.MacroView = (() => {
         Number(vol.gvz.value).toFixed(2), '', vol.gvz.value >= 25 ? '升温' : '常态', vol.gvz.value >= 25 ? 'warn' : 'neutral',
         AS.meterPct(vol.gvz.value, 10, 40), '黄金 ETF 隐含波动率',
         vol.gvz.asof, vol.gvz.mean30 != null ? ('均值 ' + Number(vol.gvz.mean30).toFixed(1)) : '',
+        vol.gvz.series || null,
       ));
     }
     if (cryptoAllowed && vol.btcDvol) {
@@ -377,6 +385,7 @@ window.MacroView = (() => {
         Number(dv.value).toFixed(1), '', dv.value >= 70 ? '高波' : '常态', dv.value >= 70 ? 'warn' : 'accent',
         AS.meterPct(dv.value, 30, 100), 'Deribit 30 日隐含波动率年化',
         (dv.asof || '').slice(0, 10), dv.delta24h != null ? ('24h ' + (dv.delta24h > 0 ? '+' : '') + dv.delta24h) : '',
+        dv.series || null,
       ));
     }
 
@@ -389,6 +398,7 @@ window.MacroView = (() => {
         (s.value > 0 ? '+' : '') + Number(s.value).toFixed(2), 'pp', st.label, st.tone,
         st.pct, '失业率 3 月均值较 12 月低点抬升幅度',
         s.asof, s.prev != null ? ('前值 ' + Number(s.prev).toFixed(2)) : '',
+        s.series || null,
       ));
     }
     if (rec.recessionProb) {
@@ -399,6 +409,7 @@ window.MacroView = (() => {
         Number(rp.value).toFixed(2), '%', rp.value >= 30 ? '警觉' : '低位', tone,
         AS.meterPct(rp.value, 0, 100), 'Chauvet-Piger 平滑模型月度读数',
         rp.asof, rp.prev != null ? ('前值 ' + Number(rp.prev).toFixed(2) + '%') : '',
+        rp.series || null,
       ));
     }
     if (rec.hyOas) {
@@ -409,6 +420,7 @@ window.MacroView = (() => {
         Number(h.value).toFixed(2), '%', h.value >= 5 ? '信用承压' : (h.value < 3.5 ? '偏紧' : '常态'), tone,
         AS.meterPct(h.value, 2.5, 9), 'ICE BofA US High Yield OAS',
         h.asof, h.prev != null ? ('前值 ' + Number(h.prev).toFixed(2) + '%') : '',
+        h.series || null,
       ));
     }
     if (rec.cccOas) {
@@ -418,6 +430,7 @@ window.MacroView = (() => {
         Number(c.value).toFixed(2), '%', c.value >= 12 ? '压力升高' : '常态', c.value >= 12 ? 'warn' : 'neutral',
         AS.meterPct(c.value, 5, 22), '低评级企业融资溢价（违约晴雨表）',
         c.asof, c.prev != null ? ('前值 ' + Number(c.prev).toFixed(2) + '%') : '',
+        c.series || null,
       ));
     }
     if (rec.stlfsi) {
@@ -427,6 +440,7 @@ window.MacroView = (() => {
         (st.value > 0 ? '+' : '') + Number(st.value).toFixed(2), 'σ', st.value > 0 ? '高于均值' : '宽松', st.value > 0.5 ? 'warn' : (st.value > 0 ? 'accent' : 'neutral'),
         AS.meterPct(st.value, -1.5, 2.5), '0 为历史均值，正值代表压力偏高',
         st.asof, st.prev != null ? ('前值 ' + Number(st.prev).toFixed(2)) : '',
+        st.series || null,
       ));
     }
     if (rec.nfci) {
@@ -436,6 +450,7 @@ window.MacroView = (() => {
         (nf.value > 0 ? '+' : '') + Number(nf.value).toFixed(2), 'σ', nf.value > 0 ? '偏紧' : '宽松', nf.value > 0 ? 'warn' : 'neutral',
         AS.meterPct(nf.value, -1.0, 1.5), '负值代表金融环境较均值宽松',
         nf.asof, nf.prev != null ? ('前值 ' + Number(nf.prev).toFixed(2)) : '',
+        nf.series || null,
       ));
     }
     if (rec.breakeven10y) {
@@ -445,6 +460,7 @@ window.MacroView = (() => {
         Number(be.value).toFixed(2), '%', be.value >= 2.5 ? '偏热' : '锚定', be.value >= 2.6 ? 'warn' : 'accent',
         AS.meterPct(be.value, 1.0, 3.5), '名义美债 − TIPS 盈亏平衡通胀率',
         be.asof, be.prev != null ? ('前值 ' + Number(be.prev).toFixed(2) + '%') : '',
+        be.series || null,
       ));
     }
     if (rec.umcsent) {
@@ -454,6 +470,7 @@ window.MacroView = (() => {
         Number(um.value).toFixed(1), '', um.value < 60 ? '低迷' : '中性', um.value < 55 ? 'warn' : 'neutral',
         AS.meterPct(um.value, 40, 110), '美国家庭消费预期与体感温度',
         um.asof, um.prev != null ? ('前值 ' + Number(um.prev).toFixed(1)) : '',
+        um.series || null,
       ));
     }
 
@@ -466,6 +483,7 @@ window.MacroView = (() => {
       pz.sub,
       geo.pizzint && geo.pizzint.asof ? geo.pizzint.asof.slice(0, 16).replace('T', ' ') : (geo.pizzint && geo.pizzint.checkedAt ? '探测 ' + geo.pizzint.checkedAt.slice(5, 10) : ''),
       '',
+      null,
     ));
     if (geo.epu) {
       const ep = geo.epu;
@@ -475,6 +493,7 @@ window.MacroView = (() => {
         Number(ep.value).toFixed(0), '', ratio >= 1.5 ? '飙升' : (ratio >= 1.15 ? '升温' : '常态'), ratio >= 1.5 ? 'warn' : (ratio >= 1.15 ? 'accent' : 'neutral'),
         AS.meterPct(ep.value, 50, 1000), '主流报纸政策/不确定性词频指数',
         ep.asof, ep.mean30 != null ? ('30日均值 ' + Number(ep.mean30).toFixed(0)) : '',
+        ep.series || null,
       ));
     }
     const wh = AS.wikiHeadline(geo.wikiPulse);
@@ -484,6 +503,7 @@ window.MacroView = (() => {
         wh.ratio.toFixed(2), '×', wh.statusZh, wh.tone,
         AS.meterPct(wh.ratio, 0.5, 2.5), '最高异动词条：' + wh.shortName + '（对比30日均值）',
         wh.latestDate, wh.views != null ? (Number(wh.views).toLocaleString() + ' 次') : '',
+        (wh.list && wh.list[0] && wh.list[0].series) || null,
       ));
     }
     if (real.buffett) {
@@ -493,6 +513,7 @@ window.MacroView = (() => {
         Number(bf.value).toFixed(1), '%', bf.value >= 180 ? '历史高位' : '常态', bf.value >= 200 ? 'warn' : 'accent',
         AS.meterPct(bf.value, 60, 280), '非金融企业股权市值 ÷ 名义 GDP',
         bf.asof, bf.delta != null ? ('环比 ' + (bf.delta > 0 ? '+' : '') + bf.delta + 'pp') : '',
+        bf.series || null,
       ));
     }
     if (real.rrp) {
@@ -502,6 +523,7 @@ window.MacroView = (() => {
         Number(r.value).toFixed(1), 'B$', r.value < 50 ? '蓄水池偏薄' : '充裕', r.value < 30 ? 'warn' : 'neutral',
         AS.meterPct(r.value, 0, 500), 'RRPONTSYD 货币市场超额流动性缓冲',
         r.asof, r.mean30 != null ? ('均值 ' + Number(r.mean30).toFixed(1) + 'B') : '',
+        r.series || null,
       ));
     }
     if (real.cassFreight) {
@@ -511,6 +533,7 @@ window.MacroView = (() => {
         Number(cf.value).toFixed(3), '', '实物景气', 'neutral',
         AS.meterPct(cf.value, 0.85, 1.35), '美国货运出货量代理（实体经济温度）',
         cf.asof, cf.prev != null ? ('前值 ' + Number(cf.prev).toFixed(3)) : '',
+        cf.series || null,
       ));
     }
 

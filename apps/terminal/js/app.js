@@ -3456,6 +3456,7 @@
       syncNavDom();
     }
     state.detail = target;
+    if (window.CommandPalette && typeof window.CommandPalette.noteRecent === 'function') window.CommandPalette.noteRecent(target);
     // 换标的不继承上一个标的的对比线：对比会话整体重置（cmpSeq 作废在途对比请求）
     state.cmpTarget = null;
     ++state.cmpSeq;
@@ -8817,11 +8818,42 @@
       setTab(prev, { animate: false, push: false });
       try { history.replaceState(null, '', '#tab=' + (state.tab || prev)); } catch { /* file:// 忽略 */ }
     });
+    if (el.detailCode) {
+      el.detailCode.setAttribute('role', 'button');
+      el.detailCode.setAttribute('tabindex', '0');
+      el.detailCode.setAttribute('title', '点击复制代码');
+      let copyTimer = 0;
+      const copyDetailCode = () => {
+        const code = (el.detailCode.textContent || '').trim();
+        if (!code) return;
+        const done = () => {
+          el.detailCode.classList.add('is-copied');
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => { if (el.detailCode) el.detailCode.classList.remove('is-copied'); }, 1200);
+          if (window.AlertCenter && typeof window.AlertCenter.toast === 'function') window.AlertCenter.toast('已复制代码 ' + code);
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(code).then(done).catch(done);
+        } else {
+          done();
+        }
+      };
+      el.detailCode.addEventListener('click', copyDetailCode);
+      el.detailCode.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyDetailCode(); }
+      });
+    }
     el.detailStar.addEventListener('click', () => {
       const t = state.detail;
       if (!t) return;
       const on = window.Store.watchlist.toggle({ symbol: t.symbol, name: t.name, market: t.market });
       updateStar();
+      if (on && el.detailStar) {
+        el.detailStar.classList.remove('is-popping');
+        void el.detailStar.offsetWidth;
+        el.detailStar.classList.add('is-popping');
+        setTimeout(() => { if (el.detailStar) el.detailStar.classList.remove('is-popping'); }, 300);
+      }
       if (on) fetchWatchQuotes();
       renderHomeWatch();   // 首屏指数固定，「我的自选」块跟着收藏状态变（详情页加星也要同步）
     });

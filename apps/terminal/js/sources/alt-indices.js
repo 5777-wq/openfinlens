@@ -128,6 +128,56 @@
     return '<div class="alt-meter" aria-hidden="true"><i class="' + cls + '" style="width:' + w + '%"></i></div>';
   }
 
+  function renderSparkline(points, tone) {
+    if (!Array.isArray(points) || points.length < 3) return '';
+    const extracted = [];
+    for (let i = 0; i < points.length; i++) {
+      const item = points[i];
+      let v = null;
+      let date = null;
+      if (typeof item === 'number') {
+        v = num(item);
+      } else if (item && typeof item === 'object') {
+        if (item.value !== undefined) v = num(item.value);
+        else if (item.views !== undefined) v = num(item.views);
+        else if (item.score !== undefined) v = num(item.score);
+        if (typeof item.date === 'string') date = item.date;
+      }
+      if (v !== null) extracted.push({ v, date });
+    }
+    if (extracted.length < 3) return '';
+    const firstDate = extracted[0].date;
+    const lastDate = extracted[extracted.length - 1].date;
+    if (firstDate && lastDate && firstDate > lastDate) extracted.reverse();
+
+    const vals = extracted.map((p) => p.v);
+    let min = Infinity;
+    let max = -Infinity;
+    for (let i = 0; i < vals.length; i++) {
+      if (vals[i] < min) min = vals[i];
+      if (vals[i] > max) max = vals[i];
+    }
+    const x0 = 2;
+    const x1 = 84;
+    const yTop = 3.5;
+    const yBot = 22.5;
+    const span = max - min;
+    const coords = vals.map((v, i) => {
+      const x = x0 + (i / (vals.length - 1)) * (x1 - x0);
+      const y = span === 0 ? 13 : (yBot - ((v - min) / span) * (yBot - yTop));
+      return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+    });
+    const linePts = coords.map((c) => c[0] + ',' + c[1]).join(' ');
+    const areaPts = x0 + ',' + yBot + ' ' + linePts + ' ' + coords[coords.length - 1][0] + ',' + yBot;
+    const last = coords[coords.length - 1];
+    const cls = tone === 'warn' ? 'warn' : (tone === 'accent' ? 'accent' : 'neutral');
+    return '<svg class="alt-spark is-' + cls + '" viewBox="0 0 88 26" aria-hidden="true" focusable="false">'
+      + '<polygon class="alt-spark-fill" points="' + areaPts + '"/>'
+      + '<polyline class="alt-spark-line" fill="none" points="' + linePts + '"/>'
+      + '<circle class="alt-spark-dot" cx="' + last[0] + '" cy="' + last[1] + '" r="2.2"/>'
+      + '</svg>';
+  }
+
   function getCache() {
     return (global.U && global.U.Cache) || null;
   }
@@ -195,6 +245,7 @@
     wikiHeadline,
     meterPct,
     renderGaugeBar,
+    renderSparkline,
     esc,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
