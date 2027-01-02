@@ -337,3 +337,10 @@
 - **根因**：更新打包 `D:\OpenFinLens\OpenFinLens.exe` 并执行 `OFL_SMOKE_TEST=1` 时捕获 2 处真实缺陷：① 旧端点 `fqkline/get` 在 `ifzq.gtimg.cn` 与 `web.ifzq.gtimg.cn` 均间歇返回 HTTP 501 JS 挑战页且缺 ACAO 响应头，导致东财 socket 断开时 K 线白屏；② `US_CODE_SEED` 将三大美股指数错写为 `IXIC.OQ / INX.N / DJI.N`（仅返回 1 根 K 线），实际腾讯代码为 `us.IXIC / us.INX / us.DJI`（各 640 根）。
 - **修复**：`tencent.js` 与 `mcp/lib/live-sources.mjs` 改为双域 `newfqkline/get` 顺序兜底（`ifzq.gtimg.cn` → `proxy.finance.qq.com`，21/21 并发全 200 OK + `ACAO: *`）；修正 `US_CODE_SEED` 三大美股指数并禁止旧 `localStorage` 缓存覆盖预置种子；`scripts/serve.mjs` 与 `worker.js` 同步将 `proxy.finance.qq.com` 纳入白名单（39 主机 1:1 对齐）、`gu.qq.com` Referer 与历史分页 30 分钟缓存 TTL。
 - **测试与升版**：更新 `degrade.test.mjs`、`live.test.mjs` 与 `overhaul-speed-ui.test.mjs`（新增 `usIXIC → us.IXIC` 与 `ifzq` 501 自动回退 `proxy.finance.qq.com` 断言）；升版至 `20270102d` / `ofl-v48`。
+
+### 2027-01-02 — 1.75px 矢量图标体系 + Telegram/Emil 丝滑动效 + 宏观压力实验室收起 + 白话金融深度联动（20270102e / ofl-v49）
+- **矢量图标体系**：全站顶栏（搜索/刷新/提醒/AI 解盘/双态太阳月亮/设置）、命令面板、K 线 6 件画线工具与双态眼睛 `#drawHide`、首页快讯刷新、AI 侧栏顶栏/发送/停止/复制与 Wiki 抽屉全部升级统一 `1.75px` round/round 内联 SVG（`.ui-ic`），零运行时依赖；`app.js` 移除 `themeToggle.textContent` 覆写保护双层 SVG 交叉淡切。
+- **动效精修**：`style.css` 新增 `--ease-drawer`；`motion.js` + `01-shell.css` 为二级栏 `#tabs` 补滑块 `.subnav-ink`；`04-motion.css` 将 `⌘K` 收至 `120ms/90ms` 极脆无弹簧、为 AI/Wiki 抽屉与设置/斜杠菜单补 GPU 合成进出场、取消高密度表格行（`.qrow/.crow/.srow`）按压缩放保留瞬时高亮；`gloss-tip.js` 补 `data-instant` 温热提示组零延迟切换。
+- **宏观压力滑杆收起为实验室**：`home-layout.js` 在默认 `event-flow` 与 `macro-fund` 预设中关闭 `macro-stress`（补 `movers`/`news` 保持专业均衡），`home-widgets.js` 平滑迁移未自定义旧默认；`macroview.js` 与 `macrolab.js` / `index.html` 默认折叠滑杆至按需展开按钮（不删除底层引擎与 MCP `get_macro_live`）。
+- **白话金融双向联动**：静止期 `[data-gloss]` 虚线降噪至 `--border-hover`（悬停亮琥珀）；`#detailGloss` 与 `⌘K` 术语默认在站内 `WikiDrawer` 打开不跳出心流；`wiki-drawer.js` 新增实时盘面指标直读（`extractLiveMetric`）与 `openContext()`「本页核心概念速读」；`command.js` 新增「本页金融概念速读」与「切换白话伴学 / 纯净专业模式」。
+- **测试与升版**：新增 `_test/polish-academy-macro.test.mjs` 并登记进 `_test/run-all.mjs`；升版至 `20270102e` / `ofl-v49`。

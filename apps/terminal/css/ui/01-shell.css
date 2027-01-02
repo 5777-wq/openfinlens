@@ -193,6 +193,7 @@
 }
 .topbar .icon-btn {
   height: 28px;
+  gap: var(--sp-4);
   padding: 0 var(--sp-8);
   border-color: transparent;
   border-radius: var(--r-sm);
@@ -200,6 +201,26 @@
   transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out),
               border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
+.ui-ic {
+  width: 15px;
+  height: 15px;
+  display: inline-block;
+  flex: none;
+  pointer-events: none;
+}
+.search-icon .ui-ic { width: 14px; height: 14px; }
+.cmd-glyph .ui-ic { width: 16px; height: 16px; display: block; }
+.theme-btn { position: relative; }
+.theme-btn .ic-sun, .theme-btn .ic-moon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+}
+.theme-btn .ic-sun { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+.theme-btn .ic-moon { opacity: 0; transform: translate(-50%, -50%) scale(0.75) rotate(-25deg); }
+html[data-theme="daylight"] .theme-btn .ic-sun { opacity: 0; transform: translate(-50%, -50%) scale(0.75) rotate(25deg); }
+html[data-theme="daylight"] .theme-btn .ic-moon { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
 .topbar .icon-btn:hover { background: var(--bg-hover); border-color: var(--border-soft); }
 .topbar .icon-btn:active { transform: scale(0.97); transition: none; }
 
@@ -332,6 +353,22 @@
   background: var(--bg-card);
   box-shadow: inset 0 -2px 0 var(--accent-signature);
 }
+.tabs.subnav-tabs[data-mo-ink-ready="1"] .tab.active { box-shadow: none; }
+.subnav-ink {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 0;
+  background: var(--accent-signature);
+  transform-origin: 0 50%;
+  transform: translateX(var(--mo-ink-x, 0px)) scaleX(var(--mo-ink-s, 0));
+  transition: transform var(--dur-2) var(--ease-signature);
+  pointer-events: none;
+  z-index: 2;
+}
+.subnav-ink.mo-ink-static { transition: none; }
 .subnav-tabs .tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* 有二级条时：跑马条与内容整体下移同样的高度（保持"没有双滚动条、没有遮挡"） */
@@ -661,7 +698,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; 
   .primary-nav::-webkit-scrollbar { display: none; }
   .nav-primary { padding: 0 var(--sp-8); }
   .live-stat { display: none; }
-  .topbar-actions { margin-left: auto; gap: var(--sp-8); }
+  .topbar-actions { margin-left: auto; gap: var(--sp-4); }
   .topbar-link.topbar-cta { display: inline-flex; min-height: 36px; padding: 0 var(--sp-8); justify-content: center; }
   /* 触控目标：顶栏动作钮 / 命令钮 / 二级页签 ≥36px（此前 28~31px，移动端偏小；只放大可点区域，不改图标与字号） */
   .topbar .icon-btn { min-height: 36px; min-width: 36px; justify-content: center; }
@@ -686,6 +723,15 @@ html { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; 
   .cmd-hint-end { display: none; }
   .cmd-foot { gap: var(--sp-12); }
   .page-head { align-items: flex-start; }
+}
+@media (max-width: 480px) {
+  .topbar { padding: 0 var(--sp-8); gap: var(--sp-4); }
+  .topbar-actions { gap: 2px; }
+  .topbar-link.topbar-cta { display: none; }
+  .topbar .icon-btn { padding: 0 var(--sp-4); }
+  #alertBell > span:not(.alert-badge),
+  #settingsBtn > span { display: none; }
+  #aiCopilotBtn { padding: 0 var(--sp-8); }
 }
 
 /* ---------- 减动效：位移与过渡全压平（保留颜色反馈） ---------- */

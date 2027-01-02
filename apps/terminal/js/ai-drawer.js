@@ -30,6 +30,22 @@
     { label: '国际直连', ids: ['openai', 'anthropic', 'gemini'] },
     { label: '本地 / 自定义', ids: ['ollama', 'custom'] },
   ];
+  var icSvg = function (body) {
+    return '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  };
+  var IC = {
+    plus: icSvg('<path d="M12 5v14M5 12h14"/>'),
+    compact: icSvg('<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>'),
+    trash: icSvg('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>'),
+    expand: icSvg('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'),
+    shrink: icSvg('<path d="M4 14h6v6M20 10h-6V4M10 14l-6 6M14 10l6-6"/>'),
+    sliders: icSvg('<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3"/><circle cx="12" cy="4" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="20" r="2"/>'),
+    close: icSvg('<path d="M18 6 6 18M6 6l12 12"/>'),
+    send: icSvg('<path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/>'),
+    stop: icSvg('<rect x="6" y="6" width="12" height="12" rx="1"/>'),
+    copy: icSvg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
+    check: icSvg('<path d="M20 6 9 17l-5-5"/>'),
+  };
 
   var orbWrap = null;
   var orbBtn = null;
@@ -452,8 +468,14 @@
     var showDone = function () {
       if (!btnEl) return;
       var orig = defaultLabel || btnEl.textContent || '复制';
-      btnEl.textContent = doneLabel || '已复制';
-      setTimeout(function () { btnEl.textContent = orig; }, 1600);
+      var origHtml = btnEl.innerHTML;
+      var hasIcon = btnEl.classList && btnEl.classList.contains('ai-copy-msg');
+      if (hasIcon) btnEl.innerHTML = IC.check + '<span>' + esc(doneLabel || '已复制') + '</span>';
+      else btnEl.textContent = doneLabel || '已复制';
+      setTimeout(function () {
+        if (hasIcon) btnEl.innerHTML = origHtml;
+        else btnEl.textContent = orig;
+      }, 1600);
     };
     var fallback = function () {
       try {
@@ -608,8 +630,9 @@
       els.cfgBtn.setAttribute('aria-expanded', String(cfgOpen));
     }
     if (els.expandBtn) {
-      els.expandBtn.textContent = expanded ? '收' : '⤢';
+      els.expandBtn.innerHTML = expanded ? IC.shrink : IC.expand;
       els.expandBtn.title = expanded ? '恢复侧栏宽度' : '切换宽屏分析模式';
+      els.expandBtn.setAttribute('aria-label', els.expandBtn.title);
     }
     if (orbBtn) orbBtn.setAttribute('aria-expanded', String(isOpen));
   }
@@ -688,7 +711,7 @@
         '</div>';
       }
       var footHtml = (!m.streaming && m.text)
-        ? '<div class="ai-msg-foot"><button type="button" class="ai-copy-msg" data-aicopymsg="' + idx + '">复制回答</button></div>'
+        ? '<div class="ai-msg-foot"><button type="button" class="ai-copy-msg" data-aicopymsg="' + idx + '">' + IC.copy + '<span>复制回答</span></button></div>'
         : '';
       return '<div class="ai-msg ai-msg-ai' + (m.streaming ? ' is-streaming' : '') + '">' + toolsHtml + noteHtml + reasonHtml + statusHtml + '<div class="ai-body">' + bodyHtml + errHtml + '</div>' + footHtml + '</div>';
     }).join('');
@@ -820,7 +843,7 @@
   function setBusy(on) {
     busy = !!on;
     if (els) {
-      els.send.textContent = on ? '停止' : '发送';
+      els.send.innerHTML = on ? (IC.stop + '<span>停止</span>') : (IC.send + '<span>发送</span>');
       els.send.classList.toggle('stopping', on);
     }
     if (orbBtn) orbBtn.classList.toggle('busy', busy);
@@ -1258,14 +1281,14 @@
       '<div class="ai-head">' +
         '<div class="ai-sess-row">' +
           '<select id="aiSessSelect" class="ai-sess-sel" aria-label="切换对话会话"></select>' +
-          '<button type="button" class="ai-hbtn" data-aiaction="newsession" title="新建空白会话">＋</button>' +
+          '<button type="button" class="ai-hbtn ai-hbtn-ic" data-aiaction="newsession" title="新建空白会话" aria-label="新建空白会话">' + IC.plus + '</button>' +
         '</div>' +
         '<div class="ai-head-acts">' +
-          '<button type="button" class="ai-hbtn" data-aiaction="compact" title="压缩早期对话为 4 栏摘要（/compact）">压缩</button>' +
-          '<button type="button" class="ai-hbtn" data-aiaction="clear" title="清空当前对话">清空</button>' +
-          '<button type="button" class="ai-hbtn" id="aiExpandBtn" data-aiaction="expand" title="切换宽屏分析模式">⤢</button>' +
-          '<button type="button" class="ai-hbtn" id="aiCfgBtn" data-aiaction="cfg" aria-expanded="false" title="服务商与模型设置">设置</button>' +
-          '<button type="button" class="ai-close" data-aiaction="close" aria-label="收起侧栏" title="收起侧栏（Alt+A）">×</button>' +
+          '<button type="button" class="ai-hbtn ai-hbtn-ic" data-aiaction="compact" title="压缩早期对话为 4 栏摘要（/compact）" aria-label="压缩对话">' + IC.compact + '</button>' +
+          '<button type="button" class="ai-hbtn ai-hbtn-ic" data-aiaction="clear" title="清空当前对话" aria-label="清空对话">' + IC.trash + '</button>' +
+          '<button type="button" class="ai-hbtn ai-hbtn-ic" id="aiExpandBtn" data-aiaction="expand" title="切换宽屏分析模式" aria-label="切换宽屏分析模式">' + IC.expand + '</button>' +
+          '<button type="button" class="ai-hbtn ai-hbtn-ic" id="aiCfgBtn" data-aiaction="cfg" aria-expanded="false" title="服务商与模型设置" aria-label="设置">' + IC.sliders + '</button>' +
+          '<button type="button" class="ai-close ai-hbtn-ic" data-aiaction="close" aria-label="收起侧栏" title="收起侧栏（Alt+A）">' + IC.close + '</button>' +
         '</div>' +
       '</div>' +
       '<div class="ai-cfg" id="aiCfgPanel" hidden>' +
@@ -1344,7 +1367,7 @@
               '<button type="button" class="ai-model-btn num" id="aiModelBadge" data-aiaction="cfg" title="点击切换服务商与模型">—</button>' +
               '<span class="ai-meter num" id="aiTokenMeter" title="估算上下文 token 占用 / 压缩阈值">~0k / 16k</span>' +
             '</div>' +
-            '<button type="button" class="ai-send" id="aiSend">发送</button>' +
+            '<button type="button" class="ai-send" id="aiSend">' + IC.send + '<span>发送</span></button>' +
           '</div>' +
         '</div>' +
         '<p class="ai-disc">基于当前盘面事实解读（DATA / CORRELATION / AI），不构成买卖建议。</p>' +

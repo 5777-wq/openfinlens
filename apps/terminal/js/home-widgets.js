@@ -112,11 +112,17 @@
 
   function getCfg() {
     const raw = (deps.getLayout && deps.getLayout()) || null;
+    if (raw && raw.preset === 'event-flow' && !raw.v && Array.isArray(raw.items)) {
+      const hasStress = raw.items.some((x) => x && x.id === 'macro-stress' && x.on);
+      const hasMovers = raw.items.some((x) => x && x.id === 'movers' && x.on);
+      if (hasStress && !hasMovers) return HL().presetConfig('event-flow');
+    }
     return HL().normalize(raw);
   }
 
   function saveCfg(next) {
     const norm = HL().normalize(next);
+    norm.v = 2;
     if (deps.saveLayout) deps.saveLayout(norm);
     renderBar();
     renderDiyPanel();
@@ -226,7 +232,7 @@
               <button type="button" class="chip" data-hwnewsmkt="imp">重要</button>
               <button type="button" class="chip" data-hwnewscfg aria-expanded="false">定制标签</button>
             </div>
-            <button type="button" class="hw-more" data-hwnewsrefresh title="立即拉取最新快讯" aria-label="刷新快讯">↻</button>
+            <button type="button" class="hw-more hw-ic-btn" data-hwnewsrefresh title="立即拉取最新快讯" aria-label="刷新快讯"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
             <button type="button" class="hw-more" data-hwgotonews>全部 →</button>
           </div>
         </div>

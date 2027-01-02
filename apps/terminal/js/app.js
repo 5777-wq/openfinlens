@@ -7321,10 +7321,9 @@
     const root = document.documentElement;
     // 明暗归属跟模式走：表单控件/滚动条的原生渲染要和底色一致
     root.style.colorScheme = t === 'daylight' ? 'light' : 'dark';
-    // 顶栏一键明暗切换按钮同步图标与读屏标签
+    // 顶栏一键明暗模式切换按钮同步读屏标签（图标显隐交给 CSS 双层 SVG 淡切）
     if (el.themeToggle) {
       const isLight = t === 'daylight';
-      el.themeToggle.textContent = isLight ? '☾' : '☀';
       el.themeToggle.title = isLight ? '切换到深空模式' : '切换到日光模式';
       el.themeToggle.setAttribute('aria-label', isLight ? '切换到深空模式' : '切换到日光模式');
       el.themeToggle.setAttribute('aria-pressed', String(!isLight));
@@ -9129,6 +9128,36 @@
         const t = state.detail;
         const prompt = t ? ('请结合当前 K 线与指标读数解读 ' + (t.name || t.code || t.symbol) + '（' + t.symbol + '）的盘面事实与风险点。') : '';
         openAiDrawer({ prompt, autoInterpret: true });
+      });
+    }
+    if (el.detailGloss) {
+      el.detailGloss.addEventListener('click', (e) => {
+        if (!window.WikiDrawer || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+        const t = state.detail;
+        if (!t) return;
+        const href = el.detailGloss.getAttribute('href') || '';
+        const tm = /#\/term\/([a-z0-9-]+)/i.exec(href);
+        const ex = (window.Explain && typeof window.Explain.of === 'function') ? window.Explain.of(t) : null;
+        const dispName = (el.detailName && el.detailName.textContent && el.detailName.textContent.trim() !== '—')
+          ? el.detailName.textContent.trim()
+          : (t.name || t.code || t.symbol);
+        if (tm && typeof window.WikiDrawer.openTerm === 'function') {
+          e.preventDefault();
+          window.WikiDrawer.openTerm(tm[1].toLowerCase(), {
+            title: dispName,
+            lead: ex && ex.text ? ex.text : '',
+            href,
+            label: '在白话金融完整站打开 ↗',
+          });
+        } else if (typeof window.WikiDrawer.openNote === 'function') {
+          e.preventDefault();
+          window.WikiDrawer.openNote({
+            title: dispName,
+            lead: ex && ex.text ? ex.text : '当前标的的白话简介与常用指标速读。',
+            href,
+            label: '在白话金融完整站打开 ↗',
+          });
+        }
       });
     }
     el.settingsClose.addEventListener('click', closeModal);

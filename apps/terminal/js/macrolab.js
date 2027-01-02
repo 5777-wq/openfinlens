@@ -9,7 +9,7 @@
 (function (global) {
   'use strict';
 
-  var _root = null, _deps = null, _shocks = null, _mounted = false;
+  var _root = null, _deps = null, _shocks = null, _mounted = false, _stressBuilt = false;
   var _el = {};
 
   function esc(v) {
@@ -226,6 +226,17 @@
     refreshQuoteRefs();
   }
 
+  function ensureStressBuilt() {
+    var ML = global.MacroLab;
+    if (_stressBuilt || !ML || !_el.stress) return;
+    _stressBuilt = true;
+    var defPreset = presetById('hike') || (ML.STRESS_PRESETS && ML.STRESS_PRESETS[0]);
+    _shocks = Object.assign({}, (defPreset && defPreset.shocks) || {});
+    buildStressDom(ML, defPreset ? defPreset.id : '');
+    updateStress();
+    refreshQuoteRefs();
+  }
+
   function mount(opts) {
     if (_mounted) { refresh(); return; }
     var root = opts && opts.root;
@@ -235,11 +246,20 @@
     _deps = opts || {};
     _el.attrib = root.querySelector('#mlAttrib');
     _el.stress = root.querySelector('#mlStress');
+    _el.stressToggle = root.querySelector('#mlStressToggle');
     if (!_el.attrib || !_el.stress) return;
-    var defPreset = presetById('hike') || (ML.STRESS_PRESETS && ML.STRESS_PRESETS[0]);
-    _shocks = Object.assign({}, (defPreset && defPreset.shocks) || {});
-    buildStressDom(ML, defPreset ? defPreset.id : '');
-    updateStress();   // 首屏就按默认预设算出结果，不能等用户先点一下预设/滑杆
+    if (_el.stressToggle) {
+      _el.stress.hidden = true;
+      _el.stressToggle.setAttribute('aria-expanded', 'false');
+      _el.stressToggle.addEventListener('click', function () {
+        var opening = !!_el.stress.hidden;
+        _el.stress.hidden = !opening;
+        _el.stressToggle.setAttribute('aria-expanded', String(opening));
+        if (opening) ensureStressBuilt();
+      });
+    } else if (!_el.stress.hidden) {
+      ensureStressBuilt();
+    }
     _mounted = true;
     refresh();
   }

@@ -209,6 +209,8 @@
       { label: '立即刷新行情', hint: '重新抓一轮（等同下个轮询）', run() { if (app) app.refresh(); } },
       { label: '导出快照', hint: '下载 JSON（设置/自选/情绪历史）', run() { if (app) app.exportSnapshot(); } },
       { label: '打开 AI 盘面助手', hint: '结合当前盘面与工具问答（OpenCode Go / Command Code / OpenAI / Anthropic）', run() { if (app && app.openAiDrawer) app.openAiDrawer(); } },
+      { label: '本页金融概念速读（白话百科）', hint: '打开当前盘面相关术语抽屉', run() { if (global.WikiDrawer && typeof global.WikiDrawer.openContext === 'function') global.WikiDrawer.openContext(); } },
+      { label: '切换白话伴学 / 纯净专业模式', hint: '开/关全站术语虚线、问号与百科入口', run() { if (global.AcademyGate && typeof global.AcademyGate.toggle === 'function') global.AcademyGate.toggle(); } },
       { label: '打开设置', hint: '模式 / 涨跌 / 刷新 / 板块', run() { const b = $('settingsBtn'); if (b) b.click(); } },
     ];
     ops.forEach((o) => {
@@ -547,6 +549,10 @@
   }
 
   function openTerm(id) {
+    if (global.WikiDrawer && typeof global.WikiDrawer.openTerm === 'function') {
+      global.WikiDrawer.openTerm(id);
+      return;
+    }
     // 单源：AcademyGloss.BASE（js/data/academy-gloss.js，相对 'academy/'）；
     // 懒加载包没到位时退回字面量，同一站点布局下解析结果一致
     const base = (global.AcademyGloss && global.AcademyGloss.BASE) || 'academy/';

@@ -12,7 +12,7 @@
 
   const HIDE_DELAY = 240;
 
-  let tip = null, hideTimer = null, current = null, enabled = true;
+  let tip = null, hideTimer = null, current = null, enabled = true, lastVisibleAt = 0;
 
   /** 设置里可以关掉科普入口（默认开） */
   function academyOn() {
@@ -185,10 +185,16 @@
     const info = resolve(el);
     if (!info) return false;
     const t = ensureTip();
+    const warm = lastVisibleAt > 0 && (Date.now() - lastVisibleAt) < 450;
+    if (t.dataset) {
+      if (warm) t.dataset.instant = '1';
+      else delete t.dataset.instant;
+    }
     t.innerHTML = `<span class="gt-kind">这是什么</span>`
       + `<span class="gt-text" id="glossTipText">${esc(info.text)}</span>`
       + (info.href ? `<a class="gt-link" href="${esc(info.href)}" target="_blank" rel="noopener">${esc(info.label)}</a>` : '');
     t.style.display = 'block';
+    lastVisibleAt = Date.now();
 
     /* 关联触发器与浮层：原来只设了 role=tooltip，没给触发器写 aria-describedby，
        读屏用户在「?」上聚焦时听不到这段解释。 */
@@ -223,7 +229,10 @@
         else current.removeAttribute('aria-describedby');
       }
     }
-    if (tip) tip.style.display = 'none';
+    if (tip) {
+      if (tip.style.display !== 'none') lastVisibleAt = Date.now();
+      tip.style.display = 'none';
+    }
     current = null;
   }
 

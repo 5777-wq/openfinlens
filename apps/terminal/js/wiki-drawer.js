@@ -21,6 +21,17 @@
   };
 
   const STOCK_QUICK_TERMS = ['pe-ratio', 'pb-ratio', 'roe', 'max-drawdown', 'turnover-rate', 'dividend-yield'];
+  const CONTEXT_TERMS = {
+    detail: ['pe-ratio', 'pb-ratio', 'roe', 'turnover-rate', 'max-drawdown', 'moving-average'],
+    macro: ['yield-curve', 'inversion', 'cpi', 'dollar-index', 'risk-free-rate', 'stress-test'],
+    compare: ['etf', 'momentum', 'low-vol', 'max-drawdown', 'sharpe-ratio', 'expense-ratio'],
+    events: ['prediction-market', 'cpi', 'fomc', 'dollar-index', 'risk-free-rate'],
+    ussig: ['rsi', 'moving-average', 'momentum', 'max-drawdown', 'sec-13f'],
+    market: ['market-breadth', 'pe-ratio', 'dragon-tiger-list', 'southbound', 'etf', 'yield-curve'],
+  };
+  const IC_BACK = '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+  const IC_BOOK = '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2Z"/><path d="M22 4h-7a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h8Z"/></svg>';
+  const IC_CLOSE = '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 
   let termsCache = null;
   let termsPromise = null;
@@ -214,10 +225,10 @@
     drawer.hidden = true;
     drawer.innerHTML = `<div class="wiki-hd">
         <div class="wiki-hd-left">
-          <button type="button" class="wiki-back" id="wikiBack" hidden>← 上一条</button>
-          <span class="wiki-eyebrow">白话金融 · WIKI</span>
+          <button type="button" class="wiki-back" id="wikiBack" hidden>${IC_BACK}<span>上一条</span></button>
+          <span class="wiki-eyebrow">${IC_BOOK}<span>白话金融 · WIKI</span></span>
         </div>
-        <button type="button" class="wiki-close" id="wikiClose" aria-label="关闭解释">×</button>
+        <button type="button" class="wiki-close" id="wikiClose" aria-label="关闭解释">${IC_CLOSE}</button>
       </div>
       <div class="wiki-search-wrap">
         <input class="wiki-search" id="wikiSearch" type="search" autocomplete="off"
@@ -354,16 +365,111 @@
     els.foot.innerHTML = `${linkHtml}<span class="wiki-foot-hint">Esc 关闭</span>`;
   }
 
+  function domText(id) {
+    try {
+      const el = document && document.getElementById ? document.getElementById(id) : null;
+      return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    } catch (e) { return ''; }
+  }
+
+  function extractLiveMetric(termId, snap) {
+    const parts = [];
+    const focus = snap && snap.focus;
+    if (focus && (focus.name || focus.symbol)) {
+      const label = (domText('detailName') && domText('detailName') !== '—' && snap && snap.view && snap.view.view === 'detail')
+        ? domText('detailName')
+        : (focus.name || focus.symbol);
+      const px = (focus.price !== undefined && focus.price !== null && Number.isFinite(Number(focus.price)))
+        ? String(focus.price)
+        : ((snap && snap.view && snap.view.view === 'detail' && domText('detailPrice') !== '--') ? domText('detailPrice') : '');
+      const rawDomChg = (snap && snap.view && snap.view.view === 'detail' && domText('detailChg') !== '--') ? domText('detailChg') : '';
+      const pctMatch = /[+-]?\d+(?:\.\d+)?%/.exec(rawDomChg);
+      const pct = (focus.changePct !== undefined && focus.changePct !== null && Number.isFinite(Number(focus.changePct)))
+        ? ((Number(focus.changePct) > 0 ? '+' : '') + Number(focus.changePct).toFixed(2) + '%')
+        : (pctMatch ? pctMatch[0] : '');
+      parts.push(label + (px ? (' · 现价 ' + px + (pct ? ' (' + pct + ')' : '')) : ''));
+    }
+    const id = String(termId || '').toLowerCase();
+    if (id === 'market-breadth') {
+      const score = domText('moodScore');
+      if (score && score !== '--') parts.push('A股情绪温度 ' + score);
+    } else if (id === 'inversion' || id === 'yield-curve') {
+      const sp = domText('macSpreadBar');
+      if (sp) parts.push(sp.slice(0, 48));
+    } else if (/^(pe-ratio|pb-ratio|roe|turnover-rate|market-cap)$/.test(id)) {
+      const stats = domText('detailStats') + ' ' + domText('detailInsight');
+      const reMap = {
+        'pe-ratio': /PE(?:\(TTM\)|动|静)?\s*[:：]?\s*([0-9.-]+)/i,
+        'pb-ratio': /PB\s*[:：]?\s*([0-9.-]+)/i,
+        roe: /ROE\s*[:：]?\s*([0-9.-]+%?)/i,
+        'turnover-rate': /换手(?:率)?\s*[:：]?\s*([0-9.-]+%?)/i,
+        'market-cap': /总市值\s*[:：]?\s*([0-9.]+[亿万])/i,
+      };
+      const m = reMap[id] && reMap[id].exec(stats);
+      if (m) parts.push(m[0]);
+    }
+    return parts.filter(Boolean).join(' · ');
+  }
+
+  function liveCtxHtml(termId) {
+    const info = extractLiveMetric(termId, getLiveSnap());
+    if (!info) return '';
+    return `<div class="wiki-live-ctx"><span class="wiki-live-ctx-k">当前盘面</span>${esc(info)}</div>`;
+  }
+
+  function contextKeyOf(snap) {
+    const v = snap && snap.view;
+    if (v && v.view === 'detail') return 'detail';
+    const tab = v && v.tab;
+    const p = v && v.primary;
+    if (tab === 'fxmacro') return 'macro';
+    if (p === 'fund' || tab === 'compare') return 'compare';
+    if (p === 'events' || tab === 'events') return 'events';
+    if (p === 'ussig' || tab === 'ussig') return 'ussig';
+    return 'market';
+  }
+
+  function renderContextEntry(terms) {
+    const snap = getLiveSnap();
+    const key = contextKeyOf(snap);
+    const labelMap = {
+      detail: '个股详情',
+      macro: '宏观与利率',
+      compare: '基金与对比',
+      events: '事件与预测',
+      ussig: '美股信号',
+      market: '市场总览',
+    };
+    const ids = CONTEXT_TERMS[key] || CONTEXT_TERMS.market;
+    const notes = (window.Explain && window.Explain.CONCEPT_NOTES) || {};
+    const cards = ids.map((rid) => {
+      const t = terms && terms[rid];
+      const title = (t && t.term) || rid;
+      const desc = (t && t.one) || notes[rid] || '点击查看四段式白话解释与常见误区';
+      return `<button type="button" class="wiki-ctx-card" data-wikiterm="${esc(rid)}"><b>${esc(title)}</b><span>${esc(String(desc).replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/gi, (_m, _id, lbl) => lbl || _id).replace(/\*\*/g, ''))}</span></button>`;
+    }).join('');
+    els.body.innerHTML = `${liveCtxHtml('')}
+      <div class="wiki-title-row">
+        <h2 id="wikiTitle" class="wiki-title">本页核心概念速读</h2>
+        <span class="wiki-cat">${esc(labelMap[key] || '市场总览')}</span>
+      </div>
+      <p class="wiki-alias">结合当前页面精选的高频术语，点击直接展开四段式白话解释；也可在上方搜索 306 个词条。</p>
+      <div class="wiki-ctx-chips">${cards}</div>
+      ${aiBarHtml()}`;
+    renderFooter(academyBase(), '打开白话金融完整站 ↗');
+  }
+
   function renderTermEntry(id, opts, terms) {
     const t = terms && terms[id];
     const notes = (window.Explain && window.Explain.CONCEPT_NOTES) || {};
     const fallbackOne = notes[id] || '';
+    const liveHtml = liveCtxHtml(id);
     const leadHtml = (opts && opts.lead)
       ? `<div class="wiki-lead"><span class="wiki-lead-k">${esc(opts.title || '当前标的')}</span><p>${esc(opts.lead)}</p></div>`
       : '';
 
     if (!t) {
-      els.body.innerHTML = `${leadHtml}
+      els.body.innerHTML = `${liveHtml}${leadHtml}
         <h2 id="wikiTitle" class="wiki-title">${esc((opts && opts.title) || id)}</h2>
         <div class="wiki-sec"><div class="wiki-sec-k">一句话</div><p class="wiki-sec-v">${esc(fallbackOne || '词库暂未加载到完整解释，可点击下方链接打开白话金融完整站查阅。')}</p></div>
         ${aiBarHtml()}`;
@@ -380,7 +486,7 @@
         </div>`
       : '';
 
-    els.body.innerHTML = `${leadHtml}
+    els.body.innerHTML = `${liveHtml}${leadHtml}
       <div class="wiki-title-row">
         <h2 id="wikiTitle" class="wiki-title">${esc(t.term)}</h2>
         ${catName ? `<span class="wiki-cat">${esc(catName)}</span>` : ''}
@@ -423,7 +529,7 @@
           }).join('')}</div>
         </div>`
       : '';
-    els.body.innerHTML = `<div class="wiki-title-row">
+    els.body.innerHTML = `${liveCtxHtml('')}<div class="wiki-title-row">
         <h2 id="wikiTitle" class="wiki-title">${esc(o.title || '标的说明')}</h2>
         <span class="wiki-cat">白话摘要</span>
       </div>
@@ -441,7 +547,25 @@
     els.back.hidden = stack.length <= 1;
     els.body.scrollTop = 0;
     if (entry.kind === 'term') renderTermEntry(entry.id, entry.opts, terms);
+    else if (entry.kind === 'context') renderContextEntry(terms);
     else renderNoteEntry(entry.opts, terms);
+  }
+
+  function openContext() {
+    showDrawer();
+    const entry = { kind: 'context', id: '', opts: null };
+    stack = [entry];
+    els.searchRes.hidden = true;
+    paintEntry(entry, termsCache);
+    if (!termsCache) {
+      loadGlossary().then((terms) => {
+        if (!terms || !openState) return;
+        updatePlaceholder(terms);
+        const cur = stack[stack.length - 1];
+        if (cur === entry) paintEntry(cur, terms);
+      });
+    }
+    return true;
   }
 
   function updatePlaceholder(terms) {
@@ -509,5 +633,5 @@
 
   function isOpen() { return openState; }
 
-  window.WikiDrawer = { openTerm, openNote, close, isOpen, _renderRichText: renderRichText, _searchTerms: searchTerms };
+  window.WikiDrawer = { openTerm, openNote, openContext, close, isOpen, _renderRichText: renderRichText, _searchTerms: searchTerms, _extractLiveMetric: extractLiveMetric };
 })();

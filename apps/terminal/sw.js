@@ -13,7 +13,7 @@
 
 'use strict';
 
-const CACHE = 'ofl-v48';                // ← 发版时修改这个版本号（20270102d：腾讯 K 线双域 newfqkline/get + 美股指数 .IXIC/.INX/.DJI 后缀修复）
+const CACHE = 'ofl-v49';                // ← 发版时修改这个版本号（20270102e：1.75px 矢量图标 + 丝滑动效 + 宏观压力滑杆收起为实验室 + 白话金融深度联动）
 const CACHE_PREFIX = 'ofl-';            // activate 只清本站自己的旧缓存
 
 const PRECACHE = [

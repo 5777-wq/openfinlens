@@ -105,6 +105,7 @@
   --ease-signature: cubic-bezier(0.38, 0.7, 0.125, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-1: 0.10s;
   --dur-2: 0.16s;
   --dur-3: 0.22s;
@@ -240,7 +241,7 @@ h1, h2, .section-title { text-wrap: balance; }
 .icon-btn:hover { color: var(--text); border-color: var(--border-hover); }
 
 /* ============================================================ 布局 */
-.main { max-width: 1320px; margin: 0 auto; padding: calc(var(--topbar-h) + var(--tape-h) + var(--sp-16)) var(--sp-24) var(--sp-48); }
+.main { max-width: 1320px; margin: 0 auto; padding: calc(var(--topbar-h) + var(--tape-h) + var(--sp-16)) var(--sp-24) calc(var(--sp-48) + var(--sp-32)); }
 .view { display: none; }
 .view.active { display: block; animation: viewRise 0.32s var(--ease-out); }
 @keyframes viewRise { from { opacity: 0; transform: translateY(6px); } }

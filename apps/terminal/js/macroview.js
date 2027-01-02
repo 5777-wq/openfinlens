@@ -81,13 +81,14 @@ window.MacroView = (() => {
         <div id="macLiveGrid"><div class="sk sk-row"></div></div>
         <div id="macCalendar"></div>
       </div>
-      <div class="section" data-fold id="macStressSec">
+      <div class="section lab-collapsed-bar" id="macStressSec">
         <div class="section-head">
-          <h2 class="section-title"><span data-gloss="stress-test" tabindex="0">宏观压力推演</span></h2>
+          <h2 class="section-title"><span data-gloss="stress-test" tabindex="0">情景推演实验室</span></h2>
           <span class="sec-line"></span>
-          <span class="section-sub">6 因子冲击滑杆 · 历史弹性教学推演，非预测</span>
+          <span class="section-sub">历史弹性教学辅助工具 · 非预测</span>
+          <button type="button" class="pill lab-toggle" id="macStressToggle" aria-expanded="false" aria-controls="macStressHost">展开推演工具</button>
         </div>
-        <div id="macStressHost"></div>
+        <div id="macStressHost" hidden></div>
       </div>`;
     els = {
       curveCn: root.querySelector('#macCurveCn'),
@@ -100,7 +101,17 @@ window.MacroView = (() => {
       calendar: root.querySelector('#macCalendar'),
       liveSub: root.querySelector('#macLiveSub'),
       stressHost: root.querySelector('#macStressHost'),
+      stressToggle: root.querySelector('#macStressToggle'),
     };
+    if (els.stressToggle) {
+      els.stressToggle.addEventListener('click', () => {
+        const opening = !!els.stressHost.hidden;
+        els.stressHost.hidden = !opening;
+        els.stressToggle.setAttribute('aria-expanded', String(opening));
+        els.stressToggle.textContent = opening ? '收起推演工具' : '展开推演工具';
+        if (opening) mountStressPanel();
+      });
+    }
   }
 
   function renderCurve(container, pts) {
@@ -322,7 +333,6 @@ window.MacroView = (() => {
     renderMatrix(qmap);
     renderSignals(qmap);
     loadLiveMacro();
-    mountStressPanel();
   }
 
   const onEnter = render;

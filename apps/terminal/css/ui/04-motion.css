@@ -52,8 +52,8 @@ html[data-theme="daylight"] {
    排除：输入类、拖拽分隔条（charts 的地盘）、[data-no-press]、draggable。 */
 /* 用 :where() 保持零特异性，避免覆盖行悬停 120ms、.heat-band 或 .switch 的专属过渡 */
 :where(body :is(button, [role="button"], .pressable, .tab, .pill, .chip, .bchip,
-    .qrow, .crow, .srow, .row, .sr-item, .icon-btn, .ask, .seg button,
-    .ma-menu label, .opt-row, .prow, .gcard, .link-node, .av-cell, .pm-tab):not([disabled]):not([data-no-press]):not([draggable="true"]):not(.k-pane-div):not(.heat-band):not(.switch)) {
+    .sr-item, .icon-btn, .ask, .seg button,
+    .ma-menu label, .gcard, .link-node, .av-cell, .pm-tab):not([disabled]):not([data-no-press]):not([draggable="true"]):not(.k-pane-div):not(.heat-band):not(.switch)) {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   transition:
@@ -64,13 +64,16 @@ html[data-theme="daylight"] {
     box-shadow var(--dur-2) var(--ease-out);
 }
 
-/* 按下：瞬时。:active 覆盖鼠标/键盘空格/触屏的原生按压；.is-press 是 JS 给触屏补的
-   60ms 高亮（滚动时 :active 常常不触发，靠它兜住"手指按下去有反馈"）。 */
+/* 按下：瞬时。紧凑控件轻缩 0.97，高密度表格行只变底色不缩放（Telegram/Linear 克制手感）。 */
 body :is(button, [role="button"], .pressable, .tab, .pill, .chip, .bchip,
-    .qrow, .crow, .srow, .row, .sr-item, .icon-btn, .ask, .seg button,
-    .ma-menu label, .opt-row, .prow, .gcard, .link-node, .av-cell, .pm-tab):not([disabled]):not([data-no-press]):not([draggable="true"]):not(.k-pane-div):is(:active, .is-press) {
+    .sr-item, .icon-btn, .ask, .seg button,
+    .ma-menu label, .gcard, .link-node, .av-cell, .pm-tab):not([disabled]):not([data-no-press]):not([draggable="true"]):not(.k-pane-div):is(:active, .is-press) {
   background-color: var(--mo-press);
-  transform: scale(0.98);
+  transform: scale(0.97);
+  transition: none;
+}
+body :is(.qrow, .crow, .srow, .opt-row, .prow):not([data-no-press]):is(:active, .is-press) {
+  background-color: var(--mo-press);
   transition: none;
 }
 
@@ -128,12 +131,30 @@ body :is(.pm-card, .wcard, .event-item):not([data-no-press]):is(:active, .is-pre
     moFadeIn var(--dur-2) var(--ease-out);
 }
 
-/* ② 科普浮层（gloss-tip 用 style.display 开关）：从鼠标位置长出来 */
+/* ② 科普浮层（gloss-tip 用 style.display 开关）：首入利落淡出，相邻快速切换走 warm tooltip 零延迟 */
 .gloss-tip {
   transform-origin: var(--mo-origin, 50% 100%);
   animation:
-    moTipIn var(--dur-4) var(--ease-panel),
-    moFadeIn var(--dur-2) var(--ease-out);
+    moTipIn var(--dur-fast) var(--ease-out),
+    moFadeIn var(--dur-fast) var(--ease-out);
+}
+.gloss-tip[data-instant] { animation: none; }
+
+/* ② 侧栏抽屉、设置面板与斜杠命令菜单：GPU 合成层平滑进场 */
+.ai-drawer:not([hidden]),
+.wiki-drawer:not([hidden]) {
+  animation: aiDrawerIn var(--dur-3) var(--ease-drawer);
+}
+.wiki-backdrop:not([hidden]) {
+  animation: moFadeIn var(--dur-2) var(--ease-out);
+}
+.ai-cfg:not([hidden]) {
+  transform-origin: 50% 0;
+  animation: moPanelIn var(--dur-2) var(--ease-out);
+}
+.ai-slash-menu:not([hidden]) {
+  transform-origin: 0 100%;
+  animation: moTipIn var(--dur-1) var(--ease-out), moFadeIn var(--dur-1) var(--ease-out);
 }
 
 /* ① toast：进 .42s 面板弹簧 + .2s 淡入，退 .2s（比进快），不弹 */
@@ -165,27 +186,26 @@ body :is(.pm-card, .wcard, .event-item):not([data-no-press]):is(:active, .is-pre
     visibility var(--dur-2) var(--ease-out);
 }
 
-/* ② 命令面板（shell 的 #cmdPalette）：host 用 hidden 开关，is-open 在同一帧加。
-   面板从上方 6px 处弹入（origin 在顶部中心），收起 .2s 缓出并轻微下沉。 */
+/* ② 命令面板（shell 的 #cmdPalette）：键盘高频动作，必须极脆极快（Emil Kowalski 原则：进 120ms / 退 90ms，零弹簧拖沓） */
 .cmd-host .cmd-scrim {
   opacity: 0;
-  transition: opacity var(--dur-2) var(--ease-out);
+  transition: opacity var(--dur-1) var(--ease-out);
 }
 .cmd-host.is-open .cmd-scrim { opacity: 1; }
 .cmd-host .cmd-panel {
   opacity: 0;
-  transform: translateY(-6px) scale(0.97);
+  transform: translateY(-4px) scale(0.985);
   transform-origin: 50% 0;
   transition:
-    opacity var(--dur-2) var(--ease-exit),
-    transform var(--dur-2) var(--ease-exit);
+    opacity var(--dur-1) var(--ease-exit),
+    transform var(--dur-1) var(--ease-exit);
 }
 .cmd-host.is-open .cmd-panel {
   opacity: 1;
   transform: translateY(0) scale(1);
   transition:
-    opacity var(--dur-2) var(--ease-out),
-    transform var(--dur-4) var(--ease-panel);
+    opacity var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
 }
 
 /* 键帧：弹层出现（可被 transform-origin 引导的"从触发点长出"）。
@@ -199,8 +219,12 @@ body :is(.pm-card, .wcard, .event-item):not([data-no-press]):is(:active, .is-pre
   to   { opacity: 1; }
 }
 @keyframes moTipIn {
-  from { transform: translateY(4px) scale(0.96); }
+  from { transform: translateY(3px) scale(0.97); }
   to   { transform: translateY(0) scale(1); }
+}
+@keyframes aiDrawerIn {
+  from { opacity: 0.72; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
 @keyframes moPanelOut {
   from { opacity: 1; transform: translateY(0) scale(1); }
@@ -364,11 +388,17 @@ body .view.active.mo-vt-skip { animation: none; }
   .mo-in-item { animation: none; }
   .mo-roll-old { display: none; }
   .sk::after { animation: none; opacity: 0; }
-  .nav-ink[data-mo-ink] { transition: none; }
+  .nav-ink[data-mo-ink],
+  .subnav-ink[data-mo-ink] { transition: none; }
   body .view.active { animation: none; }
   .ma-menu:not([hidden]),
   .board-drawer:not([hidden]),
-  .gloss-tip { animation: none; }
+  .gloss-tip,
+  .ai-drawer:not([hidden]),
+  .wiki-drawer:not([hidden]),
+  .wiki-backdrop:not([hidden]),
+  .ai-cfg:not([hidden]),
+  .ai-slash-menu:not([hidden]) { animation: none; }
   .modal-overlay.is-closing,
   .modal-overlay.is-closing .modal { animation: none; }
   /* 按压只留颜色，不留形变 */

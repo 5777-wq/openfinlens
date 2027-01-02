@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OpenFinLens">
 <script>(function(){try{var s=JSON.parse(localStorage.getItem('gfd_settings')||'null');if(s&&s.theme==='daylight'){document.documentElement.dataset.theme='daylight';document.documentElement.style.colorScheme='light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#F4F4F2';}if(s&&s.academy===false){document.documentElement.dataset.academy='off';}}catch(e){}})();</script>
-<link rel="stylesheet" href="css/bundle.css?v=20270102d">
+<link rel="stylesheet" href="css/bundle.css?v=20270102e">
 </head>
 <body data-updown="red">
 <a class="skip-link" href="#main">跳到主内容</a>
@@ -52,7 +52,7 @@
        title="白话金融 OpenFin Academy · 给小白和家庭的金融说明书">白话金融 ↗</a>
     <a class="topbar-link" href="desktop.html" title="轻量桌面版：多栏自选盘 + K线 + 新闻 + 美股信号">桌面版</a>
     <div class="search-wrap">
-      <span class="search-icon" aria-hidden="true">⌕</span>
+      <span class="search-icon" aria-hidden="true"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
       <input id="searchInput" class="search-input" type="search" placeholder="搜索代码 / 名称"
              autocomplete="off" aria-label="搜索行情" role="combobox" aria-expanded="false"
              aria-controls="searchResults" aria-autocomplete="list" aria-activedescendant="">
@@ -67,9 +67,9 @@
       <span class="live-dot" aria-hidden="true"></span>
       <span class="live-label num" id="liveLabel">--</span>
     </div>
-    <button id="manualRefresh" class="icon-btn refresh-btn" type="button" title="立即刷新行情与当前面板" aria-label="立即刷新">↻</button>
+    <button id="manualRefresh" class="icon-btn refresh-btn" type="button" title="立即刷新行情与当前面板" aria-label="立即刷新"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
     <button id="alertBell" class="icon-btn" title="到价提醒" aria-haspopup="true" aria-expanded="false"
-            aria-controls="alertPanel">提醒<span id="alertBadge" class="alert-badge num" hidden>0</span></button>
+            aria-controls="alertPanel"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>提醒</span><span id="alertBadge" class="alert-badge num" hidden>0</span></button>
     <div id="alertPanel" class="alert-panel" role="dialog" aria-label="到价提醒" tabindex="-1" hidden>
       <div class="al-head">
         <span>到价提醒</span>
@@ -78,9 +78,9 @@
       <div id="alertList" class="al-list"></div>
       <p class="al-hint" id="alertHint"></p>
     </div>
-    <button id="aiCopilotBtn" class="icon-btn ai-btn" type="button" title="AI 盘面解盘助手（支持 OpenCode Go / Command Code / OpenAI / Anthropic 等）" aria-label="AI 解盘">AI 解盘</button>
-    <button id="themeToggle" class="icon-btn theme-btn" type="button" title="切换到日光模式" aria-label="切换到日光模式" aria-pressed="true">☀</button>
-    <button id="settingsBtn" class="icon-btn" title="设置" aria-label="设置">设置</button>
+    <button id="aiCopilotBtn" class="icon-btn ai-btn" type="button" title="AI 盘面解盘助手（支持 OpenCode Go / Command Code / OpenAI / Anthropic 等）" aria-label="AI 解盘"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/></svg><span>AI 解盘</span></button>
+    <button id="themeToggle" class="icon-btn theme-btn" type="button" title="切换到日光模式" aria-label="切换到日光模式" aria-pressed="true"><svg class="ui-ic ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg><svg class="ui-ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    <button id="settingsBtn" class="icon-btn" title="设置" aria-label="设置"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3"/><circle cx="12" cy="4" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="20" r="2"/></svg><span>设置</span></button>
   </div>
 </header>
 
@@ -223,11 +223,13 @@
       </div>
       <div class="section ml-wrap" id="macroLab">
         <div class="section-head">
-          <h2 class="section-title">情绪归因 &amp; <span data-gloss="stress-test" tabindex="0">宏观压力推演</span></h2>
-          <span class="section-sub">可解释因子贡献 · 教学推演，非预测</span>
+          <h2 class="section-title">情绪归因</h2>
+          <span class="sec-line"></span>
+          <span class="section-sub">可解释 5 因子贡献 · 广度 / 涨跌停 / 中位 / 指数 / 跨资产</span>
+          <button type="button" class="pill lab-toggle" id="mlStressToggle" aria-expanded="false" aria-controls="mlStress">情景压力推演</button>
         </div>
         <div id="mlAttrib" class="ml-attrib"><div class="sk sk-row"></div></div>
-        <div id="mlStress" class="ml-stress"></div>
+        <div id="mlStress" class="ml-stress" hidden></div>
       </div>
       </div>
     </div>
@@ -434,14 +436,14 @@
         <button type="button" class="pill k-toolbar-more" id="kToolbarMore" aria-expanded="false"
                 aria-controls="kDrawGroup" title="展开画线工具" aria-label="展开画线工具">画线 ▾</button>
         <span class="k-draw-group" id="kDrawGroup">
-          <button class="pill draw-btn" data-draw="trend" title="趋势线（吸附K线，Esc退出）" aria-label="趋势线">╱</button>
-          <button class="pill draw-btn" data-draw="hline" title="水平线（吸附K线，Esc退出）" aria-label="水平线">─</button>
-          <button class="pill draw-btn" data-draw="vline" title="垂直线（吸附K线，Esc退出）" aria-label="垂直线">│</button>
-          <button class="pill draw-btn" data-draw="rect" title="矩形（吸附K线，Esc退出）" aria-label="矩形">▭</button>
-          <button class="pill draw-btn" data-draw="fib" title="斐波那契回撤（吸附K线，Esc退出）" aria-label="斐波那契回撤">ƒ</button>
-          <button class="pill draw-btn" data-draw="text" title="文字标注（吸附K线，Esc退出）" aria-label="文字标注">T</button>
+          <button class="pill draw-btn" data-draw="trend" title="趋势线（吸附K线，Esc退出）" aria-label="趋势线"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5"/><circle cx="5" cy="19" r="1.5"/><circle cx="19" cy="5" r="1.5"/></svg></button>
+          <button class="pill draw-btn" data-draw="hline" title="水平线（吸附K线，Esc退出）" aria-label="水平线"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18"/><circle cx="12" cy="12" r="1.75"/></svg></button>
+          <button class="pill draw-btn" data-draw="vline" title="垂直线（吸附K线，Esc退出）" aria-label="垂直线"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><circle cx="12" cy="12" r="1.75"/></svg></button>
+          <button class="pill draw-btn" data-draw="rect" title="矩形（吸附K线，Esc退出）" aria-label="矩形"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1"/></svg></button>
+          <button class="pill draw-btn" data-draw="fib" title="斐波那契回撤（吸附K线，Esc退出）" aria-label="斐波那契回撤"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h16"/><path d="M19 10v4"/></svg></button>
+          <button class="pill draw-btn" data-draw="text" title="文字标注（吸附K线，Esc退出）" aria-label="文字标注"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M12 6v12M9 18h6"/></svg></button>
         </span>
-        <button type="button" class="pill draw-btn" id="drawHide" title="隐藏全部画线（画线保留，再次点击显示）" aria-label="隐藏全部画线" aria-pressed="false">◉</button>
+        <button type="button" class="pill draw-btn" id="drawHide" title="隐藏全部画线（画线保留，再次点击显示）" aria-label="隐藏全部画线" aria-pressed="false"><svg class="ui-ic ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ui-ic ic-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 10.6a2.5 2.5 0 0 0 2.8 2.8"/><path d="M9.9 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a16.8 16.8 0 0 1-3.1 4.1"/><path d="M6.6 6.6A17.6 17.6 0 0 0 2 12s3.5 7 10 7a10.6 10.6 0 0 0 5.4-1.6"/></svg></button>
       </div>
     <div class="chart-box" id="chartBox">
       <div class="kcell" id="kcellMain">
@@ -623,7 +625,7 @@
 
     <div class="cmp-bar" id="cmpBar" hidden>
       <div class="search-wrap cmp-search">
-        <span class="search-icon" aria-hidden="true">⌕</span>
+        <span class="search-icon" aria-hidden="true"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
         <input id="cmpInput" class="search-input" type="search" autocomplete="off"
                placeholder="搜代码或名称，如 SPY / 510300"
                title="输入代码或名称后回车（示例：SPY / 510300 / 02800 / 贵州茅台）"
@@ -928,7 +930,7 @@
   <div class="cmd-panel" id="cmdPanel" role="dialog" aria-modal="true" aria-labelledby="cmdTitle">
     <h2 class="sr-only" id="cmdTitle">命令面板</h2>
     <div class="cmd-field">
-      <span class="cmd-glyph" aria-hidden="true">⌘</span>
+      <span class="cmd-glyph" aria-hidden="true"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
       <input id="cmdInput" class="cmd-input" type="text" autocomplete="off" spellcheck="false"
              placeholder="搜索标的 / 跳转板块 / 切换模式…" aria-label="命令面板输入"
              role="combobox" aria-expanded="false" aria-controls="cmdList"
@@ -948,7 +950,7 @@
   </div>
 </div>
 
-<script defer src="js/bundle.js?v=20270102d"></script>
+<script defer src="js/bundle.js?v=20270102e"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
 </body>
 </html>

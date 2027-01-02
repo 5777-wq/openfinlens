@@ -412,28 +412,13 @@
      shell 在 #primaryNav 里放好 .nav-ink；没有就自建（两条路都能跑）。
      位移用 transform: translateX(x) scaleX(s)，不碰 width/left（零 layout）。
      宽度基准取 offsetWidth（layout 宽度，不受 transform 影响）。 */
-  function initInk() {
-    var host = doc.getElementById('primaryNav') || doc.querySelector('#primaryNav[role="tablist"]');
-    if (!host) {
-      // 兼容旧结构：只有存在 [data-tab] 且没有一级栏时，才退回到 .tabs
-      if (doc.querySelector('[data-primary]')) return;
-      host = doc.querySelector('.tabs[role="tablist"]');
-    }
+  function attachInk(host, inkCls, inkId) {
     if (!host || host.dataset.moInkReady) return;
-
-    var ink = host.querySelector('.nav-ink');
+    var ink = host.querySelector('.' + inkCls);
     if (!ink) {
-      // 已有原生下划线（.tab.active::after）时不自建，否则两条指示器打架
-      var act = host.querySelector('[role="tab"][aria-selected="true"]');
-      if (act) {
-        try {
-          var ps = getComputedStyle(act, '::after');
-          if (ps && ps.content && ps.content !== 'none' && parseFloat(ps.height) > 1) return;
-        } catch (e) { /* ignore */ }
-      }
       ink = doc.createElement('span');
-      ink.className = 'nav-ink';
-      ink.id = 'navInk';
+      ink.className = inkCls;
+      if (inkId) ink.id = inkId;
       ink.setAttribute('aria-hidden', 'true');
       host.appendChild(ink);
     }
@@ -449,20 +434,16 @@
       var hr = host.getBoundingClientRect();
       var r = cur.getBoundingClientRect();
       var base = ink.offsetWidth || 1;
-      /* 绝对定位的包含块是宿主的 **padding box**，而 getBoundingClientRect 是 **border box**：
-         宿主若有 1px 描边（v2 的 #primaryNav 就是 1px），少减这一下指示器会恒定偏 1px。
-         scaleX 的基准用 offsetWidth（同样是 padding box 宽度），所以宽度那边天然是对的。 */
       var x = (r.left - hr.left) - (host.clientLeft || 0) + (host.scrollLeft || 0);
       var s = r.width / base;
       ink.style.setProperty('--mo-ink-x', x.toFixed(2) + 'px');
-      ink.style.setProperty('--mo-ink-s', s.toFixed(6));   // 4 位小数会让宽度差 0.02px，6 位归零
+      ink.style.setProperty('--mo-ink-s', s.toFixed(6));
       if (!animate) {
         raf(function () { raf(function () { ink.classList.remove('mo-ink-static'); }); });
       }
     }
 
     move(false);
-    // 字体换行/图片撑开都会改变 tab 宽度：字体就绪 + resize + 容器尺寸变化 都重排一次
     if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) {
       doc.fonts.ready.then(function () { move(false); }).catch(function () {});
     }
@@ -476,8 +457,21 @@
     if ('ResizeObserver' in window) {
       try { new ResizeObserver(relayout).observe(host); } catch (e) { /* ignore */ }
     }
-    // aria-selected 变化由主观察者转发到这里（直接调用，不走自定义事件）
     host.__moInkMove = move;
+  }
+
+  function initInk() {
+    var host = doc.getElementById('primaryNav') || doc.querySelector('#primaryNav[role="tablist"]');
+    if (host) {
+      attachInk(host, 'nav-ink', 'navInk');
+    } else if (!doc.querySelector('[data-primary]')) {
+      var fallback = doc.querySelector('.tabs[role="tablist"]');
+      if (fallback) attachInk(fallback, 'nav-ink', 'navInk');
+    }
+    var subHost = doc.getElementById('tabs');
+    if (subHost && subHost.classList && subHost.classList.contains('subnav-tabs')) {
+      attachInk(subHost, 'subnav-ink', 'subnavInk');
+    }
   }
 
   function onInkMutate(el, name) {
